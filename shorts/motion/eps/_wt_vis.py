@@ -145,11 +145,12 @@ put("o_evict2", "매치 컷", "45", [
 RANK = next(c for c, _, kw in S if kw["k"] == "o_rank")
 assert "680조" in RANK and "1,300만" in RANK
 put("o_rank", "초근접(숫자)", "now", [
-    txt(0.1, "세계에서 돈이 제일 많은 가문", 960, 170, size=60, color=INK),
-    num(0.5, "680조 원", 960, 400, size=250, color=GREEN, plain=True),
-    I("gr_people", "p", x=960, y=640, n=11, gap=120, s=0.42, go=0, **N),
-    txt("p", "한국 사람 1명당 약 1,300만 원", 960, 800, size=60, color=RED),
-], {"cue": {"p": "1,300만", "m": "재산은"}, "sfx": [{"type": "m_cash", "cue": "m", "gain": 0.5}]}, bg="now")
+    depth("wt_waltons_510_2020", BAND, [[0, [0.0, 0.0, 1.04]], [11, [0.05, -0.04, 1.2]]], grade="brightness(0.42) saturate(0.6) contrast(1.1)"),
+    txt(0.1, "세계에서 돈이 제일 많은 가문", 960, 170, size=60, color="#f3efe6"),
+    num(0.5, "680조 원", 960, 400, size=250, plain=True),
+    I("gr_people", "m", x=960, y=640, n=11, gap=120, s=0.42, go=0, **N),
+    txt("p", "한국 사람 1명당 약 1,300만 원", 960, 800, size=60, color="#ffd27a"),
+], {"cue": {"p": "1,300만", "m": "재산은"}, "sfx": [{"type": "m_cash", "cue": "m", "gain": 0.5}]}, bg=None, dark=True)
 
 # 1998~2006 한국 매장 — 간판이 '월마트' → '이마트' 로 (16개)
 put("o_korea", "중간", "kr", [
@@ -181,6 +182,73 @@ put("o_me", "삽입(서류)", "now", [
     tag("s", "상속세·증여세", 1480, 360, w=560, h=190, size=64, sub="자식에게 물려줄 때", subSize=44),
     ch("kid", 1480, 660, s=0.5, t="s", look=-0.4),
 ], {"cue": {"c": "계약서와", "s": "상속세가"}}, bg="now")
+
+# ================================================================ 1장 뉴포트 가게 (1945~1950)
+put("c1_1945", "걷기", "45", [
+    depth("wt_pittsboro_store1939", [{"band": [0.0, 0.5], "d": 0.3}, {"band": [0.45, 1.05], "d": 0.9}],
+          [[0, [-0.3, 0.1, 1.0]], [12, [0.3, -0.05, 1.14]]], grade="sepia(0.4) contrast(1.08)"),
+    ch("sam", 260, 600, s=0.56, t=0.2, look=0.4, move=[[0.2, 0], [4.5, 520]], mood="happy"),
+    txt(0.3, "1945년", 1500, 210, size=72, color=CREAM, box="rgba(20,12,6,0.72)"),
+    stamp("a", "27살", 1500, 360, size=70),
+    I("mint_mtag", "k", s="장인에게 빌린 돈", x=1480, y=560, w=520, h=150, rot=0.05, size=52, enter="slap", **N),
+    sign("f", 1300, 760, "BEN FRANKLIN", w=640, h=120, bg="#c8302a", fg="#f6ecd0"),
+], {"cue": {"a": "스물일곱", "k": "장인에게", "f": "벤"}})
+
+put("c1_cheap", "실사", "45", [
+    raw("wt_truck1943", zoom=[1.0, 1.14], grade="sepia(0.3) contrast(1.1)"),
+    txt("d", "도매상에서 직접", 520, 200, size=66, color=CREAM, box="rgba(20,12,6,0.72)"),
+    txt("s", "남보다 싸게", 1420, 200, size=66, color=GOLD, box="rgba(20,12,6,0.72)"),
+    txt("m", "마진 ↓  ×  더 많이 팔기", 960, 760, size=64, color=CREAM, box="rgba(20,12,6,0.78)"),
+], {"cue": {"d": "도매상을", "s": "싸게", "m": "마진을"}, "sfx": [{"type": "m_amb", "cue": "d", "gain": 0.2}]})
+
+SALES = next(c for c, _, kw in S if kw["k"] == "c1_sales")
+assert "7만 2천" in SALES and "25만" in SALES and 250_000 / 72_000 > 3
+put("c1_sales", "초근접(금전등록기)", "45", [
+    reg(0, 960, 430, 72000, 250000, go="u", w=900, dur=2.2, label="1년 매출", labelSize=58, drawer="x"),
+    tag("x", "세 배가 넘음", 1600, 250, w=420, h=160, size=62),
+], {"cue": {"u": "5년째엔", "x": "배가"}, "sfx": [{"type": "m_cash", "cue": "x", "gain": 0.6}]})
+
+LEASE = [{"s": "LEASE  —  NEWPORT, ARK.", "t": 0.1}, {"s": "Term: five (5) years", "t": 0.3}, {"s": "Rent: 5% of sales", "t": 0.5, "hl": "r"}]
+put("c1_lease", "문서", "45", [
+    lease(0, 960, 420, 1300, LEASE + [{"s": "Renewal: ________", "t": 0.7}], size=58),
+], {"cue": {"r": "5%였고"}, "sfx": [{"type": "m_pen", "cue": "r", "gain": 0.4}]})
+
+put("c1_clause", "초근접(빈 칸)", "45", [
+    lease(0, 960, 300, 1700, [{k: v for k, v in d.items() if k != "hl"} for d in LEASE[1:]] + [{"s": "( 갱신 조항 없음 )", "t": 0.05, "empty": True}], size=76, circle="o", rot=0.0),
+], {"cue": {"o": "없었습니다"}, "sfx": [{"type": "m_stamp", "cue": "o", "gain": 0.5}]}, drift=0.08)
+
+put("c1_out", "중간", "45", [
+    pr(0, "wt_woolworth1941", 420, 400, 560, rot=-0.03),
+    ch("holmes", 1060, 640, s=0.6, t="j", look=0.3, arm=[["m", 99]], hold="paper"),
+    stamp("y", "1950", 1650, 200, size=70),
+    txt("j", "집주인 = 동네 백화점 주인", 1180, 200, size=52, color=INK),
+    num("m", "$50,000", 1600, 470, size=150, color=GREEN, plain=True),
+    txt("f", "\"공정한 값\" — 샘 월튼", 1600, 680, size=50, color=INK),
+], {"cue": {"y": "1950년", "j": "백화점", "m": "5만", "f": "공정했다고"}, "sfx": [{"type": "m_coins", "cue": "m", "gain": 0.4}]})
+
+put("c1_lost", "실사", "45", [
+    raw("wt_closed_register1937", zoom=[1.16, 1.0], grade="grayscale(1) contrast(1.1) brightness(0.9)"),
+    txt("a", "집주인 아들의 가게", 960, 200, size=62, color=CREAM, box="rgba(10,8,6,0.75)"),
+    txt("w", "\"사업 인생 최악의 순간\"", 960, 600, size=78, color=GOLD, box="rgba(10,8,6,0.8)"),
+    stamp("s", "32살", 1560, 760, size=70),
+], {"cue": {"a": "아들의", "w": "최악의", "s": "서른두"}})
+
+put("c1_kr", "매치 컷", "now", [
+    sign(0, 960, 250, "BEN FRANKLIN", to="2026 한국 상가", flip=0.3, w=1150, h=230, bg="#c8302a", fg="#f6ecd0", bg2="#1f6a3a", fg2="#ffffff", font="sans"),
+    txt("l", "상가건물 임대차보호법", 960, 450, size=60, color=INK),
+    tag("g", "계약갱신요구권", 960, 590, w=640, h=160, size=70, rot=-0.02),
+    num("y", "10년", 1600, 640, size=170, color=GREEN, plain=True),
+    ch("kid", 330, 640, s=0.5, t=0.4, look=0.4, mood="happy"),
+], {"cue": {"l": "임대차보호법에는", "g": "계약갱신요구권", "y": "10년까지는"}}, bg="now")
+
+put("c1_kr2", "데이터", "now", [
+    I("gr_bars", 0.1, x=640, y=480, w=860, h=460, vmax=10.5, bars=[
+        {"v": 5, "label": "샘 월튼 (1945~50)", "val": "5년", "c": RED, "t": 0.1}, {"v": 10, "label": "지금 한국이라면", "val": "10년", "c": GREEN, "t": 0.8}], **N),
+    txt(0.2, "갱신 요구는 언제?", 1450, 240, size=58, color=INK),
+    txt("q", "계약 끝나기", 1450, 380, size=56, color=INK),
+    txt("q", "6개월 전 ~ 1개월 전", 1450, 470, size=70, color=RED),
+    txt("p", "(월세 3달 치 넘게 밀리면 예외)", 1450, 620, size=46, color="#5a5a50"),
+], {"cue": {"q": "6개월", "p": "석"}}, bg="now")
 
 
 # ================================================================ 시대 색 · 공기층 (모든 비트)

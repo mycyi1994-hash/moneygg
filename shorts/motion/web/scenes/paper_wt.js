@@ -261,4 +261,47 @@
     }
     ctx.restore();
   }, 0.01);
+  // ============================================================ wt_radius — 창고 하나 + 트럭 하루 거리 원 + 그 안에만 늘어나는 매장 점 {r, go, dots, t1}
+  RAW('wt_radius', (ctx, it, k, age, info) => {
+    const R = it.r || 360, T = it.go == null ? 0.3 : at(info, it.go), kk = eo(seg(age, T, T + 1.6)), r = M.rng(17), n = it.dots || 22;
+    ctx.save();
+    ctx.fillStyle = 'rgba(31,106,58,0.10)'; ctx.beginPath(); ctx.arc(0, 0, R * kk, 0, Math.PI * 2); ctx.fill();
+    ctx.setLineDash([18, 12]); ctx.lineWidth = 6; ctx.strokeStyle = '#1f6a3a'; ctx.beginPath(); ctx.arc(0, 0, R * kk, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    const D = at(info, it.t1 == null ? 1.2 : it.t1);
+    for (let i = 0; i < n; i++) {                                     // 매장 점: 원 안에서 차례로
+      const a = r() * Math.PI * 2, d = (0.25 + 0.7 * Math.sqrt(r())) * R, x = Math.cos(a) * d, y = Math.sin(a) * d * 0.8;
+      const s = eo(seg(age, D + i * 0.18, D + i * 0.18 + 0.4)); if (s <= 0) continue;
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s); box(ctx, -18, -18, 36, 36, 6, '#1f4fb3', 4); ctx.restore();
+    }
+    // 트럭 (원 둘레를 돎)
+    const ta = age * 0.9, tx = Math.cos(ta) * R * 0.62 * kk, ty = Math.sin(ta) * R * 0.5 * kk;
+    ctx.save(); ctx.translate(tx, ty); ctx.rotate(ta + Math.PI / 2); box(ctx, -34, -16, 50, 32, 4, '#f3efe6', 4); box(ctx, 16, -14, 22, 28, 4, '#c8302a', 4); ctx.restore();
+    // 창고 (가운데)
+    box(ctx, -70, -46, 140, 92, 8, '#e3a53a', 6); ctx.fillStyle = OUT; ctx.beginPath(); ctx.moveTo(-80, -46); ctx.lineTo(0, -96); ctx.lineTo(80, -46); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7a5a1a'; ctx.fillRect(-26, 0, 52, 46);
+    if (it.label) { ctx.font = `800 ${it.labelSize || 48}px ${SANS}`; ctx.fillStyle = '#1f6a3a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const yy = -R * 0.8 - 50; ctx.fillText(it.label, 0, yy); const lw = ctx.measureText(it.label).width; recText(ctx, -lw / 2, yy - 30, lw / 2, yy + 30, 'wt_radius'); }
+    ctx.restore();
+  }, 0.01);
+
+  // ============================================================ wt_sat — 위성 한 대 + 접시 + 매장에서 올라가는 빛 신호 {go, n}
+  RAW('wt_sat', (ctx, it, k, age, info) => {
+    const T = it.go == null ? 0.3 : at(info, it.go), n = it.n || 7, W = it.w || 1500, r = M.rng(9);
+    ctx.save();
+    const sx = Math.sin(age * 0.3) * 30, sy = -330;
+    for (let i = 0; i < n; i++) {                                     // 매장(아래) → 위성 → 본사(오른쪽 아래)
+      const x = -W / 2 + (i + 0.5) * W / n, y = 300 + (i % 2) * 30;
+      box(ctx, x - 40, y - 30, 80, 60, 6, '#1f4fb3', 4);
+      ctx.save(); ctx.translate(x, y - 46); ctx.rotate(-0.5); ctx.fillStyle = '#d8dcd4'; ctx.beginPath(); ctx.ellipse(0, 0, 26, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke(); ctx.restore();
+      const ph = ((age - T) * 0.8 + r()) % 1; if (age > T) { const px = x + (sx - x) * ph, py = (y - 46) + (sy - (y - 46)) * ph;
+        ctx.fillStyle = `rgba(120,220,255,${0.9 - ph * 0.5})`; ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = 'rgba(120,220,255,0.25)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - 46); ctx.lineTo(sx, sy); ctx.stroke();
+    }
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(Math.sin(age * 0.5) * 0.08);     // 위성
+    box(ctx, -40, -30, 80, 60, 6, '#e3a53a', 5);
+    [-1, 1].forEach((s) => { box(ctx, s * 60 - (s > 0 ? 0 : 140), -24, 140, 48, 4, '#2f5d8a', 4); ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2;
+      for (let j = 1; j < 5; j++) { const xx = s * 60 - (s > 0 ? 0 : 140) + j * 28; ctx.beginPath(); ctx.moveTo(xx, -24); ctx.lineTo(xx, 24); ctx.stroke(); } });
+    ctx.restore();
+    ctx.restore();
+  }, 0.01);
 })();
