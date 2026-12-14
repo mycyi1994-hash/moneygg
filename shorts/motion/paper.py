@@ -1,0 +1,1153 @@
+"""'종이 콜라주' 해설 쇼츠 (한국어) — 레퍼런스: 미주일기류 다큐 해설(Vox·조니 해리스 스타일)을 세로 레터박스로.
+
+화면: 검은 위(제목 2줄, 분홍 상자 강조) · 가운데 종이/칠판 패널(사진·메모·도장·선 그림, 장면마다 옆으로 미끄러짐) · 검은 아래(자막)
+목소리: Typecast (shorts/tts/typecast.py) — 대본 전체를 한 번에 읽히고 낱말 시각으로 장면·자막을 자름
+음악: shorts/media/mystery.py 의 'paper' 팔레트 (피치카토·피아노·시계 째깍, 비밀 공개마다 쾅)
+길이: 1분 20초 ~ 3분 (사용자 지시). 끝은 댓글 A/B 질문.
+
+    python -m shorts paper tulip              # 목소리 포함 (TYPECAST_API_KEY 필요)
+    python -m shorts paper tulip --no-voice   # 음악·효과음만
+    python -m shorts paper tulip --preview    # 검수 PNG
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from .lab import beat, plain, srt, tighten
+
+PAGE = 28            # 자막 한 쪽 최대 글자 수 (두 줄)
+
+
+# ---------------------------------------------------------------- 자막 쪽 나누기
+def _tokens(cap: str) -> list[list[tuple[str, bool]]]:
+    """띄어쓰기 단위 낱말 목록. 낱말 = [(글자, 강조?)…] → '*거품 붕괴*로' 처럼 강조가 낱말 가운데서 끝나도
+    조사·문장부호가 앞 낱말에 붙어 있음 (쪽을 나눠도 '붕괴 로' 처럼 벌어지지 않음)."""
+    words, cur, hl = [], [], False
+    for ch in cap:
+        if ch == "*":
+            hl = not hl
+        elif ch.isspace():
+            if cur:
+                words.append(cur)
+            cur = []
+        else:
+            cur.append((ch, hl))
+    if cur:
+        words.append(cur)
+    return words
+
+
+def _join(words: list[list[tuple[str, bool]]]) -> str:
+    chars = []
+    for i, w in enumerate(words):
+        if i:
+            chars.append((" ", chars[-1][1] and w[0][1]))          # 강조 구간 안의 띄어쓰기는 강조째로
+        chars += w
+    out, prev = [], False
+    for ch, hl in chars:
+        if hl != prev:
+            out.append("*")
+            prev = hl
+        out.append(ch)
+    if prev:
+        out.append("*")
+    return "".join(out)
+
+
+def _split(toks: list, limit: int) -> list[list[int]]:
+    """쪽 나누기 (동적 계획법): 쪽 수는 적게, 길이는 고르게, 문장부호 뒤에서 끊고 강조 구간 안은 피함."""
+    import math
+    txt = ["".join(c for c, _ in w) for w in toks]
+    lens = [len(w) for w in txt]
+    n = len(toks)
+    total = sum(lens) + n - 1
+    target = total / max(1, math.ceil(total / limit))
+    best, prev = [0.0] + [math.inf] * n, [0] * (n + 1)
+    for j in range(1, n + 1):
+        for i in range(j - 1, -1, -1):
+            ln = sum(lens[i:j]) + (j - i - 1)
+            if ln > limit and j - i > 1:
+                break
+            c = 10 + 4 * ((ln - target) / target) ** 2
+            if j < n:                                           # words[j-1] 뒤에서 끊음
+                c += {".": -3, "?": -3, "!": -3, ",": -1.5}.get(txt[j - 1][-1], 0)
+                c += 4 if (toks[j - 1][-1][1] and toks[j][0][1]) else 0
+                c += 6 if ln < 6 else 0
+                c += 3 if lens[j - 1] == 1 else 0                   # '그 / 뒤로도' 처럼 한 글자 낱말 뒤는 피함
+            if best[i] + c < best[j]:
+                best[j], prev[j] = best[i] + c, i
+    groups, j = [], n
+    while j > 0:
+        groups.append(list(range(prev[j], j)))
+        j = prev[j]
+    return groups[::-1]
+
+
+def pages(cap: str, times: list[float] | None, limit: int = PAGE) -> tuple[list, list]:
+    """자막을 limit 자 안쪽 쪽들로 나눔 (문장부호 뒤를 먼저). 반환: caps [[시작, 글]], capT [[낱말 시각…]].
+    낱말 시각이 없으면 시작은 None (build 가 글자 수 비례로 채움)."""
+    toks, groups = [], []
+    for chunk in cap.split("|"):                                   # '|' = 여기서 쪽을 나눔 (대본에서 직접 지정)
+        tk = _tokens(chunk)
+        groups += [[len(toks) + i for i in g] for g in _split(tk, limit)] if tk else []
+        toks += tk
+    ok = bool(times) and len(times) == len(toks)
+    caps, capT = [], []
+    for g in groups:
+        tt = [round(times[i], 3) for i in g] if ok else None
+        caps.append([tt[0] if tt else None, _join([toks[i] for i in g])])
+        capT.append(tt)
+    return caps, capT
+
+
+def _plain(cap: str) -> str:
+    return " ".join(plain(cap.replace("|", " ")).split())
+
+
+def pbeat(dur: float, cap: str, vis: dict, say: str | None = None, **kw) -> dict:
+    """lab.beat 와 같되 자막의 '|'(쪽 나눔)는 말에서 뺌."""
+    return beat(dur, cap, vis, say=say if say is not None else _plain(cap), **kw)
+
+
+def _kn(w: str) -> str:
+    """한국어 낱말 비교용 (문장부호·강조 표시 제거)."""
+    return re.sub(r"[^0-9a-z가-힣%]", "", w.lower())
+
+
+def _cues(b: dict, wt: list[float] | None, dur: float) -> dict:
+    """cue={'이름': '낱말'} → 그 낱말을 말하는 시각(비트 시작 기준 초). 목소리가 없으면 글자 수 비례."""
+    words = _plain(b["cap"]).split()
+    out = {}
+    for name, word in (b.get("cue") or {}).items():
+        i = next((k for k, w in enumerate(words) if _kn(w).startswith(_kn(word))), None)
+        assert i is not None, f"cue 낱말 '{word}' 이(가) 자막에 없음: {b['cap']}"
+        if wt:
+            out[name] = round(wt[i], 3)
+        else:
+            pre, tot = sum(len(w) + 1 for w in words[:i]), sum(len(w) + 1 for w in words)
+            out[name] = round(0.1 + (dur - 0.6) * pre / tot, 3)
+    return out
+
+
+# ---------------------------------------------------------------- 목소리 → 장면 시각
+def timeline(beats: list[dict], take: dict, outro: float = 1.8, jcut: float | None = None) -> list[dict]:
+    """한 번에 읽은 소리의 낱말 시각으로 비트 길이와 자막 낱말 시각을 정함.
+    jcut 초를 주면 다음 장면이 '앞 말이 끝나고 jcut 초 뒤'에 시작 (2026-11-14 사용자: 말이 끝나고 넘어갈 때 딜레이 —
+    전에는 다음 말 0.1초 전에야 바뀌어 쉼 동안 화면이 멈춰 보였음)."""
+    words = take["words"]
+    counts = [len(b["say"].split()) for b in beats]
+    if sum(counts) != len(words):                              # 낱말 수가 다르면 글자 수 비례로
+        total = sum(len(b["say"]) for b in beats)
+        acc, starts = 0, []
+        for b in beats:
+            starts.append(take["end"] * acc / total)
+            acc += len(b["say"])
+        spans = [None] * len(beats)
+    else:
+        spans, i = [], 0
+        for c in counts:
+            spans.append(words[i:i + c])
+            i += c
+        starts = [0.0] + [max(0.0, s[0]["start"] - 0.1) for s in spans[1:]]
+        if jcut is not None:
+            starts = [starts[0]] + [max(0.0, min(st, spans[k - 1][-1]["end"] + jcut)) if spans[k - 1] else st
+                                    for k, st in enumerate(starts) if k]
+    for k in range(1, len(starts)):
+        starts[k] = max(starts[k], starts[k - 1] + 0.6)
+    end = take["end"] + outro
+    out = []
+    for k, b in enumerate(beats):
+        t0, t1 = starts[k], starts[k + 1] if k + 1 < len(beats) else end
+        wt = None
+        if spans[k]:
+            wt = [round(w["start"] - t0, 3) for w in spans[k]]
+            if [_kn(w) for w in _plain(b["cap"]).split()] != [_kn(w["text"]) for w in spans[k]]:
+                wt = None                                       # 자막과 말이 다르면 쪽만 시간 비례
+        out.append({"dur": round(t1 - t0, 3), "wt": wt})
+    return out
+
+
+def _at(b: dict, name) -> float:
+    """cue 이름(낱말을 말하는 시각) 또는 숫자(초) → 비트 시작 기준 초."""
+    if name is None:
+        return 0.0
+    if isinstance(name, (int, float)):
+        return float(name)
+    return (b["vis"].get("at") or {})[name]
+
+
+def _plan(beats: list[dict]) -> list[dict]:
+    """비트의 mus(+mus_cue)·mus_extra=[(구간, cue)] → 음악 구간표. stop 은 0.45초 정적 뒤 tension."""
+    plan = []
+    for b in beats:
+        items = ([(b["mus"], b.get("mus_cue"))] if b.get("mus") else []) + list(b.get("mus_extra") or [])
+        for k, cue in items:
+            t = round(b["t0"] + _at(b, cue), 3)
+            if k == "stop":
+                plan += [{"t": t, "kind": "stop"}, {"t": round(t + 0.45, 3), "kind": "tension"}]
+            else:
+                plan.append({"t": t, "kind": k})
+    return sorted(plan, key=lambda p: p["t"]) or [{"t": 0.0, "kind": "setup"}]
+
+
+TRANS_SFX = {                                    # 장면 전환 소리: 휙(종이) · 찢어짐 · 툭(떨어져 붙음) · 빨려 들어감 · 구김 · 불 · 책장 · 번쩍
+    "slide": [{"type": "whoosh", "dur": 0.42, "gain": 0.3, "at": 0.0}],
+    "tear": [{"type": "rip", "gain": 0.55, "at": 0.02}],
+    "drop": [{"type": "whoosh", "dur": 0.3, "gain": 0.18, "at": 0.12}, {"type": "slap", "gain": 0.5, "at": 0.3}],
+    "zoom": [{"type": "whoosh", "dur": 0.5, "gain": 0.3, "at": 0.3}],
+    "crumple": [{"type": "crumple", "dur": 0.55, "gain": 0.6, "at": 0.0}, {"type": "whoosh", "dur": 0.35, "gain": 0.28, "at": 0.78}],
+    "burn": [{"type": "flame", "dur": 1.0, "gain": 0.55, "at": 0.0}],
+    "page": [{"type": "page", "dur": 0.5, "gain": 0.6, "at": 0.0}],
+    "flash": [{"type": "shutter", "gain": 0.5, "at": 0.0}],
+    "dissolve": [{"type": "whoosh", "dur": 0.9, "gain": 0.1, "at": 0.35}],
+    "black": [{"type": "thud", "gain": 0.45, "at": 0.42}],
+    "spin": [{"type": "whoosh", "dur": 0.85, "gain": 0.32, "at": 0.0}, {"type": "thud", "gain": 0.42, "at": 0.9}],
+}
+
+# 조각(items) 등장 소리 — 자동. 조각에 sfx=False 면 끔, sfx={"type", "gain"} 면 그 소리로
+_IN_SFX = {"slap": ("slap", 0.3, 0.0), "place": ("slap", 0.42, 0.0), "drop": ("slap", 0.45, 0.2), "pop": ("pop", 0.26, 0.0),
+           "slam": ("slap", 0.6, 0.18), "big": ("slap", 0.45, 0.3), "wipe": ("scribble", 0.2, 0.0)}
+_SELF_SFX = {"stamp": ("stamp", 0.5), "sticker": ("pop", 0.38), "circle": ("scribble", 0.36), "underline": ("scribble", 0.28),
+             "marker": ("scribble", 0.18), "arrow": ("scribble", 0.24), "span": ("scribble", 0.24), "pin": ("pin", 0.45),
+             "tag": ("pop", 0.24), "speech": ("pop", 0.3), "bar": ("whoosh", 0.16), "line": ("scribble", 0.2), "lower": ("whoosh", 0.12)}
+_SELF = {"stamp", "sticker", "pin", "tag", "speech", "bar", "people", "bubble", "chart", "map", "dust", "circle", "underline",
+         "marker", "arrow", "line", "yarn", "span", "kin", "gleam", "sweep", "timeline"}
+_CUE_KEYS = ("t", "t2", "out", "pop", "hl")
+
+
+def _check_cues(node, at: dict, where: str) -> None:
+    """items 안의 t·t2·out·pop·hl (키네틱 글자 words 의 시각도) 이 cue 이름이면 자막에 있는 낱말이어야 함 (오타 방지)."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in _CUE_KEYS and isinstance(v, str) and v != "end":
+                assert v in at, f"{where}: cue '{v}' 가 cue={{…}} 에 없음 (있는 것: {sorted(at)})"
+            if k == "ev":
+                for ev in v:
+                    if len(ev) > 2 and isinstance(ev[2], str):
+                        assert ev[2] in at, f"{where}: 연표 '{ev[1]}' 의 cue '{ev[2]}' 가 cue={{…}} 에 없음"
+                continue
+            if k == "words":
+                for w in v:
+                    if len(w) > 1 and isinstance(w[1], str):
+                        assert w[1] in at, f"{where}: 키네틱 글자 '{w[0]}' 의 cue '{w[1]}' 가 cue={{…}} 에 없음"
+                continue
+            _check_cues(v, at, where)
+    elif isinstance(node, list):
+        for x in node:
+            _check_cues(x, at, where)
+
+
+def _item_sfx(b: dict) -> list[dict]:
+    """비트의 items → 효과음 목록 (조각이 붙는 순간 '탁', 도장 '쾅', 동그라미 '슥슥', 타자기 '타닥' …)."""
+    out, t0 = [], b["t0"]
+    for it in (b["vis"].get("items") or []):
+        if it.get("sfx") is False:
+            continue
+        T = t0 + _at(b, it.get("t")) + it.get("dt", 0)
+        typ = it.get("type")
+        if typ == "nx_draw" and it.get("chalk") and it.get("sfx") is None:   # 손그림 판: 분필이 그어지는 동안 사각사각 (아주 작게)
+            d = it.get("draw") or 1.4
+            if d < 0.3:                                                  # 앞 장면에서 이어지는 그림(바로 다 보임)은 소리 없음
+                continue
+            out.append({"t": round(T + 0.04, 3), "type": "chalk", "dur": round(min(2.6, max(0.4, d * 0.92)), 2), "gain": it.get("cgain", 0.12)})
+            continue
+        kind = "self" if (typ in _SELF and not it.get("in")) else it.get("in", "slap")
+        if isinstance(it.get("sfx"), dict):
+            out.append({"t": round(T, 3), **it["sfx"]})
+            continue
+        if kind == "type":
+            d = it.get("dur") or len(str(it.get("s", ""))) / it.get("cps", 14)
+            out.append({"t": round(T, 3), "type": "type", "dur": round(d, 2), "gain": 0.34})
+        elif kind in _IN_SFX:
+            k, g, dt = _IN_SFX[kind]
+            out.append({"t": round(T + 0.36 * (it.get("dur") or 0.6) if kind == "drop" else T + dt, 3), "type": k, "gain": g,
+                        **({"dur": 0.4} if k == "scribble" else {})})
+        elif kind == "self":
+            if typ in _SELF_SFX:
+                k, g = _SELF_SFX[typ]
+                e = {"t": round(T, 3), "type": k, "gain": g}
+                if k == "scribble":
+                    e["dur"] = round(min(1.2, it.get("dur") or 0.45), 2)
+                if k == "whoosh":
+                    e.update(dur=0.4, t=round(T + 0.25, 3))
+                out.append(e)
+            elif typ == "yarn":
+                d = it.get("dur") or 0.6
+                out += [{"t": round(T, 3), "type": "pin", "gain": 0.42}, {"t": round(T + d, 3), "type": "pin", "gain": 0.42}]
+            elif typ == "people":
+                n, step = it.get("n", 10), it.get("step") or min(0.06, 0.9 / max(1, it.get("n", 10)))
+                out += [{"t": round(T + i * step * max(1, n // 6), 3), "type": "pop", "gain": 0.2} for i in range(min(n, 6))]
+                if it.get("hl"):
+                    out.append({"t": round(t0 + _at(b, it["hl"]), 3), "type": "pop", "gain": 0.45})
+            elif typ == "bubble" and it.get("pop") is not None:
+                tp = round(t0 + _at(b, it["pop"]), 3)
+                out += [{"t": tp, "type": "pop", "gain": 0.6}, {"t": tp, "type": "poof", "gain": 0.35}]
+            elif typ == "chart":
+                d = (_at(b, it["t2"]) - _at(b, it.get("t"))) if it.get("t2") is not None else (it.get("dur") or 3.0)
+                out.append({"t": round(T, 3), "type": "scribble", "dur": round(min(2.0, max(0.3, d)), 2), "gain": 0.12})
+                for m in it.get("marks") or []:
+                    if m.get("t") is not None:
+                        out.append({"t": round(t0 + _at(b, m["t"]), 3), "type": "pop", "gain": 0.3})
+                if (it.get("ref") or {}).get("t") is not None:
+                    out.append({"t": round(t0 + _at(b, it["ref"]["t"]), 3), "type": "scribble", "dur": 0.5, "gain": 0.22})
+            elif typ == "kin":                                    # 키네틱 글자: 낱말마다 '탁' (강조 낱말은 더 크게)
+                for w in it.get("words") or []:
+                    if w[0] == "\n":
+                        continue
+                    hl = (w[2] if len(w) > 2 else {}).get("hl")
+                    out.append({"t": round(t0 + _at(b, w[1]) + (w[3] if len(w) > 3 else 0), 3), "type": "slap", "gain": 0.42 if hl else 0.24})
+            elif typ == "timeline":                              # 연표: 사건마다 '톡'
+                out.append({"t": round(T, 3), "type": "scribble", "dur": 0.6, "gain": 0.16})
+                for ev in it.get("ev") or []:
+                    out.append({"t": round(t0 + _at(b, ev[2]), 3), "type": "pin", "gain": 0.36})
+            elif typ == "gleam":
+                out.append({"t": round(T, 3), "type": "twinkle", "gain": 0.3})
+            elif typ == "sweep":
+                out.append({"t": round(T + 0.1, 3), "type": "twinkle", "gain": 0.22})
+            elif typ == "map":
+                for h in it.get("hi") or []:
+                    if h.get("t") is not None:
+                        out.append({"t": round(t0 + _at(b, h["t"]), 3), "type": "pop", "gain": 0.3})
+                for pn in it.get("pins") or []:
+                    out.append({"t": round(t0 + _at(b, pn.get("t")), 3), "type": "pin", "gain": 0.4})
+        if typ == "footage" and it.get("sfx") is None:              # 옛 영상이 돌기 시작하면 영사기 '따르르'
+            out.append({"t": round(T, 3), "type": "projector", "dur": round(min(2.0, it.get("pdur", 1.4)), 2), "gain": 0.32})
+        if it.get("type") == "num" and it.get("v0") is not None:
+            out.append({"t": round(T + it.get("rollAt", 0), 3), "type": "roll", "dur": it.get("roll", 0.8), "gain": 0.26})
+        if it.get("out") is not None and it.get("outIn") in ("poof", "fly"):
+            To = (b["t1"] - 0.32) if it["out"] == "end" else t0 + _at(b, it["out"]) + it.get("odt", 0)
+            out.append({"t": round(To, 3), **({"type": "poof", "gain": 0.3} if it["outIn"] == "poof" else {"type": "whoosh", "dur": 0.35, "gain": 0.22})})
+    return out
+
+
+# 지폐 판(look 'mint', 경제 롱폼): 실제 녹음 효과음(shorts/media/sfxlib.py, CC0). 2026-11-13 사용자 "효과음도 너무 구리다" →
+# 글자마다 '탁'(315번)·분필 사각사각(185번)을 빼고, 큰 순간에만 제 소리: 숫자 = 도장 쾅(+돈이면 동전) · 편지 = 종이 + 타자기 ·
+# 판화 사진 = 종이 미끄러짐 · 큰 낱말 = 내려놓음 · 긴 손그림 = 펜 긁힘(아주 작게) · 통에 쏟아지는 돈 = 동전 · 전환 = 책장 넘김.
+_MINT_TRANS = {"dissolve": [{"type": "m_flip", "gain": 0.3, "at": 0.18}], "rosette": [{"type": "m_flip", "gain": 0.34, "at": 0.05},
+               {"type": "m_sub", "gain": 0.4, "at": 0.42}], "page": [{"type": "m_flip", "gain": 0.45, "at": 0.02}],
+               "slide": [{"type": "m_flip", "gain": 0.36, "at": 0.0}], "press": [{"type": "m_stamp", "gain": 0.5, "at": 0.28}],
+               "counter": [{"type": "m_flip", "gain": 0.3, "at": 0.0}, {"type": "m_flip", "gain": 0.26, "at": 0.16},
+                           {"type": "m_flip", "gain": 0.22, "at": 0.3}], "cut": []}
+_MINT_TRANS["black"] = _MINT_TRANS["rosette"]
+_MINT_TRANS.update({                                                    # 장면 종류가 바뀔 때 (2026-11-14)
+    "ink": [{"type": "m_sub", "gain": 0.36, "at": 0.12}], "lift": [{"type": "m_flip", "gain": 0.3, "at": 0.05}, {"type": "m_knock", "gain": 0.16, "at": 0.0}],
+    "resolve": [{"type": "m_slide", "gain": 0.28, "at": 0.05}], "iris": [{"type": "m_place", "gain": 0.3, "at": 0.08}],
+    "glow": [], "drop": [{"type": "m_place", "gain": 0.34, "at": 0.3}],
+    "tv": [{"type": "m_flip", "gain": 0.42, "at": 0.0}], "leak": [{"type": "v_whoosh", "gain": 0.3, "at": 0.1}]})   # 볼커 편: TV 채널 돌림 · 필름 빛샘
+_MONEY = re.compile(r"[$₩원조억]")
+
+
+def _mint_item_sfx(b: dict) -> list[dict]:
+    out, t0 = [], b["t0"]
+
+    def at(v, base):
+        return t0 + _at(b, v) if isinstance(v, str) else base + float(v or 0)
+    for it in (b["vis"].get("items") or []):
+        if it.get("sfx") is False or it.get("cont"):
+            continue
+        if isinstance(it.get("sfx"), dict):
+            out.append({"t": round(t0 + _at(b, it.get("t")) + it.get("dt", 0), 3), **it["sfx"]})
+            continue
+        T = t0 + _at(b, it.get("t")) + it.get("dt", 0)
+        typ = it.get("type")
+        if typ == "nxana_num":
+            out.append({"t": round(T + 0.1, 3), "type": "m_stamp", "gain": 0.55})
+            if _MONEY.search(str(it.get("s", ""))) and (it.get("size") or 0) >= 100:
+                out.append({"t": round(T + 0.16, 3), "type": "m_coins", "dur": 0.5, "gain": 0.2})
+        elif typ == "nxh1_doc":
+            out.append({"t": round(T, 3), "type": "m_slide", "gain": 0.34})
+            if not it.get("news"):                                    # 다시 조판한 편지만 타자기 (옛 신문·증권 원본은 종이 소리만)
+                out.append({"t": round(T + 0.3, 3), "type": "m_type", "dur": 0.9, "gain": 0.2})
+            for h in it.get("hl") or []:
+                if len(h) > 4 and h[4] is not None:
+                    out.append({"t": round(at(h[4], T), 3), "type": "m_pen", "dur": 0.45, "gain": 0.14})
+        elif typ == "nx_cine":
+            if T > t0 + 0.05 or it.get("oval"):
+                out.append({"t": round(T, 3), "type": "m_slide", "gain": 0.3 if (it.get("w") or 0) < 1800 else 0.22})
+        elif typ == "nx_draw" and it.get("chalk"):
+            d = it.get("draw") or 1.4
+            if d >= 1.0:
+                out.append({"t": round(T + 0.05, 3), "type": "m_pen", "dur": round(min(2.0, d * 0.9), 2), "gain": 0.1})
+        elif typ == "text" and it.get("enter") == "wipe" and (it.get("size") or 0) >= 80:
+            out.append({"t": round(T + 0.05, 3), "type": "m_place", "gain": 0.3})
+        elif typ in ("bf_tank", "mint_vat3d"):
+            if typ == "mint_vat3d" and T > t0 + 0.05:                  # 3D 통이 늦게 나타나면 묵직하게 놓이는 소리
+                out.append({"t": round(T + 0.05, 3), "type": "m_place", "gain": 0.26})
+            starts = sorted({round(at(c, T), 2) for _x, _y, c in it.get("srcs") or []})
+            last = -9.0
+            for st in starts:
+                if st - last > 0.6:
+                    out.append({"t": round(st, 3), "type": "m_coins", "dur": 1.2, "gain": 0.2})
+                    last = st
+            if it.get("crack"):
+                out.append({"t": round(at(it["crack"][2], T), 3), "type": "m_rip", "gain": 0.3})
+        elif typ == "mint_plate":                                     # 이름표: 테두리가 그려진 뒤 이름이 찍힘
+            out.append({"t": round(T + 0.45, 3), "type": "m_place", "gain": 0.22})
+        elif typ == "mint_stacks3d":                                  # 동전 탑: 탑마다 쌓이는 동안 짤랑
+            for i, bar in enumerate(it.get("bars") or []):
+                st = at(bar[3], T) if bar[3] is not None else T + 0.2 + i * float(it.get("stagger", 0.35))
+                out.append({"t": round(st + 0.1, 3), "type": "m_coins", "dur": round(float(it.get("grow", 1.4)), 2), "gain": 0.14})
+        elif typ == "mint_etch":                                      # 옛 판화: 종이가 미끄러져 놓이고 조각칼이 긁음
+            out.append({"t": round(T, 3), "type": "m_slide", "gain": 0.3})
+            out.append({"t": round(T + 0.15, 3), "type": "m_pen", "dur": round(min(1.4, it.get("fin") or 1.1), 2), "gain": 0.1})
+        elif typ == "nx_flow":
+            out.append({"t": round(T + 0.2, 3), "type": "m_coins", "dur": 0.8, "gain": 0.14})
+        elif typ == "nx_rain":
+            out.append({"t": round(T + 0.3, 3), "type": "m_coins", "dur": 2.2, "gain": 0.18})
+        elif typ in ("mint_print", "mint_page", "mint_mtag", "mint_card", "mint_note", "mint_cert", "mint_ticket", "mint_lens"):   # 장면 종류 물건: 늦게 놓이면 종이·물건 소리
+            if T > t0 + 0.05:
+                out.append({"t": round(T + 0.05, 3), "type": "m_place" if it.get("in") in ("drop", "slam") or typ == "mint_lens" else "m_slide", "gain": 0.26})
+        elif typ == "mint_rstamp":
+            out.append({"t": round(T + 0.12, 3), "type": "m_stamp", "gain": 0.5})
+        elif typ == "mint_scrawl":
+            out.append({"t": round(T + 0.02, 3), "type": "m_pen", "dur": 0.7 if it.get("mode") != "text" else 0.45, "gain": 0.16})
+        elif typ == "mint_board":                                    # 전광판: 줄이 켜질 때 계전기 '딸깍'
+            for st in sorted({round(at(r["t"], T), 2) for r in it.get("rows") or [] if r.get("t") is not None}):
+                out.append({"t": round(st, 3), "type": "m_type", "dur": 0.22, "gain": 0.12})
+        elif typ == "mint_tape":
+            out.append({"t": round(T + 0.3, 3), "type": "m_type", "dur": 2.0, "gain": 0.05})
+        elif typ == "mint_map" and it.get("rt"):
+            out.append({"t": round(at(it["rt"][0], T), 3), "type": "m_pen", "dur": round(float(it["rt"][1] if len(it["rt"]) > 1 else 1.6), 2), "gain": 0.12})
+        elif typ == "mint_loupe" and it.get("hlt"):
+            out.append({"t": round(at(it["hlt"], T), 3), "type": "m_pen", "dur": 0.45, "gain": 0.14})
+        elif typ == "mint_coins3d":                                  # 3D 동전: 더미가 자라는 동안 쏟아지는 소리 + 위로 떨어지는 동전마다 짤랑(드문드문)
+            g0, g1 = (it.get("grow") or [0, 4])[:2]
+            if g1 - g0 > 0.5 and (it.get("full") or 0) < 1:
+                out.append({"t": round(T + g0 + 0.5, 3), "type": "m_coins", "dur": round(min(3.0, g1 - g0), 2), "gain": 0.2})
+            for a0, a1, rate in it.get("rain") or []:
+                tt = a0 + 0.55
+                while tt < a1:
+                    out.append({"t": round(T + tt, 3), "type": "m_coin", "gain": 0.09})
+                    tt += max(0.9, 3.0 / max(1, rate))
+    return out
+
+
+# 실사 다큐(cine): 종이 소리(탁·슥슥·톡·펑)는 빼고 조용하게 — 크게 붙던 것(강조 낱말·쾅)만 낮은 '쿵'으로
+_CINE_DROP = {"slap", "scribble", "chalk", "pin", "pop", "crumple", "rip", "page", "poof", "stamp"}
+
+
+def _cine_sfx(e: dict) -> dict | None:
+    if e["type"] in ("slap", "stamp") and e.get("gain", 0) >= 0.4:
+        return {**e, "type": "thud", "gain": round(min(0.45, e["gain"] * 0.75), 2)}
+    return None if e["type"] in _CINE_DROP else e
+
+
+def _sfx(beats: list[dict], style: str | None = None, look: str | None = None) -> list[dict]:
+    mint = look == "mint"
+    s = [{"t": 0.0, "type": "m_stamp" if mint else "thud", "gain": 0.7 if mint else 0.8}]
+    for i, b in enumerate(beats):
+        t0 = b["t0"]
+        if b.get("amb"):                                            # 환경음: 이 비트부터 같은 group 끝까지 (amb=("종류", 크기[, 길이]))
+            a = b["amb"] if isinstance(b["amb"], (list, tuple)) else (b["amb"], 0.2)
+            g_end = max(x["t1"] for x in beats[i:] if x.get("gs") == b.get("gs")) if b.get("gs") == t0 else b["t1"]
+            d = a[2] if len(a) > 2 else g_end - t0
+            s.append({"t": round(t0, 3), "type": a[0], "dur": round(max(1.0, d + 0.4), 2), "gain": a[1] if len(a) > 1 else 0.2})
+        if i and b.get("gs", t0) == t0:
+            for e in (_MINT_TRANS if mint else TRANS_SFX).get(b["vis"].get("trans", "slide"), []):
+                s.append({**{k: v for k, v in e.items() if k != "at"}, "t": round(t0 + e["at"], 3)})
+        if i and b.get("hook") and b.get("mus") not in ("drop", "stop") and not any(m[0] == "drop" for m in b.get("mus_extra") or []):
+            th = t0 + b.get("hook_at", 0)
+            own = [t0 + _at(b, e.get("cue")) + e.get("at", 0) for e in b.get("sfx", [])]
+            if mint:                                                # 지폐 판: 훅은 낮은 울림만 (숫자 도장이 같은 순간에 있으면 생략)
+                own += [x["t"] for x in _mint_item_sfx(b) if x["type"] == "m_stamp"]
+                if not any(abs(x - th) < 0.4 for x in own):
+                    s.append({"t": round(th + 0.03, 3), "type": "m_sub", "gain": 0.42})
+            elif style != "cine" or not any(abs(x - th) < 0.35 for x in own):    # 실사 다큐: 그 순간 이미 소리(망치·쾅)가 있으면 겹치지 않게
+                s.append({"t": round(th + 0.03, 3), "type": "thud", "gain": 0.32 if style == "cine" else 0.55})
+        for e in b.get("sfx", []):
+            at = _at(b, e.get("cue")) + e.get("at", 0)
+            s.append({**{k: v for k, v in e.items() if k not in ("at", "cue")}, "t": round(t0 + at, 3)})
+        if b.get("autosfx", True):
+            s += _mint_item_sfx(b) if mint else _item_sfx(b)
+    if style == "cine":
+        s = [e2 for e2 in (_cine_sfx(e) for e in s) if e2]
+    s.sort(key=lambda e: e["t"])
+    out = []
+    for e in s:                                                   # 같은 소리가 0.07초 안에 겹치면 하나만 (뭉개짐 방지)
+        if any(o["type"] == e["type"] and e["t"] - o["t"] < 0.07 for o in out[-6:]):
+            continue
+        out.append(e)
+    return out
+
+
+
+_DOC = re.compile(r"(paper|page|doc|photo|prt|still|cine|shot)")
+
+
+def _when(at: dict, v) -> float:
+    return float(v) if isinstance(v, (int, float)) else 0.0 if v is None else float(at.get(v, 0.0))
+
+
+def _swap(x: dict, y: dict) -> bool:
+    """x 가 지워지는 자리에 y(같은 종류의 문서·사진)가 뜨는가 — 둘의 상자가 크게 겹침"""
+    tx, ty = str(x.get("type")), str(y.get("type"))
+    if not (tx == ty or (_DOC.search(tx) and _DOC.search(ty))) or not _DOC.search(tx):
+        return False
+    wx, wy = max(x.get("w") or 600, y.get("w") or 600), max(x.get("h") or 400, y.get("h") or 400)
+    return abs((x.get("x") or 0) - (y.get("x") or 0)) < 0.5 * wx and abs((x.get("y") or 0) - (y.get("y") or 0)) < 0.5 * wy
+
+
+_NOCUE = {"s", "type", "img", "clip", "src", "group", "out", "in", "outIn", "fly", "hand", "judge", "choose", "kind", "font", "c", "col", "color"}
+
+
+def _ghost(x: dict, at_a: dict, dur_a: float, out_t: float) -> dict:
+    """앞 비트의 그림 x 를 다음 비트로 그대로 이어 그린 복사본 (나이·cue 시각을 숫자로 바꿔 끊김 없이), out_t 에 겹쳐 사라짐"""
+    sa = _when(at_a, x.get("t")) + (x.get("dt") or 0)
+    g = {k: v for k, v in x.items() if k not in ("dt", "cont", "xcut", "odt", "odur", "out", "outIn")}
+    if g.get("cut") is True:
+        g.pop("cut")
+    g["t"] = round(sa - dur_a, 3)
+    for k, v in x.items():
+        if k == "t2":
+            g[k] = round(_when(at_a, v) - dur_a, 3)
+        elif k not in _NOCUE and k != "t" and isinstance(v, str) and v in at_a:
+            g[k] = round(at_a[v] - sa, 3)                      # 조각 안의 cue 는 그림 나이 기준 초
+    g.update(out=round(out_t, 3), odt=0, odur=0.35, outIn="fade", xfade=True)
+    return g
+
+
+def _mark_cut(it: dict) -> None:
+    """엔진 표시 '끝까지 두었다가 바로 넘김' — 조각이 'cut' 을 자기 cue 이름으로 쓰면(nxg5_rank 등) 그 값을 지우지 않고 xcut 에."""
+    if "cut" in it and it["cut"] is not True and it["cut"] is not False:
+        it["xcut"] = True
+    else:
+        it["cut"] = True
+
+
+def _is_cut(it: dict) -> bool:
+    return it.get("cut") is True or it.get("xcut") is True
+
+
+def _continuity(out: list) -> None:
+    """같은 그림판(group)을 이어 쓰는 비트에서, 앞 비트가 끝 0.32초 전에 지운 그림을 다음 비트가 같은 자리에 다시 띄우면
+    0.3초 동안 그림이 사라졌다 다시 뜸(2026-11-11 화면 평가: 엔비디아 7:57·10:44·11:11). → 앞 그림은 비트 끝까지 두고(cut),
+    다음 비트의 같은 그림은 나타나는 효과 없이 처음부터 다 보이게(cont).
+    같은 자리에서 문서·사진을 바꿀 때도 앞 것이 먼저 지워지고 뒤 것이 늦게 떠 0.3~0.5초 빈 판이 생김(앤트로픽 10:20·16:26·16:39·17:35).
+    → 앞 문서를 뒤 문서 아래에 남겨 두었다가, 뒤 문서가 거의 다 떴을 때 겹쳐 사라지게(비트 사이는 복사본 ghost, 비트 안은 odt 늘림)."""
+    def key(it):                                                  # 같은 그림인지: 종류 + 담긴 내용(사진·영상·글·문서 제목·본문)
+        return (it.get("type"), it.get("img"), it.get("clip"), it.get("s") if isinstance(it.get("s"), str) else None,
+                repr(it.get("title")), repr(it.get("body")), repr(it.get("src")), repr(it.get("lines")), repr(it.get("page")))
+    for b in out:                                                 # 원본 에피소드 항목은 그대로 두고 이 빌드의 복사본만 고침
+        if "items" in b["vis"]:
+            b["vis"]["items"] = [dict(it) for it in b["vis"]["items"]]
+    for i, b in enumerate(out):                                   # 비트 안·같은 그림판에서 카메라를 0.3초 안에 옮기면 화면 전체가 튐 → 0.45초 이상
+        g = b["vis"].get("group")
+        same = i > 0 and bool(g) and out[i - 1]["vis"].get("group") == g
+        for k in b.get("cam") or []:
+            if k.get("d") is not None and k["d"] < 0.3 and (k["t"] > 0.1 or same):
+                k["d"] = 0.45
+    for b in out:                                                 # 비트 안: out 으로 지워지는 문서 자리에 곧 다른 문서가 뜸
+        at, items = b["vis"].get("at") or {}, b["vis"].get("items", [])
+        for it in items:
+            o = it.get("out")
+            if o is None or o == "end" or it.get("fly") or it.get("outIn"):
+                continue
+            to = _when(at, o) + (it.get("odt") or 0)
+            for jt in items:
+                if jt is it or not _swap(it, jt):
+                    continue
+                sj = _when(at, jt.get("t")) + (jt.get("dt") or 0)
+                if to - 0.1 <= sj <= to + 0.8:
+                    it["odt"] = round((it.get("odt") or 0) + (sj - to) + 0.6 * (jt.get("fin") or 0.6), 3)
+                    it["odur"], it["outIn"] = 0.35, "fade"
+                    break
+    for i in range(1, len(out)):
+        a, b = out[i - 1], out[i]
+        g = b["vis"].get("group")
+        same = bool(g) and a["vis"].get("group") == g
+        cut = b["vis"].get("trans") == "cut"
+        if not (same or cut):                                     # 사이에 전환(디졸브·밀기·암전)이 있으면 그 전환이 앞 그림을 덮음
+            continue
+        if same:                                                  # 같은 그림판인데 판 설정이 빠진 비트: 바탕(칠판→검정)·카메라 다가가기(drift 0 → 기본 2.5%)가
+            for kk in ("bg", "drift", "dark"):                    # 한 프레임에 바뀌어 화면 전체가 튐(오픈AI 5:21) → 앞 비트 것을 이어받음
+                if b["vis"].get(kk) is None and a["vis"].get(kk) is not None:
+                    b["vis"][kk] = a["vis"][kk]
+        # 같은 그림판(group)은 앞 비트 그림을 뒤 비트에서도 함께 그림(paper_kinds.js V.items, gs) → out 없는 그림은 그대로 남음.
+        # 그림판이 다른데 'cut'(즉시) 전환이면 앞 비트에서 지우는 시각이 없는(out 없음) 그림이 끝 프레임까지 있다가 한 프레임에 사라짐
+        # (2026-11-12 오픈AI 화면 평가 6:41·8:36·10:39·15:26·21:41 '부분 컷') → 이어받지 않으면 0.3초 서서히 지움
+        at_a, at_b = a["vis"].get("at") or {}, b["vis"].get("at") or {}
+        items_b = b["vis"].get("items", [])
+        nxt = [it for it in items_b if isinstance(it.get("t", 0), (int, float, type(None))) and (it.get("t") or 0) <= 0.2
+               and (it.get("dt") or 0) <= 0.05]
+        dur_a = a["t1"] - a["t0"]
+        ghosts, linked, faded = [], False, []
+        for it in a["vis"].get("items", []):
+            loose = cut and not same and it.get("out") is None    # 그림판이 다른 'cut' 에서만 out 없는 그림도 다룸
+            if not (it.get("out") == "end" or loose) or it.get("xfade"):
+                continue
+            hit = next((jt for jt in nxt if key(jt) == key(it) and abs((jt.get("x") or 0) - (it.get("x") or 0)) < 6
+                        and abs((jt.get("y") or 0) - (it.get("y") or 0)) < 6), None)
+            if hit is not None:
+                it["out"] = "end"
+                _mark_cut(it)
+                hit["cont"] = True
+                linked = True
+                continue
+            if _is_cut(it):
+                linked = True
+                continue
+            sw = None
+            for jt in items_b:                                    # 다음 비트 첫 1.2초 안에 같은 자리에 다른 문서가 뜸 → 겹쳐 바꾸기
+                if jt.get("cont") or jt.get("xfade") or not _swap(it, jt):
+                    continue
+                sj = _when(at_b, jt.get("t")) + (jt.get("dt") or 0)
+                if sj <= 1.2:
+                    sw = (jt, sj)
+                    break
+            if sw:
+                it["out"] = "end"
+                _mark_cut(it)
+                ghosts.append((sw[0], _ghost(it, at_a, dur_a, sw[1] + 0.6 * (sw[0].get("fin") or 0.6))))
+                linked = True
+            elif it.get("out") is None:
+                it["out"] = "end"                                 # 이어받지 않는 그림: 끝 0.32초 전부터 0.3초 동안 옅어짐
+                faded.append(it)
+        for jt, gh in ghosts:
+            items_b.insert(next(k for k, z in enumerate(items_b) if z is jt), gh)
+        if cut and not same:                                      # 그림판이 다른 'cut' 은 늘 0.5초 디졸브로: 카메라 드리프트가 그림판마다 새로 시작하고
+            b["vis"]["trans"] = "dissolve"                        # 이어받는 그림도 자리·크기가 조금씩 달라 한 프레임에 튐(오픈AI 10:41·15:27·25:27 확인)
+            for it in faded:                                      # 디졸브가 앞 그림을 덮으니 먼저 지우지 않음 (지우면 경계에 빈 판)
+                it.pop("out", None)
+            for it in a["vis"].get("items", []):                  # 디졸브의 '앞 화면'은 경계 뒤 시각으로 그려짐 → 경계에서 끊는(cut) 그림이 빠져 한 프레임 튐
+                if _is_cut(it):                                   # → 표시를 풀고 지우지 않음 (뒤 비트의 같은 그림은 cont 로 처음부터 다 보임)
+                    it.pop("xcut", None)
+                    if it.get("cut") is True:
+                        it.pop("cut")
+                    if it.get("out") == "end":
+                        it.pop("out")
+    for i in range(1, len(out)):                                  # 디졸브·밀기로 들어오는 비트 첫 순간의 화면 가득한 실사: 전환이 이미 섞어 주므로
+        a, b = out[i - 1], out[i]                                 # 실사까지 검은색에서 떠오르면 두 겹으로 어두워짐(오픈AI 8:37 확인) → 바로 보이게
+        g = b["vis"].get("group")
+        if (g and a["vis"].get("group") == g) or b["vis"].get("trans", "slide") not in ("dissolve", "slide", None):
+            continue
+        for it in b["vis"].get("items", []):
+            if it.get("type") == "nx_cine" and (it.get("w") or 0) >= 1600 and (it.get("t") in (0, 0.0, None)) and not it.get("dt") \
+                    and it.get("fin") is None:
+                it["fin"] = 0.06
+
+
+def _mint_trans(beats: list[dict]) -> None:
+    """지폐 판: 'dissolve' 로 둔 장면 전환을 장면 성격에 맞게 여러 가지로 (2026-11-13 사용자 "이펙트·효과가 너무 적다" — 64번이 다 디졸브였음).
+    편지·서류로 시작 = page(장부 넘김) · 첫 화면에 큰 숫자 = press(판 누름) · 화면 가득 판화 = dissolve · 나머지 = slide·counter(지폐 세기)·dissolve 돌려 씀.
+    같은 전환 두 번 연속 금지. rosette(검게)·cut 은 그대로."""
+    prev, cyc = None, 0
+    DARK = {"vault", "board", "photo", "color", "poster", "felt", "desk", "ledger"}
+    for i, b in enumerate(beats):
+        v = b["vis"]
+        if i and v.get("group") and beats[i - 1]["vis"].get("group") == v["group"]:
+            continue
+        tr = v.get("trans", "dissolve")
+        if i == 0 or tr != "dissolve" or v.get("trans_fixed"):
+            prev = tr
+            continue
+        cur_set, prev_set = v.get("set") or "face", beats[i - 1]["vis"].get("set") or "face"
+        if cur_set != prev_set:                                       # 장면 종류가 바뀜 (2026-11-14 '장면 종류 13가지'): 바뀌는 성격에 맞는 전환
+            tr = {"vault": "ink", "board": "ink", "photo": "resolve", "color": "resolve", "loupe": "iris", "backlit": "glow"}.get(cur_set)
+            if tr is None:
+                tr = "lift" if prev_set in DARK and cur_set not in DARK else ("drop" if cur_set in ("desk", "ledger", "felt", "lighttable") else None)
+            if tr is None or tr == prev:
+                tr = next(w for w in ["slide", "counter", "dissolve", "press"] if w != prev)
+            v["trans"] = tr
+            prev = tr
+            continue
+        items = [it for it in v.get("items") or [] if it.get("type") not in ("nx_space", "shade")]
+        early = [it for it in items if not isinstance(it.get("t"), str) and float(it.get("t") or 0) <= 0.35]
+        if any(it.get("type") == "nxh1_doc" for it in early):
+            want = ["page", "dissolve"]
+        elif any(it.get("type") == "nxana_num" for it in early) or b.get("hook"):
+            want = ["press", "counter"]
+        elif any(it.get("type") == "nx_cine" and (it.get("w") or 0) >= 1800 for it in early):
+            want = ["dissolve", "slide"]
+        else:
+            order = ["slide", "counter", "dissolve"]
+            want = order[cyc % 3:] + order[:cyc % 3]
+            cyc += 1
+        tr = next((w for w in want if w != prev), want[0])
+        v["trans"] = tr
+        prev = tr
+
+
+def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
+    beats = ep["beats"]
+    if ep.get("look") == "mint" and ep.get("auto_trans", True):
+        _mint_trans(beats)
+    limit = ep.get("page", PAGE)                                  # 자막 한 쪽 글자 수 (가로 롱폼은 더 길게)
+    timing = timeline(beats, take, outro=ep.get("outro", 1.8), jcut=ep.get("jcut")) if take else None   # 끝 여운(초) — 쇼츠 길이 맞출 때 편마다
+    t = 0.0
+    out = []
+    for i, b in enumerate(beats):
+        b = {**b, "vis": dict(b["vis"])}
+        dur = timing[i]["dur"] if timing else b["dur"]
+        wt = timing[i]["wt"] if timing else None
+        caps, capT = pages(b["cap"], wt, limit)
+        if any(c[0] is None for c in caps):                     # 낱말 시각이 없으면 글자 수 비례로 쪽을 나눔
+            lens = [len(c[1]) for c in caps]
+            caps = [[round(0.05 + (dur - 0.5) * sum(lens[:k]) / sum(lens), 3), c[1]] for k, c in enumerate(caps)]
+            capT = [None] * len(caps)
+        b["vis"]["at"] = _cues(b, wt, dur)
+        if ep.get("cue_tail"):                                   # 2026-12-08 볼커 편: 비트 마지막 낱말에 맞춘 조각이 1초도 못 머물던 곳 39곳
+            tail = float(ep["cue_tail"])                         # → 비트 끝 tail 초 전까지는 나오게 당김 (말보다 조금 먼저 나옴)
+            b["vis"]["at"] = {n: round(min(a, max(0.15, dur - tail)), 3) for n, a in b["vis"]["at"].items()}
+        _check_cues(b["vis"].get("items"), b["vis"]["at"], f"비트 {i + 1} '{b['cap'][:16]}'")
+        b.update(t0=round(t, 3), t1=round(t + dur, 3), caps=caps, capT=capT, hook_at=_at(b, b.get("hook_cue")))
+        # 카메라 키프레임 · 흔들림 · 개미 한마디 → 초 단위로 (cue 이름이면 그 낱말을 말하는 순간)
+        b["cam"] = [{"t": round(_at(b, c[0]), 3), "x": c[1], "y": c[2], "z": c[3], **({"d": c[4]} if len(c) > 4 else {})}
+                    for c in b.get("cam") or []]
+        shakes = [s if isinstance(s, (list, tuple)) else (s, 1.0) for s in b.get("shake") or []]
+        if b.get("hook") and (i or b.get("hook_cue")):                 # 실사 다큐는 훅이 잦으므로(25초마다) 흔들림을 절반으로
+            shakes.append((b.get("hook_cue") or 0.0, ep.get("hook_shake", 0.32 if ep.get("style") == "cine" else 0.7)))   # 편마다 세기 (hook_shake)
+        b["shakes"] = [{"t": round(_at(b, c), 3), "a": a} for c, a in shakes]
+        if ep.get("look") == "mint":                                  # 지폐 판: 큰 숫자가 찍히는 순간 화면이 그쪽으로 살짝 '펀치' (2026-11-13 "효과가 너무 적다")
+            b["punch"] = [{"t": round(_at(b, it.get("t")) + it.get("dt", 0) + 0.06, 3), "x": it.get("x", 960), "y": it.get("y", 440),
+                           "a": 1.0 if (it.get("size") or 0) >= 110 else 0.7}
+                          for it in b["vis"].get("items") or [] if it.get("type") == "nxana_num" and (it.get("size") or 0) >= 90 and not it.get("cont")]
+        if b.get("quip"):
+            q = b["quip"]
+            b["quip"] = {"t": round(_at(b, q[0]) + (q[2] if len(q) > 2 else 0), 3), "s": q[1]}
+        for k in ("cue", "shake"):
+            b.pop(k, None)
+        t += dur
+        out.append(b)
+    for i, b in enumerate(out):
+        p = out[i - 1] if i else None
+        b["gs"] = p["gs"] if p and b["vis"].get("group") and p["vis"].get("group") == b["vis"]["group"] else b["t0"]
+    _continuity(out)
+    total = round(t, 2)
+    hooks = [b["t0"] + b.get("hook_at", 0) for b in out if b.get("hook")]
+    gap = ep.get("hook_gap", 21)                                   # 훅 사이 최대 간격 (쇼츠 21초, 롱폼은 에피소드가 정함)
+    bad = [(round(a, 1), round(b2, 1)) for a, b2 in zip(hooks, hooks[1:] + [total]) if b2 - a > gap]
+    assert hooks and hooks[0] == 0 and not bad, f"훅 간격이 {gap}초를 넘음: {bad}" 
+    data = {"title": ep["title"], "beats": out, "total": total, "end": total, "images": ep.get("images", {}),
+            "geo": ep.get("geo"), "style": ep.get("style", "collage"), "sfx": _sfx(out, ep.get("style"), ep.get("look")), "plan": _plan(out),
+            "flags": ep.get("flags", []), **({"size": ep["size"]} if ep.get("size") else {}),
+            "footage": ep.get("footage_meta", {}), "bgm": ep.get("bgm", True), "mascot": ep.get("mascot", True), "look": ep.get("look"),
+            **({"mix": ep["mix"]} if ep.get("mix") else {}), **({"vary": True} if ep.get("music_vary") else {})}
+    clips = [{"t": 0.0, "path": take["path"]}] if take else []
+    for b in out:                                                  # 실제 기록 소리(닉슨 테이프 등) = 목소리 트랙에 끼움 → 음악이 그 밑으로 비켜 주고 크기도 내레이션과 같게
+        tp = b.get("tape")
+        if tp and take:
+            from ..media.vkmusic import tape_wav
+            clips.append({"t": round(b["t0"] + float(tp.get("at", 0.4)), 3), "path": str(tape_wav(tp["kind"])), "gain": float(tp.get("gain", 0.9))})
+    return data, clips
+
+
+# ================================================================ 1편: 튤립 버블의 숨은 비밀
+# 지도 투영 (메르카토르): 경도 LON0·위도 LAT0 이 패널 가운데(540, 910), 경도 1도 = KX px  (paper_tulip.js 도 같은 값을 받음)
+PROJ = {"lon0": 9.0, "lat0": 50.0, "kx": 22.0}
+
+
+def _merc(lon: float, lat: float, proj: dict = PROJ) -> tuple[float, float]:
+    import math
+    m = lambda d: math.log(math.tan(math.pi / 4 + math.radians(d) / 2))         # noqa: E731
+    R = proj["kx"] * 180 / math.pi
+    return (round(540 + (lon - proj["lon0"]) * proj["kx"], 1), round(910 - (m(lat) - m(proj["lat0"])) * R, 1))
+
+
+def tulip() -> dict:
+    """1637년 튤립 버블. 숫자·사실 근거 (설명란에도 적음):
+    위키백과 Tulip mania — 숙련공 연봉 약 300길더, 셈페르 아우구스투스 최고 1만 길더, 바이스로이 = 평균 집값 5배 이상,
+      '바람 장사(windhandel)' = 구근이 오가지 않은 계약 거래, 술집 '콜레지'에서 거래, 1637년 2월 붕괴,
+      브뤼헐 2세 〈튤립 광풍 풍자〉(c.1640, 투기꾼을 원숭이로), 폿 〈플로라의 바보 마차〉(1637),
+      매케이 책의 바이스로이 '물건 목록'(소 4·돼지 8·양 12·치즈 1,000폰트(494kg)·침대… = 2,500길더) — 원래 팸플릿은
+      길더의 가치를 보여 주려는 예시였다는 반론(Krelage 1942·Garber 2000), '양파인 줄 알고 먹은 선원(감옥)' 일화,
+      골드가: 재정 문제를 겪은 사람 6명 미만·경제 여파 매우 제한적, 하를럼시 5월 결정: 계약값의 3.5% 내면 계약 취소,
+      모자이크 바이러스가 줄무늬·새끼 구근 감소
+    위키백과 Dutch Golden Age — 17세기 유럽 최대 상선단, 황금기 1588~1672
+    알크마르 경매 1637.2.5 약 9만 길더 (Encyclopaedia Romana·크리스티), 1928년 도로시 케일리(존 이니스 연구소)."""
+    price, wage = 10_000, 300
+    years = price // wage                                          # 33
+    auction = 90_000
+    ppl = auction // wage                                          # 300
+    fee = 3.5
+    goods = {"ox": 4, "pig": 8, "sheep": 12, "cheese_kg": 494, "total": 2_500}
+    assert (years, ppl) == (33, 300) and round(goods["cheese_kg"], -1) == 490
+    ams, nl = _merc(4.9, 52.37), _merc(5.4, 52.2)
+    beats = [
+        # ---- 훅 (0~10초): 결론 숫자 쾅 → 33년 치 도장 → "숨은 비밀 두 개"
+        pbeat(4.2, f"1637년 네덜란드,| 튤립 뿌리 하나가 *숙련공 {years}년 치 연봉*이었습니다.",
+              {"kind": "price", "price": price, "unit": "길더", "year": "1637년, 네덜란드", "eq1": "= 숙련공 연봉",
+               "eq2": f"{years}년 치", "n": years, "note": f"숙련공 1년 ≈ {wage}길더"},
+              hook=True, mus="hook", cue={"eq": "숙련공", "yrs": f"{years}년"}, shake=[(0.3, 1.0), ("yrs", 0.8)],
+              cam=[("eq", 700, 1010, 1.07)], quip=("yrs", "헐…", 0.7),
+              sfx=[{"at": 0.28, "type": "slap", "gain": 0.55}, {"cue": "eq", "type": "pop", "gain": 0.35},
+                   {"cue": "yrs", "type": "stamp", "gain": 0.6}, {"cue": "yrs", "at": 0.2, "type": "roll", "dur": 0.75, "gain": 0.3}]),
+        pbeat(4.6, "역사상 첫 번째 거품, 튤립 버블.| 그런데 이 이야기엔 *숨은 비밀이 두 개* 있습니다.",
+              {"kind": "secrets", "head": "튤립 버블", "sub": "역사상 첫 번째 거품", "foot": "숨은 비밀 2가지"},
+              hook=True, mus="setup", cue={"bub": "거품,", "env": "숨은"}, shake=[("env", 0.8)],
+              sfx=[{"cue": "bub", "type": "pop", "gain": 0.25}, {"cue": "env", "type": "pop", "gain": 0.5},
+                   {"cue": "env", "at": 0.1, "type": "slap", "gain": 0.45}, {"cue": "env", "at": 0.4, "type": "slap", "gain": 0.45}]),
+        # ---- 배경: 무역 강국(지도) → 최고 품종 → 집값 5배
+        pbeat(4.8, "당시 네덜란드는 유럽에서| 배가 가장 많은 *무역 강국*이었고,| 튤립은 부자들의 사치품이었죠.",
+              {"kind": "map", "trans": "drop", "proj": PROJ, "ams": "암스테르담", "nl": "네덜란드", "sea": "북해",
+               "lux": "부자들의 사치품"},
+              cue={"nl": "네덜란드는", "ships": "배가", "lux": "튤립은"},
+              cam=[("nl", nl[0], nl[1], 2.6, 1.0), ("lux", ams[0] + 30, ams[1] + 40, 3.4)],
+              sfx=[{"cue": "nl", "type": "whoosh", "dur": 0.6, "gain": 0.25}, {"cue": "lux", "type": "slap", "gain": 0.4},
+                   {"cue": "lux", "at": 0.35, "type": "kaching", "gain": 0.3}]),
+        pbeat(3.2, "그중 최고는 붉은 불꽃무늬의 *셈페르 아우구스투스*.",
+              {"kind": "specimen", "trans": "zoom", "caption": "Semper Augustus", "note": "불꽃무늬!", "note2": "그 시절 최고가 튤립"},
+              hook=True, mus="build1", cue={"flame": "불꽃무늬의", "name": "셈페르"}, cam=[("flame", 540, 800, 1.06)],
+              sfx=[{"at": 0.25, "type": "shutter", "gain": 0.5}, {"cue": "flame", "type": "scribble", "gain": 0.45}]),
+        pbeat(4.2, "값은 무섭게 뛰어서| *평균 집값의 다섯 배*를 넘는 구근까지 나왔습니다.",
+              {"kind": "scale", "head": "구근 1개 > 집 5채", "note": "바이스로이 구근: 평균 집값의 5배 이상", "bulb": "바이스로이"},
+              cue={"houses": "평균", "five": "다섯"}, shake=[("five", 0.6)],
+              sfx=[{"cue": "houses", "at": 0.16 * i, "type": "slap", "gain": 0.35} for i in range(5)]
+              + [{"cue": "five", "at": 0.15, "type": "stamp", "gain": 0.5}]),
+        # ---- 이상한 점: 구근은 땅속에, 오간 건 종이 → '바람 장사'
+        pbeat(5.6, "이상한 건,| 그 겨울 구근은 전부 땅속에 있었다는 겁니다.",
+              {"kind": "wind", "group": "wind", "phase": 0, "trans": "drop", "head": "그 겨울, 오간 것은?", "ground": "땅속에서 겨울잠",
+               "bar": "술집에서", "paper": "계약서", "credit": "에겐베르거 〈1637년, 튤립 바람 장사〉"},
+              cue={"ground": "땅속에"}, cam=[("ground", 540, 1040, 1.12)],
+              sfx=[{"cue": "ground", "type": "poof", "gain": 0.4}]),
+        pbeat(3.0, "술집에서 오간 건 *종이 계약서*뿐이었죠.",
+              {"kind": "wind", "group": "wind", "phase": 1, "head": "그 겨울, 오간 것은?", "ground": "땅속에서 겨울잠",
+               "bar": "술집에서", "paper": "계약서", "credit": "에겐베르거 〈1637년, 튤립 바람 장사〉"},
+              cue={"bar": "술집에서", "paper": "종이"}, cam=[("bar", 540, 870, 1.0, 0.6)],
+              sfx=[{"cue": "bar", "type": "shutter", "gain": 0.45}]
+              + [{"cue": "paper", "at": 0.12 * i, "type": "slap", "gain": 0.35} for i in range(3)]),
+        pbeat(3.0, "그래서 이 거래를 *바람 장사*라고 불렀습니다.",
+              {"kind": "wagon", "big": "바람 장사", "sub": "windhandel", "credit": "헨드릭 폿 〈플로라의 바보 마차〉 1637"},
+              hook=True, hook_cue="big", cue={"big": "바람"}, quip=("big", "종이만?!", 0.5),
+              sfx=[{"at": 0.15, "type": "whoosh", "dur": 1.1, "gain": 0.4}, {"cue": "big", "type": "stamp", "gain": 0.45}]),
+        # ---- 정점과 붕괴
+        pbeat(4.2, "1637년 2월 5일 알크마르 경매에선| *하루 만에 9만 길더*가 오갔죠.",
+              {"kind": "auction", "date": "1637. 2. 5 · 알크마르", "amount": auction, "unit": "길더", "stamp": "낙찰",
+               "foot": f"= 숙련공 {ppl}명의 1년 연봉"},
+              hook=True, hook_cue="hit", cue={"hit": "하루", "stamp": "오갔죠."}, shake=[("stamp", 0.6)],
+              sfx=[{"cue": "hit", "type": "hit", "gain": 0.5}, {"cue": "hit", "at": 0.05, "type": "roll", "dur": 0.6, "gain": 0.3},
+                   {"cue": "stamp", "type": "stamp", "gain": 0.55}]),
+        pbeat(3.4, "그런데 바로 그달,| *사겠다는 사람이 갑자기 사라졌습니다*.",
+              {"kind": "empty", "head": "그런데… 살 사람이 없다?"}, mus="stop", react="think", cue={"gone": "갑자기"},
+              sfx=[{"cue": "gone", "at": 0.14 * i, "type": "poof", "gain": 0.35} for i in range(5)]
+              + [{"cue": "gone", "at": 0.9, "type": "whoosh", "dur": 0.8, "gain": 0.2}]),
+        pbeat(3.6, "값은 순식간에 곤두박질쳤고,| 역사상 첫 *거품 붕괴*로 남았습니다.",
+              {"kind": "crash", "tag": "가격 흐름 (개념도)", "peak": "1637년 2월", "stamp": "붕괴"},
+              hook=True, hook_cue="fall", cue={"fall": "곤두박질쳤고,", "stamp": "거품"}, shake=[("stamp", 0.9)],
+              sfx=[{"cue": "fall", "type": "whoosh", "dur": 0.45, "gain": 0.35}, {"cue": "stamp", "type": "stamp", "gain": 0.6}]),
+        pbeat(4.6, "몇 년 뒤 화가 얀 브뤼헐 2세는| 투기꾼들을 *원숭이*로 그려 비웃었죠.",
+              {"kind": "monkeys", "trans": "drop", "label": "투기꾼 = 원숭이", "credit": "얀 브뤼헐 2세 〈튤립 광풍 풍자〉 1640년경"},
+              mus="setup", react="happy", cue={"paint": "화가", "monkey": "원숭이로"}, quip=("monkey", "푸하하!", 0.4),
+              sfx=[{"cue": "monkey", "type": "scribble", "gain": 0.45}]),
+        # ---- 비밀 1: 가장 비싼 무늬는 병
+        pbeat(3.4, "첫 번째 비밀.| 그 비싼 불꽃무늬는 사실 *병*이었습니다.",
+              {"kind": "chapter", "dark": True, "trans": "tear", "kicker": "비밀 1", "head": "가장 비싼 꽃은",
+               "head2": "사실 병든 꽃이었다", "word": "병든", "striped": True},
+              hook=True, mus="drop", cue={"reveal": "사실", "sick": "병이었습니다."}, shake=[("sick", 0.7)],
+              quip=("sick", "병이라고?!", 0.3), sfx=[{"cue": "reveal", "type": "chalk", "gain": 0.4}, {"cue": "sick", "type": "scribble", "gain": 0.4}]),
+        pbeat(5.2, "진딧물이 옮긴 *바이러스*가| 꽃잎 색을 깨뜨린 거죠.| 바이러스 때문이라는 건 1928년에야 밝혀졌습니다.",
+              {"kind": "virus", "l1": "진딧물", "l2": "바이러스", "l3": "줄무늬 = 병", "foot": "1928년에야 밝혀진 원인",
+               "foot2": "도로시 케일리 · 영국 존 이니스 연구소"},
+              cue={"virus": "바이러스가", "petal": "꽃잎", "year": "1928년에야"},
+              sfx=[{"cue": "virus", "at": 0.1 * i, "type": "pop", "gain": 0.3} for i in range(3)]
+              + [{"cue": "petal", "type": "scribble", "gain": 0.35}, {"cue": "year", "type": "stamp", "gain": 0.45}]),
+        pbeat(4.4, "게다가 병든 구근은 새끼 구근을| 잘 못 만들어서 *귀할 수밖에 없었습니다*.",
+              {"kind": "bulbs", "l1": "건강한 구근", "l2": "병든 구근", "chain": ["새끼가 적다", "귀하다", "비싸다"]},
+              mus="setup", cue={"sick": "병든", "baby": "새끼", "rare": "귀할"},
+              sfx=[{"at": 0.25 + 0.12 * i, "type": "pop", "gain": 0.3} for i in range(4)]
+              + [{"cue": "baby", "at": 0.3, "type": "pop", "gain": 0.3}]
+              + [{"cue": "rare", "at": 0.25 * i, "type": "slap", "gain": 0.35} for i in range(3)]),
+        pbeat(3.6, "결국 사람들이 집값을 주고 산 건,| *병이 그린 무늬*였던 셈이죠.",
+              {"kind": "irony", "trans": "zoom", "tag": "집값", "l1": "병이 그린 무늬"},
+              cue={"house": "집값을", "virus": "병이"},
+              sfx=[{"cue": "house", "type": "pop", "gain": 0.3}] + [{"cue": "virus", "at": 0.08 * i, "type": "pop", "gain": 0.3} for i in range(4)]
+              + [{"cue": "virus", "at": 0.35, "type": "scribble", "gain": 0.4}]),
+        # ---- 비밀 2: '다들 파산'은 부풀려졌다 (매케이의 책 → 물건 목록의 진실 → 양파 선원 → 기록은 6명)
+        pbeat(3.6, "두 번째 비밀.| *다들 파산했다*는 이야기는 부풀려졌습니다.",
+              {"kind": "chapter", "dark": True, "trans": "tear", "kicker": "비밀 2", "head": "다들 파산했다?",
+               "head2": "부풀려진 이야기였다", "balloon": "파산!"},
+              hook=True, mus="stop", cue={"bust": "다들", "reveal": "부풀려졌습니다."}, quip=("reveal", "뻥이었어?", 0.4),
+              sfx=[{"cue": "reveal", "type": "chalk", "gain": 0.4}, {"cue": "reveal", "at": 0.1, "type": "whoosh", "dur": 0.7, "gain": 0.25}]),
+        pbeat(4.4, "이 전설을 널리 퍼뜨린 건 *200년 뒤*,| 1841년 찰스 매케이의 책이었어요.",
+              {"kind": "book", "trans": "drop", "lines": ["Extraordinary", "Popular", "Delusions", "1841"], "l1": "찰스 매케이의 책",
+               "y0": "1637", "y1": "1841", "l2": "200년 뒤!"},
+              mus="build1", cue={"late": "200년", "year": "1841년"},
+              sfx=[{"cue": "late", "type": "whoosh", "dur": 0.5, "gain": 0.3}, {"cue": "year", "type": "pop", "gain": 0.35}]),
+        pbeat(6.0, f"이 책엔 구근 하나에| 소 {goods['ox']}마리, 돼지 {goods['pig']}마리, 양 {goods['sheep']}마리,| 치즈 500kg에 *침대까지* 줬다고 나오죠.",
+              {"kind": "goods", "group": "goods", "phase": 0, "ox": goods["ox"], "pig": goods["pig"], "sheep": goods["sheep"],
+               "cheese": "치즈 500kg", "bed": "침대", "bulb": "바이스로이 1개"},
+              hook=True, hook_cue="bed", cue={"bulb": "구근", "ox": "소", "pig": "돼지", "sheep": "양", "cheese": "치즈", "bed": "침대까지"},
+              quip=("bed", "침대까지?!", 0.4),
+              sfx=[{"cue": c, "type": "slap", "gain": 0.4} for c in ("ox", "pig", "sheep", "cheese")]
+              + [{"cue": "bulb", "type": "pop", "gain": 0.3}]),
+        pbeat(5.0, f"그런데 이 목록, 사실은| {goods['total']:,}길더가 얼마나 큰돈인지 보여 주려던 *예시*였어요.",
+              {"kind": "goods", "group": "goods", "phase": 1, "ox": goods["ox"], "pig": goods["pig"], "sheep": goods["sheep"],
+               "cheese": "치즈 500kg", "bed": "침대", "bulb": "바이스로이 1개", "total": f"= {goods['total']:,}길더", "stamp": "예시"},
+              cue={"real": "사실은", "price": f"{goods['total']:,}길더가", "ex": "예시였어요."}, shake=[("ex", 0.7)],
+              sfx=[{"cue": "price", "type": "pop", "gain": 0.4}, {"cue": "ex", "type": "stamp", "gain": 0.6}]),
+        pbeat(4.6, "구근을 양파인 줄 알고 먹었다가| 감옥에 간 선원 이야기도 *이 책에 나오죠*.",
+              {"kind": "onion", "q": "양파인 줄…", "jail": "감옥행?", "stamp": "전설"},
+              cue={"onion": "양파인", "eat": "먹었다가", "jail": "감옥에", "stamp": "이"}, shake=[("jail", 0.6)],
+              sfx=[{"cue": "eat", "type": "crunch", "gain": 0.5}, {"cue": "jail", "type": "clang", "gain": 0.45},
+                   {"cue": "stamp", "type": "stamp", "gain": 0.5}]),
+        pbeat(5.4, "그런데 역사학자 앤 골드가가| 당시 기록을 뒤져 보니,| 돈 문제를 겪은 사람은 *여섯 명도 안 됐습니다*.",
+              {"kind": "archive", "trans": "drop", "big": 6, "unit": "명 미만", "l1": "돈 문제를 겪은 사람",
+               "foot": "역사학자 앤 골드가 · 2007년 책 《튤립 마니아》"},
+              hook=True, hook_cue="big", mus="build2", mus_extra=[("drop", "big")], cue={"dig": "기록을", "big": "여섯"},
+              quip=("big", "겨우?", 0.5), sfx=[{"cue": "dig", "type": "roll", "dur": 1.0, "gain": 0.25}]),
+        pbeat(5.6, f"대부분은 계약을 깨고 돈을 안 냈을 뿐이었어요.| 하를럼시는 *값의 {fee}%*만 내면| 계약을 끝내게 해 줬죠.",
+              {"kind": "contract", "doc": "계약서", "docsub": "튤립 구근 매매", "l1": "돈 안 내고 파기", "full": "계약값 100%",
+               "fee": f"{fee}%", "where": "하를럼시 · 1637년 5월"},
+              cue={"tear": "깨고", "fee": "값의"}, shake=[("fee", 0.5)],
+              sfx=[{"cue": "tear", "type": "rip", "gain": 0.5}, {"cue": "fee", "type": "slap", "gain": 0.45}]),
+        pbeat(3.6, "그리고 네덜란드 경제는| 그 뒤로도 *황금기를 이어 갔습니다*.",
+              {"kind": "golden", "head": "황금기 계속", "note": "네덜란드 황금기 1588~1672", "tag": "1637 튤립 버블"},
+              react="proud", cue={"gold": "황금기를"}, sfx=[{"cue": "gold", "type": "kaching", "gain": 0.4}]),
+        # ---- 왜 믿나 → 댓글 질문
+        pbeat(4.8, "그럼 왜 우리는 아직도 이 이야기를 믿을까요?| *무서운 이야기가 더 잘 퍼지니까요*.",
+              {"kind": "spread", "trans": "zoom", "center": "무서운 이야기", "words": ["다 망했대!", "파산!", "거품!", "광기!", "폭락!"],
+               "foot": "교훈이 담긴 공포는 빨리 퍼진다"},
+              hook=True, hook_cue="why", mus="setup", cue={"why": "무서운"},
+              sfx=[{"cue": "why", "at": 0.06 * i, "type": "pop", "gain": 0.22} for i in range(10)]),
+        pbeat(5.0, "튤립 버블, 진짜 거품이었을까요?| *A는 진짜 거품, B는 부풀려진 전설*.| 댓글로 골라 주세요!",
+              {"kind": "ab", "trans": "drop", "q": "튤립 버블은?", "a": "진짜\n거품", "b": "부풀려진\n전설", "foot": "댓글로 A, B 골라 주세요!"},
+              mus="outro", react="point", cue={"a": "A는", "b": "B는", "foot": "댓글로"},
+              sfx=[{"cue": "a", "type": "slap", "gain": 0.4}, {"cue": "b", "type": "slap", "gain": 0.4}]),
+    ]
+    yt_title = f"튤립 하나에 연봉 {years}년 치, 역사상 첫 거품의 숨은 비밀 2가지"      # 파일 이름이 되므로 ? 없이
+    desc = (
+        f"1637년 네덜란드, 튤립 구근 하나가 숙련공 {years}년 치 연봉(약 {price:,}길더)에 거래됐습니다. "
+        "역사상 첫 거품으로 유명한 튤립 버블, 그런데 이 이야기에는 숨은 비밀이 두 개 있습니다. "
+        "가장 비싼 줄무늬 튤립은 사실 바이러스에 걸린 꽃이었고, '다들 파산했다'는 이야기는 200년 뒤에 부풀려졌습니다.\n\n"
+        "튤립 버블, 진짜 거품 A vs 부풀려진 전설 B? 댓글로 골라 주세요.\n\n"
+        "자료 (확인한 숫자)\n"
+        "- 셈페르 아우구스투스 최고가 약 1만 길더, 당시 숙련공 연봉 약 300길더 (위키백과 Tulip mania)\n"
+        "- 바이스로이 구근 한 개가 평균 집값의 5배 이상 (위키백과 Tulip mania)\n"
+        "- 17세기 네덜란드: 유럽 최대 상선단, 황금기 1588~1672년 (위키백과 Dutch Golden Age)\n"
+        "- '바람 장사(windhandel)': 구근이 실제로 오가지 않은 계약 거래, 술집 모임에서 거래 (위키백과 Tulip mania)\n"
+        "- 1637년 2월 5일 알크마르 경매 총액 약 9만 길더 (University of Chicago Encyclopaedia Romana, Christie's)\n"
+        "- 1637년 2월 가격 붕괴 (위키백과 Tulip mania)\n"
+        "- 얀 브뤼헐 2세 〈튤립 광풍 풍자〉(1640년경): 투기꾼을 원숭이로 그림 (위키백과 Tulip mania)\n"
+        "- 줄무늬의 원인: 튤립 모자이크(브레이킹) 바이러스, 진딧물이 옮김. 1928년 도로시 케일리(존 이니스 연구소)가 밝혀냄\n"
+        "- 병든 구근은 새끼 구근을 덜 만듦 (위키백과 Tulip mania)\n"
+        "- 찰스 매케이, 《대중의 미망과 광기》(1841). 바이스로이 구근 하나와 바꿨다는 물건 목록(밀·호밀, 소 4마리, 돼지 8마리, "
+        "양 12마리, 와인·맥주·버터, 치즈 1,000파운드(약 494kg), 침대, 옷, 은잔 = 2,500길더)과 "
+        "구근을 양파인 줄 알고 먹은 선원 일화가 이 책에 실림\n"
+        "  (원래 출처인 팸플릿은 이 목록을 2,500길더의 가치를 보여 주려고 든 예시였다는 지적: Krelage 1942, Garber 2000 — 위키백과 Tulip mania 주석)\n"
+        "- 앤 골드가, 《튤립 마니아》(2007): 재정 문제를 겪은 사람 6명 미만, 경제 여파는 매우 제한적 (위키백과 Tulip mania 인용)\n"
+        "  (골드가도 '금전 피해를 본 사람은 적었지만 사회적 충격은 컸다'고 봄)\n"
+        f"- 하를럼시 1637년 5월 결정: 계약값의 {fee}%를 내면 계약 취소 가능 (위키백과 Tulip mania)\n"
+        "- 가격 그래프는 흐름을 보여 주는 개념도이며 실제 시세 그래프가 아닙니다\n"
+        "- 그림(모두 퍼블릭 도메인, 위키미디어 공용): 〈셈페르 아우구스투스〉 17세기, 얀 브뤼헐 2세 〈튤립 광풍 풍자〉, "
+        "헨드릭 폿 〈플로라의 바보 마차〉, 에겐베르거 〈1637년, 튤립 바람 장사〉(암스테르담 박물관)\n"
+        "- 지도: Natural Earth (퍼블릭 도메인)\n\n"
+        "#튤립버블 #경제사 #거품 #투자 #경제상식 #쇼츠"
+    )
+    return {"key": "tulip", "file": "KR_paper_01_tulip", "yt_title": yt_title, "desc": desc,
+            "title": [f"튤립 하나에 *연봉 {years}년 치*", "첫 거품 속 *숨은 비밀 2가지*"],
+            "images": {"tulip": "assets/img/semper_augustus.jpg", "monkeys": "assets/img/brueghel_monkeys.jpg",
+                       "wagon": "assets/img/flora_wagon.jpg", "tavern": "assets/img/windhandel.jpg"},
+            "geo": "assets/geo/europe.json", "beats": beats, "mood": "paper",
+            "voice": "tc_68257f68bc6e3c161ab5078d", "tempo": 1.15}
+
+
+EPISODES = {"tulip": tulip}
+
+
+def episodes() -> dict:
+    """1편(튤립) + shorts/motion/eps/ 의 에피소드 (모듈마다 EPISODE = {키: 함수})."""
+    from .eps import load
+    return {**EPISODES, **load()}
+
+
+# ---------------------------------------------------------------- 만들기
+def _suho() -> str:
+    from ..tts import typecast
+    return typecast.SUHO
+
+
+def narrate(ep: dict, vdir: Path) -> dict:
+    """대본 전체를 한 번에 읽힘. Typecast(필재) 키나 저장해 둔 소리가 있으면 그것, 없으면 Edge 무료 임시 목소리."""
+    from ..tts import typecast
+    says = [b["say"] for b in ep["beats"]]
+    text = " ".join(says)
+    vid = ep.get("voice") or typecast.DEFAULT_VOICE                   # 새 편 기본 '수호' (옛 편은 voice 에 '필재'가 적혀 있음)
+    ep = {**ep, "voice": vid, "tempo": ep.get("tempo", typecast.TEMPOS.get(vid, 1.1))}
+    try:
+        breaks = {i for i, b in enumerate(ep["beats"]) if b.get("chap")}
+        if not ep.get("tts_legacy", vid != typecast.SUHO):        # 2026-11-11 기준 (수호 새 편): 500자 이하 덩어리 · 맥락 200자 · −20 LUFS · 받아쓰기 대조
+            return typecast.synth_chunks(says, vdir, voice=ep.get("voice"), tempo=ep.get("tempo", 1.1), breaks=breaks,
+                                         keep_silence_ms=ep.get("tc_silence", 140), max_chars=500, ctx_chars=200, lufs=-20.0,
+                                         verify=ep.get("tts_verify", True))
+        if len(text) > 1900:                                       # 옛 편: Typecast 는 한 번에 2,000자까지 → 장 시작에서 되도록 끊어 나눠 읽음
+            return typecast.synth_chunks(says, vdir, voice=ep.get("voice"), tempo=ep.get("tempo", 1.1), breaks=breaks,
+                                         keep_silence_ms=ep.get("tc_silence", 140))
+        return typecast.synth(text, vdir, voice=ep.get("voice"), tempo=ep.get("tempo", 1.1), keep_silence_ms=ep.get("tc_silence", 140))
+    except typecast.TypecastError as e:
+        if typecast.api_key():                                     # 키가 있는데 실패(크레딧·오류) → 그대로 알림
+            raise
+        print(f"ℹ  {e} → Edge 무료 임시 목소리로 만듭니다 (수익 영상은 Typecast 키를 넣고 다시 만들기)")
+    from ..tts.edge import synth as edge_synth
+    return edge_synth(text, vdir, voice=ep.get("edge_voice"), rate=ep.get("edge_rate", "+12%"))
+
+
+def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7, chap: float = 1.2) -> dict:
+    """다큐 호흡: 문장 끝(sent) · 비트 사이(beat) · 장 표지 앞뒤(chap) 의 쉼을 최소 그 길이로 늘림 (사이에 무음을 끼우고 낱말 시각도 밂).
+    Typecast 는 remove_silence 로 쉼을 0.2초까지 줄여 읽음 → 15분 실사 다큐는 숨 쉴 틈이 필요 (2026-10 폰지 본편).
+    낱말 수가 대본과 다르면(시각을 믿을 수 없으면) 그대로 돌려줌. 같은 설정은 파일로 저장해 다시 씀."""
+    import numpy as np
+    from scipy.io import wavfile
+
+    from ..media.bgm import SR
+    from .render import _decode
+    words = take["words"]
+    counts = [len(b["say"].split()) for b in beats]
+    if sum(counts) != len(words):
+        return take
+    bound, i = {}, 0
+    for bi, c in enumerate(counts):
+        i += c
+        bound[i - 1] = bi
+    end_re = re.compile(r"[.?!…][’'\"”)]*$")
+    ins = []                                                       # [(넣을 시각, 샘플 수)]
+    for k in range(len(words) - 1):
+        g = words[k + 1]["start"] - words[k]["end"]
+        if k in bound:
+            bi = bound[k]
+            req = chap if (beats[bi].get("chap") or beats[bi + 1].get("chap")) else beat
+            req = max(req, float(beats[bi + 1].get("pre") or 0))      # 다음 비트 말 앞을 비워 둠 (그 사이에 실제 기록 소리 = tape)
+        elif end_re.search(words[k]["text"]):
+            req = sent
+        else:
+            continue
+        if req > g + 0.01:
+            ins.append((words[k]["end"] + g / 2, int(round((req - g) * SR))))
+    src = Path(take["path"])
+    out = src.with_name(src.stem + f"_br{round(sent * 100)}_{round(beat * 100)}_{round(chap * 100)}.wav")
+    if not out.exists():
+        x = _decode(str(src), SR)
+        parts, prev = [], 0
+        for t, n in ins:
+            q = min(len(x), int(round(t * SR)))
+            parts += [x[prev:q], np.zeros(n)]
+            prev = q
+        parts.append(x[prev:])
+        wavfile.write(str(out), SR, (np.clip(np.concatenate(parts), -1, 1) * 32767).astype(np.int16))
+    ts = np.array([t for t, _ in ins])
+    cum = np.concatenate([[0], np.cumsum([n for _, n in ins])]) / SR
+
+    def shift(t: float) -> float:
+        return round(t + float(cum[int(np.searchsorted(ts, t, side="right"))]), 3)
+
+    print(f"   쉼 넣기: {len(ins)}곳, +{cum[-1]:.1f}초 (문장 {sent}·비트 {beat}·장 {chap}초)")
+    return {**take, "path": str(out), "words": [{**w, "start": shift(w["start"]), "end": shift(w["end"])} for w in words],
+            "end": shift(take["end"])}
+
+
+def check(data: dict, strict: bool = True, ep: dict | None = None) -> dict:
+    """렌더 전 화면 검사 (shorts/motion/qa.py). 빈 화면·작은 그림만·반쪽 빔·글자 끝 잘림이 있으면 strict 일 때 멈춤.
+    사용자 지시 (2026-10): '너무 작아서 빈 화면이나 오류처럼 보이는 것' 이 앞으로 없도록.
+    9점 행동강령 (2026-10-21, 실사 다큐 기본 · 에피소드 nine=False 면 끔): 옛 영상 6편·구간 2번·진짜 자료 50%·글자 화면 10%·
+    같은 화면 8초·음악 3가지·멈춤 0곳도 렌더 전에 막음."""
+    from .assets import FOOTAGE
+    from .qa import NINE, PROBE9, moving9, nine, print_nine, print_report, report, scan_data, score, static_sizes
+    nine_on = bool(ep) and ep.get("nine", ep.get("style") == "cine")
+    small = static_sizes(data)
+    for w in small[:30]:
+        print(f"   △ 작은 글자·그림: {w}")
+    samples = scan_data("paper", data)
+    rep = report(samples, data, skip_end=1.2, still=PROBE9["still"] if nine_on else None)
+    rep["small"] = small
+    rep["score"] = score(rep["summary"], data)
+    print_report(rep)
+    sc = rep["score"]
+    print(f"   풍성함 점수 {sc['score']:.2f} (맥도날드 1편의 {sc['vs_mcd']:.1f}배) = 풍성한 화면 {sc['rich']:.0%} × (1 + 진짜 자료 {sc['media']:.0%})"
+          f" × (1 + 환경음 {sc['ambient']:.0%})")
+    block = ("빈 화면", "작은 그림만", "반쪽 빔", "끝 잘림") + (("멈춤",) if nine_on else ())
+    bad = [p for p in rep["problems"] if p["kind"] in block]
+    if ep and ep.get("look") == "mijoo":                          # 미주일기 문법(2026-11-10): 여백·반쪽 빔·정지는 레퍼런스의 일부
+        bad = [p for p in bad if p["kind"] == "끝 잘림" or (p["kind"] == "빈 화면" and p["t1"] - p["t0"] >= 3.0)]
+    if ep and ep.get("look") == "noir":                           # 어두운 판: 우주·눌러진 실사는 '채움' 값이 낮게 잡힘 → 거의 새까만 화면 4초 이상만 막음
+        from .qa import _runs
+        dt = samples[1]["t"] - samples[0]["t"] if len(samples) > 1 else 0.5
+        dark = [{"kind": "빈 화면", "t0": a, "t1": b} for a, b in _runs(samples, lambda s: s["fill"] < 0.012, dt) if b - a >= 4.0]
+        for d in dark:
+            print(f"   ✗ 새까만 화면 {d['t0']:.1f}~{d['t1']:.1f}초")
+        bad = [p for p in bad if p["kind"] == "끝 잘림"] + dark
+        for p in bad:                                             # 막는 것만 따로 모두 보여 줌 (목록이 길면 앞부분만 찍히므로)
+            print(f"   ⛔ {p['kind']} {p['t0']:.1f}~{p['t1']:.1f}초 비트 {p.get('beat')} {p.get('cap', '')}"[:170])
+    if nine_on:
+        rep["nine"] = nine(data, FOOTAGE, ep.get("nine_rules"))
+        mv = moving9(samples)
+        rep["nine"]["stats"]["moving"] = mv
+        want = {**NINE, **(ep.get("nine_rules") or {})}["moving"]
+        if mv < want:
+            rep["nine"]["problems"].append(f"움직이는 시간 {mv:.0%} < {want:.0%} (그래프·글자 화면에 움직임 더하기)")
+        print_nine(rep["nine"])
+        print(f"   움직이는 시간(완성 영상 기준에 맞춘 값) {mv:.0%}")
+    from . import retention                                       # 8.5 행동강령 (2026-11-09): 대본·썸네일 검사 (롱폼·실사 다큐 새 편)
+    r85_on = retention.on(ep)
+    if r85_on:
+        rep["r85"] = retention.check(data, ep)
+        retention.report(rep["r85"])
+    n85 = len(rep["r85"]["problems"]) if r85_on else 0
+    if ep and ep.get("look") == "mint":                              # 지폐 판: 손그림 선·글자·숫자·사진이 서로 겹치는 곳 (2026-11-13 사용자 "이런게 너무 많다")
+        from .qa import scan_overlaps, summarize_overlaps
+        ov = summarize_overlaps(scan_overlaps("paper", data))
+        rep["overlaps"] = ov
+        print(f"   겹침 검사: {len(ov)}곳" + ("" if not ov else " ✗"))
+        for f in ov[:40]:
+            print(f"   ✗ {f['kind']:10s} {f['t']:7.2f}초  비트 {f['beat'] + 1}  '{f['a']}' ↔ {f['b']}")
+        bad = list(bad) + ov
+    if strict and (bad or (nine_on and rep["nine"]["problems"]) or n85):
+        n9 = len(rep["nine"]["problems"]) if nine_on else 0
+        raise RuntimeError(f"화면 검사 실패: 화면 문제 {len(bad)}곳 · 9점 기준 {n9}건 · 8.5 대본 기준 {n85}건 (위 목록을 고친 뒤 다시 만드세요)")
+    return rep
+
+
+def script_check(ep: dict, strict: bool = True) -> dict:
+    """8.5 행동강령: 목소리를 만들기 전(크레딧 쓰기 전)에 대본·썸네일을 검사. 길이는 음절 수로 어림 (retention.estimate)."""
+    from . import retention
+    res = retention.check(retention.estimate(ep), ep)
+    print(f"🧪 8.5 대본 검사 (목소리 전, 길이 어림): {ep.get('key')}")
+    retention.report(res)
+    if strict and res["problems"]:
+        raise RuntimeError(f"8.5 대본 검사 실패 {len(res['problems'])}건 → 대본·썸네일을 고친 뒤 다시 (목소리는 아직 만들지 않았음)")
+    return res
+
+
+def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, times=None, qa: bool = True) -> dict:
+    from .assets import ensure_flags, ensure_geo, ensure_images
+    from .render import preview as _preview, render as _render
+    ep = episodes()[key]()
+    ensure_images([Path(p).name for p in ep.get("images", {}).values()], strict=not preview)
+    if ep.get("geo"):
+        ensure_geo(Path(ep["geo"]).stem)
+    if ep.get("flags"):
+        ensure_flags(ep["flags"], shapes=("4x3",))
+    if ep.get("footage"):                                          # 옛 기록 영상 구간 → 프레임 그림
+        from .assets import ensure_footage
+        new = not ep.get("tts_legacy", (ep.get("voice") or "") not in ("", None) and ep.get("voice") != _suho())
+        ep["footage_meta"] = ensure_footage(ep["footage"], fps=ep.get("film_fps", 30 if new else 15), width=1280 if new else 640)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    from . import retention
+    if qa and ep.get("qa", True) and not preview and retention.on(ep):   # 8.5 행동강령: Typecast 크레딧을 쓰기 전에 대본부터
+        script_check(ep, strict=True)
+    take = None
+    if voice:
+        take = narrate(ep, out_dir / "voice" / key)
+        tg = ep.get("tight", (0.32, 0.24))                      # 0.32초 넘는 쉼만 0.24초로 (말 속도는 그대로). 실사 다큐는 숨 쉴 틈을 더 남김
+        take = tighten(take, min_gap=tg[0], keep=tg[1])
+        if ep.get("breathe"):                                    # 실사 다큐: 문장·비트·장 사이 쉼 되살리기
+            take = breathe(take, ep["beats"], *ep["breathe"])
+    data, clips = build(ep, take)
+    res = {"total": data["total"], "voice": bool(clips)}
+    if preview:
+        ts = times or [round(b["t0"] + min(1.8, (b["t1"] - b["t0"]) * 0.75), 2) for b in data["beats"]]
+        res["png"] = _preview("paper", data, ts, out_dir / "preview" / key)
+        if qa:
+            res["qa"] = check(data, strict=False, ep=ep)
+        return res
+    if qa and ep.get("qa", True):                                   # 롱폼·새 편은 렌더 전에 꼭 검사
+        res["qa"] = check(data, strict=True, ep=ep)
+    stem = ep["file"] + ("" if clips else "_novoice") + ("_edge" if take and take.get("provider") == "edge" else "")
+    mp4 = _render("paper", data, out_dir / f"{stem}.mp4", mood=ep["mood"], voice=clips or None, crf=ep.get("crf", 17),
+                  workers=ep.get("workers", 1))                   # 롱폼은 나눠 그리기 (4코어 기준 3갈래)
+    srt_beats = [{"t0": b["t0"] + (c[0] or 0), "t1": (b["caps"][k + 1][0] + b["t0"]) if k + 1 < len(b["caps"]) else b["t1"],
+                  "cap": c[1]} for b in data["beats"] for k, c in enumerate(b["caps"])]
+    (out_dir / f"{stem}.srt").write_text(srt({"beats": srt_beats}), encoding="utf-8")
+    txt = out_dir / f"{ep['yt_title'].rstrip('.')}.txt"
+    txt.write_text(ep["desc"].strip() + "\n", encoding="utf-8")      # 설명칸에 그대로 붙일 내용만 (제목은 파일 이름)
+    res.update(mp4=mp4, srt=str(out_dir / f"{stem}.srt"), txt=str(txt))
+    return res

@@ -1,0 +1,87 @@
+# ============================================================
+#  기본 설정 파일 (예시)
+# ------------------------------------------------------------
+#  사용법: 이 파일을 복사해서 config/config.yaml 로 저장한 뒤,
+#          아래 값들을 본인 것으로 채우세요.
+#          (config.yaml 은 .gitignore 에 있어 깃에 올라가지 않습니다 → 키가 안전)
+#
+#      cp config/config.example.yaml config/config.yaml
+#
+#  API 키가 없어도 "뉴스 수집"과 "대본 브리핑"은 그대로 됩니다.
+#  키는 필요한 기능(이미지/음성)을 쓸 때만 채우면 됩니다.
+# ============================================================
+
+# --- 내 채널/영상 기본값 ---
+channel:
+  name: "내 경제채널"          # 채널 이름
+  target_seconds: 45           # 쇼츠 기본 길이(초). 30 / 45 / 60 중 추천
+  language: "ko"
+
+# --- 매일 뉴스 다이제스트 설정 ---
+news:
+  top_n: 10                    # 아침에 뽑아줄 뉴스 개수
+  window_hours: 24             # 최근 몇 시간 이내 뉴스만 볼지
+  # 관심 키워드(순위 가중치 + 크립토/증시 보강 검색에 사용)
+  keywords: ["증시", "코스피", "코스닥", "환율", "원달러", "금리",
+             "반도체", "부동산", "비트코인", "실적", "물가", "연준"]
+  # 사용할 RSS 피드. 죽은 피드는 자동으로 건너뜁니다. 자유롭게 추가/삭제하세요.
+  rss_feeds:
+    - { name: "한국경제-경제",   url: "http://rss.hankyung.com/economy.xml" }
+    - { name: "한국경제-증권",   url: "http://rss.hankyung.com/stock.xml" }
+    - { name: "한국경제-산업",   url: "http://rss.hankyung.com/industry.xml" }
+    - { name: "이데일리-경제",   url: "http://rss.edaily.co.kr/economy_news.xml" }
+    - { name: "이데일리-증권",   url: "http://rss.edaily.co.kr/stock_news.xml" }
+    - { name: "이데일리-금융",   url: "http://rss.edaily.co.kr/finance_news.xml" }
+    - { name: "매일경제-경제",   url: "http://file.mk.co.kr/news/rss/rss_30100041.xml" }
+    - { name: "매일경제-증권",   url: "http://file.mk.co.kr/news/rss/rss_50200011.xml" }
+    - { name: "한겨레-경제",     url: "https://akngs.github.io/knews-rss/publishers/hani.xml" }
+  # 무료지만 순위를 더 똑똑하게 해주는 소스 (켜고 끄기)
+  use_gdelt: true              # 전세계 기사량으로 '떡상 중인 주제' 감지 (키 불필요)
+  use_coingecko: true          # 24시간 인기 코인 (키 불필요, 있으면 더 안정적)
+
+# --- 순위 점수 가중치 (합이 1.0 근처면 됨) ---
+#  coverage = 몇 개 언론사가 이 사건을 다뤘나 (가장 강력한 '핫함' 신호)
+#  recency  = 얼마나 최신인가
+ranking:
+  weights:
+    coverage: 0.45
+    recency: 0.25
+    naver_volume: 0.15         # 네이버 키 있을 때만 반영
+    gdelt_volume: 0.15         # GDELT 켰을 때만 반영
+  cluster_similarity: 0.35     # 이 값 이상 비슷하면 같은 사건으로 묶음(0~1)
+
+# ============================================================
+#  API 키 (필요한 것만 채우세요. 발급법은 docs/04_API키_발급.md)
+#  * 아무 키가 없어도 뉴스 수집 + 대본 브리핑은 됩니다.
+# ============================================================
+api_keys:
+  # 네이버 검색 API (뉴스 보강 + 검색량). 무료. developers.naver.com
+  naver_client_id: ""
+  naver_client_secret: ""
+
+  # 이미지(무료). 둘 중 하나만 있어도 됨
+  pexels: ""                   # https://www.pexels.com/api/
+  pixabay: ""                  # https://pixabay.com/api/docs/
+
+  # 코인 데이터(무료 Demo 키, 선택)
+  coingecko_demo: ""
+
+  # TTS(음성). 쓸 것만. 없으면 CapCut 자체 TTS/직접 녹음 사용
+  elevenlabs: ""               # https://elevenlabs.io  (자막 타이밍까지 한 번에 나와서 가장 편함)
+
+# --- 음성(TTS) 설정 ---
+tts:
+  provider: "none"             # none | elevenlabs   (none 이면 글자수 기반 예상 자막만 생성)
+  elevenlabs_voice_id: ""      # ElevenLabs 에서 고른 목소리 ID
+  chars_per_second: 5.0        # 대본 길이→시간 환산 기준(한국어 음절/초). 실제 목소리로 보정 권장
+
+# --- CapCut 연동 ---
+capcut:
+  # 최종 결과 묶음(자막 SRT + 이미지 + 세팅안내)을 항상 만듭니다 → 이걸 CapCut에서 불러오면 됨.
+  make_bundle: true
+  # (고급/선택) capcut-cli 로 초안 프로젝트까지 자동 생성 시도. 실패해도 위 묶음은 남습니다.
+  try_capcut_cli: false
+  # 내 PC의 CapCut 초안 폴더 (try_capcut_cli 를 켤 때만 필요)
+  #   Windows: C:/Users/<이름>/AppData/Local/CapCut/User Data/Projects/com.lveditor.draft
+  #   Mac:     ~/Movies/CapCut/User Data/Projects/com.lveditor.draft
+  draft_dir: ""

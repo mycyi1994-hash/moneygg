@@ -1,0 +1,10 @@
+date,value,label,source
+1827,1,첫 외채 부도(1824 베어링 대출),Reinhart&Rogoff NBER w13882 Table 4
+1890,2,베어링 위기,Reinhart&Rogoff NBER w13882 Table 4
+1951,3,외채 재조정,Reinhart&Rogoff NBER w13882 Table 5
+1956,4,외채 재조정(파리클럽 탄생),Reinhart&Rogoff Table 5 + clubdeparis.org FAQ
+1982,5,외채 위기,Reinhart&Rogoff NBER w13882 Table 5
+1989,6,외채 부도(초인플레이션),Reinhart&Rogoff NBER w13882 Table 5
+2001,7,사상 최대 부도(원금 818억 달러),Reinhart&Rogoff Table 5 + CRS R41029
+2014,8,선택적 디폴트(S&P 7.30),CFR 2014-08-01
+2020,9,9번째 부도(5.22 이자 5억 달러 미지급),Reuters 2020-05-22 (WHBL 게재) / Al Jazeera

@@ -1,0 +1,26 @@
+# --- 개인 설정/비밀키 (절대 커밋되면 안 됨) ---
+config/config.yaml
+.env
+*.key
+
+# --- 결과물 (폴더는 유지, 내용물만 무시) ---
+output/*
+!output/.gitkeep
+
+# --- 모션 엔진이 내려받는 폰트·국기 (처음 실행 때 자동 다운로드) ---
+shorts/motion/web/assets/
+
+# --- 파이썬 ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# --- OS/에디터 ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

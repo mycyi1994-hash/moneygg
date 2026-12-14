@@ -1,0 +1,1127 @@
+"""실사 다큐 2편 · 성냥왕 이바르 크뤼게르 — 대통령의 손님, 그리고 가짜 국채 (가로 16:9, 약 16분, cine · noir 음악 · Typecast '필재').
+
+사용자 요청 (2026-10-21): "옛 영상 최소한 6편, 늘 움직이고 지루하지 않게" + 9점 행동강령(CLAUDE.md).
+옛 영상 15편(eps/_kr_assets.FILMS) · 1929~1933년 신문 30여 조각 · 미국 상원 청문회 기록·하원 의회 기록·1933년 증권법·후버 대통령 일정표 지면.
+
+숫자·사실 근거 (조사 2026-10-21, scratchpad kreuger/research.md · gov_docs.md · newspapers.json — 확인 못 한 것은 쓰지 않음):
+  [후버 일정표, 국립문서보관소] 1932.1.7 "11:00 A.M. Mr. Ivar Kreuger, Pres., Swedish Match Co." · "12:30 P.M. Father Cox and Unemployed
+    Committee" · 1930.5.12 "12:15 p.m. The Swedish Min. to present Mr. Ivar Kreuger." · 1.7 → 3.12 = 65일
+  [상원 청문회 Stock Exchange Practices 4부, 1933.1.11~12] 1174 전보 10시 넘어 개봉·프랑스 당국 그날 발표 금지 · 1176 PW 예비 보고
+    'grossly misrepresented'·'Entirely fictitious' · 1190 "He killed himself before he attended."·"I was on the same steamer." ·
+    1208 "The two hours that we were waiting for him." · 1223 "For partners only"·10시 15분 매수 주문 취소 · 1233 프랑스 7,500만 달러(1927)·
+    프랑 안정 · 1234 고객 매수 10시 36분까지 · 1257 버닝 "one pocket into another"·"a sick man"·"the bonds were not there" ·
+    1263 PW 최종 보고: 1917년부터·£21,000,000 위조·네 가지 이유 · 1267 "Four hundred and thirty-two million Kroner"·"More than
+    $100,000,000" · 1268 "more than four times what they earned?" "Exactly." · 1270 "always prepared to forge a document" ·
+    1271 폰지 "the same idea only on a much larger scale"·South Sea Bubble · 1272 ITT 'cash in bank'·1932.2.20 무렵 ·
+    1320 1930.1.23 프랑스 국채 13,416,000달러 → 세르비아·헝가리 채권 · 1321 "Or most anything which could be called a bond."·
+    헝가리·유고슬라비아·에콰도르 채권 이자 연체 · 1355 "the greatest swindler of all time" · 1357 거래소 상장 외부 감사 1933.7.1 ·
+    1371 1932.1.25 100만 달러·3개월·8%·"market stabilizing and trading account"
+  [PW 최종 보고 1932.11.28, 청문회 1260~1265] 1918~1932 투자자 자금 2,104,569,000 · 이자·배당 668,280,000 · 실제 이익 150,962,000 크로나
+  [의회 기록 하원 1933.5.5] 2935 채프먼 "haunted by the ghost of Kreuger" · 2943 켈러 "ARE THERE MORE KREUGERS AND INSULLS?"
+  [미국 법령집 48권 74·90쪽] 1933.5.27 증권법 · 부칙 A (25) 독립 회계사 인증
+  [신문, Chronicling America] 1929.10.18 Central Press(칼마르 1880.3.2·아버지의 성냥 공장·1908 크뤼게르 앤드 톨·1913 일곱 회사·1917 스웨덴
+    성냥·독점 9개국·35개국 6만 명·세계 최고 부자 독신남·집 여섯·"말뚝을 박던"·"성냥이 없는 것 같다") · 1929.10.22 AP(1900년 100달러·
+    시카고 땅 수수료 50달러·플랫아이언·메트로폴리탄·열두 나라의 채권자·10년 3억 달러·독일 1억 2,500만 달러) · 1930.5.27 AP(성냥을 안
+    들고 다님) · 1930.5.30 Evening Star(본드 클럽·미첼·리처드 휘트니·"Swedish industry has not noticed it yet") · 1930.6.1 사진(내시·
+    3억 5천만 달러 회사) · 1932.1.7 Evening Star·Washington Daily News · 1932.3.12~14 UP·AP(리토린 점심·10시 비서·11시 이사회·
+    "ordinarily he is most punctual"·편지 세 통·의회 자정 회의·3월 말까지 유예·월요일 15만 주 1.87달러(토 5달러)·100명·한 시간·
+    거래소 역사상 최대 개장) · 1932.4.6 AP · 4.16 UP(측근 3명 체포) · 4.18 AP(42장×50만 파운드·개인 금고·서명·번호 없는 양식·서툰 서명) ·
+    5.7 (약 1억 달러) · 5.11 UP(리 히긴슨 약 1억 5천만 달러·직원 800만 달러·'X·Y·Z 나라'·가정부 증언) · 1932.10.14 INS · 12.23 ·
+    1933.1.10 UP · 1.11 AP(노벡 'sucker') · 1.12 · 5.27
+  오늘 돈: 미 노동통계국 CPI-U(FRED CPIAUCNS 연평균) 1932 13.642 → 2025 321.943, 2026-10-16 1달러 = 1,334.03원 (FRED DEXKOUS)
+  피한 것: 무기·자세 등 죽음의 세부 · 생명보험 소문 · 히틀러·알폰소 지급설 · 위조 서명자 이름 · '페란데르 소령' · 리처드 휘트니의 뒷일(3편)
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+
+from ..paper import pbeat
+from . import _kr_assets as K
+from ._cine import DIM, DRED, GRAY, RED, WHITE, YEL, PL, PLS, V, cap, chap, clip, film, krw, still, sx, tx, usd_krw
+from ._kit import I, kin, title_card
+
+AR = K.AR
+IMAGES = {n[3:-4]: "assets/img/" + n for n in K.IMAGES}
+IMAGES["portrait"] = "assets/img/pz_portrait_bain.jpg"          # 1편 찰스 폰지 초상 (바인 뉴스 서비스, 이용 제한 없음)
+AR["portrait"] = 1.33
+FN = K.FILM_NAME
+
+# ---------------------------------------------------------------- 숫자 (문서에서 계산)
+DAYS = (dt.date(1932, 3, 12) - dt.date(1932, 1, 7)).days
+assert DAYS == 65
+BONDS_N, BOND_GBP = 42, 500_000
+assert BONDS_N * BOND_GBP == 21_000_000                              # PW: £21,000,000 (nominal)
+BONDS_USD = 100_000_000                                              # AP 1932.5.7 "about $100,000,000"
+BONDS_KRW = usd_krw(BONDS_USD, 1932)
+assert krw(BONDS_KRW) == "3조 1,482억 원", krw(BONDS_KRW)
+GER_KRW = usd_krw(125_000_000, 1929)
+assert krw(GER_KRW) == "3조 1,289억 원", krw(GER_KRW)
+FRA_KRW = usd_krw(75_000_000, 1927)
+LOAN_KRW = usd_krw(1_000_000, 1932)
+LOSS_KRW = usd_krw(250_000_000, 1932)                               # 법정관리 소장 주장 (AP 1932.4.10)
+assert LOSS_KRW > 7e12
+assert round(LOAN_KRW / 1e8) == 315
+RAISED, PAID, EARNED, TOOK = 2_104_569_000, 668_280_000, 150_962_000, 432_046_000   # PW 최종 보고 (크로나)
+RATIO = PAID / EARNED
+assert 4.4 < RATIO < 4.5
+DROP = (5 - 1.87) / 5
+assert round(DROP * 100, 1) == 62.6
+YEARS = 1932 - 1917
+assert YEARS == 15
+
+# ---------------------------------------------------------------- 문서 지면 (형광펜 자리 = 쪽 비율, 찾기: scratchpad kr/findl.py)
+Q = {
+    1174: {"noann": [[0.132, 0.431, 0.867, 0.443], [0.132, 0.444, 0.169, 0.455]], "opened": [[0.56, 0.369, 0.867, 0.381], [0.132, 0.382, 0.27, 0.393]]},
+    1176: {"grossly": [[0.665, 0.333, 0.869, 0.345]], "fict": [[0.194, 0.459, 0.359, 0.47]]},
+    1190: {"killed": [[0.137, 0.144, 0.531, 0.159]], "steamer": [[0.533, 0.19, 0.684, 0.206]]},
+    1208: {"waiting": [[0.311, 0.594, 0.792, 0.608]], "eleven": [[0.312, 0.624, 0.544, 0.639]]},
+    1223: {"partners": [[0.266, 0.694, 0.436, 0.706]], "cancel": [[0.467, 0.731, 0.869, 0.743]]},
+    1233: {"france": [[0.133, 0.108, 0.613, 0.12]], "franc": [[0.409, 0.12, 0.596, 0.132]]},
+    1234: {"nobuy": [[0.353, 0.206, 0.738, 0.218]], "t1036": [[0.414, 0.219, 0.813, 0.23]]},
+    1257: {"pocket": [[0.758, 0.342, 0.865, 0.356], [0.132, 0.358, 0.46, 0.372]],
+           "sick": [[0.254, 0.436, 0.865, 0.45], [0.132, 0.452, 0.327, 0.466]],
+           "cable": [[0.585, 0.576, 0.863, 0.591], [0.133, 0.591, 0.518, 0.606]],
+           "notthere": [[0.132, 0.684, 0.864, 0.698], [0.133, 0.699, 0.192, 0.714]]},
+    1255: {"odd": [[0.84, 0.233, 0.866, 0.247], [0.134, 0.248, 0.493, 0.263]], "notund": [[0.519, 0.248, 0.796, 0.263]],
+           "press": [[0.257, 0.264, 0.866, 0.279], [0.134, 0.280, 0.40, 0.294]]},
+    1263: {"about": [[0.278, 0.558, 0.459, 0.571]], "y1917": [[0.397, 0.644, 0.61, 0.657]], "fab": [[0.222, 0.669, 0.836, 0.682]],
+           "conf": [[0.45, 0.694, 0.859, 0.707], [0.125, 0.706, 0.209, 0.719]],
+           "support": [[0.82, 0.583, 0.859, 0.596], [0.124, 0.595, 0.859, 0.608]]},
+    1267: {"m432": [[0.275, 0.903, 0.753, 0.917]], "m100": [[0.337, 0.918, 0.603, 0.933]]},
+    1268: {"four": [[0.339, 0.451, 0.868, 0.466], [0.135, 0.467, 0.331, 0.482]], "exactly": [[0.281, 0.483, 0.368, 0.497]]},
+    1270: {"forge": [[0.457, 0.563, 0.869, 0.577], [0.127, 0.578, 0.578, 0.593]]},
+    1271: {"ponzi": [[0.338, 0.373, 0.868, 0.387], [0.134, 0.389, 0.199, 0.403]],
+           "same": [[0.275, 0.404, 0.869, 0.419], [0.131, 0.421, 0.186, 0.435]], "south": [[0.445, 0.638, 0.64, 0.652]]},
+    1272: {"cash": [[0.323, 0.262, 0.871, 0.276], [0.133, 0.278, 0.871, 0.292], [0.133, 0.294, 0.2, 0.308]], "feb20": [[0.133, 0.403, 0.384, 0.418]]},
+    1320: {"withdrew": [[0.235, 0.334, 0.867, 0.348], [0.133, 0.349, 0.526, 0.364]], "hung": [[0.701, 0.349, 0.868, 0.364], [0.132, 0.365, 0.203, 0.38]]},
+    1321: {"anything": [[0.34, 0.667, 0.866, 0.682]]},
+    1355: {"swindler": [[0.667, 0.161, 0.871, 0.175], [0.137, 0.176, 0.504, 0.191]]},
+    1357: {"result": [[0.137, 0.142, 0.868, 0.156], [0.137, 0.158, 0.52, 0.172]], "essential": [[0.493, 0.173, 0.868, 0.187], [0.136, 0.188, 0.335, 0.203]]},
+    1371: {"loan": [[0.458, 0.613, 0.817, 0.625]], "pct8": [[0.741, 0.626, 0.831, 0.637]], "stab": [[0.516, 0.75, 0.866, 0.761]]},
+    2935: {"salv": [[0.615, 0.266, 0.766, 0.276]], "shudder": [[0.513, 0.278, 0.692, 0.287]], "ghost": [[0.619, 0.289, 0.845, 0.298]]},
+    2943: {"head": [[0.603, 0.158, 0.842, 0.164]], "another": [[0.689, 0.178, 0.879, 0.188]]},
+}
+# 이미 잘라 낸 그림 위 자리 (그림 비율)
+BOX = {
+    "cal1932": {"date": [[0.311, 0.188, 0.667, 0.218]], "kreuger": [[0.122, 0.374, 0.611, 0.423]], "cox": [[0.122, 0.546, 0.867, 0.582]]},
+    "cal1930": {"date": [[0.286, 0.172, 0.642, 0.207]], "kreuger": [[0.054, 0.670, 0.667, 0.737]]},
+    "stat74": {"date": [[0.697, 0.084, 0.864, 0.128]], "title": [[0.191, 0.291, 0.930, 0.334]],
+               "fraud": [[0.605, 0.334, 0.928, 0.375], [0.209, 0.378, 0.324, 0.419]], "name": [[0.660, 0.794, 0.894, 0.8375]]},
+    "stat90": {"cert": [[0.299, 0.437, 0.958, 0.502], [0.217, 0.508, 0.473, 0.581]], "cert2": [[0.693, 0.667, 0.958, 0.739], [0.217, 0.743, 0.562, 0.814]],
+               "margin": [[0.055, 0.41, 0.207, 0.51]]},
+    "n07": {"head": [[0.0, 0.022, 0.97, 0.153]], "noreason": [[0.04, 0.202, 0.98, 0.30]], "solved": [[0.62, 0.69, 0.98, 0.715], [0.0, 0.715, 0.36, 0.74]]},
+    "n08": {"k": [[0.013, 0.314, 0.975, 0.504]]},
+    "n21_lead": {"xyz": [[0.600, 0.657, 0.990, 0.690], [0.005, 0.689, 0.315, 0.719]]},
+    "n04_names": {"mitch": [[0.0, 0.455, 0.985, 0.497]], "whit": [[0.79, 0.634, 0.985, 0.675], [0.0, 0.677, 0.985, 0.72], [0.0, 0.72, 0.39, 0.762]]},
+}
+
+
+def _conv(boxes, x0, x1, y0, y1):
+    return [[round((a - x0) / (x1 - x0), 4), round((b - y0) / (y1 - y0), 4), round((c - x0) / (x1 - x0), 4), round((d - y0) / (y1 - y0), 4)]
+            for a, b, c, d in boxes]
+
+
+def _hl(img, marks):
+    """marks = [(키, cue|초, kind?)…] → cine_page hl (그림 비율)."""
+    out = []
+    for key, at, *kind in marks:
+        if img.startswith("h") and img[1:].isdigit():
+            p = int(img[1:])
+            y0, y1 = K.HPAGE[p]
+            boxes = _conv(Q[p][key], 0.08, 0.92, y0, y1)
+        elif img.startswith("c") and img[1:].isdigit():
+            p = int(img[1:])
+            x0, x1, y0, y1 = K.CPAGE[p]
+            boxes = _conv(Q[p][key], x0, x1, y0, y1)
+        else:
+            boxes = BOX[img][key]
+        out += [{"box": b, "t": at, "kind": kind[0] if kind else "mark"} for b in boxes]
+    return out
+
+
+def doc(img, marks=(), t=0, x=640, y=440, w=1100, **kw):
+    """진짜 문서 지면 (청문회 기록·의회 기록·법령·일정표·신문) + 말하는 낱말에 형광펜."""
+    return I("cine_page", t, img=img, x=x, y=y, w=w, h=round(w * AR[img]), hl=_hl(img, marks), enter=kw.pop("enter", "fade"), **kw)
+
+
+def news(img, t, x, y, w, rot=0.0, **kw):
+    """신문 오린 조각 (종이 그대로)."""
+    return clip(img, t, x, y, w, AR[img], rot, **kw)
+
+
+def pic(img, t, x, y, w, rot=0.0, **kw):
+    """사진 (틀 없이 켄 번즈)."""
+    return I("photo", t, img=img, x=x, y=y, w=w, h=round(w * AR[img]), frame="none", rot=rot, **kw)
+
+
+def R(t, s, y, size=60, color=WHITE, serif=True, x=1540, **kw):
+    """오른쪽 칸 글 (화면에 고정 — 카메라가 움직여도 끝에 닿지 않게)."""
+    f = sx if serif else tx
+    return f(t, s, x, y, size, color=color, depth=0, maxW=kw.pop("maxW", 560), **kw)
+
+
+def C(t, s, x=960, y=800, **kw):
+    """출처·화면 설명: 아래쪽은 늘 패널 맨 아래 가운데(y 846)에 화면 고정 · 끝에 닿지 않게 폭 제한 · 맨 위(z 8)에 옅은 띠와 함께
+    (이번 편에서 배움: 긴 출처가 화면 끝에 닿음 · 신문·문서 조각 밑에 깔리거나 겹쳐 안 읽힘 · 밝은 영상 위에서 흐려짐)."""
+    if y >= 600:
+        x, y = 960, 846
+    half = max(240, min(x - 250, 1770 - x))
+    kw.setdefault("plate", "rgba(8,8,10,0.6)")
+    kw.setdefault("z", 8)
+    if y >= 600:
+        kw.setdefault("slot", "cap")       # 같은 group 의 뒤 비트 출처 글이 오면 앞 것은 사라짐
+    return cap(t, s, x, y, depth=0, maxW=2 * half, **kw)
+
+
+def F(*clips):
+    """구간 몽타주 [(구간, 초)…] — 초를 안 주면 구간 길이 그대로."""
+    return [(c[0], c[1]) if isinstance(c, tuple) else (c, K.FOOTAGE[c][2]) for c in clips]
+
+
+CHAPTERS = ["말뚝 박던 청년", "성냥으로 나라를 사다", "월스트리트가 사랑한 남자", "주머니에서 주머니로", "파리의 토요일", "크뤼게르의 유령"]
+PL_SKY = PLS(F("kr_air_city2", "kr_lv_skansen"), 0.55)
+PL_PORT = PLS(F("kr_fp_harbor", "kr_fp_cars"), 0.55)
+PL_NYC = PLS(F("kr_ny_blimp", "kr_ny_fifth"), 0.55)
+PL_STEAM = PLS(F("kr_mh_steam", "kr_mh_bridge"), 0.52)
+PL_STHLM = PLS(F("kr_gm_opera", "kr_gm_sthlm", "kr_lv_tower"), 0.55)
+PL_CITY = PLS(F("kr_lv_market", "kr_lv_tower"), 0.55)
+
+
+def kreuger() -> dict:
+    beats = [
+        # ================================================================ 콜드 오픈 (0~85초)
+        pbeat(7, "이 가짜 국채가 세상에 드러나기 석 달 전,| 그걸 만든 남자는| 미국 대통령의 손님이었습니다.",
+              V([film(F(("kr_wh_air", 3.2), "kr_gm_wash")),
+                 I("shade", 0, side="all", a=0.5),
+                 tx(0.05, "1932년 · 위조 이탈리아 국채 42장", 960, 205, 50, color=GRAY, out="end"),
+                 kin("가짜 국채 / ~" + krw(BONDS_KRW).replace(" 원", "") + "~ 원", 0.0, step=0.07, x=960, y=410, size=150, out="end"),
+                 tx(0.9, "약 1억 달러(1932) × 미국 물가 23.6배 × 1,334원 (2026.10.16 환율)", 960, 690, 36, color=GRAY, weight=500, out="end"),
+                 C(0.4, "화면 · 공중에서 본 백악관, " + FN["kr_un29"], out="end")], group="open"),
+              hook=True, mus="hook", cue={"guest": "미국"}, shake=[(0.3, 0.35)], amb=("wind", 0.1)),
+        pbeat(7, "1932년 1월 7일 오전 11시.| 후버 대통령의 그날 일정표에| 이 이름이 적혀 있습니다.| '이바르 크뤼게르, 스웨덴 성냥 회사 사장.'",
+              V([doc("cal1932", [("date", 0.4, "rect"), ("kreuger", "name")], x=620, w=760, zoom=[1.0, 1.12], kb=9),
+                 R(0.3, "1932년 1월 7일", 250, 70),
+                 R(0.6, "백악관 · 오전 11시", 340, 50, GRAY, serif=False),
+                 R("name", "이바르 크뤼게르", 500, 80, YEL),
+                 R("name", "스웨덴 성냥 회사 사장", 590, 50, serif=False, dt=0.3),
+                 C(0.5, "후버 대통령 일정표 · 미국 국립문서보관소 (후버 대통령 도서관)", 960, 820)],
+                trans="dissolve", plate=PLS(F("kr_gm_wash"), 0.6)),
+              hook=True, hook_cue="name", mus="setup", cue={"name": "'이바르"}, sfx=[{"cue": "name", "type": "type", "dur": 1.2, "gain": 0.4}],
+              amb=("office", 0.1)),
+        pbeat(8, "그날 신문은| 대통령을 만나고 나온 그의 말을 이렇게 전했습니다.| '미국이 유럽 경제를 두고| 이렇게까지 불안해할 이유는 없다.'",
+              V([doc("n07", [("head", 0.3, "rect"), ("noreason", "q")], x=560, w=560, zoom=[1.0, 1.1], kb=9),
+                 news("n08", 0.6, 1060, 640, 380, rot=0.03, enter="drop"),
+                 R("q", "“미국이 유럽 경제를 두고", 300, 58),
+                 R("q", "이렇게까지 불안해할", 390, 58, dt=0.25),
+                 R("q", "이유는 없다”", 480, 66, YEL, dt=0.5),
+                 R(0.4, "〈Evening Star〉 1932년 1월 7일", 600, 38, GRAY, serif=False),
+                 R(0.5, "그날 신문이 전한 그의 말", 650, 38, GRAY, serif=False)], trans="dissolve", plate=PLS(F("kr_ny_post"), 0.6)),
+              hook=True, hook_cue="q", cue={"q": "'미국이"}, sfx=[{"cue": "q", "type": "thud", "gain": 0.3}], amb=("press", 0.12)),
+        pbeat(8, "열두 나라의 채권자.| 10년 동안 여러 나라 정부에| 3억 달러를 빌려준 남자.| 사람들은 그를 '성냥왕'이라고 불렀습니다.",
+              V([pic("n01_photos", 0, 560, 440, 500, rot=-0.02, enter="fade", kb=8),
+                 news("n02_head", 0.4, 1330, 165, 880, rot=0.01, enter="fade"),
+                 R(0.2, "열두 나라의 채권자", 365, 64),
+                 I("num", "lent", v=3, v0=0, suf="억 달러", x=1450, y=480, size=110, color=WHITE, roll=0.8, depth=0),
+                 R("lent", "10년 동안 여러 나라 정부에 빌려준 돈", 560, 40, GRAY, serif=False, dt=0.3),
+                 kin("~‘성냥왕’~", "king", x=1450, y=680, size=110, depth=0),
+                 C(0.5, "〈Brownsville Herald〉 1929년 10월 18일 사진 · AP 1929년 10월 22일", 560, 812)], trans="dissolve"),
+              hook=True, hook_cue="king", cue={"lent": "3억", "king": "'성냥왕'이라고"}, amb=("office", 0.08)),
+        pbeat(8, "그리고 65일 뒤, 1932년 3월 12일 토요일 아침, 파리.| 그는 오전 11시 이사회에 나타나지 않습니다.| 평소엔 누구보다 시간을 잘 지키던 사람이었죠.",
+              V([film(F("kr_gm_paris"), tint=0.16),
+                 I("shade", 0, side="right", a=0.72, span=0.55),
+                 kin("~65일~ 뒤", 0.1, x=1460, y=250, size=130, depth=0, out="paris"),
+                 R("paris", "1932년 3월 12일 토요일", 250, 58),
+                 R("paris", "파리 · 오전 11시 이사회", 330, 46, GRAY, serif=False, dt=0.3),
+                 news("n14_punct", "punct", 1460, 500, 600, rot=0.02, enter="fade", depth=0),
+                 R("punct", "“평소엔 누구보다 시간을 잘 지켰다”", 650, 44, YEL, dt=0.4),
+                 C(0.5, "화면 · 파리, " + FN["kr_gm27a"], 620, 812)], trans="black"),
+              hook=True, mus="tension", cue={"paris": "1932년", "punct": "평소엔"}, amb=("street", 0.12),
+              sfx=[{"at": 0.2, "type": "clock", "dur": 2.4, "gain": 0.4}]),
+        pbeat(8, "그날 그는 아파트에서 숨진 채 발견됩니다.| 스스로 목숨을 끊은 것이었습니다.| 탁자 위엔 편지 세 통이 놓여 있었죠.",
+              V([still("paris03", 0, zoom=[1.05, 1.24], kb=8, pan=[[0.62, 0.5], [0.42, 0.42]]),
+                 I("shade", 0, side="left", a=0.72, span=0.55),
+                 news("n10", 0.3, 480, 380, 520, rot=-0.02, enter="fade", depth=0),
+                 I("sweep", 1.5, x=1300, y=430, w=1000, h=760, a=0.22),
+                 kin("편지 ~세 통~", "three", x=480, y=720, size=96, depth=0),
+                 C(0.5, "샹젤리제 거리 (1903년 입체사진, 미국 의회도서관) · 〈Sunday Star〉 1932년 3월 13일", 1250, 812)], trans="dissolve"),
+              mus="elegy", hook=True, hook_cue="three", cue={"three": "편지"}, amb=("room", 0.1)),
+        pbeat(8, "이틀 뒤 월요일, 뉴욕증권거래소.| 토요일 5달러였던 그의 회사 증서는| 1달러 87센트에 첫 거래를 합니다.",
+              V([film(F(("kr_tick_women", 2.6), ("kr_tick_op", 3.0))),
+                 I("shade", 0, side="right", a=0.74, span=0.55),
+                 news("n12", 0.4, 560, 440, 330, rot=-0.02, enter="fade", depth=0),
+                 R(0.2, "1932년 3월 14일 월요일", 210, 50, GRAY, serif=False),
+                 I("num", 0.5, v=5, v0=5, dec=2, pre="$", x=1450, y=360, size=110, color=GRAY, depth=0),
+                 I("num", "drop", v=1.87, v0=5, dec=2, pre="$", x=1450, y=520, size=170, color=RED, roll=0.9, depth=0),
+                 R("drop", f"-{DROP * 100:.1f}%", 660, 84, YEL, dt=0.6),
+                 C(0.5, "화면 · 주식 시세기, " + FN["kr_msg21"], 1300, 812)], trans="dissolve"),
+              hook=True, hook_cue="drop", mus="urgent", cue={"drop": "1달러"}, shake=[("drop", 0.35)], amb=("ticker", 0.18)),
+        pbeat(9, "그리고 한 달 뒤, 스톡홀름.| 조사관들이 그의 개인 금고에서| 이탈리아 정부 국채 42장을 찾아냅니다.| 한 장에 50만 파운드.",
+              V([I("kr_bonds", "found", x=700, y=480, s=0.95, n=BONDS_N, rate=9),
+                 news("n19", 0.3, 1520, 440, 400, rot=0.02, enter="fade", depth=0),
+                 kin("~42장~", "found", x=700, y=140, size=110, depth=0, slot="top"),
+                 tx("each", "× £500,000", 700, 760, 64, color=YEL, enter="pop", depth=0),
+                 C(0.5, "국채 그림은 다시 짠 화면 · 〈Brownsville Herald〉 1932년 4월 18일 (AP)", 960, 828)],
+                trans="black", plate=PLS(F("kr_air_city3"), 0.6), group="bonds"),
+              hook=True, mus="build2", cue={"found": "이탈리아", "each": "한"},
+              sfx=[{"cue": "found", "type": "page", "gain": 0.4}]),
+        pbeat(9, "모두 합쳐 약 1억 달러.| 오늘 돈으로 3조 1,482억 원.| 그런데 이 국채는 전부,| 그가 직접 위조한 가짜였습니다.",
+              V([I("kr_bonds", 0, x=700, y=480, s=0.95, n=BONDS_N, rate=60, stamp="fake", sx=150, sy=-30),
+                 news("n20", 0.2, 1500, 420, 520, rot=-0.02, enter="fade", depth=0),
+                 I("num", "won", v=round(BONDS_KRW, -8), v0=0, fmt="kr", suf=" 원", x=700, y=140, size=96, color=WHITE, roll=0.9, depth=0, slot="top"),
+                 C(0.5, "〈St. Croix Avis〉 1932년 5월 7일 · 1억 달러(1932) × 23.6배 × 1,334원", 960, 828)], group="bonds"),
+              hook=True, hook_cue="fake", mus="stop", mus_cue=0.1, mus_extra=[("drop", "fake")],
+              cue={"won": "오늘", "fake": "가짜였습니다."}, shake=[("fake", 0.5)], sfx=[{"cue": "fake", "type": "stamp", "gain": 0.7}]),
+        pbeat(10, "성냥을 팔던 사람이| 어떻게 나라들에 돈을 빌려줬을까요?| 그 돈은 어디서 와서, 어디로 사라졌을까요?| 그리고 15년 동안, 왜 아무도 몰랐을까요?",
+              V([film(F("kr_mh_skyline", ("kr_ny_brook2", 4.0)), tint=0.14),
+                 I("shade", 0, side="all", a=0.6),
+                 kin("성냥으로 ~어떻게~ 나라에 돈을?", 0.1, x=960, y=250, size=84),
+                 kin("그 돈은 ~어디서~ 와서 ~어디로~?", "where", x=960, y=440, size=84),
+                 kin("15년 동안 ~왜~ 아무도 몰랐나", "why", x=960, y=630, size=84)], trans="dissolve"),
+              hook=True, hook_cue="why", mus="hook", cue={"where": "그", "why": "그리고"}, amb=("street", 0.1)),
+        pbeat(6, "오늘은 이 남자의 이야기를,| 미국 의회 청문회 기록과| 당시 신문으로 따라갑니다.",
+              V([I("kr_match", 0, x=420, y=520, s=0.85, strike=0.4, burn=40, tilt=-0.35),
+                 tx(0.1, "실화 다큐 · 1880 ~ 1933", 1180, 230, 46, color=RED, enter="fade", dur=0.6),
+                 sx(0.3, "성냥왕", 1180, 470, 220, enter="wipe", w=800),
+                 I("rule", 0.9, x=1180, y=560, w=520, width=5),
+                 tx(1.1, "대통령의 손님, 그리고 가짜 국채", 1180, 660, 54, color=GRAY, weight=500, enter="type", cps=14),
+                 I("sweep", 1.6, x=1180, y=470, w=900, h=320, a=0.3)], trans="black", plate=PLS(F("kr_air_city"), 0.6)),
+              hook=True, mus="hook", sfx=[{"at": 0.4, "type": "flame", "gain": 0.6}]),
+        pbeat(3, "이야기는 여섯 장입니다.",
+              V([tx(0.1, "오늘의 이야기", 960, 190, 46, color=GRAY, enter="fade"),
+                 *[tx(round(0.15 + 0.12 * i, 2), f"{i + 1:02d}", 250 if i < 3 else 1030, 330 + (i % 3) * 170, 50, color=RED, weight=800,
+                      align="left", enter="fade") for i in range(6)],
+                 *[sx(round(0.2 + 0.12 * i, 2), nm, 340 if i < 3 else 1120, 332 + (i % 3) * 170, 54, align="left", enter="fade", maxW=640)
+                   for i, nm in enumerate(CHAPTERS)],
+                 I("kr_match", 0, x=1800, y=700, s=0.4, strike=-1, burn=60, tilt=-0.4, alpha=0.8)],
+                trans="dissolve", plate=PLS(F("kr_air_city"), 0.55))),
+
+        # ================================================================ 1장 · 말뚝 박던 청년
+        chap(1, CHAPTERS[0], "1880 ~ 1913 · 칼마르, 뉴욕, 스톡홀름", plate=PL_SKY, mus="grand"),
+        pbeat(8, "1880년 3월 2일,| 스웨덴 동쪽 바닷가의| 역사 깊은 작은 도시 칼마르에서| 이바르 크뤼게르가 태어납니다.",
+              V([I("map", 0, proj={"lon0": 15.0, "lat0": 59.5, "kx": 52},
+                   hi=[{"iso": "SWE", "color": "#3a4a63", "t": 0.1}],
+                   pins=[{"lon": 16.36, "lat": 56.66, "t": "kalmar", "label": "칼마르"}, {"lon": 18.07, "lat": 59.33, "t": 0.3, "label": "스톡홀름"}]),
+                 doc("n01_born", [], t="born", x=1440, y=300, w=640, depth=0, zoom=[1.0, 1.1], kb=8),
+                 I("footage", 0.2, x=430, y=600, w=520, h=330, frame="photo", clip="kr_air_city3", seq=[["kr_air_city3", 6.0]], rot=-0.02),
+                 tx(0.4, "같은 시절 스톡홀름 (1913)", 430, 792, 36, color=GRAY, depth=0),
+                 R("born", "1880년 3월 2일 · 칼마르", 520, 56),
+                 R("born", "스웨덴 동쪽 바닷가의 작은 도시", 610, 44, YEL, serif=False, dt=0.4),
+                 C(0.5, "〈Brownsville Herald〉 1929년 10월 18일 (Central Press)", 1440, 812)], trans="dissolve"),
+              hook=True, hook_cue="born", cue={"kalmar": "칼마르에서", "born": "이바르"}, amb=("sea", 0.12), cam=[("kalmar", 900, 520, 1.06, 1.4)]),
+        pbeat(8, "그는 스톡홀름의 공업학교에서| 기계와 도로, 물길 공사를 배웠고,| 스무 살이 되자 일을 찾아| 바다를 건넙니다.",
+              V([still("sthlm_kt", 0, zoom=[1.03, 1.13], kb=9, fx=0.5, fy=0.4),
+                 I("shade", 0, side="right", a=0.7, span=0.5),
+                 R(0.3, "스톡홀름 공업학교", 280, 64),
+                 R("eng", "기계 · 도로 · 물길 공사", 380, 48, GRAY, serif=False),
+                 kin("스무 살, ~바다를 건너다~", "sea", x=1480, y=560, size=72, depth=0, maxW=640),
+                 C(0.4, "스톡홀름 왕립 공원 쿵스트레드고르덴 (1890년대 포토크롬, 미국 의회도서관)", 700, 812)], trans="dissolve"),
+              cue={"eng": "기계와", "sea": "스무"}, amb=("birds", 0.1)),
+        pbeat(8, "1900년,| 그는 주머니에 100달러를 넣고| 뉴욕 항구에 내립니다.",
+              V([film(F(("kr_ny_liberty", 3.4), ("kr_mh_ferry", 4.6)), tint=0.12),
+                 I("shade", 0, side="right", a=0.72, span=0.52),
+                 R(0.2, "1900년 · 뉴욕", 250, 62),
+                 I("num", "usd", v=100, v0=0, pre="$", x=1480, y=440, size=200, color=WHITE, roll=0.8, depth=0),
+                 R("usd", "주머니에 든 돈", 560, 46, GRAY, serif=False, dt=0.3),
+                 C(0.4, "화면 · 뉴욕 항구, " + FN["kr_nyc21"] + " · 〈Manhatta〉 (1921)", 700, 812)], trans="dissolve"),
+              hook=True, hook_cue="usd", cue={"usd": "100달러를"}, amb=("sea", 0.16), sfx=[{"at": 0.3, "type": "shiphorn", "gain": 0.5}]),
+        pbeat(9, "당시 기사에 따르면,| 그가 처음 번 돈 가운데 하나는| 시카고 땅 한 필지를 팔고 받은 수수료 50달러.| 그는 그 돈에 뛸 듯이 기뻐했다고 합니다.",
+              V([film(F("kr_mh_crowd"), tint=0.12),
+                 I("shade", 0, side="left", a=0.7, span=0.55),
+                 sx(0.2, "시카고 땅 한 필지", 480, 260, 66, depth=0),
+                 I("num", "fee", v=50, v0=0, pre="수수료 $", x=480, y=420, size=120, color=YEL, roll=0.7, depth=0),
+                 tx("joy", "“뛸 듯이 기뻐했다”", 480, 560, 52, depth=0),
+                 C(0.4, "AP 1929년 10월 22일 · 화면 · 1921년 뉴욕 거리 〈Manhatta〉", 480, 812)], trans="dissolve"),
+              cue={"fee": "수수료", "joy": "그는"}, amb=("street", 0.14)),
+        pbeat(9, "그 뒤 그는 일거리를 찾아| 멕시코와 남아메리카, 미국,| 영국, 프랑스, 독일을 떠돕니다.| 일자리가 생기는 대로 경험을 쌓으면서요.",
+              V([I("map", 0, proj={"lon0": -38.0, "lat0": 22.0, "kx": 4.6},
+                   pins=[{"lon": 18.07, "lat": 59.33, "t": 0.1, "label": "스톡홀름"}, {"lon": -99.13, "lat": 19.43, "t": "mex", "label": "멕시코"},
+                         {"lon": -58.4, "lat": -34.6, "t": "sa", "label": "남아메리카"}, {"lon": -74.0, "lat": 40.71, "t": "us", "label": "미국"},
+                         {"lon": -0.13, "lat": 51.5, "t": "uk", "label": "영국", "dx": -70}, {"lon": 2.35, "lat": 48.86, "t": "fr", "label": "프랑스", "dy": 40},
+                         {"lon": 13.4, "lat": 52.5, "t": "de", "label": "독일", "dx": 60}]),
+                 doc("n01_1908", [], t=0.2, x=1600, y=610, w=430, depth=0, zoom=[1.15, 1.3], focus=[0.5, 0.2], kb=8),
+                 kin("일거리가 생기는 대로", "exp", x=1000, y=730, size=50, depth=0),
+                 C(0.4, "〈Brownsville Herald〉 1929년 10월 18일 (Central Press) · 지도는 다시 짠 화면", 960, 828)],
+                trans="dissolve", plate=PLS(F("kr_fp_map2"), 0.62)),
+              hook=True, hook_cue="de", cue={"mex": "멕시코와", "sa": "남아메리카,", "us": "미국,", "uk": "영국,", "fr": "프랑스,", "de": "독일을", "exp": "경험을"},
+              sfx=[{"cue": c, "type": "pin", "gain": 0.3} for c in ("mex", "sa", "us", "uk", "fr", "de")], amb=("sea", 0.1)),
+        pbeat(9, "그사이 그는 건축 기술자로| 뉴욕의 마천루 공사에도 뛰어듭니다.| 플랫아이언 빌딩,| 그리고 메트로폴리탄 빌딩.",
+              V([film(F(("kr_ny_flatiron", 4.4), ("kr_mh_steel", 5.0)), tint=0.1),
+                 I("shade", 0, side="left", a=0.62, span=0.5),
+                 sx(0.2, "건축 기술자", 460, 260, 72, depth=0),
+                 I("lower", "flat", s="플랫아이언 빌딩", sub="뉴욕 · 1902년 완공", x=520, y=470),
+                 I("lower", "metro", s="메트로폴리탄 빌딩", sub="뉴욕 · 1909년 완공", x=520, y=600),
+                 C(0.4, "AP 1929년 10월 22일 · 화면 · " + FN["kr_nyc21"] + " · 〈Manhatta〉", 520, 812)], trans="dissolve"),
+              hook=True, hook_cue="flat", cue={"flat": "플랫아이언", "metro": "메트로폴리탄"}, amb=("machine", 0.12)),
+        pbeat(8, "1929년 한 신문은 그를 이렇게 소개합니다.| '20여 년 전,| 미국 공사장을 떠돌며| 말뚝을 박던 사람.'",
+              V([film(F(("kr_mh_steel2", 5.0), ("kr_mh_steam", 4.0)), tint=0.12),
+                 I("shade", 0, side="all", a=0.55),
+                 news("n01_head", 0.2, 960, 170, 1500, enter="fade"),
+                 news("n01_piles", "q", 520, 480, 520, rot=-0.02, enter="fade"),
+                 sx("q", "“20여 년 전, 미국 공사장을 떠돌며", 1350, 430, 52, depth=0, maxW=760),
+                 sx("pile", "말뚝을 박던 사람”", 1350, 530, 80, color=YEL, depth=0),
+                 C(0.4, "〈Brownsville Herald〉 1929년 10월 18일 (Central Press)", 1350, 650)], trans="dissolve"),
+              cue={"q": "'20여", "pile": "말뚝을"}, sfx=[{"cue": "pile", "type": "clang", "gain": 0.4}], amb=("machine", 0.1)),
+        pbeat(9, "1908년, 고향으로 돌아온 그는| 동업자 톨과 건설 회사를 차립니다.| 이름은| '크뤼게르 앤드 톨'.",
+              V([film(F(("kr_lv_riddar", 5.0), ("kr_se_tram", 4.0)), tint=0.12),
+                 I("shade", 0, side="right", a=0.72, span=0.55),
+                 doc("n01_1908", [], t=0.2, x=1450, y=420, w=560, depth=0, zoom=[1.0, 1.06]),
+                 kin("*크뤼게르 앤드 톨*", "name", x=640, y=440, size=96, depth=0),
+                 tx("name", "Kreuger & Toll · 1908", 640, 560, 46, color=GRAY, dt=0.4, depth=0),
+                 C(0.4, "화면 · 스톡홀름, " + FN["kr_levy"] + " · 〈Has Anybody Here Seen Sweden〉 (1926)", 640, 812)], trans="dissolve"),
+              hook=True, hook_cue="name", cue={"name": "'크뤼게르"}, amb=("street", 0.12)),
+        pbeat(9, "알려진 바로는,| 1912년 올림픽이 열린 스톡홀름 경기장도| 이 회사가 지었습니다.",
+              V([film(F(("kr_st_crowd", 4.5), ("kr_st_track", 5.0)), tint=0.1),
+                 I("shade", 0, side="left", a=0.6, span=0.5),
+                 sx(0.2, "스톡홀름 올림픽 경기장", 480, 280, 64, depth=0),
+                 tx(0.5, "1912년 올림픽 · 알려진 바로는 크뤼게르 앤드 톨 시공", 480, 370, 38, color=GRAY, depth=0, maxW=760),
+                 C(0.4, "화면 · 같은 경기장, " + FN["kr_ball13"], 480, 812)], trans="dissolve"),
+              hook=True, cue={"olym": "1912년"}, amb=("crowd", 0.14)),
+        pbeat(8, "이듬해 같은 경기장에서 열린 기구 대회.| 하늘로 떠오르는 기구처럼,| 그의 사업도 이제 막| 떠오르고 있었습니다.",
+              V([film(F(("kr_st_lift", 3.0), ("kr_air_rise", 5.0))),
+                 I("shade", 0, side="bottom", a=0.5, span=0.4),
+                 kin("떠오르는 ~사업~", "rise", x=960, y=680, size=96),
+                 C(0.4, "화면 · " + FN["kr_ball13"] + " · " + FN["kr_air13"], 960, 812)], trans="dissolve"),
+              hook=True, hook_cue="rise", cue={"rise": "떠오르고"}, amb=("wind", 0.14)),
+        pbeat(8, "그리고 그의 눈은| 아버지의 공장으로 향합니다.| 아주 작은 나무 막대 하나,| 성냥이었습니다.",
+              V([I("kr_match", 0, x=760, y=500, s=1.05, strike="match", burn=30, tilt=-0.5),
+                 pic("tm_monsteras", 0.2, 1480, 430, 440, rot=0.04, enter="fade", depth=0, kb=8),
+                 tx(0.4, "칼마르 · 묀스테로스 성냥", 1480, 790, 38, color=GRAY, depth=0),
+                 C(0.5, "미국 상표 등록 (1910년, F. E. 크뤼게르 · 미국 의회도서관)", 760, 828)],
+                trans="dissolve", plate=PLS(F(("kr_air_shrink", 4.0)), 0.6)),
+              hook=True, hook_cue="match", mus="setup", cue={"match": "성냥이었습니다."}, sfx=[{"cue": "match", "type": "flame", "gain": 0.6}]),
+
+        # ================================================================ 2장 · 성냥으로 나라를 사다
+        chap(2, CHAPTERS[1], "1913 ~ 1929 · 스톡홀름에서 유럽으로", plate=PL_PORT),
+        pbeat(9, "그 시절 스웨덴의 성냥 회사들은| 바다 건너 미국 특허청에까지| 상표를 등록했습니다.| 정글, 라플란드 소녀, 플래닛.",
+              V([pic("tm_jungle", 0.1, 380, 430, 450, rot=-0.06, enter="drop", kb=9),
+                 pic("tm_lapgirl", "lap", 820, 450, 450, rot=0.03, enter="drop", kb=9),
+                 pic("tm_planet", "pl", 1260, 430, 400, rot=-0.02, enter="drop", kb=9),
+                 pic("tm_monsteras", 0.5, 1660, 470, 360, rot=0.05, enter="drop", kb=9),
+                 C(0.5, "미국 상표 등록 1907~1910년 (미국 의회도서관 · 이용 제한 없음)", 960, 828)],
+                trans="dissolve", plate=PLS(F(("kr_pr_draw", 5.0)), 0.6)),
+              cue={"lap": "라플란드", "pl": "플래닛."}, sfx=[{"cue": "lap", "type": "slap", "gain": 0.3}], amb=("office", 0.08)),
+        pbeat(8, "1912년 아버지 회사의 주식 증서엔| 아버지와 동생,| 그리고 그의 서명이| 나란히 남아 있습니다.",
+              V([pic("share12", 0, 620, 440, 560, rot=-0.02, enter="fade", zoom=[1.0, 1.25], fx=0.5, fy=0.88, kb=8),
+                 I("rect", "sign", x=620, y=725, w=520, h=110),
+                 R(0.3, "1912년 5월 31일 주식 증서", 300, 54),
+                 R(0.5, "칼마르 · 묀스테로스 성냥 공장", 380, 42, GRAY, serif=False),
+                 R("sign", "에른스트 · 토르스텐 · 이바르", 520, 50, YEL),
+                 C(0.5, "위키미디어 공용 (사진 CC0 · 1912년 문서)", 620, 828)], trans="dissolve", plate=PLS(F("kr_pr_draw3"), 0.6)),
+              hook=True, hook_cue="sign", cue={"sign": "그의"}, sfx=[{"cue": "sign", "type": "scribble", "gain": 0.35}], amb=("room", 0.08)),
+        pbeat(9, "작은 성냥 회사가 여럿이던 시절,| 크뤼게르는 1913년 그중 일곱 곳을 하나로 묶고,| 4년 뒤인 1917년,| 더 큰 회사 '스웨덴 성냥'을 세웁니다.",
+              V([still("nablus_lathe", 0, zoom=[1.03, 1.12], kb=9),
+                 I("shade", 0, side="right", a=0.72, span=0.52),
+                 kin("1913 · ~7개~ 회사를 하나로", "seven", x=1460, y=300, size=60, depth=0, maxW=640),
+                 kin("1917 · *스웨덴 성냥*", "sm", x=1460, y=460, size=76, depth=0, maxW=640),
+                 C(0.4, "화면 · 성냥 공장 (1940년 나블루스, 매트슨 사진 · 참고 화면)", 640, 812)], trans="dissolve"),
+              hook=True, hook_cue="sm", cue={"seven": "크뤼게르는", "sm": "4년"}, amb=("machine", 0.16)),
+        pbeat(10, "그리고 그는 새로운 방식의 거래를 만들어 냅니다.| 돈이 급한 나라의 정부에 큰돈을 빌려주고,| 그 대가로| 그 나라의 성냥 독점권을 받는 것.",
+              V([film(F(("kr_fp_map", 6.0)), tint=0.14), I("shade", 0, side="all", a=0.6),
+                 I("cine_flow", 0, x=0, y=0, nodes=[
+                    {"id": "k", "x": 470, "y": 430, "s": "크뤼게르", "sub": "스웨덴 성냥", "t": 0.2},
+                    {"id": "g", "x": 1450, "y": 430, "s": "돈이 급한 정부", "sub": "폴란드 · 그리스 · 페루 …", "t": "gov"}],
+                   edges=[{"a": "k", "b": "g", "t": "loan", "label": "큰돈을 빌려줌", "bend": 0.5, "kind": "coin", "ly": -40},
+                          {"a": "g", "b": "k", "t": "mono", "label": "성냥 독점권", "bend": 0.5, "kind": "paper", "color": "#ff8a8c", "back": True, "ly": 48}]),
+                 C(0.5, "AP 1929년 10월 22일: ‘독점권 대가로 여러 나라에 3억 달러’ · 다시 짠 화면 · 뒤: 〈Stockholms Frihamn〉(1927)", 960, 812)],
+                trans="dissolve"),
+              hook=True, hook_cue="mono", mus="jazz", cue={"gov": "돈이", "loan": "빌려주고,", "mono": "성냥"},
+              sfx=[{"cue": "mono", "type": "thud", "gain": 0.35}], amb=("office", 0.08)),
+        pbeat(10, "폴란드, 그리스, 페루, 에콰도르,| 에스토니아, 라트비아, 헝가리,| 유고슬라비아, 루마니아.| 1929년, 그의 성냥 독점은 이렇게 퍼져 있었습니다.",
+              V([I("map", 0, proj={"lon0": -20.0, "lat0": 30.0, "kx": 6.2},
+                   hi=[{"iso": "SWE", "color": "#2d3a52", "t": 0}, {"iso": "POL", "color": DRED, "t": "pol"}, {"iso": "GRC", "color": DRED, "t": "grc"},
+                       {"iso": "PER", "color": DRED, "t": "per"}, {"iso": "ECU", "color": DRED, "t": "ecu"}, {"iso": "EST", "color": DRED, "t": "est"},
+                       {"iso": "LVA", "color": DRED, "t": "lva"}, {"iso": "HUN", "color": DRED, "t": "hun"},
+                       *[{"iso": c, "color": DRED, "t": "yug"} for c in ("SRB", "HRV", "BIH", "SVN", "MNE", "MKD", "KOS")],
+                       {"iso": "ROU", "color": DRED, "t": "rou"}]),
+                 kin("성냥 독점 ~9개국~ (1929)", "all", x=960, y=150, size=64),
+                 doc("n01_list", [], t=0.4, x=1500, y=690, w=560, depth=0, zoom=[1.0, 1.12], kb=8),
+                 I("footage", 0.3, x=330, y=590, w=430, h=300, frame="photo", clip="kr_fp_map3", seq=[["kr_fp_map3", 8.0]], rot=0.02, depth=0),
+                 tx(0.5, "스톡홀름에서 뻗은 뱃길 (1927)", 340, 785, 36, color=GRAY, depth=0),
+                 C(0.5, "〈Brownsville Herald〉 1929년 10월 18일 기사 속 목록 · 유고슬라비아는 지금의 여러 나라 · 다시 짠 화면", 960, 820)],
+                trans="dissolve"),
+              hook=True, hook_cue="all", cue={"pol": "폴란드,", "grc": "그리스,", "per": "페루,", "ecu": "에콰도르,", "est": "에스토니아,", "lva": "라트비아,",
+                                                 "hun": "헝가리,", "yug": "유고슬라비아,", "rou": "루마니아.", "all": "1929년,"},
+              sfx=[{"cue": c, "type": "pin", "gain": 0.3} for c in ("pol", "grc", "per", "ecu", "est", "lva", "hun", "yug", "rou")],
+              cam=[(0.2, 900, 420, 1.05, 3.0), ("lva", 1050, 330, 1.1, 2.5), ("all", 960, 400, 1.04, 2.0)]),
+        pbeat(9, "1927년엔 프랑스 정부에 7,500만 달러.| 미국 의회 기록은 이 돈이| 프랑화를 안정시키는 데| 중요한 역할을 했다고 적고 있습니다.",
+              V([doc("h1233", [("france", "fra"), ("franc", "franc")], x=600, w=1000, zoom=[1.0, 1.14], kb=9),
+                 I("num", "fra", v=75, v0=0, pre="$", suf="M", x=1520, y=330, size=130, color=WHITE, roll=0.8, depth=0),
+                 R("fra", "1927년 · 프랑스 정부", 450, 48, GRAY, serif=False),
+                 R("fra", f"≈ 오늘 {krw(FRA_KRW)}", 530, 50, YEL, serif=False, dt=0.4),
+                 C(0.4, "미국 상원 청문회 기록 1233쪽 (1933년 1월)", 640, 828)], trans="dissolve", plate=PLS(F("kr_gr_ext2"), 0.6)),
+              hook=True, hook_cue="fra", cue={"fra": "7,500만", "franc": "프랑화를"}, amb=("office", 0.08)),
+        pbeat(9, "1929년엔 독일 정부에 1억 2,500만 달러.| 오늘 돈으로 3조 1,289억 원.| 신문은 이걸| '거대한 금융 거래'라고 불렀죠.",
+              V([film(F(("kr_fp_cranes", 5.0), ("kr_fp_cars", 4.0)), tint=0.12),
+                 I("shade", 0, side="all", a=0.55),
+                 news("n02_head", 0.2, 960, 200, 1400, enter="fade"),
+                 I("num", "ger", v=125, v0=0, pre="$", suf="M", x=960, y=470, size=160, color=WHITE, roll=0.8),
+                 tx("won", f"≈ 오늘 {krw(GER_KRW)}", 960, 610, 60, color=YEL),
+                 I("rect", "vast", x=1380, y=200, w=520, h=110),
+                 C(0.4, "〈New Britain Herald〉 1929년 10월 22일 (AP) · 1929년 달러 × 18.8배 × 1,334원", 960, 812)], trans="dissolve"),
+              hook=True, hook_cue="ger", cue={"ger": "1억", "won": "오늘", "vast": "'거대한"}, amb=("machine", 0.1)),
+        pbeat(9, "다른 신문은 한발 더 나아갑니다.| 독일과의 이 거래는| '한 나라와 한 민간 기업 사이에서| 이제껏 있었던 가장 큰 거래'라고요.",
+              V([doc("n01_largest", [], x=960, y=300, w=1320, zoom=[1.0, 1.08], kb=9),
+                 kin("나라와 민간 기업 사이 / ~가장 큰 거래~", "big", x=960, y=640, size=84),
+                 C(0.4, "〈Brownsville Herald〉 1929년 10월 18일 (Central Press)", 960, 828)],
+                trans="dissolve", plate=PLS(F("kr_fp_crane3"), 0.6)),
+              hook=True, hook_cue="big", cue={"big": "'한"}, sfx=[{"cue": "big", "type": "thud", "gain": 0.35}], amb=("press", 0.08)),
+        pbeat(10, "독일의 한 풍자 잡지는 1929년 그를 이렇게 그렸습니다.| '구스타프 아돌프 다음으로,| 이바르 크뤼게르가| 두 번째 스웨덴 침공을 가져왔다.'",
+              V([pic("simpl29", 0, 600, 440, 760, rot=-0.02, enter="fade", kb=9, zoom=[1.0, 1.1]),
+                 R(0.3, "〈짐플리치시무스〉 1929년 11월", 230, 44, GRAY, serif=False),
+                 R("q", "“구스타프 아돌프 다음으로,", 360, 54),
+                 R("q2", "크뤼게르가 가져온", 450, 54),
+                 R("q2", "두 번째 스웨덴 침공”", 540, 64, YEL, dt=0.4),
+                 R("q", "※ 300년 전 독일에 쳐들어온 스웨덴 왕", 660, 36, GRAY, serif=False, dt=0.8),
+                 C(0.5, "Th. Th. 하이네 그림 (1948년 사망 · 퍼블릭 도메인)", 600, 828)], trans="dissolve", plate=PLS(F("kr_fp_map3"), 0.6)),
+              hook=True, hook_cue="q2", cue={"q": "'구스타프", "q2": "이바르"}, amb=("room", 0.08)),
+        pbeat(10, "1929년 그는 35개 나라에서 6만 명을 거느린| '세계에서 가장 부유한 독신남'으로 불렸습니다.| 뉴욕 파크 애비뉴 꼭대기의 펜트하우스까지,| 집만 여섯 채였죠.",
+              V([pic("n01_photos", 0, 560, 440, 500, rot=0.02, enter="fade", kb=9, zoom=[1.05, 1.18], fx=0.5, fy=0.2),
+                 R(0.2, "35개국 · 6만 명", 240, 60),
+                 R("rich", "‘세계에서 가장 부유한 독신남’", 340, 50, YEL),
+                 R("home", "집 6채", 470, 72),
+                 R("home", "뉴욕 · 베를린 · 파리 · 스톡홀름 3곳", 550, 40, GRAY, serif=False, dt=0.3),
+                 C(0.5, "〈Brownsville Herald〉 1929년 10월 18일 (Central Press 사진: 크뤼게르 · 스톡홀름 사무실)", 960, 828)],
+                trans="dissolve", plate=PLS(F("kr_gr_salon2"), 0.6)),
+              cue={"rich": "'세계에서", "home": "뉴욕"}, amb=("office", 0.08)),
+        pbeat(10, "그런데 그는 세상의 주목을 피하던 사람이었습니다.| 한 통신사는 그를 '수수께끼의 사나이'라고 적었고,| 그의 좌우명은| '침묵, 침묵, 침묵'이었다고 전해집니다.",
+              V([film(F(("kr_gr_dining2", 6.0)), tint=0.12),
+                 I("shade", 0, side="right", a=0.74, span=0.55),
+                 news("n09_mystery", 0.3, 1450, 280, 560, rot=0.015, enter="fade", depth=0),
+                 news("n09_silence", "motto", 1450, 620, 600, rot=-0.02, enter="fade", depth=0),
+                 kin("~침묵,~ 침묵, 침묵", "motto", x=560, y=440, size=96, depth=0, step=0.35),
+                 C(0.4, "〈Imperial Valley Press〉 1932년 3월 12일 (UP) · 화면 · 여객선 식당 (" + FN["kr_grip25"] + ")", 900, 828)],
+                trans="dissolve"),
+              hook=True, hook_cue="motto", cue={"mys": "'수수께끼의", "motto": "'침묵,"}, amb=("room", 0.1)),
+        pbeat(9, "자, 그렇다면| 나라들에 빌려준 그 많은 돈은| 도대체 어디서 났을까요?| 답은 대서양 건너, 뉴욕에 있었습니다.",
+              V([film(F(("kr_gr_ext", 4.5), ("kr_gm_harbor", 4.5))),
+                 I("shade", 0, side="all", a=0.5),
+                 kin("그 많은 돈은 ~어디서?~", 0.3, x=960, y=380, size=110),
+                 kin("→ 대서양 건너 *뉴욕*", "ny", x=960, y=560, size=84),
+                 C(0.4, "화면 · 대서양 여객선 (" + FN["kr_grip25"] + ") · 뉴욕 항구 (GM 1927)", 960, 812)], trans="dissolve"),
+              hook=True, hook_cue="ny", cue={"ny": "답은"}, amb=("sea", 0.16), sfx=[{"cue": "ny", "type": "shiphorn", "gain": 0.45}]),
+
+        # ================================================================ 3장 · 월스트리트가 사랑한 남자
+        chap(3, CHAPTERS[2], "1929 ~ 1930 · 뉴욕 브로드 스트리트 37번지", plate=PL_NYC, mus="jazz"),
+        pbeat(8, "뉴욕 브로드 스트리트 37번지.| 보스턴의 오래된 투자은행,| 리 히긴슨의 뉴욕 건물입니다.",
+              V([still("lh", 0, zoom=[1.02, 1.12], kb=9, fx=0.5, fy=0.4),
+                 I("lower", "lh", s="리 히긴슨 앤드 컴퍼니", sub="Lee, Higginson & Co. · 37 Broad St.", x=1000, y=730),
+                 C(0.4, "1930년 무렵 사진 · 미국 의회도서관 (저작권 갱신 없음)", 1500, 120)], trans="dissolve"),
+              cue={"lh": "리"}, amb=("street", 0.14)),
+        pbeat(10, "이 은행은 크뤼게르 회사들의 증권을| 미국 투자자들에게 팔았습니다.| 1932년 증언에 따르면 그 규모는 약 1억 5천만 달러.| 직원들도 사고, 친척들에게까지 800만 달러어치를 팔았죠.",
+              V([film(F(("kr_ny_wall", 4.0), ("kr_mh_bank", 4.0)), tint=0.12),
+                 I("shade", 0, side="right", a=0.74, span=0.52),
+                 news("n21_lead", 0.2, 560, 440, 360, rot=-0.02, enter="fade", depth=0),
+                 I("num", "sold", v=150, v0=0, pre="$", suf="M", x=1460, y=330, size=130, color=WHITE, roll=0.8, depth=0),
+                 R("sold", "미국에서 판 크뤼게르 증권 (약)", 440, 40, GRAY, serif=False),
+                 R("staff", "직원 · 친척에게 $8M", 560, 54, YEL),
+                 C(0.4, "〈Indianapolis Times〉 1932년 5월 11일 (UP, 듀런트 증언) · 화면 · 월스트리트 1921", 960, 828)], trans="dissolve"),
+              hook=True, hook_cue="sold", cue={"sold": "약", "staff": "직원들도"}, amb=("street", 0.12)),
+        pbeat(9, "그런데 그들은 한 번도 묻지 않았습니다.| 'X, Y, Z 나라'라고만 적힌| 수수께끼의 성냥 독점이| 정말 있는지.",
+              V([doc("n21_lead", [("xyz", "xyz", "rect")], x=600, w=560, zoom=[1.15, 1.5], focus=[0.5, 0.69], kb=8),
+                 kin("~X~ · ~Y~ · ~Z~ 나라", "xyz", x=1540, y=360, size=96, depth=0),
+                 R("ask", "아무도 묻지 않은 질문", 520, 50, GRAY, serif=False),
+                 C(0.4, "“never thought of questioning him about … ‘countries X, Y and Z’”", 960, 828)],
+                trans="dissolve", plate=PLS(F(("kr_ny_woolw", 4.0)), 0.6)),
+              hook=True, hook_cue="xyz", cue={"xyz": "'X,", "ask": "정말"}, amb=("office", 0.08)),
+        pbeat(10, "1929년, 그의 회사는 미국에서 5천만 달러짜리 사채를 팝니다.| 그런데 이 계약엔 이상한 조항이 있었습니다.| 담보로 맡겨 둔 채권을,| 다른 채권으로 바꿔 넣을 수 있다는 것.",
+              V([film(F("kr_pr_airbrush3"), tint=0.14), I("shade", 0, side="all", a=0.6),
+                 I("cine_flow", 0, x=0, y=0, nodes=[
+                    {"id": "inv", "x": 420, "y": 300, "s": "미국 투자자", "sub": "사채 5천만 달러 (1929)", "t": 0.2},
+                    {"id": "box", "x": 1180, "y": 300, "s": "담보 금고", "sub": "좋은 채권", "t": "col"},
+                    {"id": "out", "x": 1180, "y": 640, "s": "바꿔 넣은 채권", "sub": "값이 떨어지는 채권", "t": "swap", "hot": "swap"}],
+                   edges=[{"a": "inv", "b": "box", "t": "col", "label": "믿고 산 근거", "kind": "dot", "bend": 0.2},
+                          {"a": "box", "b": "out", "t": "swap", "label": "바꿔치기", "kind": "paper", "color": "#ff8a8c", "dashed": True, "bend": 0.4, "lx": 140}]),
+                 I("num", 0.3, v=50, v0=0, pre="$", suf="M", x=420, y=520, size=110, color=YEL, roll=0.8),
+                 C(0.5, "노벡 위원장 ‘좋은 담보를 빼고 나쁜 담보를 넣었다’ (AP 1933.1.11) · 다시 짠 화면 · 뒤: 인쇄 공정(1921)", 960, 828)],
+                trans="dissolve"),
+              hook=True, hook_cue="swap", cue={"col": "담보로", "swap": "다른"}, sfx=[{"cue": "swap", "type": "page", "gain": 0.4}], amb=("office", 0.08)),
+        pbeat(10, "1930년 1월 23일,| 그는 담보에서 프랑스 국채 1,341만 6천 달러어치를 빼내고,| 그 자리에| 세르비아와 헝가리 채권을 넣습니다.",
+              V([doc("h1320", [("withdrew", "out"), ("hung", "in", "line")], x=600, w=1000, zoom=[1.0, 1.14], kb=9),
+                 R("out", "− 프랑스 국채", 300, 58),
+                 R("out", "$13,416,000", 380, 64, GRAY, serif=False, dt=0.3),
+                 R("in", "+ 세르비아 · 헝가리 채권", 520, 54, RED),
+                 C(0.4, "상원 청문회 기록 1320쪽 · 윙클러 교수 증언", 650, 828)], trans="dissolve", plate=PLS(F("kr_gm_harbor2"), 0.6)),
+              hook=True, hook_cue="in", cue={"out": "프랑스", "in": "세르비아와"}, amb=("office", 0.08)),
+        pbeat(10, "3년 뒤 청문회에서, 바꿔 넣은 채권들은| 이자를 못 내고 있었습니다.| 위원장은 이렇게 말합니다.| '채권이라고 부를 수만 있으면 뭐든지였군요.'",
+              V([doc("h1321", [("anything", "q")], x=600, w=1000, zoom=[1.0, 1.14], kb=9),
+                 R("def", "헝가리 · 유고슬라비아 · 에콰도르", 260, 42, GRAY, serif=False),
+                 R("def", "이자 연체", 330, 60, RED, dt=0.3),
+                 R("q", "“채권이라고 부를 수만", 480, 54),
+                 R("q", "있으면 뭐든지”", 560, 60, YEL, dt=0.3),
+                 C(0.4, "상원 청문회 기록 1321쪽 (1933년 1월 12일)", 640, 828)], trans="dissolve", plate=PLS(F("kr_fp_ships"), 0.6)),
+              hook=True, hook_cue="q", cue={"def": "이자를", "q": "'채권이라고"}, sfx=[{"cue": "q", "type": "gavel", "gain": 0.35}]),
+        pbeat(10, "1929년 10월 28일.| 시사 주간지 타임의 표지에 그의 얼굴이 실립니다.| 같은 날 월스트리트에선,| 역사적인 대폭락이 이어지고 있었죠.",
+              V([still("crash29", 0, zoom=[1.02, 1.12], kb=10, fx=0.5, fy=0.55),
+                 I("shade", 0, side="right", a=0.45, span=0.4),
+                 pic("time29", "time", 1480, 430, 460, rot=0.04, enter="drop", depth=0, kb=9),
+                 kin("1929.10.28", 0.1, x=520, y=160, size=84, depth=0),
+                 tx("crash", "같은 날 · 월스트리트 대폭락", 520, 260, 50, color=RED, depth=0),
+                 C(0.4, "뉴욕증권거래소 앞 군중 1929 (미국 의회도서관) · TIME 1929년 10월 28일 표지 (퍼블릭 도메인)", 960, 828)],
+                trans="dissolve"),
+              hook=True, hook_cue="time", mus="tension", mus_cue="crash", cue={"time": "타임의", "crash": "같은"},
+              sfx=[{"cue": "time", "type": "shutter", "gain": 0.4}], amb=("crowd", 0.18)),
+        pbeat(9, "주가가 무너지는 동안에도| 크뤼게르의 회사들은 높은 배당을 꼬박꼬박 냈습니다.| 투자자들에게 그는| 폭풍 속의 바위처럼 보였습니다.",
+              V([film(F(("kr_tick_tape", 3.4), ("kr_tick_women", 2.5), ("kr_tick_op", 3.0))),
+                 I("shade", 0, side="left", a=0.62, span=0.55),
+                 kin("폭풍 속의 *바위*", "rock", x=500, y=440, size=100, depth=0),
+                 tx(0.5, "꼬박꼬박 나온 높은 배당", 500, 300, 46, color=GRAY, depth=0),
+                 C(0.4, "화면 · 주식 시세기, " + FN["kr_msg21"], 500, 812)], trans="dissolve"),
+              cue={"rock": "폭풍"}, amb=("ticker", 0.16)),
+        pbeat(9, "1930년 5월 12일, 백악관.| 스웨덴 공사가 그를| 후버 대통령에게 소개합니다.",
+              V([doc("cal1930", [("date", 0.3, "rect"), ("kreuger", "intro")], x=600, w=820, zoom=[1.0, 1.12], kb=9),
+                 pic("hoover", 0.4, 1480, 430, 420, rot=0.02, enter="fade", depth=0, kb=9),
+                 tx("intro", "12:15 · 스웨덴 공사의 소개", 1480, 780, 40, color=YEL, depth=0),
+                 C(0.4, "후버 대통령 일정표 1930년 5월 12일 (국립문서보관소) · 후버(오른쪽) 사진: 해리스 앤드 유잉", 960, 828)],
+                trans="dissolve", plate=PLS(F("kr_wh_fire"), 0.6)),
+              hook=True, hook_cue="intro", mus="grand", cue={"intro": "후버"}, amb=("office", 0.08)),
+        pbeat(11, "보름쯤 뒤, 뉴욕 본드 클럽 연설.| 청중석엔 내셔널 시티 은행의 찰스 미첼,| 그리고 뉴욕증권거래소 이사장| 리처드 휘트니가 앉아 있었습니다.| 이 이름, 다음 이야기에서 다시 만납니다.",
+              V([news("n04_head", 0.1, 420, 300, 560, rot=-0.02, enter="fade"),
+                 doc("n04_names", [("mitch", "mitch"), ("whit", "whit", "rect")], t=0.3, x=1120, y=440, w=760, zoom=[1.0, 1.12], kb=9, focus=[0.5, 0.6]),
+                 R("whit", "리처드 휘트니", 640, 54, YEL, x=420),
+                 R("whit", "뉴욕증권거래소 이사장", 710, 38, GRAY, serif=False, x=420, dt=0.3),
+                 C(0.4, "〈Evening Star〉 1930년 5월 30일", 420, 828)], trans="dissolve", plate=PLS(F("kr_mh_crowd2"), 0.6)),
+              hook=True, hook_cue="whit", cue={"mitch": "찰스", "whit": "리처드", "next": "이"}, sfx=[{"cue": "whit", "type": "thud", "gain": 0.4}],
+              amb=("crowd", 0.1)),
+        pbeat(9, "그의 연설 마지막 말은 이랬습니다.| '세계 경기는 나빠졌지만,| 스웨덴 산업은| 아직 그걸 느끼지 못했다.'",
+              V([film(F(("kr_sw_plaque", 3.5), ("kr_sw_motor", 5.0)), tint=0.12),
+                 I("shade", 0, side="all", a=0.55),
+                 sx("q", "“세계 경기는 나빠졌지만,", 960, 330, 72),
+                 sx("q2", "스웨덴 산업은 아직 그걸 느끼지 못했다”", 960, 450, 72, color=YEL, maxW=1500),
+                 C(0.4, "〈Evening Star〉 1930년 5월 30일 · 화면 · 스웨덴 왕세자의 포드 공장 방문 (" + FN["kr_swpr26"] + ")", 960, 812)],
+                trans="dissolve"),
+              hook=True, hook_cue="q2", cue={"q": "'세계", "q2": "스웨덴"}, amb=("machine", 0.12)),
+        pbeat(9, "6월, 신문엔 자동차 회사 내시 모터스의 사장과| 나란히 선 그의 사진이 실립니다.| 사진 설명엔 그의 회사가| '3억 5천만 달러짜리 회사'로 적혀 있었죠.",
+              V([pic("n05", 0, 600, 440, 520, rot=-0.015, enter="fade", kb=9, zoom=[1.02, 1.12], fx=0.5, fy=0.35),
+                 R(0.3, "왼쪽 크뤼게르 · 오른쪽 내시", 260, 46, GRAY, serif=False),
+                 R("cap", "‘3억 5천만 달러짜리 회사’", 400, 56, YEL),
+                 R("cap", "Renew International Friendship", 480, 40, GRAY, serif=False, dt=0.4),
+                 C(0.4, "〈Brownsville Herald〉 1930년 6월 1일", 600, 828)], trans="dissolve", plate=PLS(F("kr_sw_motor2"), 0.6)),
+              hook=True, hook_cue="cap", cue={"cap": "'3억"}, amb=("room", 0.08)),
+        pbeat(9, "기자들이 좋아한 일화도 있었습니다.| '세계 최대의 성냥 제조업자는 성냥을 들고 다니지 않는다.| 불이 필요하면| 늘 빌린다.'",
+              V([film(F(("kr_gr_smoke", 5.0), ("kr_gr_library", 4.0)), tint=0.1),
+                 I("shade", 0, side="right", a=0.72, span=0.52),
+                 news("n03", 0.2, 1460, 330, 560, rot=0.02, enter="fade", depth=0),
+                 R("borrow", "“불이 필요하면 늘 빌린다”", 620, 52, YEL),
+                 C(0.4, "〈Bismarck Tribune〉 1930년 5월 27일 (AP) · 화면 · 여객선 흡연실 (" + FN["kr_grip25"] + ")", 900, 828)],
+                trans="dissolve"),
+              hook=True, hook_cue="borrow", cue={"borrow": "불이"}, amb=("room", 0.12)),
+        pbeat(9, "같은 해 뉴욕 거리엔| 빵 한 덩이를 받으려는 줄이| 길게 늘어서 있었습니다.",
+              V([film(F(("kr_bread1", 4.0), ("kr_bread3", 4.5)), tint=0.1),
+                 I("shade", 0, side="bottom", a=0.5, span=0.35),
+                 tx(0.3, "1930년 · 뉴욕 빵 배급 줄", 960, 720, 52, color=WHITE),
+                 C(0.4, "화면 · " + FN["kr_un30"], 960, 812)], trans="dissolve"),
+              mus="elegy", amb=("crowd", 0.14)),
+        pbeat(10, "그리고 1932년 초,| 그의 미국 회사 장부를 맡은 한 회계사가| 이상한 점을 발견합니다.",
+              V([film(F(("kr_bread2", 4.0), ("kr_mh_trinity", 5.0)), tint=0.12),
+                 I("shade", 0, side="all", a=0.55),
+                 kin("한 회계사가 본 ~이상한 점~", 0.3, x=960, y=440, size=92),
+                 C(0.4, "화면 · 1930년 뉴욕 (유니버설 뉴스릴) · 〈Manhatta〉 (1921)", 960, 812)], trans="dissolve"),
+              hook=True, hook_cue="odd", mus="setup", cue={"odd": "이상한"}, amb=("street", 0.1)),
+
+        # ================================================================ 4장 · 주머니에서 주머니로
+        chap(4, CHAPTERS[3], "1932년 1 ~ 3월 · 워싱턴, 뉴욕, 베를린", plate=PL_STEAM, mus="tension"),
+        pbeat(10, "1932년 1월 7일.| 다시, 그날의 백악관입니다.| 오전 11시엔 크뤼게르.| 그리고 12시 30분엔, '콕스 신부와 실업자 위원회'.",
+              V([doc("cal1932", [("kreuger", "k11"), ("cox", "cox", "rect")], x=620, w=760, zoom=[1.0, 1.14], kb=9, focus=[0.5, 0.48]),
+                 R("k11", "11:00 · 크뤼게르", 300, 60),
+                 R("cox", "12:30 · 콕스 신부와", 430, 54, YEL),
+                 R("cox", "실업자 위원회", 510, 54, YEL, dt=0.3),
+                 C(0.4, "후버 대통령 일정표 (국립문서보관소)", 620, 828)],
+                trans="dissolve", plate=PLS(F(("kr_wh_air", 3.0)), 0.6), group="cal"),
+              hook=True, hook_cue="cox", cue={"k11": "오전", "cox": "12시"}, sfx=[{"cue": "cox", "type": "type", "dur": 1.0, "gain": 0.35}]),
+        pbeat(8, "같은 날, 같은 대통령의 일정표에| 세계에서 가장 부유한 독신남과| 대공황의 실업자들이| 나란히 적혀 있었던 겁니다.",
+              V([kin("가장 부유한 독신남 / ~&~ / 대공황의 실업자들", "rich", x=1480, y=700, size=52, depth=0, maxW=640)], group="cal"),
+              hook=True, hook_cue="rich", cue={"rich": "세계에서"}, amb=("room", 0.08)),
+        pbeat(9, "신문에 따르면 그날 그는 대통령에게 이렇게 말했습니다.| '유럽에도 문제는 있지만,| 결국 풀릴 것이다.'| 하지만 그의 회사들은 현금이 바닥나고 있었습니다.",
+              V([doc("n07", [("solved", "q")], x=560, w=560, zoom=[1.05, 1.3], kb=8, focus=[0.5, 0.7]),
+                 R("q", "“유럽에도 문제는 있지만,", 300, 56, x=1500),
+                 R("q", "결국 풀릴 것이다”", 390, 64, YEL, x=1500, dt=0.3),
+                 kin("현금은 ~바닥~", "cash", x=1500, y=580, size=84, depth=0),
+                 C(0.4, "〈Evening Star〉 1932년 1월 7일", 560, 828)], trans="dissolve", plate=PLS(F("kr_chi2"), 0.6)),
+              hook=True, hook_cue="cash", cue={"q": "'유럽에도", "cash": "현금이"}, amb=("press", 0.08)),
+        pbeat(10, "1월 25일, '세계에서 가장 부유한 독신남'은| 뉴욕의 한 증권사에서 100만 달러를 빌립니다.| 기간은 석 달,| 이자는 연 8%.",
+              V([doc("h1371", [("loan", "loan"), ("pct8", "pct")], x=600, w=1000, zoom=[1.0, 1.14], kb=10),
+                 I("num", "loan", v=1_000_000, v0=0, pre="$", x=1520, y=300, size=96, color=WHITE, roll=0.8, depth=0),
+                 R("loan", f"≈ 오늘 {krw(LOAN_KRW)}", 400, 46, GRAY, serif=False),
+                 R("pct", "3개월 · 연 8%", 520, 66, YEL),
+                 C(0.4, "상원 청문회 기록 1371쪽 · 이스트먼 딜런 사 계약서 (1932년 1월 25일)", 640, 828)],
+                trans="dissolve", plate=PLS(F("kr_ny_brook2"), 0.6)),
+              hook=True, hook_cue="loan", cue={"loan": "100만", "pct": "이자는"}, amb=("office", 0.1)),
+        pbeat(9, "계약서엔 이런 문장도 있었습니다.| '크뤼게르는 동시에 시세 안정 계좌를 연다.'| 빌린 돈으로,| 자기 회사 증권 시세를 받치겠다는 뜻이었죠.",
+              V([doc("h1371", [("stab", "q", "rect")], x=600, w=1000, zoom=[1.05, 1.14], kb=8, focus=[0.62, 0.7]),
+                 R(0.3, "계약서의 한 문장", 280, 44, GRAY, serif=False),
+                 R("q", "‘시세 안정 계좌’", 380, 64, RED),
+                 R("q", "market stabilizing account", 460, 36, GRAY, serif=False, dt=0.3),
+                 R("mean", "빌린 돈으로 자기 회사 시세를", 600, 44),
+                 C(0.4, "상원 청문회 기록 1371쪽", 600, 828)], trans="dissolve", plate=PLS(F("kr_pr_press"), 0.6)),
+              hook=True, hook_cue="q", cue={"q": "'크뤼게르는", "mean": "빌린"}, sfx=[{"cue": "q", "type": "scribble", "gain": 0.35}]),
+        pbeat(10, "2월 20일 무렵,| 미국 통신 회사 ITT와의 큰 거래가 깨집니다.| 장부에 '은행 예금'이라고 적힌 돈이,| 사실은 그룹의 다른 회사들한테서 받을 돈이었던 겁니다.",
+              V([doc("h1272", [("feb20", 0.4, "line"), ("cash", "cash")], x=600, w=1000, zoom=[1.0, 1.14], kb=10),
+                 R(0.3, "1932년 2월 20일 무렵", 280, 50, GRAY, serif=False),
+                 R("cash", "‘은행 예금’ =", 420, 60),
+                 R("cash", "그룹 회사들이 갚을 돈", 510, 56, RED, dt=0.4),
+                 C(0.4, "상원 청문회 기록 1272쪽 · 프라이스 워터하우스 조지 O. 메이 증언", 650, 828)],
+                trans="dissolve", plate=PLS(F(("kr_ny_findist", 2.6), ("kr_ny_wburg", 5.0)), 0.6)),
+              hook=True, hook_cue="cash", cue={"cash": "사실은"}, amb=("office", 0.1)),
+        pbeat(10, "2월 말,| 회계사 버닝이 크뤼게르를 찾아갑니다.| 그의 미국 회사가 가진| 독일 국채 5천만 달러어치에 대해 묻기 위해서였죠.",
+              V([still("wallbroad", 0, zoom=[1.03, 1.13], kb=10, fx=0.45, fy=0.45),
+                 I("shade", 0, side="right", a=0.6, span=0.45),
+                 I("lower", "ber", s="A. D. 버닝", sub="회계법인 언스트 앤드 언스트", x=760, y=700),
+                 R("bond", "독일 국채", 330, 60),
+                 I("num", "bond", v=50, v0=0, pre="$", suf="M", x=1480, y=450, size=110, color=YEL, roll=0.7, depth=0, dt=0.2),
+                 C(0.4, "월스트리트와 브로드 스트리트 1929 (미국 의회도서관)", 1480, 120)], trans="dissolve"),
+              mus="build1", hook=True, hook_cue="bond", cue={"ber": "회계사", "bond": "독일"}, amb=("street", 0.12)),
+        pbeat(9, "그 채권은 베를린의 한 은행 금고에| 맡겨져 있어야 했습니다.| 버닝은 그 채권이| 지금 어디 있는지를 묻습니다.",
+              V([I("cine_flow", 0, x=0, y=0, nodes=[
+                    {"id": "us", "x": 430, "y": 300, "s": "미국 회사", "sub": "인터내셔널 매치", "t": 0.2},
+                    {"id": "ber", "x": 1440, "y": 300, "s": "베를린 은행 금고", "sub": "독일 국채 5천만 달러", "t": "vault"},
+                    {"id": "sub", "x": 1440, "y": 640, "s": "해외 자회사", "sub": "같은 그룹 회사", "t": 99}],
+                   edges=[{"a": "us", "b": "ber", "t": "vault", "label": "맡겨 둔 채권", "kind": "paper", "bend": 0.2}]),
+                 kin("채권은 지금 ~어디에?~", "ask", x=640, y=640, size=80),
+                 C(0.5, "상원 청문회 기록 1257쪽 (버닝 증언) · 다시 짠 화면", 960, 828)],
+                trans="dissolve", plate=PLS(F(("kr_cable_close", 5.0)), 0.62)),
+              cue={"vault": "베를린의", "ask": "지금"}, sfx=[{"at": 0.3, "type": "clock", "dur": 3.0, "gain": 0.35}]),
+        pbeat(10, "버닝은 그날 크뤼게르의 대답이| '그답지 않게 이상했다'고 기억합니다.| '알아듣게 설명해 달라고 다그칠수록,| 그는 점점 더 혼란스러워 보였다.'",
+              V([doc("h1255", [("odd", "odd"), ("press", "press")], x=600, w=1000, zoom=[1.0, 1.14], kb=10),
+                 R("odd", "“그답지 않게 이상한 대답”", 300, 50),
+                 R("press", "다그칠수록", 420, 56),
+                 R("press", "점점 더 혼란스러워 보였다", 510, 50, YEL, dt=0.4),
+                 C(0.4, "상원 청문회 기록 1255쪽 (버닝 증언: 1932년 2월 27일이나 28일, 뉴욕)", 640, 828)],
+                trans="dissolve", plate=PLS(F("kr_pr_stereo3"), 0.62)),
+              hook=True, hook_cue="press", cue={"odd": "'그답지", "press": "'알아듣게"}, amb=("room", 0.1)),
+        pbeat(10, "채권을 해외 자회사로 옮겼다는 겁니다.| 버닝은 이렇게 증언합니다.| '다른 말로 하면,| 한 주머니에서 다른 주머니로 옮긴 것.'",
+              V([doc("h1257", [("pocket", "pocket")], x=600, w=1000, zoom=[1.04, 1.14], kb=8, focus=[0.5, 0.12]),
+                 I("cine_flow", 0, x=0, y=0, depth=0, nodes=[
+                    {"id": "a", "x": 1400, "y": 190, "s": "미국 회사", "sub": "인터내셔널 매치", "w": 300, "h": 120, "t": 0.2},
+                    {"id": "b", "x": 1720, "y": 190, "s": "해외 자회사", "sub": "같은 그룹", "w": 280, "h": 120, "t": 0.5, "hot": "pocket"}],
+                   edges=[{"a": "a", "b": "b", "t": 0.7, "label": "", "kind": "paper", "color": "#ff8a8c", "n": 3, "speed": 120}]),
+                 R("pocket", "“한 주머니에서", 440, 64),
+                 R("pocket", "다른 주머니로”", 540, 72, YEL, dt=0.3),
+                 C(0.5, "상원 청문회 기록 1257쪽 · “putting it from one pocket into another” · 오른쪽은 다시 짠 화면", 760, 828)],
+                trans="dissolve", plate=PLS(F("kr_wh_fire"), 0.6)),
+              hook=True, hook_cue="pocket", mus="stop", mus_cue="pocket", mus_extra=[("drop", "pocket")],
+              cue={"pocket": "한"}, shake=[("pocket", 0.4)], sfx=[{"cue": "pocket", "type": "thud", "gain": 0.5}]),
+        pbeat(10, "그날 저녁 몇 시간 동안 이어진 그의 설명은,| '아픈 사람이거나,| 제정신이 아닌 사람의 설명 같았다'고| 버닝은 말합니다.",
+              V([doc("h1257", [("sick", "sick")], x=600, w=1000, zoom=[1.05, 1.14], kb=9, focus=[0.5, 0.36]),
+                 news("n26", "head", 1530, 400, 520, rot=0.02, enter="fade", depth=0),
+                 C(0.4, "상원 청문회 기록 1257쪽 · 〈Springfield Weekly Republican〉 1933년 1월 12일", 960, 828)],
+                trans="dissolve", plate=PLS(F(("kr_mh_bridge", 5.0)), 0.62)),
+              hook=True, hook_cue="sick", cue={"sick": "'아픈", "head": "버닝은"}, amb=("room", 0.1)),
+        pbeat(9, "며칠 뒤, 크뤼게르는 독일어로 된 전보 한 장을 보여 줍니다.| 채권이 다시| 베를린 은행에 돌아와 있다는| 내용이었죠.",
+              V([film(F(("kr_cable_rec", 5.0), ("kr_cable_close", 4.0)), tint=0.12),
+                 I("shade", 0, side="right", a=0.7, span=0.5),
+                 R(0.3, "독일어 전보", 300, 66),
+                 R("back", "“채권은 다시 베를린 은행에”", 420, 50, YEL),
+                 C(0.4, "화면 · 해저 전신 수신, " + FN["kr_msg21"], 640, 812)], trans="dissolve"),
+              mus="urgent", hook=True, hook_cue="back", cue={"back": "채권이"}, sfx=[{"at": 0.2, "type": "telegraph", "dur": 2.0, "gain": 0.5}], amb=("office", 0.08)),
+        pbeat(11, "버닝은 곧장 베를린의 직원에게 전보를 쳐 확인합니다.| 토요일에 보낸 전보.| 월요일에 온 답장.| '채권은 거기 없었다.'",
+              V([doc("h1257", [("cable", 0.5, "line"), ("notthere", "none")], x=600, w=1000, zoom=[1.05, 1.14], kb=9, focus=[0.5, 0.86]),
+                 R("sat", "토요일 → 베를린", 300, 52, GRAY, serif=False),
+                 R("mon", "월요일 ← 답장", 390, 52, GRAY, serif=False),
+                 kin("채권은 / ~거기 없었다~", "none", x=1540, y=560, size=80, depth=0),
+                 C(0.4, "상원 청문회 기록 1257쪽 · “the bonds were not there”", 640, 828)],
+                trans="dissolve", plate=PLS(F("kr_pr_phone"), 0.6)),
+              hook=True, hook_cue="none", mus="stop", mus_cue="mon", mus_extra=[("drop", "none")],
+              cue={"sat": "토요일에", "mon": "월요일에", "none": "'채권은"}, shake=[("none", 0.45)],
+              sfx=[{"at": 0.3, "type": "telegraph", "dur": 1.6, "gain": 0.4}, {"cue": "none", "type": "thud", "gain": 0.55}]),
+        pbeat(10, "뉴욕 아파트의 가정부는 훗날 이렇게 말합니다.| 떠나기 전 2주 동안 그는 몹시 초조해 보였고,| '돈을 마련해야 한다'는 이야기가| 들렸다고.",
+              V([news("n21_maid", 0.1, 520, 300, 620, rot=-0.02, enter="fade"),
+                 doc("n21_money", [], t="money", x=1280, y=440, w=560, zoom=[1.1, 1.4], focus=[0.5, 0.88], kb=6),
+                 R("money", "‘돈을 마련해야’", 800, 50, YEL, x=1280),
+                 C(0.4, "〈Indianapolis Times〉 1932년 5월 11일 (UP) · 가정부 힐다 오베리 증언", 520, 828)],
+                trans="dissolve", plate=PLS(F(("kr_gr_dining", 5.0)), 0.62)),
+              mus="tension", hook=True, hook_cue="money", cue={"money": "'돈을"}, amb=("room", 0.1)),
+        pbeat(9, "3월 4일, 그는 파리로 가는 배에 오릅니다.| 미국 은행가 듀런트도| 같은 배에 타고 있었습니다.",
+              V([film(F(("kr_gr_quay", 4.5), ("kr_gr_ext", 4.5))),
+                 I("shade", 0, side="right", a=0.7, span=0.5),
+                 R(0.2, "1932년 3월 4일", 280, 62),
+                 R(0.4, "뉴욕 → 파리", 370, 50, GRAY, serif=False),
+                 doc("h1190", [("steamer", "same")], t="same", x=1480, y=600, w=620, depth=0, zoom=[1.2, 1.4], focus=[0.55, 0.5]),
+                 C(0.4, "화면 · 대서양 여객선 (" + FN["kr_grip25"] + " · 참고 화면) · 청문회 기록 1190쪽", 700, 828)], trans="dissolve"),
+              hook=True, hook_cue="same", cue={"same": "같은"}, amb=("sea", 0.18), sfx=[{"at": 0.4, "type": "shiphorn", "gain": 0.5}]),
+        pbeat(7, "그가 미국 땅을 밟은 건,| 그게 마지막이었습니다.",
+              V([film(F(("kr_gr_salon", 4.0), ("kr_mh_ferry", 3.0)), tint=0.18),
+                 I("shade", 0, side="all", a=0.55),
+                 kin("~마지막~ 미국", "last", x=960, y=440, size=110)], trans="dissolve"),
+              mus="outro", cue={"last": "마지막이었습니다."}, amb=("sea", 0.14)),
+
+        # ================================================================ 5장 · 파리의 토요일
+        chap(5, CHAPTERS[4], "1932년 3월 ~ 4월 · 파리, 뉴욕, 스톡홀름", plate=PL_STHLM, mus="tension"),
+        pbeat(10, "3월 11일 금요일, 파리.| 크뤼게르는 스톡홀름에서 온 동료 리토린과 점심을 먹으며| 이렇게 말합니다.| '건강이 나빠져, 당장 모든 일을 멈춰야겠다.'",
+              V([film(F(("kr_gm_paris", 6.0)), tint=0.14),
+                 I("shade", 0, side="right", a=0.72, span=0.55),
+                 news("n14_lunch", 0.3, 1460, 330, 600, rot=0.02, enter="fade", depth=0),
+                 R("q", "“당장 모든 일을 멈춰야겠다”", 600, 50, YEL),
+                 C(0.4, "〈Waterbury Democrat〉 1932년 3월 14일 (UP, 리토린의 말) · 화면 · 파리 (GM 1927)", 900, 828)], trans="dissolve"),
+              hook=True, hook_cue="q", cue={"q": "'건강이"}, amb=("street", 0.12)),
+        pbeat(10, "다음 날 아침 10시, 그는 비서를 만났고,| 11시엔 이사회에 나오기로 돼 있었습니다.| 미국 은행가 듀런트도 그 자리에서| 두 시간을 기다렸습니다.",
+              V([doc("h1208", [("waiting", "two")], x=600, w=1000, zoom=[1.0, 1.14], kb=9),
+                 I("kr_clock", 0.2, x=1520, y=360, r=190, h0="10:00", h1="11:00", a0=0.5, a1="two", label="이사회는 11시"),
+                 C(0.4, "상원 청문회 기록 1208쪽 (듀런트 증언)", 640, 828)], trans="dissolve", plate=PLS(F("kr_gr_salon2"), 0.6)),
+              hook=True, hook_cue="two", cue={"two": "두"}, sfx=[{"at": 0.2, "type": "clock", "dur": 4.0, "gain": 0.4}], amb=("room", 0.08)),
+        pbeat(9, "그는 끝내 오지 않았습니다.| 리토린이 아파트로 찾아갔을 때는,| 이미 늦은 뒤였습니다.",
+              V([still("paris03", 0, zoom=[1.06, 1.26], kb=9, pan=[[0.4, 0.45], [0.65, 0.4]]),
+                 I("shade", 0, side="all", a=0.55),
+                 news("n09", 0.3, 960, 360, 560, rot=-0.02, enter="fade"),
+                 I("lower", "lit", s="크리스테르 리토린", sub="스웨덴 성냥 · 크뤼게르의 동료", x=1330, y=640),
+                 C(0.4, "〈Imperial Valley Press〉 1932년 3월 12일 (UP) · 샹젤리제 거리 1903 (미국 의회도서관)", 960, 812)], trans="dissolve"),
+              mus="elegy", hook=True, hook_cue="lit", cue={"lit": "리토린이"}, amb=("room", 0.08), cam=[(0.2, 900, 420, 1.06, 6.0)]),
+        pbeat(9, "듀런트는 훗날 의회에서 이렇게 말합니다.| '그는 첫 회의에 나오지 않았습니다.| 회의에 오기 전에,| 스스로 목숨을 끊었습니다.'",
+              V([doc("h1190", [("killed", "k")], x=600, w=1000, zoom=[1.05, 1.14], kb=9, focus=[0.4, 0.35]),
+                 I("lower", 0.3, s="도널드 듀런트", sub="리 히긴슨 파트너", x=1380, y=640),
+                 R("k", "“첫 회의에 오기 전에”", 380, 54),
+                 C(0.4, "상원 청문회 기록 1190쪽 (1933년 1월)", 640, 828)],
+                trans="dissolve", plate=PLS(F("kr_gr_quay2"), 0.62)),
+              cue={"k": "회의에"}, amb=("room", 0.08)),
+        pbeat(9, "탁자 위엔 편지 세 통.| 누이에게, 리토린에게,| 그리고 스톡홀름의 친구에게.",
+              V([doc("n11", [], x=700, w=640, zoom=[1.1, 1.4], focus=[0.5, 0.88], kb=8),
+                 R("a", "누이에게", 300, 60),
+                 R("b", "리토린에게", 400, 60),
+                 R("c", "스톡홀름의 친구에게", 500, 60),
+                 C(0.4, "〈Sunday Star〉 1932년 3월 13일 (AP)", 700, 828)], trans="dissolve", plate=PLS(F("kr_air_city4"), 0.6)),
+              hook=True, hook_cue="c", cue={"a": "누이에게,", "b": "리토린에게,", "c": "스톡홀름의"}, amb=("room", 0.08)),
+        pbeat(10, "프랑스 당국은 그날| 그의 죽음을 발표하지 않기로 합니다.| 그런데 같은 시각 대서양 건너 뉴욕,| 그의 미국 은행에서는 무슨 일이 있었을까요?",
+              V([doc("h1174", [("noann", "no")], x=600, w=1000, zoom=[1.0, 1.14], kb=9),
+                 R("no", "프랑스 당국", 300, 56),
+                 R("no", "“그날은 발표하지 않는다”", 390, 52, YEL, dt=0.3),
+                 kin("그 시각 ~뉴욕~은?", "ny", x=1480, y=560, size=70, depth=0),
+                 C(0.4, "상원 청문회 기록 1174쪽 (리 히긴슨 답변서)", 640, 828)], trans="dissolve", plate=PLS(F("kr_mh_ferry2"), 0.6)),
+              hook=True, hook_cue="ny", mus="urgent", mus_cue="ny", cue={"no": "그의", "ny": "그런데"}, amb=("office", 0.08)),
+        pbeat(11, "토요일 아침, 리 히긴슨 은행에 전보 한 통이 도착합니다.| 겉봉엔 '파트너만 볼 것'.| 10시쯤 열어 본 그 전보엔,| 크뤼게르가 갑자기 숨졌다고 적혀 있었습니다.",
+              V([film(F(("kr_cable_rec", 4.0), ("kr_tick_tape", 3.4)), tint=0.14),
+                 I("shade", 0, side="left", a=0.7, span=0.55),
+                 doc("h1223", [("partners", "p", "rect")], t=0.2, x=560, y=440, w=900, depth=0, zoom=[1.05, 1.3], focus=[0.35, 0.42]),
+                 R("p", "‘파트너만 볼 것’", 330, 60, YEL),
+                 R("ten", "10시쯤 개봉", 440, 50, GRAY, serif=False),
+                 C(0.4, "상원 청문회 기록 1223쪽 (듀런트의 편지)", 560, 828)], trans="dissolve"),
+              hook=True, hook_cue="p", cue={"p": "'파트너만", "ten": "10시쯤"}, sfx=[{"at": 0.2, "type": "telegraph", "dur": 2.0, "gain": 0.45}], amb=("office", 0.08)),
+        pbeat(10, "10시 15분, 은행은 자기 직원에게 지시합니다.| '고객들의 크뤼게르 증권 매수 주문을| 모두 취소하라.'",
+              V([doc("h1223", [("cancel", "cancel")], x=600, w=1060, zoom=[1.05, 1.3], kb=9, focus=[0.6, 0.55]),
+                 I("kr_clock", 0, x=1520, y=360, r=180, h0="10:00", h1="10:15", a0=0.2, a1=1.4, label="매수 주문 취소 지시"),
+                 C(0.4, "상원 청문회 기록 1223쪽", 600, 828)], trans="dissolve", plate=PLS(F("kr_pr_phone2"), 0.6)),
+              hook=True, hook_cue="cancel", cue={"cancel": "'고객들의"}, sfx=[{"at": 0.2, "type": "clock", "dur": 2.0, "gain": 0.35}], amb=("ticker", 0.1)),
+        pbeat(11, "하지만 기록을 보면, 고객들의 매수 주문은| 10시 36분까지 체결되고 있었습니다.| 죽음을 아는 은행과,| 그걸 모르는 고객이 같은 시장에 있었던 겁니다.",
+              V([doc("h1234", [("t1036", "t36")], x=600, w=1060, zoom=[1.05, 1.28], kb=9, focus=[0.55, 0.45]),
+                 I("kr_clock", 0, x=1520, y=360, r=180, hot=True, h0="10:15", h1="10:36", a0=0.3, a1="t36", label="고객 매수는 계속 체결"),
+                 C(0.4, "상원 청문회 기록 1234쪽 (리 히긴슨 후속 서면)", 600, 828)], trans="dissolve", plate=PLS(F("kr_mh_crowd"), 0.6)),
+              hook=True, hook_cue="t36", cue={"t36": "10시"}, sfx=[{"at": 0.2, "type": "clock", "dur": 3.0, "gain": 0.35}, {"cue": "t36", "type": "thud", "gain": 0.4}],
+              amb=("ticker", 0.12)),
+        pbeat(10, "월요일 아침 뉴욕증권거래소엔| 중개인 100여 명이 한꺼번에 몰려들었고,| 주문을 세는 데만 한 시간이 걸렸습니다.| 거래소 역사상 가장 큰 개장 거래였죠.",
+              V([film(F(("kr_ny_findist", 2.6), ("kr_ny_wall", 3.5), ("kr_ny_brooklyn", 4.0))),
+                 I("shade", 0, side="right", a=0.72, span=0.52),
+                 I("shade", 0, side="left", a=0.5, span=0.55),
+                 news("n12", 0.2, 1460, 440, 300, rot=0.02, enter="fade", depth=0),
+                 kin("*100여 명* · 1시간", "brokers", x=620, y=330, size=84, depth=0),
+                 tx("record", "역사상 가장 큰 개장 거래", 620, 470, 52, color=YEL, depth=0),
+                 C(0.4, "〈Evening Star〉 1932년 3월 14일 (AP) · 화면 · 월스트리트 1921", 620, 812)], trans="dissolve"),
+              hook=True, hook_cue="record", cue={"brokers": "중개인", "record": "거래소"}, amb=("crowd", 0.16)),
+        pbeat(10, "스웨덴 의회는 일요일 자정에 회의를 열고,| 그의 회사들의 빚 상환을| 3월 말까지 미뤄 줍니다.",
+              V([film(F(("kr_lv_palace", 4.5), ("kr_lv_riddar", 4.0)), tint=0.12),
+                 I("shade", 0, side="left", a=0.7, span=0.55),
+                 news("n10", 0.2, 520, 400, 500, rot=-0.02, enter="fade", depth=0),
+                 R("mid", "일요일 자정 · 스웨덴 의회", 330, 54),
+                 R("delay", "빚 상환 유예 → 3월 말", 430, 54, YEL),
+                 C(0.4, "〈Waterbury Democrat〉 1932년 3월 14일 (UP) · 화면 · 스톡홀름 왕궁 (" + FN["kr_levy"] + ")", 960, 828)], trans="dissolve"),
+              mus="tension", hook=True, hook_cue="delay", cue={"mid": "일요일", "delay": "3월"}, amb=("bells", 0.12)),
+        pbeat(11, "같은 주말, 세상은 다른 뉴스로도 들끓었습니다.| 독일에선 히틀러가 처음 나선 대통령 선거가 치러졌고,| 미국에선 비행사 린드버그의 아기를 찾는 전단이| 거리를 덮었죠.",
+              V([film(F(("kr_lind_post", 4.0), ("kr_lind_crowd", 3.5), ("kr_chi_rally", 4.0))),
+                 I("shade", 0, side="bottom", a=0.5, span=0.35),
+                 tx(0.3, "1932년 3월 · 같은 주말", 960, 160, 50, color=GRAY),
+                 tx("lind", "린드버그 아기를 찾는 전단", 960, 720, 52),
+                 C(0.4, "화면 · " + FN["kr_un32"], 960, 812)], trans="dissolve"),
+              hook=True, hook_cue="lind", cue={"lind": "미국에선"}, amb=("crowd", 0.14)),
+        pbeat(10, "4월 5일, 회계법인 프라이스 워터하우스의 첫 보고.| 1930년 말 장부는 실제 재무 상태를| '크게 왜곡'했고,| 어떤 자산은 '완전히 가공의 것'이었습니다.",
+              V([doc("h1176", [("grossly", "gross"), ("fict", "fict", "rect")], x=600, w=1000, zoom=[1.0, 1.14], kb=10),
+                 news("n16", 0.3, 1540, 430, 330, rot=0.02, enter="fade", depth=0),
+                 R("gross", "‘크게 왜곡’", 760, 50, YEL, x=1540),
+                 C(0.4, "상원 청문회 기록 1176쪽 · 〈Evening Star〉 1932년 4월 6일 (AP)", 640, 828)],
+                trans="dissolve", plate=PLS(F("kr_chi3"), 0.6)),
+              hook=True, hook_cue="fict", cue={"gross": "'크게", "fict": "'완전히"}, amb=("office", 0.1)),
+        pbeat(11, "이 소식을 전한 신문에는 이런 이야기도 실립니다.| 외국 회계사가 장부를 들여다보면| 스웨덴 사람들이 싫어할 거라는 그의 한마디에,| 공인회계사의 감사가 막혔었다는 겁니다.",
+              V([news("n16_top", 0.2, 520, 440, 560, rot=-0.02, enter="fade"),
+                 R(0.3, "“스웨덴 사람들은", 300, 54),
+                 R(0.5, "외국 감사인을 싫어할 것”", 390, 54),
+                 kin("→ 감사가 ~막혔다~", "block", x=1440, y=560, size=80, depth=0),
+                 C(0.4, "〈Evening Star〉 1932년 4월 6일 (같은 면 〈Chicago Daily News〉 특파원 기사)", 960, 828)],
+                trans="dissolve", plate=PLS(F("kr_pr_airbrush"), 0.62)),
+              hook=True, hook_cue="block", cue={"one": "스웨덴", "block": "공인회계사의"}, amb=("office", 0.08)),
+        pbeat(10, "나흘 뒤 미국에선| 그의 미국 회사에 대한 법정관리 신청이 들어갑니다.| 소장은 손실이 2억 5천만 달러가 넘는다고 주장했죠.| 오늘 돈으로 7조 원이 넘는 액수입니다.",
+              V([news("n17", 0.2, 560, 440, 620, rot=-0.02, enter="fade"),
+                 I("num", "loss", v=250, v0=0, pre="$", suf="M+", x=1460, y=330, size=130, color=RED, roll=0.8, depth=0),
+                 R("loss", "소장이 주장한 손실", 440, 44, GRAY, serif=False),
+                 R("won", f"≈ 오늘 {krw(LOSS_KRW)} 넘게", 560, 54, YEL, serif=False),
+                 C(0.4, "〈Brownsville Herald〉 1932년 4월 10일 (AP) · 2억 5천만 달러(1932) × 23.6배 × 1,334원", 960, 828)],
+                trans="dissolve", plate=PLS(F("kr_fp_coffee"), 0.62)),
+              hook=True, hook_cue="loss", cue={"loss": "소장은", "won": "오늘"}, sfx=[{"cue": "loss", "type": "thud", "gain": 0.35}], amb=("office", 0.08)),
+        pbeat(8, "4월 16일엔 그의 측근 세 명이 체포됩니다.| 장부를 꾸미는 걸 도운 혐의였습니다.",
+              V([film(F(("kr_lv_cityhall", 5.0), ("kr_lv_market", 4.0)), tint=0.14),
+                 I("shade", 0, side="right", a=0.7, span=0.5),
+                 news("n18", 0.2, 1460, 440, 330, rot=0.02, enter="fade", depth=0),
+                 kin("측근 ~3명~ 체포", 0.4, x=620, y=440, size=96, depth=0),
+                 C(0.4, "〈Imperial Valley Press〉 1932년 4월 16일 (UP) · 화면 · 스톡홀름", 620, 812)], trans="dissolve"),
+              sfx=[{"at": 0.5, "type": "clang", "gain": 0.45}], hook=True, amb=("street", 0.1)),
+        pbeat(10, "그리고 4월 18일.| 조사관들이 밝힌 그의 개인 금고 속 물건.| 이탈리아 정부 국채 42장,| 한 장에 50만 파운드.",
+              V([I("kr_bonds", "found", x=720, y=460, s=0.95, n=BONDS_N, rate=8),
+                 doc("n19", [], t=0.2, x=1540, y=440, w=420, depth=0, zoom=[1.1, 1.5], focus=[0.5, 0.82], kb=8),
+                 kin("~42장~ × £500,000", "found", x=720, y=130, size=84, depth=0),
+                 C(0.4, "〈Brownsville Herald〉 1932년 4월 18일 (AP) · 국채 그림은 다시 짠 화면", 960, 828)],
+                trans="black", plate=PLS(F("kr_fp_crane2"), 0.6), group="forge"),
+              hook=True, hook_cue="found", mus="stop", mus_cue=0.1, mus_extra=[("build2", "found")], cue={"found": "이탈리아"},
+              sfx=[{"cue": "found", "type": "page", "gain": 0.4}]),
+        pbeat(10, "스톡홀름의 한 인쇄소는| 서명도 번호도 없는 빈 양식만 찍어 줬습니다.| 서명은 나중에,| 서툴게 채워졌죠.",
+              V([film(F(("kr_pr_press", 4.0), ("kr_pr_plates", 4.0), ("kr_pr_engrave", 3.5)), tint=0.12, alpha=0.9),
+                 I("shade", 0, side="right", a=0.6, span=0.5),
+                 I("kr_bonds", 0, x=1440, y=440, s=0.75, n=1, rate=10, sign="sign"),
+                 tx(0.3, "서명 없음 · 번호 없음", 1440, 170, 48, color=GRAY, depth=0),
+                 tx("sign", "서툰 위조 서명", 1440, 740, 56, color=RED, depth=0),
+                 C(0.4, "화면 · " + FN["kr_print21"] + " (참고 화면) · AP 1932년 4월 18일", 640, 828)], trans="dissolve"),
+              hook=True, hook_cue="sign", cue={"sign": "서툴게"}, sfx=[{"cue": "sign", "type": "scribble", "gain": 0.45}], amb=("machine", 0.16)),
+        pbeat(11, "모두 합쳐 2,100만 파운드, 약 1억 달러.| 회계사들은 15년 동안 이어진 장부 조작이| 이 이탈리아 국채 위조에서| 정점에 이르렀다고 적습니다.",
+              V([doc("h1263", [("y1917", "y15"), ("fab", "peak", "rect")], x=600, w=1000, zoom=[1.0, 1.14], kb=10),
+                 I("num", 0.3, v=21, v0=0, pre="£", suf="M", x=1520, y=300, size=110, color=WHITE, roll=0.7, depth=0),
+                 R(0.6, f"≈ 오늘 {krw(BONDS_KRW)}", 400, 48, YEL, serif=False),
+                 R("y15", "1917년부터 조작", 520, 52),
+                 R("peak", "→ 그 정점", 610, 60, RED),
+                 C(0.4, "상원 청문회 기록 1263쪽 · 프라이스 워터하우스 최종 보고 (1932년 11월 28일)", 640, 828)],
+                trans="dissolve", plate=PLS(F("kr_pr_plates2"), 0.6)),
+              hook=True, hook_cue="peak", mus="drop", mus_cue="peak", cue={"y15": "15년", "peak": "정점에"}, shake=[("peak", 0.35)]),
+        pbeat(9, "그런데 미국 의회가 묻습니다.| 그동안 미국 투자자는| 누가 지켜 주고 있었나?",
+              V([film(F(("kr_mh_trinity", 4.5), ("kr_mh_bank", 4.0)), tint=0.14),
+                 I("shade", 0, side="all", a=0.55),
+                 kin("미국 투자자는 / ~누가~ 지켜 주고 있었나", 0.3, x=960, y=430, size=96)], trans="dissolve"),
+              hook=True, hook_cue="who", mus="outro", cue={"who": "누가"}, amb=("wind", 0.1)),
+
+        # ================================================================ 6장 · 크뤼게르의 유령
+        chap(6, CHAPTERS[5], "1932 ~ 1933 · 스톡홀름, 워싱턴", plate=PL_CITY, mus="elegy"),
+        pbeat(10, "1932년 가을, 그의 동생 토르스텐이 체포되고,| 그해 12월엔 사기 파산 혐의로| 3년 6개월 형을 받습니다.",
+              V([film(F(("kr_lv_skansen", 4.5), ("kr_air_city2", 4.0)), tint=0.16),
+                 I("shade", 0, side="all", a=0.55),
+                 news("n22", 0.2, 560, 380, 520, rot=-0.03, enter="fade"),
+                 news("n23", "jail", 1340, 470, 620, rot=0.02, enter="drop"),
+                 C(0.4, "〈Washington Times〉 1932년 10월 14일 (INS) · 〈Mahnomen Pioneer〉 1932년 12월 23일", 960, 812)], trans="dissolve"),
+              hook=True, hook_cue="jail", cue={"jail": "그해"}, sfx=[{"cue": "jail", "type": "clang", "gain": 0.45}], amb=("wind", 0.1)),
+        pbeat(10, "1933년 1월, 미국 상원 청문회.| 위원장 노벡은 묻습니다.| 미국 투자자들이 어디까지| '봉' 노릇을 했는가.",
+              V([pic("norbeck", 0, 560, 440, 560, rot=-0.02, enter="fade", kb=9, zoom=[1.02, 1.14], fx=0.5, fy=0.3),
+                 news("n25", 0.3, 1440, 420, 440, rot=0.02, enter="fade", depth=0),
+                 I("lower", 0.6, s="피터 노벡", sub="상원 은행통화위원회 위원장", x=620, y=720),
+                 C(0.4, "노벡 상원의원 (내셔널 포토 사, 미국 의회도서관) · 〈Evening Star〉 1933년 1월 11일 (AP)", 960, 828)], trans="dissolve", plate=PLS(F("kr_st_inflate"), 0.6)),
+              hook=True, mus="build1", cue={"q": "'봉'"}, amb=("room", 0.1)),
+        pbeat(11, "회계사 메이가 최종 보고서의 숫자를 읽습니다.| 14년 동안 투자자에게서 모은 돈, 21억 크로나.| 실제로 번 돈은 1억 5천만 크로나.| 투자된 돈에 견주면 1년에 고작 1.5% 정도였죠.",
+              V([I("bar", 0.4, x=560, y=700, w=260, h=430, color="#5b6370", label="투자자에게서 모은 돈", val="21억", vs=72, ls=40, lw=460),
+                 I("bar", "earn", x=1000, y=700, w=260, h=round(430 * EARNED / RAISED), color=YEL, label="실제로 번 돈", val="1.5억", vs=72, ls=40, lw=420),
+                 tx(0.2, "크뤼게르 그룹 1918~1932 (크로나)", 960, 130, 46, color=GRAY, depth=0),
+                 tx("pct", "실제 이익 = 투자된 자본의 연 1.5% 정도", 1250, 300, 44, color=YEL, enter="fade"),
+                 C(0.4, "프라이스 워터하우스 최종 보고 · 상원 청문회 기록 1260~1265쪽", 960, 828)],
+                trans="dissolve", plate=PLS(F("kr_fp_harbor3"), 0.6), group="pw"),
+              hook=True, hook_cue="earn", cue={"earn": "실제로", "pct": "투자된"}, amb=("office", 0.08), cam=[(0.3, 960, 440, 1.04, 5.0)]),
+        pbeat(9, "그런데 이자와 배당으로 내준 돈은| 6억 6,800만 크로나.| 번 돈의 4배가 넘습니다.",
+              V([I("bar", "paid", x=1440, y=700, w=260, h=round(430 * PAID / RAISED), color=RED, label="이자 · 배당으로 내준 돈", val="6.7억", vs=72, ls=40, lw=460),
+                 kin(f"번 돈의 ~{RATIO:.1f}배~", "x4", x=1250, y=430, size=90)], group="pw"),
+              hook=True, hook_cue="x4", cue={"paid": "6억", "x4": "번"}, shake=[("x4", 0.3)]),
+        pbeat(10, "위원장이 다시 묻습니다.| '번 돈의 네 배 넘게 배당을 줬단 말이오?'| 메이의 대답은 한 마디였습니다.| 'Exactly. 정확히 그렇습니다.'",
+              V([doc("h1268", [("four", "q"), ("exactly", "ex", "rect")], x=600, w=1000, zoom=[1.05, 1.14], kb=9),
+                 R("q", "“번 돈의 네 배 넘게", 300, 54),
+                 R("q", "배당을 줬단 말이오?”", 380, 54, dt=0.3),
+                 kin("~Exactly.~", "ex", x=1540, y=540, size=96, depth=0),
+                 C(0.4, "상원 청문회 기록 1268쪽 (1933년 1월 12일)", 640, 828)], trans="dissolve", plate=PLS(F("kr_bread4"), 0.6)),
+              hook=True, hook_cue="ex", cue={"q": "'번", "ex": "'Exactly."}, sfx=[{"cue": "ex", "type": "gavel", "gain": 0.45}], amb=("room", 0.1)),
+        pbeat(10, "회계사들은 보고서에 이렇게도 적었습니다.| '그가 그토록 특별한 경영 능력을 가졌다는 증거는,| 이 숫자 어디에서도| 찾을 수 없었다.'",
+              V([doc("h1263", [("support", "q")], x=600, w=1000, zoom=[1.05, 1.14], kb=9, focus=[0.5, 0.35]),
+                 R("q", "“특별한 경영 능력의 증거는", 300, 52),
+                 R("q", "찾을 수 없었다”", 390, 60, YEL, dt=0.4),
+                 C(0.4, "상원 청문회 기록 1263쪽 (프라이스 워터하우스 최종 보고)", 640, 828)],
+                trans="dissolve", plate=PLS(F("kr_pr_press2"), 0.62)),
+              hook=True, hook_cue="q", cue={"q": "'그가"}, amb=("room", 0.08)),
+        pbeat(10, "크뤼게르 본인이 빼 간 돈은| 4억 3,200만 크로나.| 위원장이 '1억 달러가 넘느냐'고 묻자,| 메이는 '그렇다'고 답합니다.",
+              V([doc("h1267", [("m432", "took"), ("m100", "usd")], x=600, w=1000, zoom=[1.05, 1.14], kb=9),
+                 news("n24", 0.3, 1530, 420, 400, rot=0.02, enter="fade", depth=0),
+                 C(0.4, "상원 청문회 기록 1267쪽 · 〈Imperial Valley Press〉 1933년 1월 10일 (UP)", 640, 828)],
+                trans="dissolve", plate=PLS(F("kr_fp_coffee2"), 0.6)),
+              hook=True, hook_cue="usd", cue={"took": "4억", "usd": "'1억"}, amb=("room", 0.08)),
+        pbeat(11, "그러자 조사관이 묻습니다.| '폰지 사건과 비슷한 데가 있군요?'| 메이가 답합니다.| '물론입니다. 같은 생각이었죠. 규모가 훨씬 컸을 뿐.'",
+              V([doc("h1271", [("ponzi", "q"), ("same", "same")], x=600, w=1000, zoom=[1.05, 1.14], kb=9, focus=[0.5, 0.3]),
+                 pic("portrait", "q", 1520, 360, 380, rot=0.03, enter="drop", depth=0, kb=8),
+                 tx("q", "1편 · 찰스 폰지 (1920)", 1520, 640, 40, color=GRAY, depth=0),
+                 kin("같은 생각, / ~훨씬 큰 규모~", "same", x=1520, y=740, size=56, depth=0),
+                 C(0.4, "상원 청문회 기록 1271쪽 · “he had the same idea only on a much larger scale”", 620, 828)],
+                trans="dissolve", plate=PLS(F("kr_gr_library2"), 0.6)),
+              hook=True, hook_cue="same", cue={"q": "'폰지", "same": "'물론입니다."}, sfx=[{"cue": "q", "type": "shutter", "gain": 0.4}]),
+        pbeat(9, "메이는 덧붙입니다.| '이와 견줄 만한 일은,| 200여 년 전 남해 거품 이후| 처음일 것이다.'",
+              V([doc("h1271", [("south", "south", "rect")], x=600, w=1000, zoom=[1.05, 1.14], kb=8, focus=[0.55, 0.85]),
+                 R(0.3, "“이와 견줄 만한 일은”", 320, 52),
+                 R("south", "남해 거품 (1720년)", 430, 60, YEL),
+                 R("south", "이후 처음", 510, 52, dt=0.3),
+                 C(0.4, "상원 청문회 기록 1271쪽", 600, 828)], trans="dissolve", plate=PLS(F("kr_fp_coffee"), 0.6)),
+              hook=True, hook_cue="south", cue={"south": "200여"}),
+        pbeat(10, "증권거래소 상장위원장 올트슐도| 이렇게 말합니다.| '그는 역사상 가장 큰 사기꾼으로| 드러났다.'",
+              V([film(F(("kr_ny_woolw", 3.5), ("kr_ny_post", 4.0)), tint=0.14),
+                 I("shade", 0, side="left", a=0.7, span=0.6),
+                 doc("h1355", [("swindler", "sw")], t=0.2, x=640, y=430, w=1000, depth=0, zoom=[1.05, 1.25], focus=[0.45, 0.4]),
+                 R("sw", "“역사상 가장 큰", 330, 60),
+                 R("sw", "사기꾼”", 430, 84, RED, dt=0.3),
+                 C(0.4, "상원 청문회 기록 1355쪽 · 프랭크 올트슐 (뉴욕증권거래소 상장위원회)", 640, 828)], trans="dissolve"),
+              hook=True, hook_cue="sw", mus="grand", cue={"sw": "'그는"}, sfx=[{"cue": "sw", "type": "thud", "gain": 0.4}]),
+        pbeat(11, "그리고 거래소는 규칙을 바꿉니다.| 크뤼게르 앤드 톨 사건의 경험 때문에,| 1933년 7월부터 새로 상장하는 회사는| 반드시 외부 감사를 받게 했습니다.",
+              V([doc("h1357", [("result", "exp"), ("essential", "rule", "rect")], x=600, w=1000, zoom=[1.0, 1.14], kb=10),
+                 R("exp", "크뤼게르 앤드 톨의 경험 때문에", 320, 46, GRAY, serif=False),
+                 R("rule", "1933년 7월 1일부터", 430, 56),
+                 R("rule", "상장하려면 외부 감사 필수", 520, 50, YEL, dt=0.3),
+                 C(0.4, "상원 청문회 기록 1357쪽 (올트슐 증언)", 640, 828)], trans="dissolve", plate=PLS(F("kr_gr_smoke2"), 0.6)),
+              hook=True, hook_cue="rule", cue={"exp": "크뤼게르", "rule": "1933년"}, amb=("office", 0.08)),
+        pbeat(11, "1933년 5월 5일, 미국 하원.| 새 증권법을 두고 한 의원이 말합니다.| '이 법이 있었다면,| 크뤼게르의 유령에 시달리는 수천 명을 구했을 것이다.'",
+              V([doc("c2935", [("salv", "if"), ("ghost", "ghost", "rect")], x=600, w=1000, zoom=[1.0, 1.14], kb=10),
+                 R(0.3, "하원 · 버질 채프먼 의원", 300, 46, GRAY, serif=False),
+                 kin("크뤼게르의 ~유령~", "ghost", x=1530, y=450, size=72, depth=0),
+                 C(0.4, "미국 의회 기록 하원 1933년 5월 5일, 2935쪽", 640, 828)], trans="dissolve", plate=PLS(F("kr_mh_steel3"), 0.6)),
+              hook=True, hook_cue="ghost", cue={"if": "'이", "ghost": "크뤼게르의"}, amb=("crowd", 0.08)),
+        pbeat(10, "다른 의원의 연설엔| 이런 소제목이 붙어 있었습니다.| '크뤼게르와 인설 같은 자가| 또 있는가?'",
+              V([doc("c2943", [("head", "q", "rect"), ("another", "more")], x=600, w=1080, zoom=[1.0, 1.2], kb=9),
+                 pic("keller", 0.3, 1520, 400, 380, rot=0.03, enter="fade", depth=0, kb=9),
+                 tx(0.6, "켄트 켈러 의원 (1935)", 1520, 680, 38, color=GRAY, depth=0),
+                 C(0.4, "미국 의회 기록 하원 1933년 5월 5일, 2943쪽 · 사진 해리스 앤드 유잉 (미국 의회도서관)", 960, 828)],
+                trans="dissolve", plate=PLS(F("kr_fp_harbor4"), 0.6)),
+              hook=True, hook_cue="q", cue={"q": "'크뤼게르와", "more": "또"}),
+        pbeat(11, "1933년 5월 27일, 증권법이 서명됩니다.| 이제 미국에서 증권을 팔려면,| 독립 회계사가 인증한 장부를| 함께 내야 했습니다.",
+              V([doc("stat74", [("date", 0.3, "rect"), ("fraud", "sell")], x=560, y=300, w=980, zoom=[1.0, 1.1], kb=9),
+                 doc("stat90", [("margin", "cert", "rect"), ("cert", "cert")], t="cert", x=1180, y=620, w=1200, enter="pop", zoom=[1.0, 1.12]),
+                 kin("*독립 회계사*의 인증", "cert", x=1500, y=150, size=60, depth=0),
+                 C(0.4, "미국 법령집 48권 74·90쪽 (1933년 증권법 · 부칙 A)", 960, 828)], trans="dissolve", plate=PLS(F("kr_mh_steam2"), 0.6)),
+              hook=True, hook_cue="cert", cue={"sell": "증권을", "cert": "독립"}, sfx=[{"cue": "cert", "type": "stamp", "gain": 0.5}]),
+        pbeat(12, "크뤼게르 한 사람이 이 법을 만든 건 아닙니다.| 하지만 그 법을 만든 토론에서,| 그의 이름은 몇 번이고 불렸습니다.| 오늘날 상장 회사 장부마다 붙는 외부 감사인의 서명,| 그 규칙이 생겨나던 자리에 그가 있었던 셈입니다.",
+              V([film(F(("kr_ny_fifth", 4.0), ("kr_mh_skyline", 4.0)), tint=0.14),
+                 I("shade", 0, side="all", a=0.55),
+                 news("n27", 0.2, 960, 260, 1100, enter="fade"),
+                 kin("그의 이름은 ~몇 번이고~", "name", x=960, y=540, size=84, out="audit"),
+                 kin("오늘의 *외부 감사인 서명*", "audit", x=960, y=680, size=84),
+                 C(0.4, "〈Henderson Daily Dispatch〉 1933년 5월 27일 · 화면 · 1921년 뉴욕", 960, 812)], trans="dissolve"),
+              mus="outro", hook=True, hook_cue="name", cue={"name": "그의", "audit": "오늘날"}, amb=("street", 0.1)),
+
+        # ================================================================ 끝 · 세 질문의 답
+        pbeat(11, "처음 질문으로 돌아가 볼까요.| 성냥 회사는 어떻게 나라들에 돈을 빌려줬을까요?| 미국과 유럽의 투자자에게| 증권을 팔아 모은 돈이었습니다.",
+              V([film(F("kr_fp_harbor2"), tint=0.14), I("shade", 0, side="all", a=0.6),
+                 I("cine_flow", 0, x=0, y=0, nodes=[
+                    {"id": "inv", "x": 360, "y": 300, "s": "투자자", "sub": "미국 · 유럽", "t": "inv"},
+                    {"id": "k", "x": 960, "y": 300, "s": "크뤼게르", "sub": "증권을 팔아 모은 돈", "t": 0.2},
+                    {"id": "gov", "x": 1560, "y": 300, "s": "여러 나라 정부", "sub": "성냥 독점권", "t": 0.2}],
+                   edges=[{"a": "inv", "b": "k", "t": "inv", "label": "증권", "kind": "coin"},
+                          {"a": "k", "b": "gov", "t": 0.6, "label": "대출", "kind": "coin"}]),
+                 kin("질문 1 · 그 돈은 ~투자자의 돈~", "inv", x=960, y=140, size=60, out="end"),
+                 C(0.5, "다시 짠 화면 · 뒤: 스톡홀름 항구 〈Stockholms Frihamn〉(1927)", 960, 828)], trans="dissolve", group="ans"),
+              hook=True, mus="setup", cue={"inv": "미국과"}, amb=("office", 0.08)),
+        pbeat(10, "그 돈은 어디로 갔을까요?| 번 돈의 4배가 넘는 이자와 배당으로,| 그리고| 크뤼게르 본인에게로.",
+              V([I("cine_flow", 0, x=0, y=0, nodes=[
+                    {"id": "div", "x": 520, "y": 640, "s": "이자 · 배당", "sub": "번 돈의 4.4배", "t": "div", "hot": "div"},
+                    {"id": "me", "x": 1400, "y": 640, "s": "크뤼게르 본인", "sub": "4억 3,200만 크로나", "t": "self", "hot": "self"},
+                    {"id": "k2", "x": 960, "y": 300, "s": "", "w": 10, "h": 10, "t": 99}],
+                   edges=[{"a": "k2", "b": "div", "t": "div", "label": "", "kind": "coin", "back": True},
+                          {"a": "k2", "b": "me", "t": "self", "label": "", "kind": "coin", "back": True}]),
+                 kin("질문 2 · 그 돈은 ~어디로~", 0.2, x=960, y=140, size=60)], group="ans"),
+              hook=True, hook_cue="self", cue={"div": "번", "self": "크뤼게르"}, sfx=[{"cue": "self", "type": "kaching", "gain": 0.35}]),
+        pbeat(12, "그리고 왜 15년 동안 아무도 몰랐을까요?| 회계사들은 네 가지를 꼽습니다.| 그를 향한 믿음,| '비밀이 성공의 조건'이라는 그의 주장,| 그에게 몰아준 권한,| 그리고 묻지 않고 따른 간부들.",
+              V([doc("h1263", [("conf", "trust")], x=600, w=1000, zoom=[1.1, 1.14], kb=10, focus=[0.55, 0.85]),
+                 R("trust", "① 그를 향한 믿음", 240, 46),
+                 R("secret", "② ‘비밀이 성공의 조건’", 330, 46),
+                 R("power", "③ 그에게 몰아준 권한", 420, 46),
+                 R("obey", "④ 묻지 않고 따른 간부들", 510, 46),
+                 C(0.4, "상원 청문회 기록 1263쪽 (프라이스 워터하우스 최종 보고)", 600, 828)], trans="dissolve", plate=PLS(F("kr_air_arch2"), 0.6)),
+              hook=True, hook_cue="trust", cue={"trust": "그를", "secret": "'비밀이", "power": "그에게", "obey": "그리고"}, amb=("room", 0.08)),
+        pbeat(9, "그래도 증거를 내라고 하면,| 그는 서류를 위조했습니다.| 회계사 메이의 말입니다.",
+              V([doc("h1270", [("forge", "forge", "rect")], x=600, w=1000, zoom=[1.05, 1.14], kb=9, focus=[0.5, 0.48]),
+                 I("kr_bonds", 0.3, x=1540, y=470, s=0.55, n=6, rate=12),
+                 R("forge", "“언제든 서류를 위조할 준비가 돼 있었다”", 760, 40, YEL, serif=False, x=1500),
+                 C(0.4, "상원 청문회 기록 1270쪽 · “always prepared to forge a document”", 640, 828)], trans="dissolve", plate=PLS(F("kr_pr_draw2"), 0.6)),
+              hook=True, hook_cue="forge", cue={"forge": "서류를"}, sfx=[{"cue": "forge", "type": "scribble", "gain": 0.35}]),
+        pbeat(10, "1932년 1월 7일의 일정표를 다시 봅니다.| 오전 11시, 세계에서 가장 부유한 독신남.| 12시 30분,| 실업자 위원회.",
+              V([doc("cal1932", [("kreuger", "k"), ("cox", "cox")], x=760, w=900, zoom=[1.0, 1.15], kb=10, focus=[0.5, 0.48]),
+                 R("k", "11:00", 320, 72, x=1560),
+                 R("cox", "12:30", 470, 72, YEL, x=1560),
+                 C(0.4, "후버 대통령 일정표 (국립문서보관소)", 760, 828)], trans="dissolve", plate=PLS(F(("kr_bread2", 4.0)), 0.6)),
+              mus="elegy", hook=True, hook_cue="cox", cue={"k": "오전", "cox": "12시"}, amb=("wind", 0.08)),
+        pbeat(11, "1929년 한 신문은 그를 이렇게 썼습니다.| '그의 공장은 날마다 수백만 개비를 만들지만,| 정작 그에게는| 성냥 한 개비가 없는 것 같다.'",
+              V([film(F(("kr_air_shrink", 6.0), ("kr_air_arch", 5.0)), tint=0.12),
+                 I("shade", 0, side="right", a=0.65, span=0.55),
+                 I("kr_match", 0, x=520, y=500, s=0.9, strike=0.3, burn=10, tilt=-0.45, glow=0.8),
+                 news("n01_match", 0.4, 1440, 300, 620, rot=0.02, enter="fade", depth=0),
+                 R("none", "“정작 그에게는", 520, 56),
+                 R("none", "성냥 한 개비가 없는 것 같다”", 610, 56, YEL, dt=0.3),
+                 C(0.4, "〈Brownsville Herald〉 1929년 10월 18일 · 화면 · " + FN["kr_air13"], 960, 828)], trans="dissolve"),
+              hook=True, hook_cue="none", cue={"none": "정작"}, amb=("wind", 0.12)),
+        pbeat(11, "여러분 생각은 어떤가요?| A, 그는 처음부터 사기꾼이었다.| B, 대공황이 그를 사기꾼으로 만들었다.| 댓글로 골라 주세요.",
+              V([film(F(("kr_lv_cityhall", 6.0)), tint=0.14), I("shade", 0, side="all", a=0.5),
+                 sx(0.2, "여러분 생각은?", 960, 230, 64),
+                 sx("a", "A · 처음부터 사기꾼이었다", 960, 410, 72, color=YEL, enter="pop"),
+                 tx("a", "회계사들: 1917년부터 장부 조작", 960, 480, 38, color=GRAY, dt=0.4),
+                 sx("b", "B · 대공황이 사기꾼으로 만들었다", 960, 590, 72, color=RED, enter="pop"),
+                 tx("c", "댓글로 A, B 골라 주세요", 960, 730, 50, color=GRAY, enter="fade"),
+                 I("kr_match", 0, x=1800, y=760, s=0.35, strike=-1, burn=40, tilt=-0.4, alpha=0.7)],
+                trans="dissolve"),
+              hook=True, hook_cue="a", mus="outro", cue={"a": "A,", "b": "B,", "c": "댓글로"}),
+    ]
+    yt_title = f"대통령을 만나고 {DAYS}일 뒤 숨진 성냥왕, 금고에서 나온 가짜 국채 3조 원"
+    desc = f"""1932년 1월 7일, 미국 후버 대통령의 일정표에 '이바르 크뤼게르, 스웨덴 성냥 회사 사장'이 적혀 있습니다. 열두 나라에 돈을 빌려준 '성냥왕'.
+그로부터 {DAYS}일 뒤 그는 파리에서 숨진 채 발견되고, 한 달 뒤 그의 개인 금고에서 이탈리아 국채 {BONDS_N}장이 나옵니다. 약 1억 달러, 오늘 돈 {krw(BONDS_KRW)}. 전부 그가 위조한 가짜였습니다.
+말뚝 박던 청년이 나라들의 채권자가 되고, 미국 의회가 '크뤼게르의 유령'을 말하며 증권법을 만들기까지 — 미국 상원 청문회 기록과 1929~1933년 신문으로 따라간 이야기입니다.
+
+A는 처음부터 사기꾼이었다, B는 대공황이 그를 사기꾼으로 만들었다. A vs B? 댓글로 골라 주세요.
+
+자료 (확인한 숫자, 기준일 2026년 10월 21일)
+- 미국 상원 은행통화위원회 청문회 〈Stock Exchange Practices〉 4부 (Kreuger and Toll), 1933년 1월 11~12일 (세인트루이스 연준 FRASER):
+  1174쪽 전보는 10시 넘어 개봉·프랑스 당국 그날 발표 금지 · 1176쪽 프라이스 워터하우스 예비 보고 '크게 왜곡'·'완전히 가공' · 1190쪽 듀런트 '같은 배' ·
+  1208쪽 '두 시간을 기다렸다' · 1223쪽 '파트너만 볼 것'·10시 15분 매수 주문 취소 지시 · 1233쪽 1927년 프랑스 정부 7,500만 달러·프랑 안정 ·
+  1234쪽 고객 매수 10시 36분까지 체결 · 1257쪽 버닝 '한 주머니에서 다른 주머니로'·'아픈 사람'·'채권은 거기 없었다' · 1263쪽 최종 보고(1917년부터 조작,
+  2,100만 파운드 이탈리아 국채 위조가 정점, 네 가지 이유) · 1267쪽 크뤼게르 인출 4억 3,200만 크로나·'1억 달러가 넘는다' · 1268쪽 '번 돈의 네 배' — 'Exactly' ·
+  1270쪽 '언제든 서류를 위조할 준비' · 1271쪽 '폰지와 같은 생각, 훨씬 큰 규모'·남해 거품 · 1272쪽 ITT 거래(1932년 2월 20일 무렵)·'은행 예금' ·
+  1320쪽 1930년 1월 23일 프랑스 국채 13,416,000달러 → 세르비아·헝가리 채권 · 1321쪽 '채권이라고 부를 수만 있으면 뭐든지'·헝가리·유고슬라비아·에콰도르 채권 이자 연체 ·
+  1355쪽 올트슐 '역사상 가장 큰 사기꾼' · 1357쪽 거래소 상장 외부 감사 1933년 7월부터 · 1371쪽 1932년 1월 25일 100만 달러·3개월·8%·시세 안정 계좌
+- 프라이스 워터하우스 최종 보고(1932년 11월 28일, 청문회 1260~1265쪽): 1918~1932년 투자자 자금 21억 456만 9천 크로나, 이자·배당 6억 6,828만 크로나,
+  실제 이익 1억 5,096만 2천 크로나 (이자·배당이 실제 이익의 {RATIO:.1f}배)
+- 미국 의회 기록 하원 1933년 5월 5일 2935쪽(채프먼 '크뤼게르의 유령') · 2943쪽(켈러 '크뤼게르와 인설 같은 자가 또 있는가?') · 미국 법령집 48권 74·90쪽(1933년 5월 27일 증권법, 독립 회계사 인증)
+- 후버 대통령 일정표 1930년 5월 12일·1932년 1월 7일 (미국 국립문서보관소 · 후버 대통령 도서관)
+- 신문 (미국 의회도서관 Chronicling America): 〈Brownsville Herald〉 1929.10.18(Central Press)·1930.6.1·1932.4.10·4.18(AP) · 〈New Britain Herald〉 1929.10.22(AP) ·
+  〈Bismarck Tribune〉 1930.5.27(AP) · 〈Evening Star〉 1930.5.30·1932.1.7·3.13·3.14·4.6·1933.1.11 · 〈Washington Daily News〉 1932.1.7 ·
+  〈Imperial Valley Press〉 1932.3.12(UP)·4.16(UP)·1933.1.10(UP) · 〈Waterbury Democrat〉 1932.3.14(UP) · 〈St. Croix Avis〉 1932.5.7 ·
+  〈Indianapolis Times〉 1932.5.11(UP) · 〈Washington Times〉 1932.10.14(INS) · 〈Mahnomen Pioneer〉 1932.12.23 · 〈Springfield Weekly Republican〉 1933.1.12 ·
+  〈Henderson Daily Dispatch〉 1933.5.27 (1931년 이후 지면은 제목·기사 글자만 사용)
+- 오늘 돈 환산: 미 노동통계국 소비자물가지수(CPI-U, FRED CPIAUCNS 연평균) 1932년 13.642 → 2025년 321.943, 2026년 10월 16일 환율 1달러 = 1,334.03원 (FRED DEXKOUS)
+  → 위조 국채 약 1억 달러(1932) ≈ {krw(BONDS_KRW)} · 독일 대출 1억 2,500만 달러(1929) ≈ {krw(GER_KRW)} · 프랑스 대출 7,500만 달러(1927) ≈ {krw(FRA_KRW)} ·
+  1932년 1월 대출 100만 달러 ≈ {krw(LOAN_KRW)}
+- 알려진 바로는(2차 자료): 1912년 스톡홀름 올림픽 경기장 시공
+- 옛 영상: 유니버설 뉴스릴 1929·1930·1932 (미국 국립문서보관소) · 포드 사 〈New York City〉·〈The Message〉 1921, 〈Swedish Crown Prince Visits Ford Plants〉 1926 ·
+  GM 〈General Motors Around the World〉 1927 (프렐링거 아카이브, 퍼블릭 도메인) · 레비 여행 기록 영화 (프렐링거) · 〈Manhatta〉 1921 ·
+  1931년 전 스웨덴 기록 영화(스톡홀름 경기장 기구 대회·기구에서 본 스톡홀름 1913, 스톡홀름 자유항 1927, 그립스홀름호 1925, 인쇄 공정 1921,
+  〈Has Anybody Here Seen Sweden〉 1926 — 소리는 쓰지 않음). 여객선·인쇄소·성냥 공장(1940년 나블루스) 화면은 참고 화면
+- 사진·그림: 미국 의회도서관(이용 제한 없음·저작권 갱신 없음) — 리 히긴슨 건물, 월스트리트 1929, 1929년 거래소 앞 군중, 후버, 노벡, 켈러, 샹젤리제 1903,
+  스톡홀름 포토크롬, 미국 상표 등록 1907~1910, 나블루스 성냥 공장 1940(매트슨) · 위키미디어 공용 — TIME 1929년 10월 28일 표지, 1912년 주식 증서(사진 CC0),
+  〈짐플리치시무스〉 1929년 11월 Th. Th. 하이네 그림 · 찰스 폰지 초상(바인 뉴스 서비스·미국 의회도서관)
+- 지도·흐름도·국채 그림은 다시 짠 화면. 음악·효과음은 코드로 직접 만듦
+
+#크뤼게르 #성냥왕 #경제사 #금융사기 #실화 #다큐
+"""
+    footage = sorted({c for b in beats for it in b["vis"].get("items") or [] if it.get("type") == "footage" for c, _ in it.get("seq") or []}
+                     | {c for b in beats for c, _ in (b["vis"].get("plate") or {}).get("seq") or []})
+    return {"key": "kreuger", "file": "KR_cine_02_kreuger", "yt_title": yt_title, "desc": desc, "title": ["", ""],
+            "images": IMAGES, "geo": "assets/geo/world.json", "beats": beats, "size": [1920, 1080], "page": 30, "hook_gap": 25,
+            "footage": footage, "crf": 23, "workers": 3, "style": "cine", "mood": "noir", "mascot": False,
+            "voice": "tc_68257f68bc6e3c161ab5078d", "tempo": 1.05, "tc_silence": 200, "tight": (0.9, 0.7), "breathe": (0.55, 0.9, 1.5),
+            "edge_voice": "ko-KR-HyunsuMultilingualNeural", "edge_rate": "+10%",
+            "assets": {"films": K.FILMS, "film_vf": K.FILM_VF, "footage": K.FOOTAGE, "images": K.IMAGES}}
+
+
+def _thumb(ep):
+    """16:9 썸네일: 왼쪽 크뤼게르(1929 신문 사진) + 위조 국채 · 오른쪽 '대통령의 손님 → 가짜 국채 3조 원'."""
+    from ..paper_thumb import INK, PAPER, YEL as TY, _badge
+    return {"rays": {"x": 1350, "y": 520, "color": "rgba(224,56,60,0.16)"},
+            "art": [I("photo", 0, img="n01_portrait", x=470, y=470, w=700, h=round(700 * AR["n01_portrait"]), rot=-0.03, fx=0.5, fy=0.4),
+                    I("circle", 0, x=470, y=330, rx=210, ry=250, width=12, color="#e0383c"),
+                    I("kr_bonds", 0, x=560, y=880, s=0.78, n=6, rate=100, stamp=0, sx=175, sy=75)],
+            "over": [I("thumb_big", 0, enter="none", s="대통령의 손님이었던 성냥왕", x=1390, y=180, size=74, font="black", fill=INK, accent="#ff2a2a",
+                       strip=PAPER, rot=-0.025, maxW=900, z=5),
+                     I("thumb_big", 0, enter="none", s=f"*{DAYS}일 뒤* 숨진 채 발견", x=1390, y=370, size=100, font="black", fill="#ffffff", accent="#ff2a2a",
+                       rot=-0.03, maxW=900, z=6),
+                     I("thumb_big", 0, enter="none", s="가짜 국채 *3조 원*", x=1390, y=590, size=150, font="black", fill=TY, accent="#ff2a2a",
+                       rot=-0.04, maxW=930, z=6),
+                     _badge("실화 다큐", x=1450, y=850, size=86, rot=-0.05)]}
+
+
+EPISODE = {"kreuger": kreuger}
+THUMBS = {"kreuger": _thumb}

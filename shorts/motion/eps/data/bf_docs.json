@@ -1,0 +1,76 @@
+[
+ {"name": "bf_doc_quiet", "head": "WARREN E. BUFFETT · THANKSGIVING MESSAGE · NOVEMBER 10, 2025", "lines": [
+   "I will no longer be writing Berkshire's annual report or",
+   "talking endlessly at the annual meeting. As the British",
+   "would say, I'm \"going quiet.\"", "", "Sort of."], "hl": {"q": "\"going quiet.\""}},
+ {"name": "bf_doc_core", "head": "GREG ABEL · LETTER TO SHAREHOLDERS · FEBRUARY 28, 2026", "lines": [
+   "Berkshire is a unique conglomerate, intentionally designed",
+   "to allocate capital rationally and efficiently.",
+   "Insurance is our core, and we also hold substantial",
+   "investments in businesses across many other sectors."], "hl": {"core": "Insurance is our core"}},
+ {"name": "bf_doc_janitor", "head": "LETTER TO SHAREHOLDERS · 2010", "lines": [
+   "I owe an enormous debt to Tony and Davy",
+   "(and, come to think of it, to that janitor as well)."], "hl": {"j": "to that janitor as well"}, "size": 50},
+ {"name": "bf_doc_tender", "head": "LETTER TO SHAREHOLDERS · 2014", "lines": [
+   "On May 6, 1964, Berkshire Hathaway, then run by a man",
+   "named Seabury Stanton, sent a letter to its shareholders",
+   "offering to buy 225,000 shares of its stock for",
+   "$11.375 per share. I had expected the letter; I was",
+   "surprised by the price."], "hl": {"px": "$11.375 per share"}},
+ {"name": "bf_doc_stupid", "head": "LETTER TO SHAREHOLDERS · 2014", "lines": [
+   "I bristled at Stanton's behavior and didn't tender.",
+   "That was a monumentally stupid decision."], "hl": {"s": "monumentally stupid decision"}, "size": 50},
+ {"name": "bf_doc_float", "head": "LETTER TO SHAREHOLDERS · 1995", "lines": [
+   "To begin with, float is money we hold but don't own.",
+   "In an insurance operation, float arises because premiums",
+   "are received before losses are paid, an interval that",
+   "sometimes extends over many years."], "hl": {"f": "float is money we hold but don't own", "pre": "premiums"}},
+ {"name": "bf_doc_paid", "head": "LETTER TO SHAREHOLDERS · 2019", "lines": [
+   "When such a profit is earned, we enjoy the use of free",
+   "money - and, better yet, get paid for holding it."], "hl": {"free": "free", "paid": "get paid for holding it"}, "size": 50},
+ {"name": "bf_doc_1999", "head": "LETTER TO SHAREHOLDERS · 1999", "lines": [
+   "We had the worst absolute performance of my tenure and,",
+   "compared to the S&P, the worst relative performance as well."], "hl": {"w": "the worst absolute performance of my tenure"}},
+ {"name": "bf_doc_noah", "head": "LETTER TO SHAREHOLDERS · 2001", "lines": [
+   "Why, you might ask, didn't I recognize the above facts",
+   "before September 11th? The answer, sadly, is that I did -",
+   "but I didn't convert thought into action. I violated the",
+   "Noah rule: Predicting rain doesn't count; building arks does."], "hl": {"n": "Noah rule", "ark": "building arks does."}},
+ {"name": "bf_doc_nervous", "head": "LETTER TO SHAREHOLDERS · 2024", "lines": [
+   "\"We want our underwriters to daily come to work",
+   "nervous, but not paralyzed.\""], "hl": {"n": "nervous, but not paralyzed."}, "size": 52},
+ {"name": "bf_doc_fees", "head": "LETTER TO SHAREHOLDERS · 2017", "lines": [
+   "Performance comes, performance goes.", "Fees never falter."], "hl": {"f": "Fees never falter."}, "size": 56},
+ {"name": "bf_doc_bogle", "head": "LETTER TO SHAREHOLDERS · 2016", "lines": [
+   "If a statue is ever erected to honor the person who has",
+   "done the most for American investors, the hands-down",
+   "choice should be Jack Bogle."], "hl": {"b": "Jack Bogle."}},
+ {"name": "bf_doc_trust", "head": "LETTER TO SHAREHOLDERS · 2013", "lines": [
+   "My advice to the trustee could not be more simple:",
+   "Put 10% of the cash in short-term government bonds and",
+   "90% in a very low-cost S&P 500 index fund.",
+   "(I suggest Vanguard's.)"], "hl": {"t10": "10% of the cash in short-term government bonds", "t90": "90% in a very low-cost S&P 500 index fund."}},
+ {"name": "bf_doc_eye", "head": "LETTER TO SHAREHOLDERS · 2023", "lines": [
+   "All in all, we have no possibility of eye-popping",
+   "performance."], "hl": {"e": "no possibility of eye-popping"}, "size": 52},
+ {"name": "bf_doc_math", "head": "GREG ABEL · LETTER TO SHAREHOLDERS · FEBRUARY 28, 2026", "lines": [
+   "At Berkshire's scale, the math of compounding works",
+   "against us - a reality long understood and best",
+   "acknowledged plainly."], "hl": {"m": "the math of compounding works"}},
+ {"name": "bf_doc_time", "head": "WARREN E. BUFFETT · LETTER · SEPTEMBER 18, 2026", "lines": [
+   "Serving as your Chairman has been the privilege of a",
+   "lifetime, and I have never taken your trust for granted.",
+   "Father Time always wins. He has, however, been generous",
+   "with me."], "hl": {"ft": "Father Time always wins."}},
+ {"name": "bf_doc_1967", "head": "NATIONAL INDEMNITY PURCHASE LETTER · FEBRUARY 22, 1967 (EXCERPT)", "lines": [
+   "On or before Thursday, February 23, 1967, the sum of",
+   "$8,433,850 in the form of cash or United States Treasury",
+   "Bills will be deposited ...", "", "ACCEPTED: February 22, 1967"], "hl": {"amt": "$8,433,850", "acc": "ACCEPTED: February 22, 1967"}},
+ {"name": "bf_doc_oxygen", "head": "LETTER TO SHAREHOLDERS · 2014", "lines": [
+   "Cash, though, is to a business as oxygen is to an",
+   "individual: never thought about when it is present,",
+   "the only thing in mind when it is absent."], "hl": {"o": "oxygen"}},
+ {"name": "bf_doc_bucket", "head": "LETTER TO SHAREHOLDERS · 2009", "lines": [
+   "Big opportunities come infrequently. When it's raining",
+   "gold, reach for a bucket, not a thimble."], "hl": {"b": "reach for a bucket, not a thimble."}, "size": 50}
+]

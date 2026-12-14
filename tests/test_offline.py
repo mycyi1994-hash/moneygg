@@ -1,0 +1,646 @@
+"""네트워크 없이 되는 핵심 로직 검증.
+
+    python -m pytest tests/            (pytest 있으면)
+    python tests/test_offline.py       (그냥 실행해도 됨)
+"""
+
+import sys
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from shorts.models import Article
+from shorts.news import sources
+from shorts.news.rank import cluster, score_stories
+from shorts.script.brief import build_brief, render_brief_md
+from shorts.tts.srt import estimate_srt, parse_script, total_estimated_seconds
+
+SAMPLE_RSS = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <item><title>코스피, 외국인 매수에 2% 급등</title>
+    <link>http://ex.com/1</link>
+    <pubDate>Mon, 06 Jul 2026 09:00:00 +0900</pubDate>
+    <description>코스피가 상승 마감했다.</description></item>
+  <item><title>원달러 환율 1390원 돌파</title>
+    <link>http://ex.com/2</link>
+    <pubDate>Mon, 06 Jul 2026 08:30:00 +0900</pubDate></item>
+</channel></rss>"""
+
+
+def test_rss_parse():
+    # fetch_rss 내부 파싱 로직을 직접 검증(네트워크 없이)
+    root = ET.fromstring(SAMPLE_RSS)
+    items = [e for e in root.iter() if sources._localname(e.tag) == "item"]
+    assert len(items) == 2
+    title = sources._find_text(items[0], "title")
+    assert "코스피" in title
+    date = sources.parse_date(sources._find_text(items[0], "pubDate"))
+    assert date is not None and date.year == 2026
+    print("✓ RSS 파싱 OK")
+
+
+def test_cluster_and_rank():
+    now = datetime.now()
+    arts = [
+        Article("코스피 외국인 매수에 2% 급등", "u1", "한경", now - timedelta(hours=1)),
+        Article("코스피 2% 급등 마감 외국인 순매수", "u2", "매경", now - timedelta(hours=1)),
+        Article("코스피 상승 외국인 매수세 지속", "u3", "이데일리", now - timedelta(hours=2)),
+        Article("원달러 환율 1390원 돌파", "u4", "한경", now - timedelta(hours=1)),
+        Article("비트코인 5% 상승", "u5", "코인데스크", now - timedelta(hours=3)),
+    ]
+    stories = cluster(arts, threshold=0.3)
+    # 코스피 3건이 한 스토리로 묶여야 함
+    top_cov = max(s.coverage for s in stories)
+    assert top_cov >= 3, f"코스피 묶기 실패: {[s.coverage for s in stories]}"
+    ranked = score_stories(stories, {"coverage": 0.45, "recency": 0.25,
+                                     "naver_volume": 0.15, "gdelt_volume": 0.15})
+    assert ranked[0].coverage >= 3, "커버리지 높은 게 1위여야 함"
+    assert ranked[0].score > 0
+    print(f"✓ 클러스터/순위 OK (1위 커버리지 {ranked[0].coverage}곳, 점수 {ranked[0].score:.3f})")
+
+
+def test_script_and_srt():
+    script = """[HOOK] 환율이 하루 만에 20원 뛰었습니다.
+[CONTEXT] 원달러가 1390원을 넘었어요. [강조: 한 달 새 40원] 올랐습니다.
+[PAYOFF] 기름값, 밀가루, 직구 전부 조용히 비싸집니다.
+[CTA] 당신은 어떻게 보세요? 댓글로."""
+    caps = parse_script(script)
+    assert len(caps) >= 4, f"자막 분해 실패: {len(caps)}"
+    assert any(c.emphasis for c in caps), "강조 자막 감지 실패"
+    assert not any("[강조" in c.text for c in caps), "강조 마커가 자막에 남음"
+    srt = estimate_srt(caps, 5.0)
+    assert "-->" in srt and "1\n" in srt
+    dur = total_estimated_seconds(caps, 5.0)
+    assert 5 < dur < 60, f"예상 길이 이상: {dur}"
+    print(f"✓ 대본→자막 OK (자막 {len(caps)}줄, 예상 {dur:.1f}초)")
+
+
+def test_brief():
+    source = {"type": "topic", "topic": "한국은행 기준금리 동결", "key_title": "한국은행 기준금리 동결"}
+    brief = build_brief(source, 45)
+    assert brief["char_budget"] > 100
+    md = render_brief_md(brief)
+    assert "제작 브리핑" in md and "대본 생성 프롬프트" in md and "45초" in md
+    print(f"✓ 브리핑 생성 OK (글자예산 {brief['char_budget']}자, 슬러그 {brief['slug']})")
+
+
+def test_timelapse_helpers():
+    from shorts.media.timelapse import format_won
+    assert format_won(151_480_000) == "1억 5,148만원"
+    assert format_won(1_000_000) == "100만원" and format_won(1e8) == "1억원"
+    assert format_won(0.2523) == "0.25원" and format_won(3.94) == "3.9원"
+    print("✓ 타임랩스 금액표기 OK")
+
+
+def test_bgm():
+    try:
+        import scipy  # noqa: F401
+    except ImportError:
+        print("- BGM 테스트 건너뜀 (scipy 없음)")
+        return
+    from shorts.media.bgm import compose_epic, SR
+    x = compose_epic(8, 1, 6, hits=[3])
+    assert x.shape == (2, 8 * SR) and 0.5 < abs(x).max() <= 1.0
+    print("✓ 에픽 BGM 합성 OK")
+
+
+def test_motion_presets():
+    from shorts.motion.countries import info
+    from shorts.motion.presets import compound, lotto, trillion
+    assert info("KOR")["flag"] == "kr" and info("KOR")["name"] == "한국"
+    _, d, _ = lotto()
+    assert d["outro"][1]["t"].endswith("8,145,060")
+    _, d, _ = compound()
+    final = d["scenarios"][2]["values"][-1]
+    assert 6.09e8 < final < 6.11e8, final
+    _, d, _ = trillion()
+    assert len(d["stages"]) == 8 and d["stages"][4]["amount"] == 1e12
+    print("✓ 모션 영상 프리셋 OK (로또·복리·1조원)")
+
+
+def test_dopamine_series():
+    import numpy as np
+    from shorts.media import hype
+    rng = np.random.default_rng(0)
+    for k in ("hit", "whoosh", "pop", "coin", "kaching", "stamp", "punch", "ko", "rewind", "drop", "slot", "applause"):
+        x = hype.sfx(k, rng)
+        assert len(x) > 100 and np.all(np.isfinite(x)), k
+    for st in hype.HYPE_STYLES:
+        a = hype.compose_hype(st, 8, 1.7, 6, sfx_list=[{"t": 0.3, "type": "hit"}, {"t": 1.7, "type": "drop"}])
+        assert a.shape == (2, 8 * 44100) and np.all(np.isfinite(a)), st
+    from shorts.motion.new_b import loan_data
+    d = loan_data()
+    assert d["pay"] == 2387076 and 3.59e8 < d["totalInterest"] < 3.6e8, (d["pay"], d["totalInterest"])
+    from shorts.motion.presets import PRESETS
+    for name in ("d_passport", "d_gold", "b_loan", "b_half", "c_hanil", "c_coins"):
+        assert name in PRESETS, name
+    print("✓ 도파민 시리즈 (효과음·음악·대출 계산·프리셋 등록) OK")
+
+
+def test_clean_shorts():
+    """S안 '요즘 쇼츠': 훅 규칙 자동 검사 + 시범편 데이터."""
+    import numpy as np
+    from shorts.media import hype
+    from shorts.motion.new_s import beat, build, hook, ask
+    x = hype.sfx("thud", np.random.default_rng(0))
+    assert len(x) > 100 and np.all(np.isfinite(x))
+    ok = [hook("big", 3.3, "a", value=1), hook("big", 3.3, "b", value=2), hook("text", 3.4, "c", lines=["x"]),
+          beat("text", 9.5, "d", lines=["x"]), hook("big", 3.5, "e", value=3), beat("text", 16.0, "f", lines=["x"]),
+          hook("big", 3.5, "g", value=4), beat("text", 9.0, "h", lines=["x"])]
+    d = build(["윗줄", "*아랫줄*"], ok, ask("질문?", "A", "B"), source="자료")
+    assert 55 <= d["total"] <= 66 and d["beats"][0]["instant"] and d["outro"]["t0"] == d["beats"][-1]["t1"]
+    bad = [hook("big", 3.3, "a", value=1), beat("text", 30, "b", lines=["x"]), beat("text", 22, "c", lines=["x"])]
+    try:
+        build(["a", "b"], bad, ask("q", "A", "B"), source="s")
+        raise AssertionError("훅 규칙 위반을 못 잡음")
+    except ValueError:
+        pass
+    from shorts.motion.presets import PRESETS
+    scene, data, mood = PRESETS["s_nikkei"][1]()
+    hooks = [b["t0"] for b in data["beats"] if b.get("hook")]
+    assert scene == "sx" and mood == "clean" and hooks[0] == 0 and len([h for h in hooks if h <= 10]) >= 3
+    s3 = ["s_nikkei", "s_buldak", "s_defense", "s_beauty", "s_kospi", "s_seohak", "s_pension", "s_birth", "s_hagwon",
+          "s_jayoung", "s_worktime", "s_pir", "s_top1", "s_hhdebt", "s_deposit", "s_chanel", "s_usdebt", "s_buffett",
+          "s_hyper", "s_jjajang"]
+    for name in s3:                       # 3탄 20편: 등록 + 훅 규칙 통과(build 가 검사)
+        assert name in PRESETS, name
+        PRESETS[name][1]()
+    print(f"✓ S안 요즘 쇼츠 (훅 규칙 검사·시범편 {data['total']}초·3탄 {len(s3)}편) OK")
+
+
+def test_mystery_lab():
+    """영어 Mystery Lab: 사실 계산 · 시간표 · 음악 구간표 · 덩어리 내레이션 → 장면 길이·자막 낱말 · 미스터리 음악."""
+    import numpy as np
+    from shorts.media.mystery import compose_mystery, hit_times
+    from shorts.motion import lab
+    ep = lab.fold()
+    f = ep["facts"]
+    assert f["moon_km"] == 439805 and f["strip_k"] == 107000 and (f["n_inv"], f["inv_m"]) == (21, 210), f
+    assert (f["n_star"], f["n_univ"]) == (69, 103) and [r["m"] for r in f["rows"]] == [13.8, 55.1, 219.9, 879.1]
+    d = lab.build(ep["title"], ep["beats"], series=ep["series"])["data"]
+    assert 25 <= d["total"] <= 50, d["total"]
+    hooks = [b["t0"] for b in d["beats"] if b.get("hook")]
+    assert hooks[0] == 0 and all(b - a <= 10 for a, b in zip(hooks, hooks[1:] + [d["total"]])), hooks
+    kinds = [p["kind"] for p in d["plan"]]
+    assert kinds[0] == "hook" and kinds.index("build2") < kinds.index("drop") and "stop" in kinds, kinds
+    assert all(0 <= e["t"] <= d["total"] for e in d["sfx"]) and 0.0 in hit_times(d["plan"], d["sfx"])
+    first, last = d["beats"][0]["vis"], d["beats"][-1]["vis"]
+    assert first["kind"] == last["kind"] == "tower" and last["grow"] == "start"         # 루프: 끝 화면 = 첫 화면
+    # 덩어리 내레이션 흉내: 글자 시각으로 비트 길이와 자막 낱말 시각이 나옴
+    groups = lab.chunk_beats(ep["beats"])
+    assert [len(g["idx"]) for g in groups][1] == 1 and groups[1]["voice"] == {"speed": 1.0}   # 공개 문장은 따로 읽음
+    takes = []
+    for g in groups:
+        text = g["text"]
+        takes.append({"path": "x.mp3", "text": text, "cstart": [0.05 * i for i in range(len(text))],
+                      "s0": 0.0, "s1": 0.05 * len(text)})
+    timing, clips = lab.voice_timeline(ep["beats"], groups, takes)
+    v = lab.build(ep["title"], ep["beats"], timing, clips, series=ep["series"])["data"]
+    b2 = v["beats"][2]
+    assert len(clips) == len(groups) and b2["cap"] == "Every fold *doubles* the thickness." and len(b2["wt"]) == 5
+    assert all(b["t1"] > b["t0"] for b in v["beats"]) and abs(v["beats"][1]["t0"] - (0.03 + 0.05 * 46 - 0.06)) < 1e-6
+    press = next(b for b in v["beats"] if b["vis"]["kind"] == "press")
+    assert press["vis"]["hit"] == round(press["wt"][-1] - 0.03, 3) and press["sfx"][0]["at"] == press["vis"]["hit"]
+    assert "00:00:00,000 -->" in lab.srt(d) and "*" not in lab.srt(d)
+    a = compose_mystery(8, [{"t": 0, "kind": "hook"}, {"t": 1.5, "kind": "setup"}, {"t": 3, "kind": "stop"},
+                            {"t": 3.4, "kind": "build2"}, {"t": 6, "kind": "drop"}], [{"t": 0, "type": "thud"}])
+    assert a.shape == (2, 8 * 44100) and np.all(np.isfinite(a)) and 0.5 < np.abs(a).max() <= 1.0
+    assert np.abs(a[:, int(5.6 * 44100):int(5.95 * 44100)]).max() < 0.2                    # 공개 직전 정적
+    print(f"✓ Mystery Lab EP.06 ({d['total']}초, 훅 {len(hooks)}번, 음악 구간 {len(kinds)}개) OK")
+
+def test_paper_collage():
+    """한국어 종이 콜라주: 사실 계산 · 자막 쪽(조사 붙음·강조·'|') · Typecast 낱말 시각 → 장면·cue·카메라·흔들림·음악 전환 ·
+    전환 효과음 · 지도 투영 · 다큐 음악 + 종이 효과음."""
+    import numpy as np
+    from shorts.media.docu import compose_paper, paper_fx
+    from shorts.motion import paper
+    ep = paper.tulip()
+    assert ep["title"][0] == "튤립 하나에 *연봉 33년 치*" and "33년" in ep["yt_title"] and "|" not in ep["beats"][2]["say"]
+    d, clips = paper.build(ep)
+    assert 80 <= d["total"] <= 180 and not clips, d["total"]                     # 사용자 지시: 1분 20초 ~ 3분
+    assert d["style"] == "collage" and paper.build({**ep, "style": "riso"})[0]["style"] == "riso"   # 그림체 3가지
+    hooks = [b["t0"] + b.get("hook_at", 0) for b in d["beats"] if b.get("hook")]
+    assert hooks[0] == 0 and all(b - a <= 21 for a, b in zip(hooks, hooks[1:] + [d["total"]])), hooks
+    caps, _ = paper.pages("값은 순식간에 곤두박질쳤고, 역사상 첫 *거품 붕괴*로 남았습니다.", None)
+    assert [c[1] for c in caps] == ["값은 순식간에 곤두박질쳤고,", "역사상 첫 *거품 붕괴*로 남았습니다."], caps
+    caps, _ = paper.pages("이상한 건,| 그 겨울 구근은 전부 땅속에 있었다는 겁니다.", None)
+    assert [c[1] for c in caps] == ["이상한 건,", "그 겨울 구근은 전부 땅속에 있었다는 겁니다."], caps
+    # Typecast 흉내: 낱말마다 0.3초 → 비트 길이 · 자막 낱말 시각 · cue(그 낱말을 말하는 순간) · 카메라·흔들림·한마디
+    words = [w for b in ep["beats"] for w in b["say"].split()]
+    take = {"path": "x.wav", "end": 0.3 * len(words),
+            "words": [{"text": w, "start": 0.3 * i, "end": 0.3 * i + 0.25} for i, w in enumerate(words)]}
+    v, clips = paper.build(ep, take)
+    b0 = v["beats"][0]
+    assert clips == [{"t": 0.0, "path": "x.wav"}] and all(b["capT"][0] is not None for b in v["beats"])
+    assert b0["vis"]["at"] == {"eq": 1.5, "yrs": 1.8}                                 # '숙련공'·'33년' = 6·7번째 낱말
+    assert b0["cam"][0] == {"t": 1.5, "x": 700, "y": 1010, "z": 1.07} and {"t": 1.8, "a": 0.8} in b0["shakes"]
+    assert b0["quip"] == {"t": 2.5, "s": "헐…"}
+    assert any(abs(e["t"] - 1.8) < 1e-6 and e["type"] == "stamp" for e in v["sfx"])
+    arch = next(b for b in v["beats"] if b["vis"]["kind"] == "archive")
+    drop = round(arch["t0"] + arch["vis"]["at"]["big"], 3)
+    assert {"t": drop, "kind": "drop"} in v["plan"] and {"t": arch["t0"], "kind": "build2"} in v["plan"]   # 빌드 → 공개 낱말에 쾅
+    assert arch["hook_at"] == arch["vis"]["at"]["big"]
+    tear = next(b for b in v["beats"] if b["vis"].get("trans") == "tear")
+    assert any(e["type"] == "rip" and abs(e["t"] - tear["t0"] - 0.02) < 1e-6 for e in v["sfx"])            # 찢어지는 전환엔 찢는 소리
+    assert paper._merc(9.0, 50.0) == (540.0, 910.0) and paper._merc(4.9, 52.37) == (449.8, 826.8)          # 지도 투영 (JS 와 같은 식)
+    rng = np.random.default_rng(0)
+    assert all(np.all(np.isfinite(paper_fx(k, rng))) for k in ("slap", "rip", "scribble", "chalk", "shutter", "clang", "poof", "crunch", "roll"))
+    a = compose_paper(8, [{"t": 0, "kind": "hook"}, {"t": 1.5, "kind": "setup"}, {"t": 3, "kind": "stop"},
+                          {"t": 3.4, "kind": "build2"}, {"t": 6, "kind": "drop"}],
+                      [{"t": 0, "type": "thud"}, {"t": 1.5, "type": "whoosh", "dur": 0.45}, {"t": 2.0, "type": "rip"}])
+    assert a.shape == (2, 8 * 44100) and np.all(np.isfinite(a)) and 0.5 < np.abs(a).max() <= 1.0
+    assert np.abs(a[:, int(5.6 * 44100):int(5.95 * 44100)]).max() < 0.2                    # 공개 직전 정적
+    print(f"✓ 종이 콜라주 튤립 ({d['total']}초, 훅 {len(hooks)}번, 비트 {len(d['beats'])}개) OK")
+
+
+def test_paper_engine3():
+    """종이 콜라주 3판 엔진: 조각(items) 자동 효과음 · cue 오타 검사 · 새 전환 소리 · 새 효과음 · 2편부터 모든 에피소드 규칙."""
+    import re
+
+    import numpy as np
+    from shorts.media.docu import paper_fx
+    from shorts.motion import paper
+    from shorts.motion.assets import IMAGES
+    from shorts.motion.eps._kit import I, year
+    assert year("1929-09-03") == 1929.6712 and I("photo", "a", enter="place")["in"] == "place"
+    ep = {"title": ["가", "나"], "images": {}, "beats": [
+        paper.pbeat(4, "첫 *쾅* 숫자.", {"kind": "items", "items": [
+            I("num", 0, v=25, enter="big"), I("stamp", "b", s="본전"), I("text", 0.5, s="타자기", enter="type"),
+            I("yarn", "b", x=0, y=0, to=[100, 0]), I("bubble", 0, pop="b"), I("photo", "a", enter="place")]},
+            hook=True, cue={"a": "첫", "b": "숫자."}),
+        paper.pbeat(4, "다음 장면.", {"kind": "items", "trans": "crumple", "items": []}, hook=True),
+        paper.pbeat(4, "불 장면.", {"kind": "items", "trans": "burn", "items": []}),
+        paper.pbeat(4, "책장 장면.", {"kind": "items", "trans": "page", "items": []})]}
+    d, _ = paper.build(ep)
+    ty = {e["type"] for e in d["sfx"]}
+    assert {"stamp", "type", "pin", "pop", "slap", "crumple", "flame", "page"} <= ty, ty
+    assert not [1 for a, b in zip(d["sfx"], d["sfx"][1:]) if a["type"] == b["type"] and b["t"] - a["t"] < 0.07]
+    bad = {**ep, "beats": [paper.pbeat(4, "첫 숫자.", {"kind": "items", "items": [I("stamp", "없는cue", s="x")]}, hook=True)]}
+    try:
+        paper.build(bad)
+        raise AssertionError("cue 오타를 못 잡음")
+    except AssertionError as e:
+        assert "없는cue" in str(e), e
+    rng = np.random.default_rng(0)
+    assert all(np.all(np.isfinite(paper_fx(k, rng))) for k in ("crumple", "flame", "page", "type", "ding", "pin", "projector"))
+    eps = {k: f for k, f in paper.episodes().items() if k != "tulip" and not f().get("size")}   # 가로 롱폼은 test_paper_long
+    from shorts.motion import retention
+    emoji = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+    for key, fn in eps.items():                                    # 2편부터: 길이·훅·그림체·제목·설명·그림 출처
+        e = fn()
+        d, _ = paper.build(e)
+        hooks = [b["t0"] + b.get("hook_at", 0) for b in d["beats"] if b.get("hook")]
+        if e.get("series") == "only-AI":                         # only-AI 홍보 쇼츠: 55~65초 (말 길이는 음절로 어림, 실제는 렌더 뒤 qa)
+            est = retention.estimate(e)["total"]
+            assert 50 <= est <= 70, (key, est)
+        else:
+            assert 80 <= d["total"] <= 180, (key, d["total"])
+        assert hooks[0] == 0 and all(b - a <= 21 for a, b in zip(hooks, hooks[1:] + [d["total"]])), (key, hooks)
+        assert e["style"] in ("collage", "news", "riso") and len(e["title"]) == 2, key
+        assert "?" not in e["yt_title"] and not emoji.search(e["yt_title"] + e["desc"]), key
+        caps_all = " ".join(b["cap"] for b in e["beats"])
+        if e.get("series") == "only-AI":                          # 2026-11-10 사용자 지시: A/B 선택지·댓글 유도 없음, 끝은 열린 질문
+            assert "댓글" not in e["desc"] + caps_all and "구독" not in caps_all and "?" in e["beats"][-1]["cap"] + e["beats"][-2]["cap"], key
+        else:
+            assert "댓글" in e["desc"] and "구독" not in caps_all, key
+        local = Path("shorts/motion/web") if e.get("series") == "only-AI" else None   # only-AI: 위성·정지 화면·썸네일은 직접 만든 파일
+        assert all(Path(p).name in IMAGES or (local and (local / p).exists()) for p in e.get("images", {}).values()), key
+        assert e["beats"][-1]["vis"]["kind"] in ("ab", "items") and (e.get("series") == "only-AI" or "댓글" in e["beats"][-1]["cap"]), key
+    print(f"✓ 종이 콜라주 3판 엔진 (효과음 {len(ty)}종, 에피소드 {len(eps)}편 규칙) OK")
+
+
+
+def test_paper_long():
+    """롱폼 16:9: 가로 화면 크기 전달 · 숫자 계산(10-K) · 길이·훅 간격 · Edge 낱말 맞춤 · 썸네일 등록."""
+    from shorts.motion import paper
+    from shorts.motion.paper_thumb import SPECS
+    from shorts.motion.render import size_of
+    from shorts.tts.edge import align
+    from shorts.motion.eps import _mcd_data as m
+    from shorts.motion import retention
+    assert (m.RENT_EOK, m.ROYALTY_EOK, m.RENT_X, m.MIN_RENT_EOK) == (104, 60, 1.7, 315)
+    longs = {k: e for k, e in ((k, f()) for k, f in paper.episodes().items()) if e.get("size") and e.get("style") != "cine"}   # 실사 다큐 시안은 따로
+    assert "mcd" in longs and "mcd" in SPECS
+    for key, e in longs.items():
+        d, _ = paper.build(e)
+        assert d["size"] == [1920, 1080] and size_of(d) == (1920, 1080), key
+        if e.get("series") == "only-AI":                                         # only-AI 롱폼: 편마다 정한 길이(분, 기본 25~40) — 음절 어림은 쉼(breathe)을 빼서 실제보다 짧음 → 아래쪽 0.8배까지
+            est = retention.estimate(e)["total"]
+            lo, hi = e.get("length", (25, 40))
+            assert lo * 60 * 0.8 <= est <= hi * 60, (key, est, (lo, hi))
+        else:
+            assert 240 <= d["total"] <= 560, (key, d["total"])                 # 5~9분 (목소리 없이 글자 수로 잰 길이)
+        hooks = [b["t0"] + b.get("hook_at", 0) for b in d["beats"] if b.get("hook")]
+        assert hooks[0] == 0 and all(b - a <= e["hook_gap"] for a, b in zip(hooks, hooks[1:] + [d["total"]])), (key, hooks)
+        open_end = e.get("series") in ("only-AI", "econ")                      # only-AI·경제 손그림 롱폼: 참여 유도 없이 열린 질문으로 끝
+        tail = e["beats"][-5:] if open_end else e["beats"][-1:]                 # only-AI 롱폼: 질문 뒤 첫 장면 회수·다음 편 예고
+        if open_end:                                                           # 참여 유도 없음: 끝은 열린 질문만
+            assert "댓글" not in e["desc"] + " ".join(b["cap"] for b in e["beats"]) and any("?" in b["cap"] for b in tail), key
+        else:
+            assert "댓글" in e["desc"] and any("댓글" in b["cap"] for b in tail), key
+        assert "?" not in e["yt_title"], key
+        assert any(b.get("chap") for b in e["beats"]), key                     # 왼쪽 위 장 이름표
+    assert size_of({}) == (1080, 1920)                                          # 쇼츠는 그대로 세로
+    import numpy as np
+    from shorts.media.docu import paper_fx
+    from shorts.motion.assets import FILMS, FOOTAGE
+    rng = np.random.default_rng(1)                                             # 환경음 (BGM 말고 소리로 풍성하게)
+    assert all(np.all(np.isfinite(paper_fx(k, rng, 1.5))) for k in ("propeller", "sizzle", "phone", "crowd"))
+    film = Path("shorts/motion/web/assets/film")                                # only-AI: 청문회·위성 영상은 잘라 둔 파일(_oa_*.mp4)
+    assert all((f in FILMS or (film / f"_{f}.mp4").exists()) and dur > 0 for f, _, dur, *_ in FOOTAGE.values())    # 옛 기록 영상 구간 (4번째 값 = 프레임 가로)
+    w = align("1.9퍼센트, 그중 0.5퍼센트는 형제 몫.", [("1.9퍼센트", 0.1, 0.6), ("그중", 0.8, 0.3), ("0.5퍼센트는", 1.2, 0.7),
+                                                      ("형제", 2.0, 0.3), ("몫", 2.4, 0.2)])
+    assert [x["text"] for x in w] == ["1.9퍼센트,", "그중", "0.5퍼센트는", "형제", "몫."] and w[2]["start"] == 1.2
+    w2 = align("가 나다 라", [("가", 0.0, 0.2), ("라", 1.0, 0.2)])               # Edge 가 빠뜨린 낱말은 앞뒤 사이로 채움
+    assert len(w2) == 3 and 0.2 <= w2[1]["start"] < w2[1]["end"] <= 1.0
+    print(f"✓ 롱폼 16:9 ({', '.join(longs)}: {d['total']:.0f}초, 훅 {len(hooks)}번) OK")
+
+def test_rich_rules():
+    """풍성함 행동강령 도구: 편안한 음악(calm) · 환경음 · 키네틱 글자 도우미 · 화면 검사(빈 화면·작은 그림·풍성함 점수)."""
+    import numpy as np
+    from shorts.media.calm import compose_calm
+    from shorts.media.docu import AMB, paper_fx
+    from shorts.motion.eps._kit import film, kin
+    from shorts.motion.qa import _layout, _mask_skip, report, stats
+    plan = [{"t": 0.0, "kind": "hook"}, {"t": 3.0, "kind": "setup"}, {"t": 6.0, "kind": "stop"}, {"t": 6.45, "kind": "tension"},
+            {"t": 8.0, "kind": "build2"}, {"t": 10.0, "kind": "drop"}]
+    bed, fx = compose_calm(12.0, plan, [{"t": 1.0, "type": "slap", "gain": 0.4}, {"t": 2.0, "type": "mine", "dur": 4.0, "gain": 0.2}])
+    assert bed.shape == fx.shape and bed.shape[0] == 2 and np.isfinite(bed).all() and np.isfinite(fx).all() and np.abs(bed).max() > 0
+    off, _ = compose_calm(5.0, plan[:2], [], music=False)                        # bgm: False → 음악 없음
+    assert not np.any(off)
+    rng = np.random.default_rng(3)
+    assert all(np.isfinite(paper_fx(k, rng, 2.0)).all() and np.abs(paper_fx(k, rng, 2.0)).max() > 0 for k in AMB)
+    k = kin("다이아몬드는 / *영원히* [빛난다]", "a")
+    assert [w[0] for w in k["words"]] == ["다이아몬드는", "\n", "영원히", "빛난다"] and k["words"][2][2] == {"hl": "box"}
+    assert film(0, [("a", 1.5), ("b", 2.0)])["seq"] == [["a", 1.5], ["b", 2.0]]
+    lay = _layout((1920, 1080))
+    keep = _mask_skip((220, 480), lay, 0.25)
+    blank = np.full((220, 480), 200, np.uint8)
+    full = blank.copy()
+    full[40:170, 100:380] = 60                                                   # 큰 사진 하나 (패널의 약 35%)
+    full[45:165, 105:375:6] = 230
+    tiny = blank.copy()
+    tiny[100:112, 300:312] = 40                                                  # 작은 그림 하나
+    sb, sf, st = stats(blank, keep), stats(full, keep), stats(tiny, keep)
+    assert sb["fill"] < 0.07 and sf["big"] > 0.3 and st["big"] < 0.1
+    samples = [{"t": i * 0.5, "m": "probe", "mot": 2.0, **(sb if 4 <= i < 8 else sf)} for i in range(16)]
+    rep = report(samples)
+    kinds = [p["kind"] for p in rep["problems"]]
+    assert "빈 화면" in kinds and rep["summary"]["rich"] > 0.5, rep
+    print("✓ 풍성함 도구 (calm 음악·환경음 %d종·키네틱 글자·화면 검사) OK" % len(AMB))
+
+
+def test_cine():
+    """실사 다큐 모드: cine 그림체·noir 음악·개미 끔·종이 소리 빠짐·새 전환·오늘 돈 환산·신문 IIIF 잘라내기 주소."""
+    import numpy as np
+    from shorts.media.noir import compose_noir
+    from shorts.motion import paper
+    from shorts.motion.assets import IMAGES
+    from shorts.motion.eps import ponzi as pz
+    e = paper.episodes()["ponzi"]()
+    assert (e["style"], e["mood"], e["mascot"]) == ("cine", "noir", False)
+    d, _ = paper.build(e)
+    assert d["mascot"] is False and d["style"] == "cine"
+    kinds = {s["type"] for s in d["sfx"]}
+    assert not kinds & {"slap", "scribble", "pin", "pop"}, kinds                 # 종이 소리는 빠지고
+    assert {"thud", "crowd"} <= kinds, kinds                                      # 쿵·환경음은 남음
+    assert {"dissolve", "black"} <= {b["vis"].get("trans") for b in d["beats"]}
+    hooks = [b["t0"] + b.get("hook_at", 0) for b in d["beats"] if b.get("hook")]
+    assert hooks[0] == 0 and all(b - a <= e["hook_gap"] for a, b in zip(hooks, hooks[1:] + [d["total"]]))
+    assert round(pz.WEEK_KRW / 1e8) == 214 and round(pz.CASH_KRW / 1e8) == 2053
+    for k in pz.IMAGES:                                                            # 그림마다 받을 곳(주소 또는 원본 TIFF)이 있음
+        name = pz.IMAGES[k].split("/")[-1]
+        assert name in IMAGES, name
+    assert IMAGES["pz_ew0812_banner.jpg"][0].endswith("/60,110,5380,830/full/0/default.jpg")
+    bed, fx = compose_noir(12.0, [{"t": 0, "kind": "hook"}, {"t": 4, "kind": "stop"}, {"t": 6, "kind": "drop"}], [{"t": 3, "type": "thud"}])
+    assert bed.shape == fx.shape and np.all(np.isfinite(bed)) and 0.01 < np.abs(bed).max() < 5
+    # 본편 (15분): cue 낱말·그림 주소·옛 영상 구간(1920 보스턴은 시간 숫자를 잘라 냄)·Typecast 나눠 읽기(2,000자 이하)
+    from shorts.motion.assets import FILM_VF, FOOTAGE
+    from shorts.motion.eps import ponzi_full as pf
+    from shorts.tts.typecast import synth_chunks  # noqa: F401
+    f = paper.episodes()["ponzi_full"]()
+    f["hook_gap"] = 999                                                             # 훅 간격은 목소리 시각으로만 검사 (글자 비례 시각은 부정확)
+    d2, _ = paper.build(f)
+    assert len(d2["beats"]) > 100 and sum(len(b["say"]) for b in f["beats"]) > 6000
+    for k in pf.IMAGES:
+        assert pf.IMAGES[k].split("/")[-1] in IMAGES, k
+    assert all(c in FOOTAGE for c in f["footage"]) and "crop" in FILM_VF["boston1920"]
+    assert max(len(b["say"]) for b in f["beats"]) < 1900 and round(pf.DAY_KRW / 1e8) == 43 and 15 < pf.RATIO < 16
+    print(f"✓ 실사 다큐 모드 (폰지 시안 {d['total']:.0f}초, 훅 {len(hooks)}번, 효과음 {len(kinds)}종 · 본편 비트 {len(d2['beats'])}개) OK")
+
+
+def test_nine_rules():
+    """9점 행동강령 검사: 폰지 1편(옛 영상 2편·구간 반복·글자 화면·음악 2가지)은 걸리고, 편별 자료 등록·새 음악 분위기가 됨."""
+    import numpy as np
+    from shorts.media.noir import compose_noir
+    from shorts.motion import assets, paper
+    from shorts.motion.qa import NINE, _edge_boxes, clip_uses, mood_runs, nine
+    f = paper.episodes()["ponzi_full"]()
+    assert f["nine"] is False                                                      # 행동강령 이전 편은 꺼 둠
+    f["hook_gap"] = 999
+    d, _ = paper.build(f)
+    res = nine(d, assets.FOOTAGE)
+    txt = " / ".join(res["problems"])
+    assert res["stats"]["films"] == 2 and "옛 영상 2편" in txt and "같은 구간" in txt and "음악 분위기" in txt, txt
+    assert max(len(u) for u in clip_uses(d).values()) > NINE["max_clip_uses"]
+    assert {m for m, _, _ in mood_runs(d)} == {"noir", "jazz"}
+    assert _edge_boxes([{"type": "text", "s": "a", "x0": 1500, "x1": 1915, "y0": 300, "y1": 360}], 1920, 880)       # 오른쪽 끝에 닿은 글자
+    assert not _edge_boxes([{"type": "ponzi_doc", "s": "a", "x0": -50, "x1": 400, "y0": 300, "y1": 360}], 1920, 880)  # 서류 속 글자는 뺌
+    assets.register({"films": {"_t": "x"}, "footage": {"_t_a": ("_t", 1.0, 2.0, 1280)}, "images": {"_t.jpg": "y"}})
+    assert assets.FOOTAGE["_t_a"][0] == "_t" and "_t.jpg" in assets.IMAGES
+    for k in ("_t",):
+        assets.FILMS.pop(k, None)
+    assets.FOOTAGE.pop("_t_a", None)
+    assets.IMAGES.pop("_t.jpg", None)
+    plan = [{"t": 0, "kind": "setup"}, {"t": 4, "kind": "urgent"}, {"t": 8, "kind": "elegy"}, {"t": 12, "kind": "grand"}]
+    bed, fx = compose_noir(16.0, plan)
+    seg = [float(np.abs(bed[:, int(a * 44100): int((a + 4) * 44100)]).max()) for a in (4, 8, 12)]
+    assert all(x > 0.005 for x in seg), seg                                        # 새 분위기 구간마다 소리가 남
+    print(f"✓ 9점 행동강령 검사 (1편 문제 {len(res['problems'])}건 잡음 · 편별 자료 등록 · 음악 분위기 3종) OK")
+
+
+def test_r85_rules():
+    """8.5 행동강령 v2 대본 검사: 미주일기식 약점(늦은 숫자·질문 공백·복합 위험·구독 요청·추락 위치)은 막고,
+    기준을 지킨 대본은 통과. 밀도 문제가 하나뿐이면 경고만 (v1 은 완성 8편을 전부 막았음)."""
+    from shorts.motion import paper, retention
+
+    def page(t, s, **kw):
+        return {"t0": t, "t1": t + 9.9, "caps": [[0, s]], **kw}
+    eps = paper.episodes()
+    assert not retention.on(eps["whitney"]()) and not retention.on(eps["tulip"]())          # 옛 편·쇼츠는 꺼짐
+    assert retention.on({"key": "new", "size": [1920, 1080]}) and retention.on({"key": "x", "style": "cine"})
+    assert retention._count_nums("1929년 10월 24일 12살 소년이 1,017만 주를 9달러 50센트에, 10시간 동안") == 4
+    assert not retention._SUB.search("넷플릭스는 구독과 광고로 돈을 법니다") and retention._SUB.search("구독과 좋아요 부탁드립니다")
+    good = [page(0, "하루 만에 *1,000억 달러*. 구글의 하사비스는 왜 코딩 대신 상상을 고집할까?", hook=True, hook_at=0)]
+    for k in range(1, 60):                                                          # 10초마다 한 쪽, 약 10분
+        s = f"하사비스는 {k}번째 장면에서 또 다른 길을 걷습니다." if k % 6 else "그런데 하사비스의 선택은 달랐을까?"
+        good.append(page(k * 10, s, hook=k % 2 == 0, hook_at=0))
+    good[-1]["caps"] = [[0, "코딩일까요, 상상일까요? 댓글로 골라 주세요?"]]
+    ep = {"key": "_t", "size": [1920, 1080], "hero": ["하사비스"], "promise": ["1,000억 달러"], "next": "다음 편",
+          "story": {"claim": "지능은 상상하는 힘", "words": ["상상"], "fall": 27, "turn": 40}}
+    data = {"total": 600.0, "beats": good}
+    res = retention.check(data, ep, thumbs=False)
+    assert not res["problems"], res["problems"]
+    assert res["stats"]["fall"] == 0.45 and res["stats"]["turn"] == 0.67
+    late = " / ".join(retention.check(data, {**ep, "story": {**ep["story"], "fall": 5, "turn": 3}}, thumbs=False)["problems"])
+    assert "추락 위치" in late and "반전 위치" in late and "앞에 있음" in late, late
+    bad = [dict(b) for b in good]
+    bad[0] = page(0, "지능을 해결하고, 그 지능으로 다른 모든 것을 해결한다.", hook=True, hook_at=0)
+    bad[6] = page(60, "본격적인 영상 시작 전에 구독과 좋아요 부탁드립니다.")
+    bad[20] = page(200, "아르곤은 딥스위 77.9%, LV벤치 91.7%, ERQA 87%, 지능 지수 59점, 1위 3관왕 2.5배 4.0 기록")
+    for k in range(7, 59):
+        if "?" in bad[k]["caps"][0][1]:
+            bad[k] = page(k * 10, "하사비스는 다른 길을 걷습니다.")
+    txt = " / ".join(retention.check({"total": 600.0, "beats": bad}, {**ep, "jargon": ["아르곤", "딥스위", "지능 지수"]}, thumbs=False)["problems"])
+    for want in ("첫 숫자", "약속 낱말", "질문·열린 고리 공백", "복합 위험", "구독 요청"):
+        assert want in txt, (want, txt)
+    one = [dict(b) for b in good]                                                   # 숫자 연타 하나만 → 막지 않고 경고
+    one[20] = page(200, "하사비스는 77.9%, 91.7%, 87%, 59점, 3관왕, 2.5배, 4.0 기록을 냈습니다.")
+    r1 = retention.check({"total": 600.0, "beats": one}, ep, thumbs=False)
+    assert not r1["problems"] and any("숫자" in w for w in r1["warnings"]), (r1["problems"], r1["warnings"])
+    tt = dict(retention.thumb_texts(eps["whitney"]()))                              # 썸네일 글자 꺼내기
+    assert "도둑 이었다" in tt and min(tt.values()) >= 76
+    d = retention.estimate(eps["iceland"]())                                        # 음절로 길이 어림 (실제 7분 38초)
+    assert 400 < d["total"] < 500 and all(b["t1"] > b["t0"] for b in d["beats"])
+    print(f"✓ 8.5 행동강령 v2 대본 검사 (약점 잡음 · 단독 밀도 문제는 경고 · 추락·반전 위치 · 길이 어림 {d['total'] / 60:.1f}분) OK")
+
+
+def test_ai_music():
+    """mood 'ai' (only-AI 채널): 경이·신호·겨울·돌파 네 분위기가 다 소리를 내고, 정적은 조용하고, 9점 검사가 분위기로 셈."""
+    import numpy as np
+    from shorts.media.aimusic import compose_ai
+    from shorts.motion.qa import MOOD
+    plan = [{"t": 0, "kind": "wonder"}, {"t": 6, "kind": "signal"}, {"t": 12, "kind": "winter"}, {"t": 17.5, "kind": "stop"},
+            {"t": 18, "kind": "breakthrough"}]
+    bed, fx = compose_ai(24.0, plan, [{"t": 3.0, "type": "whoosh"}])
+    rms = [float(np.sqrt((bed[:, int(a * 44100):int(b * 44100)] ** 2).mean())) for a, b in ((1, 6), (7, 12), (13, 17), (19, 23))]
+    quiet = float(np.sqrt((bed[:, int(17.6 * 44100):int(17.9 * 44100)] ** 2).mean()))
+    assert min(rms) > 0 and quiet < min(rms) * 0.5 and np.isfinite(bed).all() and np.abs(fx).max() > 0, (rms, quiet)
+    assert {MOOD[k] for k in ("wonder", "signal", "winter", "breakthrough")} == {"wonder", "signal", "winter", "breakthrough"}
+    print(f"✓ AI 음악 4분위기 (구간 크기 {min(rms) / max(rms):.2f}배 안 · 정적) OK")
+
+
+def test_voice_default():
+    """목소리 (2026-11-09): 새 편 기본은 Typecast '수호' 1.0, 그 전에 만든 편은 '필재' 그대로 (캐시·완성본과 같게)."""
+    from shorts.motion import m3d, paper
+    from shorts.tts import typecast
+    assert typecast.DEFAULT_VOICE == typecast.SUHO == "tc_656825f6e05ddffee8b0ef5e" and typecast.TEMPOS[typecast.SUHO] == 1.0
+    allx = {k: f() for k, f in paper.episodes().items()}
+    old = {k: e for k, e in allx.items() if e.get("series") != "only-AI"}
+    new = {k: e for k, e in allx.items() if e.get("series") == "only-AI"}
+    assert new and all((e.get("voice") or typecast.DEFAULT_VOICE) == typecast.SUHO for e in new.values()), list(new)
+    assert all(e.get("voice") == typecast.PILJAE for e in old.values()), [k for k, e in old.items() if e.get("voice") != typecast.PILJAE]
+    assert all(f()["voice"] == typecast.PILJAE for f in m3d.EPISODES.values())
+    assert m3d._ep("_new", ["", ""], "", "", [])["voice"] == typecast.SUHO
+    print(f"✓ 목소리 기본값 (새 편 수호 1.0 · 옛 편 {len(old) + len(m3d.EPISODES)}편 필재 고정) OK")
+
+
+def test_mint_look():
+    """지폐 판(경제 롱폼): 겹침 검사 · 효과음 바꿔 달기 · 꼭지 위치 · 전환 돌려 쓰기."""
+    from shorts.motion.qa import _overlap_pairs
+    from shorts.media.sfxlib import KINDS, convert, names
+    from shorts.motion.eps._bf_kit import TAP, tank
+    from shorts.motion.paper import _mint_trans
+    rec = [{"k": "t", "s": "1967 · $19.4M", "plate": False, "b": [100, 300, 400, 360]}, {"k": "p", "p": [[250, 250], [250, 420]]},
+           {"k": "t", "s": "다른 글", "plate": False, "b": [600, 300, 800, 360]}, {"k": "p", "p": [[600, 200], [800, 200]]}]
+    kinds = [k for k, a, _b in _overlap_pairs(rec, 880)]
+    assert kinds == ["선이 글자를 지남"], kinds                               # 선이 지나는 글자만 걸림
+    assert _overlap_pairs([{"k": "t", "s": "a", "b": [0, 0, 100, 40]}, {"k": "n", "s": "b", "b": [50, 10, 160, 60]}], 880)[0][0] == "숫자와 글자 겹침"
+    mine, rest = convert([{"t": 0, "type": "thud", "gain": 0.5}, {"t": 0.1, "type": "slap"}, {"t": 1, "type": "whoosh", "gain": 0.2},
+                          {"t": 2, "type": "street", "gain": 0.2}, {"t": 3, "type": "m_stamp"}, {"t": 3.2, "type": "m_sub"}])
+    assert [e["type"] for e in mine] == ["m_knock", "m_flip", "m_stamp"] and [e["type"] for e in rest] == ["street"], (mine, rest)
+    assert all(names(k) for k in ("flip", "coin", "coins", "type", "slide", "place", "knock", "bell", "rustle")) and "m_stamp" in KINDS
+    w, h = 520, 420
+    sp = tank(960, 520, w, h)[1]                                                # 꼭지는 통 오른쪽 옆 (아래 이름표를 가로지르지 않음)
+    assert max(y for _x, y in sp) <= 520 + h / 2 and min(x for x, _y in sp) >= 960 + w / 2 and sp[-1] == (960 + TAP(w, h)[0], 520 + TAP(w, h)[1])
+    beats = [{"vis": {"items": [], "trans": "dissolve"}} for _ in range(8)]
+    beats[2]["vis"]["items"] = [{"type": "nxh1_doc", "t": 0}]
+    beats[3]["vis"]["items"] = [{"type": "nxana_num", "t": 0.1}]
+    _mint_trans(beats)
+    tr = [b["vis"]["trans"] for b in beats]
+    assert tr[2] == "page" and tr[3] == "press" and all(a != b for a, b in zip(tr[1:], tr[2:])), tr
+    print("✓ 지폐 판 (겹침 검사 · 실제 녹음 효과음 · 옆 꼭지 · 전환 돌려 쓰기) OK")
+
+
+def test_gold_final():
+    """AI 골드러시 3.1판 (2026-11-19 최종 검수): 화면 전체 조각은 가운데 좌표, 옛 영화 구간은 글자 카드 앞에서 끊음,
+    꼬리표와 같은 말을 하는 생각 구름 없음, 막대는 첫 막대가 비트 시작에."""
+    from shorts.motion.eps import gold
+    from shorts.motion.eps._gr_assets import FOOTAGE
+    ep = gold.gold()
+    assert len(ep["beats"]) == 90
+    for i, b in enumerate(ep["beats"]):
+        its = b["vis"].get("items") or []
+        for it in its:
+            if it.get("type") in ("gr_air", "gr_grade", "gr_depth"):
+                assert (it.get("x"), it.get("y")) == (960, 440), (i, it["type"])
+        if i in (84, 88):                                             # 꼬리표(손님: … / 브래넌?)와 같은 말을 하던 구름은 뺌
+            assert not any(it.get("bubbles") for it in its if it.get("type") == "gr_char"), (i, "꼬리표 + 생각 구름")
+    assert FOOTAGE["gr_line"][2] <= 3.6 and FOOTAGE["gr_camp"][2] <= 4.8
+    for k in (31, 47, 57):
+        bars = [it for it in ep["beats"][k]["vis"]["items"] if it.get("type") == "gr_bars"][0]["bars"]
+        assert isinstance(bars[0].get("t"), (int, float)) and bars[0]["t"] <= 0.5, k
+    js = (Path(__file__).resolve().parent.parent / "shorts/motion/web/scenes/paper_gr.js").read_text()
+    assert "h * 0.56 + r" in js and "t: 'gr_axis'" in js and "-385 * s" in js
+    print("✓ AI 골드러시 3.1판 (가운데 좌표 · 글자 카드 앞 끊기 · 구름 · 첫 막대 · 겹침 상자) OK")
+
+
+def test_volcker():
+    """경제 롱폼 3편 '대통령 대 중앙은행' (2026-12-08): 93비트 · 같은 샷 종류 연속 없음 · 화면 전체 조각 가운데 좌표 ·
+    글자는 제 색(raw, 지폐 판 잉크 바꾸기 끔) · 옅은 바탕 판은 글자 띠 대상 아님 · 새 음악 mood 'seventies' ·
+    직독직해 줄 맞춤 · 메모 카드 줄 크기 · 사람 줄 go=0."""
+    from shorts.motion.eps import volcker
+    from shorts.motion.eps._vk_vis import SHOT
+    from shorts.motion.eps._vk_script import S
+    from shorts.media import vkmusic
+    ep = volcker.volcker()
+    assert len(ep["beats"]) == 93 and not volcker.STALE
+    keys = [kw["k"] for _, _, kw in S]
+    kind = lambda s: s.split("(")[0].split("+")[0]                                 # noqa: E731
+    assert all(kind(SHOT[a]) != kind(SHOT[b]) for a, b in zip(keys, keys[1:]))
+    for i, b in enumerate(ep["beats"]):
+        for it in b["vis"].get("items") or []:
+            if it.get("type") in ("vk_air", "vk_grade", "gr_depth", "vk_bg"):
+                assert (it.get("x"), it.get("y")) == (960, 440), (i, it["type"])
+            if it.get("type") == "text":
+                assert it.get("raw"), (i, it.get("s"))
+            if it.get("type") == "mint_raw" and it.get("z") == -1:
+                assert it.get("media") is False, (i, "바탕 판")
+    assert ep["mood"] == "seventies" and {"soul", "funk", "volcker", "answer"} <= set(vkmusic.KINDS)
+    web = Path(__file__).resolve().parent.parent / "shorts/motion/web"
+    assert "if (wide > W) size *= W / wide;" in (web / "scenes/paper_gr.js").read_text()
+    assert "go = it.go == null ? 3 : it.go" in (web / "scenes/paper_gr.js").read_text()
+    assert "const ls = ln.size || sz" in (web / "scenes/paper_mint_sets.js").read_text()
+    assert "o.rawText && lumOf(o.color) < 0.5" in (web / "kits/paper.js").read_text()
+    print("✓ 대통령 대 중앙은행 (93비트 · 샷 연속 없음 · 제 색 글자 · seventies · 직독직해 맞춤) OK")
+
+
+def test_drive_args():
+    """드라이브 올리기: --in 부모 폴더 안에 --folder 묶음 폴더 (커넥터로 옮기지 않음, 2026-12-08)."""
+    from shorts.drive import parse_args
+    a = parse_args(["env", "v.mp4", "v.txt", "--folder", "경제 롱폼 3편", "--in", "도파민 쇼츠", "--names", "제목.mp4", "제목.txt"])
+    assert a == {"auth": "env", "files": ["v.mp4", "v.txt"], "names": ["제목.mp4", "제목.txt"], "folder": "경제 롱폼 3편", "inside": "도파민 쇼츠"}, a
+    b = parse_args(["tok.txt", "v.mp4"])
+    assert b["folder"] is None and b["inside"] is None and b["files"] == ["v.mp4"] and b["names"] == []
+    print("✓ 드라이브 인자 (--folder · --in · --names) OK")
+
+
+if __name__ == "__main__":
+    fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
+           test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
+           test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args]
+    failed = 0
+    for fn in fns:
+        try:
+            fn()
+        except AssertionError as e:
+            failed += 1
+            print(f"✗ {fn.__name__} 실패: {e}")
+        except Exception as e:  # noqa: BLE001
+            failed += 1
+            print(f"✗ {fn.__name__} 오류: {type(e).__name__}: {e}")
+    print(f"\n{'모두 통과 🎉' if failed == 0 else f'{failed}건 실패'}")
+    sys.exit(1 if failed else 0)

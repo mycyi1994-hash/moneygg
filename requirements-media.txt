@@ -1,0 +1,30 @@
+# ============================================================
+#  선택 패키지 - 차트/이미지/음성이 필요할 때만 설치
+# ============================================================
+# 설치:  pip install -r requirements-media.txt
+
+# --- 차트 생성 (경제 쇼츠의 핵심 시각자료) ---
+yfinance>=0.2.40      # 코스피/코스닥/환율/주가 데이터
+matplotlib>=3.8       # 그래프 그리기
+mplfinance>=0.12.10b0 # 캔들 차트 (봉차트)
+
+# --- 고퀄리티 모션그래픽 영상 (python -m shorts motion ...) ---
+playwright>=1.45      # 설치 후 한 번:  playwright install chromium
+pycountry>=22.3       # 세계은행 자료에서 실제 국가만 골라내기
+
+# --- 타임랩스 영상 BGM (코드로 작곡하는 웅장한 배경음악) ---
+scipy>=1.11           # 소리 필터/리버브
+pyloudnorm>=0.1       # 음량(LUFS) 측정 — 목소리·음악 크기 자동 맞춤 (Mystery Lab)
+# 영상 인코딩에는 ffmpeg 프로그램이 필요합니다 (Windows: winget install ffmpeg / Mac: brew install ffmpeg)
+
+# --- 한글 폰트 (차트 라벨이 깨지지 않게) ---
+# Windows/Mac 은 시스템 폰트(맑은 고딕/애플고딕)를 자동으로 씁니다.
+# Linux 는 별도로:  sudo apt install fonts-nanum   (또는)  pip install 아래
+# (NanumGothic 이 없으면 차트 한글이 네모(□)로 보일 수 있습니다.)
+koreanize-matplotlib>=0.1.1  # 나눔고딕 폰트 동봉 (Linux 에서 한글 깨짐 방지)
+
+edge-tts>=7.0          # Typecast 키가 없을 때 쓰는 무료 임시 내레이션 (종이 콜라주·롱폼). 수익 영상은 Typecast 권장
+
+# 참고: Typecast TTS 와 이미지는 HTTP API(requests)로 호출하므로 추가 설치가 없습니다.
+# 정밀 자막 타이밍이 필요하면(선택):  pip install stable-ts   또는   pip install whisperx
+mido>=1.3              # 볼커 편 음악: 코드로 지은 곡 → MIDI → fluidsynth(사운드폰트)
