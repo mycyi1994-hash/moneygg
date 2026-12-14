@@ -119,6 +119,18 @@ def sign(t, x, y, s, to=None, flip=None, w=1100, h=220, **kw):
     return I("wt_sign", t, x=x, y=y, s=s, **({"to": to} if to else {}), **({"flip": flip} if flip is not None else {}), w=w, h=h, **{**N, **kw})
 
 
+def dual(t, x, y, w, lines, head=None, size=44, **kw):
+    return I("gr_dual", t, x=x, y=y, w=w, lines=lines, size=size, **({"head": head} if head else {}), **{**N, **kw})
+
+
+def L(en, ko, t=0.3, hl=None, **kw):
+    """hl = 형광펜 칠할 낱말 (en 속 글자 위치로 바꿈)."""
+    if hl:
+        i = en.index(hl)
+        kw["hl"] = [i, i + len(hl)]
+    return {"en": en, "ko": ko, "t": t, **kw}
+
+
 BAND = [{"band": [0.30, 0.70], "d": 0.45}, {"band": [0.62, 1.05], "d": 0.95}]
 
 # ================================================================ 콜드 오픈
@@ -325,6 +337,105 @@ put("c2_now", "매치 컷", "now", [
     txt("f", "공장과 값 흥정할 근거", 1560, 700, size=56, color=GREEN),
 ], {"cue": {"u": "우유를", "y": "40년", "f": "공장과"}, "sfx": [{"type": "w_beep", "cue": "u", "gain": 0.5}]}, bg="now")
 
+
+# ================================================================ 3장 한국 (1998~2006)
+FX = next(c for c, _, kw in S if kw["k"] == "c3_1998")
+assert "893원" in FX and "1,295원" in FX and 1 - 893 / 1295 > 0.30          # 달러로 보면 30% 넘게 싸짐
+put("c3_1998", "근접(숫자판)", "kr", [
+    reg(0, 640, 430, 893, 1295, go="u", w=900, dur=2.0, label="1달러 =", labelSize=56, unit="₩", drawer="c"),
+    stamp(0.2, "1998 IMF", 1500, 200, size=76),
+    tag("c", "한국 회사 값 30%↓", 1420, 540, w=560, h=170, size=60, rot=0.04, sub="달러를 가진 회사 눈에"),
+], {"cue": {"u": "1,295원이", "c": "30%"}, "sfx": [{"type": "m_cash", "cue": "u", "gain": 0.4}]}, bg="mart")
+
+put("c3_buy", "원문", "kr", [
+    dual(0.2, 960, 360, 1700, [L("a majority interest in four units", "매장 4곳 지분 과반", 0.2, hl="four units"),
+                               L("and six sites for approximately $179 million", "+ 부지 6곳, 약 1억 7,900만 달러", "m", hl="$179 million")],
+         head="WAL-MART 10-Q · 1998", size=66),
+    stamp("k", "한국마크로", 960, 760, size=76),
+], {"cue": {"k": "한국마크로라는", "m": "1억"}, "sfx": [{"type": "m_flip", "cue": "k", "gain": 0.3}]})
+
+put("c3_shelf", "올려다보기", "kr", [
+    I("wt_shelf", 0, x=960, y=380, w=1900, h=900, ladder=True, **N),
+    ch("mom", 760, 640, s=0.56, t=0.2, look=0.2, arm=[["p", 99]], mood="worry"),
+    tag("h", "선반이 더 높았다", 1460, 300, w=520, h=160, size=56, rot=0.05, sub="미국 신문 보도"),
+], {"cue": {"h": "선반이", "p": "팔을"}}, bg="mart")
+
+put("c3_mom", "근접(얼굴)", "kr", [
+    ch("mom", 760, 760, s=0.9, t=0, look=0.3, hold="bottle", mood="worry",
+       say=say("샴푸를 왜 상자째 사요?", t="w", en="Why would you buy a box of shampoo bottles?")),
+    tag(0.3, "서울 · 46살 주부", 400, 260, w=500, h=150, size=54, rot=0.04),
+], {"cue": {"w": "샴푸를"}}, bg="mart")
+
+put("c3_food", "분할", "kr", [
+    I("gr_people", 0.2, x=560, y=600, n=5, gap=170, s=0.7, go=5, gt="k", **N),
+    tag(0.2, "월마트: 가전·옷", 480, 300, w=560, h=160, size=60, rot=-0.04),
+    tag("k", "한국 할인점: 채소·고기·생선", 1380, 300, w=680, h=160, size=52, rot=0.04),
+    txt("j", "가장 큰 이유 = 그날 저녁 장거리", 960, 800, size=56, color=INK),
+], {"cue": {"j": "그날", "f": "월마트는", "k": "할인점들은"}}, bg="mart")
+
+CNT = next(c for c, _, kw in S if kw["k"] == "c3_count")
+assert "2개" in CNT and "7,287억" in CNT and "99억" in CNT
+put("c3_count", "몰아치기", "kr", [
+    stamp(0.1, "2년 동안 매장 +2", 480, 240, size=80, rot=-0.06),
+    *[sign(0.3 + i * 0.2, 260 + i * 150, 560, "마트", w=130, h=60, bg="#1f4fb3" if i < 4 else "#f2c14e", fg="#ffffff" if i < 4 else INK, font="sans") for i in range(6)],
+    num("s", "7,287억 원", 1180, 430, size=170, color=INK, plain=True),
+    txt("s", "2005 매출", 1180, 300, size=52, color=INK),
+    num("l", "−99억", 1480, 680, size=170, color=RED, plain=True),
+    txt("l", "적자 (보도)", 1480, 530, size=52, color=RED),
+], {"cue": {"s": "2005년엔", "l": "적자"}, "sfx": [{"type": "m_stamp", "cue": "s", "gain": 0.4}, {"type": "m_stamp", "cue": "l", "gain": 0.6}]})
+
+put("c3_carrefour", "삽입(간판)", "kr", [
+    sign(0, 960, 360, "CARREFOUR", to="이랜드", flip="e", w=1200, h=240, bg="#1f4fb3", fg="#ffffff", bg2="#c8302a", fg2="#ffffff", font="sans"),
+    stamp(0.2, "2006.4", 1580, 640, size=70),
+    txt(0.3, "프랑스 할인점도 철수", 760, 660, size=60, color=INK),
+], {"cue": {"e": "이랜드에"}}, bg="mart")
+
+put("c3_hotel", "전경(기자회견)", "kr", [
+    sign(0.2, 960, 300, "신세계 기자회견", w=1100, h=200, bg="#1b2340", fg="#f3efe6", font="sans"),
+    txt(0.3, "2006.5.22  서울 조선호텔", 960, 520, size=62, color=CREAM),
+    I("gr_people", 0, x=960, y=820, n=11, gap=170, s=0.55, go=0, **N),
+    tag("g", "신세계 구학서 사장", 1500, 640, w=560, h=150, size=54, rot=-0.03, sub="이마트 운영"),
+], {"cue": {"g": "구학서"}, "sfx": [{"type": "m_amb", "cue": "g", "gain": 0.25}]}, bg="press")
+
+put("c3_sign", "중간", "kr", [
+    sign(0, 960, 300, "신세계 기자회견", to="월마트 코리아 인수", flip="m", w=1100, h=200, bg="#1b2340", fg="#f3efe6", bg2="#f2c14e", fg2="#2a211c", font="sans"),
+    txt("m", "통째로", 960, 540, size=110, color=GOLD),
+    I("gr_people", 0, x=960, y=820, n=11, gap=170, s=0.55, go=0, **N),
+], {"cue": {"m": "통째로"}}, bg="press")
+
+PRICE = next(c for c, _, kw in S if kw["k"] == "c3_price")
+assert "8,250억" in PRICE and "16개" in PRICE
+put("c3_price", "당기기(쾅)", "kr", [
+    num(0.25, "8,250억 원", 960, 360, size=260, plain=True),
+    *[sign("n", 330 + (i % 8) * 180, 640 + (i // 8) * 90, "월마트", w=160, h=64, bg="#1f4fb3", fg="#ffffff", font="sans") for i in range(16)],
+], {"cue": {"n": "매장"}, "sfx": [{"type": "m_stamp", "cue": "n", "gain": 0.7}]}, bg="press")
+
+EVEN = next(c for c, _, kw in S if kw["k"] == "c3_even")
+assert "8,120억" in EVEN
+put("c3_even", "근접(숫자 둘)", "kr", [
+    txt(0.1, "받은 돈", 560, 200, size=56, color=CREAM),
+    num(0.1, "8,250억", 560, 330, size=150, plain=True),
+    txt("i", "넣은 돈", 1360, 200, size=56, color=CREAM),
+    num("i", "8,120억", 1360, 330, size=150, color="#e8e1d0", plain=True),
+    txt("z", f"차이 {8250 - 8120}억 = 거의 0", 960, 520, size=64, color=GOLD),
+    tag("r", "5년 안에 업계 2~3위 어려움", 960, 720, w=820, h=150, size=54, rot=-0.02, sub="월마트가 밝힌 철수 이유"),
+], {"cue": {"i": "8,120억", "z": "남는", "r": "5년"}}, bg="press")
+
+put("c3_signs", "매치 컷", "kr", [
+    sign(0, 960, 280, "WAL*MART", to="이마트", flip="e", w=1300, h=260, bg="#1f4fb3", fg="#ffffff", bg2="#f2c14e", fg2="#2a211c", font="sans"),
+    I("gr_people", 0.2, x=640, y=640, n=5, gap=170, s=0.7, go=5, gt="s", **N),
+    tag("s", "직원 전부 → 신세계", 1500, 620, w=560, h=150, size=54, rot=0.04),
+], {"cue": {"s": "신세계로", "e": "이마트로"}, "sfx": [{"type": "m_knock", "cue": "e", "gain": 0.4}]}, bg="mart")
+
+DE = next(c for c, _, kw in S if kw["k"] == "c3_germany")
+assert "85개" in DE and "10억 달러" in DE
+put("c3_germany", "전경(철수)", "kr", [
+    I("gr_people", 0.2, x=640, y=620, n=6, gap=160, s=0.65, go=6, gt="l", **N),
+    stamp(0.2, "2006.7  독일", 420, 220, size=70),
+    num("g", "85개", 1450, 300, size=170, color=INK, plain=True),
+    txt("g", "독일 매장 전부 매각", 1450, 460, size=56, color=INK),
+    tag("l", "손실 약 $10억", 1450, 680, w=520, h=160, size=62, rot=0.04),
+], {"cue": {"g": "독일", "l": "손실은"}})
 
 # ================================================================ 시대 색 · 공기층 (모든 비트)
 for k, v in VIS.items():
