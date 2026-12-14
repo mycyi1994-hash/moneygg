@@ -916,7 +916,7 @@ M.PAPER = (() => {
 
   // ---------------------------------------------------------------- 위·아래 (레터박스)
   function title(ctx, lines) {
-    if (L.vmint) { lines.forEach((ln, i) => text(ctx, ln, W / 2, L.titleY[i], { font: 'serif', size: 76, weight: 800, color: MINT.ink, maxW: 980 })); return; }   // 세로 지폐 판: 종이 위 잉크, *…* 는 황토
+    if (L.vmint) { lines.forEach((ln, i) => text(ctx, ln, W / 2, L.titleY[i], { font: 'serif', size: 76, weight: 800, color: MINT.ink, maxW: 980, rawText: true })); return; }   // rawText: 사진 위에선 잉크 글씨 뒤에 종이색 띠 (어두운 띠 위 잉크 = 안 읽힘, 2026-12-14)   // 세로 지폐 판: 종이 위 잉크, *…* 는 황토
     lines.forEach((ln, i) => text(ctx, ln, W / 2, L.titleY[i], { font: 'serif', size: 72, weight: 800, color: L.noir ? '#f3efe6' : '#ffffff', maxW: 1000, box: !L.noir, boxColor: STYLES[ST.name].box }));   // 어두운 판: 상자 없이 *…* 는 금색
   }
   // 가로 롱폼: 왼쪽 위 장(章) 이름표 — 검은 라벨 띠에 흰 명조, *…* 는 분홍 상자. k = 0→1 왼쪽에서 미끄러져 들어옴
