@@ -1014,7 +1014,9 @@ def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7
         if req > g + 0.01:
             ins.append((words[k]["end"] + g / 2, int(round((req - g) * SR))))
     src = Path(take["path"])
-    out = src.with_name(src.stem + f"_br{round(sent * 100)}_{round(beat * 100)}_{round(chap * 100)}.wav")
+    import hashlib
+    sig = hashlib.md5(repr([(round(a, 3), n) for a, n in ins]).encode()).hexdigest()[:8]     # 쉼 자리가 바뀌면(pre 등) 새 파일 — 옛 파일을 다시 쓰면 말과 화면이 어긋남
+    out = src.with_name(src.stem + f"_br{round(sent * 100)}_{round(beat * 100)}_{round(chap * 100)}_{sig}.wav")
     if not out.exists():
         x = _decode(str(src), SR)
         parts, prev = [], 0
