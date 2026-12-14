@@ -1,0 +1,76 @@
+"""경제 롱폼 4편 '월튼 가문' — 가게를 뺏기고 한국에서도 쫓겨난 집안이 어떻게 세계 1위 부자가 됐나 (2026-12-14, 9분 안팎).
+
+부자 가문 시리즈 첫 편. 대본 = _wt_script.py (사실표 scratchpad/walton/research.md). 화면(_wt_vis.py)·자료·음악은 다음 단계 —
+지금은 대본 검사(paper.script_check)를 돌리려고 임시 화면만 둠.
+python -m shorts paper walton  (미리보기 --preview, 썸네일 --thumb)
+"""
+from __future__ import annotations
+
+from ..paper import pbeat
+from ._kit import I
+from ._oa import V
+from ._wt_script import S, YT
+
+HERO = ["샘 월튼", "월튼", "밥 클라크", "구학서", "부시", "주부", "집주인"]
+JARGON = ["상장", "이익 공유", "가맹점", "계약갱신요구권", "위성 통신망", "외환위기", "증여세", "상속세", "공제", "신탁", "적자", "임대차보호법"]
+PLAIN_EN: list = []
+
+try:                                                    # 화면은 다음 단계에서 씀
+    from ._wt_vis import AMB, HOOKS, MUSN, VIS          # type: ignore
+except ImportError:
+    AMB, HOOKS, MUSN, VIS = {}, set(), {}, {}
+
+
+def _placeholder(note: str) -> dict:
+    return V([I("text", 0, s=note[:60] or "(빈 비트)", x=960, y=440, size=46, font="sans")])
+
+
+def walton() -> dict:
+    beats = []
+    keys = [kw["k"] for _, _, kw in S]
+    assert len(set(keys)) == len(keys), "비트 이름(k)이 겹침"
+    for cap, note, kw in S:
+        key = kw["k"]
+        v = VIS.get(key) or {"vis": _placeholder(note), "kw": {}}
+        meta = {k: kw[k] for k in ("hook", "chap", "ask", "pre") if kw.get(k)}
+        if key in HOOKS:
+            meta["hook"] = True
+        if key in MUSN:
+            meta["mus"] = MUSN[key]
+        meta.update(v.get("kw") or {})
+        if key in AMB and "amb" not in meta:
+            meta["amb"] = AMB[key]
+        beats.append(pbeat(5, cap, v["vis"], **meta))
+    return {"key": "walton", "series": "econ", "length": (8.5, 10), "look": "mint", "still": True, "file": "ECON_04_walton", "yt_title": YT,
+            "desc": "", "title": ["", ""], "beats": beats, "images": {}, "size": [1920, 1080], "style": "collage",
+            "mood": "calm", "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
+            "mascot": False, "page": 30, "hook_gap": 60, "workers": 3, "outro": 6.0, "crf": 22, "tc_silence": 200,
+            "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
+            "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0},
+            # 첫 숫자 3초 규칙은 이 편에서 12초로: 4.3 '첫 문장 = 가장 센 구체적 사실'(사용자 2026-12-14)이 먼저, 680조는 10초 안
+            "nine": False, "r85_rules": {"fall": (0.35, 0.55), "first_num": 12.0}, "promise": ["월마트"],
+            "hero": HERO, "jargon": JARGON, "plain_en": PLAIN_EN,
+            "story": {"claim": "가게를 뺏기고 한국에서도 진 집안이 세계 1위가 된 건, 무엇이 팔리는지 남보다 먼저 알았고 가게가 작을 때 아이들에게 미리 물려줬기 때문",
+                      "words": ["가게", "물려"], "fall": keys.index("c3_shelf"), "turn": keys.index("c4_turn")},
+            "next": "", "assets": {}}
+
+
+EPISODE = {"walton": walton}
+
+
+def _thumb(ep):
+    """썸네일 시안 A — 글만 (사진은 화면 단계에서 의회도서관 소도시 사진으로). 숫자는 대본에서 꺼냄."""
+    import re
+    rank = next(c for c, _, kw in S if kw["k"] == "o_rank")
+    big = re.findall(r"(\d+조)", rank)[0]
+    assert big == "680조"
+    N0 = {"in": "none"}
+    return {"vignette": 0.0, "art": [], "over": [
+        I("nxthumb_grad", 0, x=960, y=540, w=1920, h=1080, dir="v", stops=[[0, "#1a140c"], [1, "#050403"]], **N0),
+        I("nxthumb_text", 0, s="[월마트 창업자]", x=1300, y=230, size=96, family="Hahmlet", weight=800, fill="#ffffff", box="#1f4fb3", **N0),
+        I("nxthumb_text", 0, s="가게를 뺏겼다", x=1300, y=470, size=150, family="Hahmlet", weight=800, fill="#ffffff", maxW=1100, **N0),
+        I("nxthumb_text", 0, s=f"지금 {big}", x=1300, y=720, size=150, family="Hahmlet", weight=800, fill="#ffc94a", **N0),
+    ]}
+
+
+THUMBS = {"walton": _thumb}
