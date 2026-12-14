@@ -280,7 +280,9 @@
     box(ctx, -70, -46, 140, 92, 8, '#e3a53a', 6); ctx.fillStyle = OUT; ctx.beginPath(); ctx.moveTo(-80, -46); ctx.lineTo(0, -96); ctx.lineTo(80, -46); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#7a5a1a'; ctx.fillRect(-26, 0, 52, 46);
     if (it.label) { ctx.font = `800 ${it.labelSize || 48}px ${SANS}`; ctx.fillStyle = '#1f6a3a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const yy = -R * 0.8 - 50; ctx.fillText(it.label, 0, yy); const lw = ctx.measureText(it.label).width; recText(ctx, -lw / 2, yy - 30, lw / 2, yy + 30, 'wt_radius'); }
+      const yy = -R - 50, lw = ctx.measureText(it.label).width;                // 원 바깥 위 + 바탕 (원 선이 글자를 긋지 않게)
+      ctx.fillStyle = 'rgba(246,236,208,0.92)'; ctx.fillRect(-lw / 2 - 18, yy - 36, lw + 36, 72);
+      ctx.fillStyle = '#1f6a3a'; ctx.fillText(it.label, 0, yy); recText(ctx, -lw / 2, yy - 30, lw / 2, yy + 30, 'wt_radius'); }
     ctx.restore();
   }, 0.01);
 
