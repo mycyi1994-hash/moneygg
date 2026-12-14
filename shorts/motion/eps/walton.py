@@ -73,7 +73,7 @@ EPISODE = {"walton": walton}
 
 
 def _thumb(ep):
-    """썸네일 시안 A — 글만 (사진은 화면 단계에서 의회도서관 소도시 사진으로). 숫자는 대본에서 꺼냄."""
+    """썸네일: 쫓겨난 그 간판(BEN FRANKLIN 체인 가게, 의회도서관) + 글 2줄. 제목(뺏겼다)과 말이 겹치지 않게. 숫자는 대본에서 꺼냄."""
     import re
     rank = next(c for c, _, kw in S if kw["k"] == "o_rank")
     big = re.findall(r"(\d+조)", rank)[0]
@@ -81,9 +81,11 @@ def _thumb(ep):
     N0 = {"in": "none"}
     return {"vignette": 0.0, "art": [], "over": [
         I("nxthumb_grad", 0, x=960, y=540, w=1920, h=1080, dir="v", stops=[[0, "#1a140c"], [1, "#050403"]], **N0),
-        I("nxthumb_text", 0, s="[월마트 창업자]", x=1300, y=230, size=96, family="Hahmlet", weight=800, fill="#ffffff", box="#1f4fb3", **N0),
-        I("nxthumb_text", 0, s="가게를 뺏겼다", x=1300, y=470, size=150, family="Hahmlet", weight=800, fill="#ffffff", maxW=1100, **N0),
-        I("nxthumb_text", 0, s=f"지금 {big}", x=1300, y=720, size=150, family="Hahmlet", weight=800, fill="#ffc94a", **N0),
+        I("nxthumb_photo", 0, img="wt_benfranklin_sign1980", x=560, y=540, w=1120, h=1080, fx=0.45, fy=0.4, zoom=1.15, **N0),
+        I("nxthumb_grad", 0, x=1000, y=540, w=400, h=1080, dir="h", stops=[[0, "rgba(5,4,3,0)"], [1, "#050403"]], **N0),
+        I("nxthumb_text", 0, s="부자 가문 ①", x=1480, y=170, size=70, family="Hahmlet", weight=800, fill="#ffffff", box="#1f4fb3", **N0),
+        I("nxthumb_text", 0, s="쫓겨난 가게", x=1480, y=450, size=150, family="Hahmlet", weight=800, fill="#ffffff", maxW=820, **N0),
+        I("nxthumb_text", 0, s=f"지금 {big}", x=1480, y=720, size=170, family="Hahmlet", weight=800, fill="#ffc94a", maxW=820, **N0),
     ]}
 
 
