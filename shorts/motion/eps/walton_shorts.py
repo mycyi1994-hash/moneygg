@@ -123,7 +123,7 @@ def _evict():
         B("집주인은 가게의 물건과 진열대를| 약 5만 달러에 사 갔습니다.", [
             I("wt_receipt", 0.2, x=330, y=470, w=360, items=[{"shop": "물건 · 진열대", "amt": "$50,000", "t": 0.3}], **N),
             ch("holmes", 800, 640, s=0.55, t=0.1, look=-0.4, hold="paper"),
-            stamp("m", "약 5만 달러", 760, 300, size=62),
+            stamp("m", "약 5만 달러", 740, 170, size=62),
         ], era="45", cue={"m": "5만"}, sfx=[{"type": "m_cash", "cue": "m", "gain": 0.5}]),
         B("샘 월튼은 자서전에| 사업 인생 최악의 순간이었고| 속이 뒤집히는 것 같았다고 적었습니다.", [
             raw("wt_closed_register1937", zoom=[1.14, 1.0], grade="grayscale(1) contrast(1.1) brightness(0.85)"),
@@ -131,7 +131,7 @@ def _evict():
             txt(0.2, "샘 월튼 자서전", 540, 700, size=46, color=CREAM, box="rgba(10,8,6,0.7)"),
         ], kind=None, era="45", cue={"w": "사업"}),
         B("지금 한국 상가임대차보호법이면| 세입자가 요구할 때| 월세 석 달 치 연체 같은 사유가 없는 한| 처음 계약을 포함해 10년까지는| 집주인이 거절하지 못합니다.", [
-            sign(0, 540, 160, "BEN FRANKLIN", to="2026 한국 상가", flip=0.3, w=900, h=180, bg="#c8302a", fg="#f6ecd0", bg2="#1f6a3a", fg2="#ffffff", font="sans"),
+            sign(0, 540, 160, "BEN FRANKLIN", to="2026 한국 상가", flip=0.3, w=800, h=170, bg="#c8302a", fg="#f6ecd0", bg2="#1f6a3a", fg2="#ffffff", font="sans"),
             I("gr_bars", 0.3, x=540, y=560, w=760, h=380, vmax=10.5, bars=[
                 {"v": 5, "label": "샘 월튼 (1945~50)", "val": "5년", "c": RED, "t": 0.3}, {"v": 10, "label": "지금 한국이라면", "val": "10년", "c": GREEN, "t": "y"}], **N),
             txt("r", "(월세 3달 치 밀리면 예외)", 540, 880, size=44, color="#5a5a50"),
