@@ -98,7 +98,7 @@ def _evict():
         ], kind=None, era="now", hook=True, mus="now"),
         B("창업자는 첫 가게를| 집주인 아들에게 뺏겼습니다.", [
             raw("wt_benfranklin_sign1980", zoom=[1.0, 1.08], grade="sepia(0.35) contrast(1.08)"),
-            sign(0.2, 540, 620, "주인  샘 월튼", to="주인  집주인 아들", flip="g", w=760, h=130, bg="#f6ecd0", fg=INK, bg2="#2a211c", fg2="#f2c14e", font="sans"),
+            sign(0.2, 540, 620, "주인: 샘 월튼", to="주인: 집주인 아들", flip="g", w=760, h=130, bg="#f6ecd0", fg=INK, bg2="#2a211c", fg2="#f2c14e", font="sans"),
         ], kind=None, era="45", hook=True, cue={"g": "집주인"}, mus="lost"),
         B("임대 계약서에| 연장 조항이 없었습니다.", [
             lease(0, 540, 460, 960, [{"s": "LEASE — NEWPORT, ARK.", "t": 0.05}, {"s": "Rent: 5% of sales", "t": 0.1}, {"s": "( 갱신 조항 없음 )", "t": 0.15, "empty": True}],
@@ -113,15 +113,15 @@ def _evict():
         B("7만 2천 달러이던 매출이| 5년째엔 25만 달러,| 6개 주 가맹점 가운데 1등이 됐습니다.", [
             I("wt_register", 0, x=540, y=330, w=640, **{"from": 72000}, to=250000, go="u", dur=2.0, label="1년 매출", labelSize=52, **N),
             tag("x", "6개 주 가맹점 1등", 540, 760, w=600, h=150, size=56, rot=-0.03),
-        ], era="45", hook=True, cue={"u": "5년째엔", "x": "6개"}, sfx=[{"type": "m_cash", "cue": "x", "gain": 0.6}]),
+        ], era="45", hook=True, cue={"u": "매출이", "x": "6개"}, sfx=[{"type": "m_cash", "cue": "x", "gain": 0.6}]),
         B("1950년, 집주인은 연장을 거절했고| 그 자리는 집주인 아들의 가게가 됐습니다.", [
             I("mint_print", 0, img="wt_woolworth1941", x=540, y=300, w=760, h=520, rot=-0.03, border=14, bot=14, **N),
             ch("holmes", 820, 700, s=0.5, t=0.2, look=-0.4, arm=[["x", 99]]),
             ch("sam", 260, 700, s=0.48, t=0.2, look=0.4, mood="worry", hold="paper"),
-            stamp("x", "연장 거절", 540, 640, size=72),
+            stamp("x", "연장 거절", 540, 470, size=72),
         ], era="45", cue={"x": "거절했고"}),
         B("집주인은 가게의 물건과 진열대를| 약 5만 달러에 사 갔습니다.", [
-            I("wt_receipt", 0.2, x=330, y=470, w=360, items=[{"shop": "물건 · 진열대", "amt": "$50,000", "t": "m"}], **N),
+            I("wt_receipt", 0.2, x=330, y=470, w=360, items=[{"shop": "물건 · 진열대", "amt": "$50,000", "t": 0.3}], **N),
             ch("holmes", 800, 640, s=0.55, t=0.1, look=-0.4, hold="paper"),
             stamp("m", "약 5만 달러", 760, 300, size=62),
         ], era="45", cue={"m": "5만"}, sfx=[{"type": "m_cash", "cue": "m", "gain": 0.5}]),
@@ -138,16 +138,16 @@ def _evict():
         ], kind="now", era="now", hook=True, cue={"y": "10년까지는", "r": "석"}, mus="now", drift=0.09),
         B("그는 벤턴빌로 옮겨| 미국에서 세 번째 셀프서비스 잡화점을 열었고,| 12년 뒤 첫 월마트를 엽니다.", [
             raw("wt_rogers1938", zoom=[1.04, 1.14], grade="sepia(0.35) contrast(1.1)"),
-            sign("w", 540, 600, "WAL-MART  1962", w=820, h=170, bg="#1f4fb3", fg="#ffffff", font="sans"),
+            sign("w", 540, 880, "WAL-MART  1962", w=820, h=170, bg="#1f4fb3", fg="#ffffff", font="sans"),
             tag("v", "1950 셀프서비스 3호", 540, 60, w=560, h=140, size=52),
-            stamp("w", "12년 뒤", 540, 380, size=70),
+            stamp("w", "12년 뒤", 830, 200, size=70),
         ], kind=None, era="70", hook=True, cue={"v": "세", "w": "12년"}, sfx=[{"type": "w_horn", "cue": "w", "gain": 0.3}], mus="road"),
         B("그 가게를 지켰다면| 월마트가 나왔을까요?| A, 그래도 나왔다.| B, 쫓겨나서 나왔다.| 댓글로 골라 주세요.", [
-            tag("a", "A 그래도 나왔다", 330, 400, w=480, h=170, size=56, rot=-0.04),
-            tag("b", "B 쫓겨나서 나왔다", 730, 600, w=470, h=160, size=50, rot=0.04),
+            tag("a", "A 그래도 나왔다", 330, 300, w=480, h=170, size=56, rot=-0.04),
+            tag("b", "B 쫓겨나서 나왔다", 730, 480, w=470, h=160, size=50, rot=0.04),
             num(0.1, "680조 원", 540, 160, size=110),
-            ch("sam", 260, 820, s=0.5, t=0.1, look=0.4, mood="worry"),
-            ch("holmes", 860, 820, s=0.5, t=0.1, look=-0.4),
+            ch("sam", 260, 700, s=0.5, t=0.1, look=0.4, mood="worry"),
+            ch("holmes", 860, 700, s=0.5, t=0.1, look=-0.4),
         ], era="now", kind="now", cue={"a": "A,", "b": "B,"}, mus="outro", drift=0.09),
     ]
     desc = "\n".join([
@@ -180,9 +180,9 @@ def _korea():
         B("들어온 때는 1998년 외환위기.| 1년 전 893원이던 달러가| 1,295원이 된 해였습니다.", [
             I("wt_register", 0, x=540, y=330, w=620, **{"from": 893}, to=1295, go="u", dur=1.8, label="1달러 =", labelSize=52, unit="₩", **N),
             stamp(0.2, "1998 IMF", 540, 780, size=70),
-        ], kind="mart", era="kr", hook=True, cue={"u": "1,295원이"}, sfx=[{"type": "m_cash", "cue": "u", "gain": 0.4}]),
+        ], kind="mart", era="kr", hook=True, cue={"u": "달러가"}, sfx=[{"type": "m_cash", "cue": "u", "gain": 0.4}]),
         B("지금 1,327원인 환율이| 1,926원까지 오른 셈입니다.", [
-            I("wt_register", 0, x=540, y=390, w=600, **{"from": 1327}, to=1926, go="u", dur=1.8, label="2026 환율로 치면", labelSize=48, unit="₩", **N),
+            I("wt_register", 0, x=540, y=390, w=600, **{"from": 1327}, to=1926, go=0.1, dur=1.4, label="2026 환율로 치면", labelSize=48, unit="₩", **N),
             txt(0.2, "같은 비율로 오르면", 540, 840, size=56, color=GREEN),
         ], kind="now", era="now", cue={"u": "1,926원까지"}, mus="now", drift=0.09),
         B("월마트는 매장 4곳과 부지 6곳을 사서 들어왔는데| 미국 신문 보도로는| 선반이 높아 손님이 사다리를 써야 했습니다.", [
@@ -193,11 +193,12 @@ def _korea():
         B("같은 기사 속 서울의 46살 주부는| 샴푸를 왜 상자째 사느냐고 물었습니다.", [
             ch("mom", 540, 700, s=0.85, t=0, look=0.2, hold="bottle", mood="worry"),
             tag(0.2, "서울 · 46살 주부", 540, 160, w=480, h=140, size=52),
-            tag("w", "샴푸 · 상자째 묶음", 540, 330, w=520, h=150, size=52, rot=0.04),
+            tag("w", "샴푸 · 상자째 묶음", 540, 280, w=520, h=150, size=52, rot=0.04),
         ], kind="mart", era="kr", cue={"w": "샴푸를"}),
         B("한국 할인점은 신선식품을 앞세웠고| 월마트가 2년 동안 늘린 매장은 2개.", [
             sign(0.1, 540, 220, "채소 · 고기 · 생선", w=760, h=160, bg="#c8602a", fg="#ffffff", font="sans"),
-            stamp("n", "2년 동안 +2개", 540, 560, size=86),
+            sign(0.2, 540, 420, "월마트: 공산품", w=640, h=140, bg="#1f4fb3", fg="#ffffff", font="sans"),
+            stamp("n", "2년 동안 +2개", 540, 660, size=86),
         ], kind="mart", era="kr", cue={"n": "2년"}, drift=0.09),
         B("2006년 5월 서울 조선호텔,| 신세계 구학서 사장이| 인수 계약을 발표합니다.", [
             sign(0.1, 540, 220, "신세계 기자회견", w=820, h=160, bg="#1b2340", fg="#f3efe6", font="sans"),
@@ -207,19 +208,18 @@ def _korea():
         ], kind="press", era="kr", hook=True, mus="stop", cam=[[0, 540, 960, 1.0], [6, 540, 1000, 1.07]]),
         B("월마트 쪽이 밝힌 넣은 돈은 8,120억 원.| 받은 돈과 차이는 130억 원이었습니다.", [
             txt(0.1, "받은 돈", 300, 200, size=50, color=CREAM), num(0.1, "8,250억", 300, 320, size=110),
-            txt("i", "넣은 돈", 780, 200, size=50, color=CREAM), num("i", "8,120억", 780, 320, size=110, color="#e8e1d0"),
+            txt("i", "넣은 돈", 780, 200, size=50, color=CREAM), num("i", "8,120억", 760, 320, size=110, color="#e8e1d0"),
             num("z", f"차이 {8250 - 8120}억", 540, 620, size=130),
         ], kind="press", era="kr", hook=True, cue={"i": "넣은", "z": "차이는"}, mus="tense"),
         B("월마트가 밝힌 이유는| 5년 안에 한국에서 2~3위에 오르기 어렵다는 판단이었습니다.| 한 달 전엔 까르푸도 한국을 떠났습니다.", [
             sign(0.1, 540, 150, "WAL-MART KOREA", to="매장 16개 매각", flip="r", w=760, h=170, bg="#1f4fb3", fg="#ffffff", font="sans"),
-            I("gr_bars", 0.2, x=540, y=560, w=760, h=360, vmax=3.4, bars=[
-                {"v": 3, "label": "목표", "val": "2~3위", "c": GREEN, "t": "r"}], **N),
-            tag("c", "2006.4 까르푸 철수", 540, 860, w=560, h=140, size=50, rot=-0.03),
-        ], kind="mart", era="kr", hook=True, cue={"r": "5년", "c": "까르푸도"}, drift=0.09),
+            tag("r", "5년 안 2~3위 어려움", 540, 480, w=680, h=170, size=56, rot=-0.03),
+            tag(0.3, "2006.4 까르푸 철수", 540, 780, w=560, h=140, size=50, rot=0.03),
+        ], kind="mart", era="kr", hook=True, cue={"r": "5년"}, drift=0.09),
         B("장 볼 때 여러분은 어느 쪽인가요?| A 상자째 한 번에,| B 조금씩 자주.| 댓글로 알려 주세요.", [
-            tag("a", "A 상자째 한 번에", 340, 360, w=440, h=160, size=50, rot=-0.04),
-            tag("b", "B 조금씩 자주", 720, 600, w=440, h=160, size=50, rot=0.04),
-            ch("mom", 540, 860, s=0.55, t=0.1, look=0.0, hold="bottle"),
+            tag("a", "A 상자째 한 번에", 340, 300, w=440, h=160, size=50, rot=-0.04),
+            tag("b", "B 조금씩 자주", 720, 480, w=440, h=160, size=50, rot=0.04),
+            ch("mom", 540, 800, s=0.55, t=0.1, look=0.0, hold="bottle"),
         ], kind="now", era="now", cue={"a": "A", "b": "B"}, mus="outro", drift=0.09),
     ]
     desc = "\n".join([
@@ -242,7 +242,7 @@ def _gift():
     S = [
         B("1970년에 산 월마트 주식 100주가| 지금 약 1,000억 원입니다.", [
             num(0, f"약 {round(SH * WMT * KRW / 1e11)},000억 원", 540, 220, size=170),
-            I("wt_cert", 0.2, x=540, y=560, w=860, **{"from": 100}, to=SH, go="n", head="WAL-MART STORES, INC.", sub="1970 · 100주", **N),
+            I("wt_cert", 0.2, x=540, y=560, w=860, **{"from": 100}, to=SH, go="n", head="WAL-MART STORES, INC.", sub="1970년 100주 → 주식 분할 뒤", **N),
         ], kind="press", era="now", hook=True, cue={"n": "지금"}, mus="now"),
         B("1970년 상장 때 값은| 1,650달러였습니다.", [
             I("wt_cert", 0, x=540, y=330, w=820, **{"from": 100}, head="WAL-MART STORES, INC.", sub="1970 상장", **N),
@@ -253,14 +253,14 @@ def _gift():
             ch("sam53", 540, 640, s=0.6, t=0.2, look=0.0, hold="pencil"),
         ], kind="kitchen", era="45", hook=True, mus="kitchen"),
         B("1953년, 아이 넷에게 지분을 20%씩,| 부부 몫은 합쳐서 20%.| 맏아들은 여덟아홉 살이었습니다.", [
-            *[ch("kid", 210 + i * 220, 660, s=0.32 + i * 0.03, t=0.2 + i * 0.12, look=-0.1, mood="happy") for i in range(4)],
-            *[tag(0.3, "20%", 210 + i * 210, 380, w=150, h=110, size=54, rot=(-0.06 if i % 2 else 0.06)) for i in range(4)],
+            *[ch("mom" if i == 3 else "kid", 210 + i * 220, 660, s=(0.3 if i == 3 else 0.32 + i * 0.03), t=0.2 + i * 0.12, look=-0.1, mood="happy") for i in range(4)],
+            *[tag(0.3, "20%", 210 + i * 220, 380, w=190, h=110, size=46, rot=(-0.06 if i % 2 else 0.06)) for i in range(4)],
             tag("p", "부부 합쳐 20%", 540, 160, w=460, h=140, size=52),
         ], kind="kitchen", era="45", hook=True, cue={"p": "부부"}, sfx=[{"type": "m_rip", "cue": "p", "gain": 0.3}]),
         B("그는 자서전에, 워낙 오래전에 넘겨서| 큰 증여세나 상속세를 낼 필요가 없었다고 썼습니다.", [
             I("gr_dual", 0.2, x=540, y=380, w=800, lines=[{"en": "so long ago that we didn't have to pay", "ko": "워낙 오래전이라 낼 필요가 없었다", "t": 0.3,
                                                           "hl": [0, 12]}], head="SAM WALTON · MADE IN AMERICA", size=50, headSize=40, **N),
-            ch("sam", 540, 760, s=0.5, t=0.2, look=0.0, hold="paper"),
+            ch("sam53", 540, 760, s=0.5, t=0.2, look=0.0, hold="paper"),
         ], kind="kraft", era="45"),
         B("자서전에는 재산을 물려줄 때 세금을 줄이는 가장 좋은 방법이| 값이 오르기 전에 넘기는 것이라고도 적었습니다.", [
             I("gr_dual", 0.2, x=540, y=300, w=800, lines=[{"en": "give your assets away before they appreciate", "ko": "값이 오르기 전에 넘겨라", "t": "g",
@@ -276,6 +276,7 @@ def _gift():
             tag(0.2, "성인 10년 5,000만 원", 540, 260, w=760, h=170, size=58, rot=-0.03),
             tag("m", "미성년 10년 2,000만 원", 540, 520, w=760, h=170, size=58, rot=0.03),
             txt(0.1, "증여세 없이 받는 한도", 540, 90, size=52),
+            ch("kid", 540, 800, s=0.5, t=0.2, look=0.0, mood="happy"),
         ], kind="now", era="now", cue={"m": "미성년자는"}, drift=0.09),
         B("태어나서, 10살에 2,000만 원씩.| 20살, 30살에 5,000만 원씩.| 30살까지 1억 4,000만 원입니다.", [
             I("gr_bars", 0.1, x=540, y=560, w=820, h=420, vmax=5500, bars=[
@@ -284,15 +285,15 @@ def _gift():
             num("s", "1억 4,000만 원", 540, 140, size=95, color=GREEN),
         ], kind="now", era="now", hook=True, cue={"c": "20살", "s": "1억"}, drift=0.09),
         B("증여세는 받은 날의 값으로 매깁니다.| 일찍 주식으로 넣어 두면| 그 뒤에 오른 만큼은 아이 재산입니다.", [
-            lease(0.1, 540, 300, 860, [{"s": "주식 계좌 · 우리 아이", "t": 0.1}, {"s": "넣은 날: 0살", "t": 0.2}, {"s": "증여일 값으로 세금", "t": 0.3, "hl": "d"}], size=58),
-            ch("kid", 300, 700, s=0.5, t=0.2, look=0.4, hold="coin", mood="happy"),
+            lease(0.1, 540, 250, 860, [{"s": "주식 계좌 · 우리 아이", "t": 0.1}, {"s": "넣은 날: 0살", "t": 0.2}, {"s": "증여일 값으로 세금", "t": 0.3, "hl": "d"}], size=58),
+            ch("kid", 300, 760, s=0.5, t=0.2, look=0.4, hold="coin", mood="happy"),
             tag("o", "오른 만큼 = 아이 것", 700, 680, w=440, h=150, size=46, rot=-0.04),
         ], kind="now", era="now", cue={"d": "받은", "o": "그"}, drift=0.09),
         B("A, 어릴 때 주식으로 넘긴다.| B, 다 큰 뒤에 한꺼번에 준다.| 댓글로 골라 주세요.", [
-            tag("a", "A 어릴 때 주식으로", 320, 360, w=520, h=170, size=52, rot=-0.04),
-            tag("b", "B 다 큰 뒤 한꺼번에", 720, 600, w=470, h=160, size=48, rot=0.04),
-            ch("kid", 330, 860, s=0.5, t=0.1, look=0.3, mood="happy"),
-            ch("sam53", 760, 860, s=0.5, t=0.1, look=-0.3),
+            tag("a", "A 어릴 때 주식으로", 360, 300, w=420, h=170, size=46, rot=-0.04),
+            tag("b", "B 다 큰 뒤 한꺼번에", 720, 500, w=470, h=160, size=48, rot=0.04),
+            ch("sam53", 330, 760, s=0.5, t=0.1, look=0.3),
+            ch("kid", 760, 760, s=0.5, t=0.1, look=-0.3, mood="happy"),
             txt(0.1, f"약 {round(SH * WMT * KRW / 1e11)},000억 원", 540, 120, size=56, color=GREEN),
         ], kind="now", era="now", cue={"a": "A,", "b": "B,"}, mus="outro", drift=0.09),
     ]
