@@ -12,7 +12,7 @@ from pathlib import Path
 from ._kit import I
 from ._oa import V
 from ._wt_assets import FOOTAGE
-from ._wt_script import KRW, POP, S
+from ._wt_script import KRW, POP, S, WMT
 
 VIS: dict = {}
 SHOT: dict = {}
@@ -436,6 +436,115 @@ put("c3_germany", "전경(철수)", "kr", [
     txt("g", "독일 매장 전부 매각", 1450, 460, size=56, color=INK),
     tag("l", "손실 약 $10억", 1450, 680, w=520, h=160, size=62, rot=0.04),
 ], {"cue": {"g": "독일", "l": "손실은"}})
+
+# ================================================================ 4장 1953 부엌 식탁 → 2026 한국 세법
+# 숨 쉬는 곳: 말 앞 6초, 부엌 장소 소리만 — 식탁 위 빈 서류, 샘이 연필을 듦
+put("c4_turn", "다가가기(부엌)", "45", [
+    lease(0, 1180, 400, 1000, [{"s": "WALTON ENTERPRISES", "t": 0.2}, {"s": "1953", "t": 0.5}, {"s": "지분: ______", "t": 0.8}], size=60, rot=-0.03),
+    ch("sam53", 360, 640, s=0.6, t=0.1, look=0.5, hold="pencil", mood="idle"),
+    stamp("w", "두 나라에서 지고도 세계 1위", 1180, 790, size=56, rot=-0.02),
+], {"cue": {"w": "이"}, "pre": 6, "amb": ("kitchen", 0.14)}, bg="kitchen", cam=[[0, 1.0], [10, 1.08]])
+
+put("c4_1953", "내려다보기", "45", [
+    *[ch("kid", 760 + i * 230, 650, s=0.34 + i * 0.03, t=0.2 + i * 0.15, look=-0.2, mood="happy") for i in range(4)],
+    *[tag("k", "20%", 760 + i * 230, 360, w=170, h=110, size=56, rot=(-0.06 if i % 2 else 0.06)) for i in range(4)],
+    ch("sam53", 230, 640, s=0.52, t=0.1, look=0.4),
+    tag("p", "부부 합쳐 20%", 320, 280, w=420, h=140, size=52, rot=-0.04),
+    txt("a", "맏아들: 아홉 살도 안 됨", 1220, 170, size=56, color=INK),
+], {"cue": {"k": "지분", "p": "부부", "a": "맏아들은"}, "sfx": [{"type": "m_rip", "cue": "k", "gain": 0.35}]}, bg="kitchen")
+
+put("c4_example", "데이터", "now", [
+    I("gr_bars", 0.1, x=640, y=500, w=760, h=520, vmax=100, bars=[
+        {"v": 1.6, "label": "넘긴 날", "val": "8천만", "c": RED, "t": 0.2}, {"v": 80, "label": "나중", "val": "80억", "c": GREEN, "t": "n"}], **N),
+    txt(0.1, "가게 값 1억 → 100억, 아이 몫 80%", 960, 120, size=56, color=INK),
+    tag("g", "세금은 여기에만", 1400, 340, w=540, h=160, size=56, rot=0.04),
+    tag("r", "오른 부분 = 아이 것", 1400, 620, w=560, h=160, size=54, rot=-0.04),
+], {"cue": {"g": "세금은", "n": "나중에", "r": "오른"}}, bg="now")
+
+put("c4_quote", "원문", "45", [
+    dual(0.2, 960, 380, 1700, [L("give your assets away before they appreciate", "재산이 오르기 전에 넘겨줘라", "b", hl="before they appreciate")],
+         head="SAM WALTON · MADE IN AMERICA (1992)", size=66),
+    ch("sam", 1560, 700, s=0.5, t=0.2, look=-0.5, hold="paper"),
+], {"cue": {"b": "상속세를"}, "sfx": [{"type": "m_flip", "cue": "b", "gain": 0.3}]})
+
+put("c4_kr", "매치 컷(고지서)", "now", [
+    lease(0, 700, 420, 1000, [{"s": "상속세·증여세 고지서", "t": 0.1}, {"s": "과세표준 30억 원 초과분", "t": "o"}, {"s": "세율 50%", "t": 0.3, "hl": "r"}], size=56, rot=0.02),
+    num("r", "50%", 1530, 330, size=220, color=RED, plain=True),
+    stamp("v", "2024 40% 인하안 부결", 1500, 640, size=56, rot=-0.06),
+], {"cue": {"r": "50%입니다", "o": "30억", "v": "부결됐습니다"}, "sfx": [{"type": "m_stamp", "cue": "v", "gain": 0.6}]}, bg="now")
+
+put("c4_kr2", "삽입(공제 칸)", "now", [
+    tag("a", "성인 자녀 10년 5,000만 원", 640, 300, w=820, h=180, size=60, rot=-0.03),
+    tag("m", "미성년 10년 2,000만 원", 640, 560, w=820, h=180, size=60, rot=0.03),
+    txt("d", "세금 = 받은 날의 값", 1500, 430, size=64, color=GREEN),
+    ch("kid", 1500, 700, s=0.45, t="m", look=-0.4, hold="coin", mood="happy"),
+], {"cue": {"a": "부모에게", "m": "미성년자는", "d": "받은"}, "sfx": [{"type": "m_coin", "cue": "m", "gain": 0.4}]}, bg="now")
+
+KR3 = [2000, 2000, 5000, 5000]
+assert sum(KR3) == 14000
+put("c4_kr3", "롱(선)", "now", [
+    I("gr_line", 0.1, x=900, y=470, w=1300, h=540, vmax=15000, pts=[[0, 0], [0.01, 2000], [0.33, 2000], [0.34, 4000], [0.66, 4000], [0.67, 9000], [0.99, 9000], [1, 14000]],
+      draw=[[0.2, 0.02], ["b", 0.34], ["c", 0.67], ["d", 1.0]],
+      marks=[{"i": 1, "s": "0살 2,000만", "t": 0.2}, {"i": 3, "s": "10살 +2,000만", "t": "b"}, {"i": 5, "s": "20살 +5,000만", "t": "c"}, {"i": 7, "s": "30살 +5,000만", "t": "d"}], **N),
+    num("s", "1억 4,000만 원", 560, 180, size=110, color=GREEN, plain=True),
+    txt("s", "증여세 0원", 560, 300, size=56, color=INK),
+], {"cue": {"b": "10년", "c": "성인이", "d": "또", "s": "1억"}}, bg="now")
+
+put("c4_kr4", "다가가기(아이 방)", "now", [
+    ch("kid", 480, 660, s=0.62, t=0.1, look=0.4, hold="coin", mood="happy"),
+    lease("j", 1280, 400, 820, [{"s": "주식 계좌", "t": "j"}, {"s": "이름: 우리 아이", "t": "j"}, {"s": "넣은 날: 0살", "t": "j", "hl": "j"}], size=56, rot=0.03),
+    tag("o", "오른 만큼 = 처음부터 아이 것", 1280, 760, w=700, h=150, size=52, rot=-0.03),
+], {"cue": {"j": "주식으로", "o": "오른"}}, bg="now", cam=[[0, 1.0], [8, 1.06]])
+
+# ================================================================ 끝
+put("e_now", "당기기(숫자)", "now", [
+    num(0.2, "약 35억 주", 960, 260, size=170, color=INK, plain=True),
+    txt(0.3, "가문의 회사·신탁이 가진 월마트 주식", 960, 120, size=54, color=INK),
+    num("p", "44%", 960, 560, size=240, color=GREEN, plain=True),
+    txt("p", "회사 전체의", 960, 760, size=56, color=INK),
+], {"cue": {"p": "회사"}}, bg="now")
+
+BUSH = "His success is our success, America's success."
+put("e_bush", "원문(실제 말)", "70", [
+    dual(0.3, 960, 330, 1600, [L(BUSH, "그의 성공은 우리의 성공, 미국의 성공", "q", hl="America's success")], head="1992.3.17  벤턴빌 · 부시 대통령 연설", size=62),
+    tag("m", "대통령 자유 훈장", 960, 620, w=560, h=150, size=58, rot=-0.03),
+    stamp("d", "19일 뒤", 1560, 760, size=80, rot=-0.05),
+], {"cue": {"m": "샘", "q": "그의", "d": "19일"}, "pre": 4}, bg="press")
+
+BOB = 707_000
+assert round(BOB / 100_000) == 7
+put("e_bob", "매치 컷(차고)", "70", [
+    ch("bob", 520, 640, s=0.6, t=0.1, look=0.4, mood="happy", moods=[["s", "shock"]]),
+    reg(0, 1300, 500, 100000, BOB, go="s", w=760, dur=2.2, label="이익 공유 계좌 · 1992", labelSize=48),
+    tag("x", "약속의 7배", 1620, 760, w=420, h=150, size=62, rot=0.05),
+], {"cue": {"s": "70만", "x": "일곱"}, "sfx": [{"type": "m_cash", "cue": "s", "gain": 0.5}, {"type": "w_horn", "cue": "x", "gain": 0.25}]}, bg="garage")
+
+put("e_regret", "근접(생각)", "70", [
+    ch("sam", 600, 700, s=0.8, t=0, look=0.3, mood="worry"),
+    tag(0.2, "가장 크게 후회한 일", 600, 200, w=520, h=150, size=56, rot=-0.04),
+    lease("m", 1400, 420, 760, [{"s": "1970 상장: 관리자만", "t": "m"}, {"s": "1971~: 직원 전체", "t": "g", "hl": "g"}], size=50, rot=0.03),
+], {"cue": {"m": "처음", "g": "주식으로"}})
+
+put("e_answer", "분할", "now", [
+    tag("a", "1. 무엇이 팔리는지 먼저 알았다", 960, 250, w=1200, h=170, size=62, rot=-0.02),
+    tag("b", "2. 가게가 작을 때 아이에게 넘겼다", 960, 520, w=1200, h=170, size=62, rot=0.02),
+    ch("sam53", 250, 680, s=0.45, t=0.2, look=0.5),
+], {"cue": {"a": "무엇이", "b": "가게가"}}, bg="now")
+
+SH = 100 * 2**11 * 3
+put("e_ipo", "근접(증서)", "70", [
+    cert(0, 700, 430, 1000, frm=100, to=SH, go="n", head="WAL-MART STORES, INC.", sub="1970 · $1,650"),
+    num("k", f"약 {round(SH * WMT * KRW / 1e11)},000억 원", 1520, 330, size=120, plain=True),
+    txt("k", "지금 값 (배당 빼고)", 1520, 480, size=52, color=CREAM),
+], {"cue": {"n": "주식", "k": "우리"}, "sfx": [{"type": "m_cash", "cue": "k", "gain": 0.5}]}, bg="press")
+
+put("e_q", "전경 깊이(회수)", "now", [
+    depth("wt_benfranklin_sign1980", [{"band": [0.0, 0.42], "d": 0.35}, {"band": [0.4, 1.05], "d": 0.9}],
+          [[0, [0.15, 0.05, 1.12]], [10, [0.0, -0.05, 1.0]]], grade="sepia(0.2) brightness(0.7)"),
+    I("wt_receipt", 0.3, x=960, y=420, w=330, items=[{"shop": "마트", "amt": "", "t": 0.3}, {"shop": "주유소", "amt": "", "t": "g"},
+                                                       {"shop": "통신사", "amt": "", "t": "h"}], **N),
+    txt("q", "그 회사 주식, 몇 주?", 960, 800, size=72, color=GOLD, box="rgba(20,12,6,0.8)"),
+], {"cue": {"g": "기름을", "h": "휴대폰", "q": "몇"}, "sfx": [{"type": "w_beep", "cue": "g", "gain": 0.3}, {"type": "m_cash", "cue": "q", "gain": 0.45}]}, bg=None)
 
 # ================================================================ 시대 색 · 공기층 (모든 비트)
 for k, v in VIS.items():
