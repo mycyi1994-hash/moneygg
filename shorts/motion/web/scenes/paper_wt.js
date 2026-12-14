@@ -140,7 +140,10 @@
     box(ctx, -W * 0.46, H * 0.5 + dro * 0.2, W * 0.92, H * 0.14 + dro, 8, '#6e5226', 5);
     ctx.fillStyle = '#2a1a0a'; ctx.beginPath(); ctx.arc(0, H * 0.57 + dro * 0.6, 10, 0, Math.PI * 2); ctx.fill();
     // 자판
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) { box(ctx, -W * 0.36 + c * W * 0.13, H * 0.02 + r * 34, 42, 26, 13, '#f2ead8', 3); }
+    const KEYS = ['$1', '$2', '$5', '10', '25', '50', '1¢', '5¢', '10¢', '25¢', '50¢', 'NS', '7', '8', '9', '0', '00', 'T'];   // 자판 글자 (빈 알약 = 미완성으로 보였음, 2026-12-14)
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) { const kx = -W * 0.36 + c * W * 0.13, ky = H * 0.02 + r * 34; box(ctx, kx, ky, 42, 26, 13, '#f2ead8', 3);
+      ctx.fillStyle = '#5a3a1a'; ctx.font = `800 13px ${MONO}`; ctx.fillText(KEYS[r * 6 + c], kx + 21, ky + 14); }
     // 숫자 창 (위)
     const sw = W * 0.82, sh = H * 0.3;
     box(ctx, -sw / 2, -H * 0.46, sw, sh, 12, '#2a1e12', 6);
@@ -160,7 +163,7 @@
 
   // ============================================================ wt_lease — 임대 계약서 {w, head, lines:[{s, t, hl, empty}], circle(t)}
   RAW('wt_lease', (ctx, it, k, age, info) => {
-    const W = it.w || 900, ls = it.lines || [], size = it.size || 40, lh = size * 1.7, H = it.h || (ls.length * lh + size * 4.4);
+    const W = it.w || 900, ls = it.lines || [], size = it.size || 40, lh = size * 1.7, H = it.h || (ls.length * lh + (it.head ? lh : 0) + size * 2.4);   // 줄 수에 맞춤 (아래 빈 줄 = 빈 칸으로 보였음)
     ctx.save(); ctx.rotate(it.rot == null ? -0.015 : it.rot);
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 14; ctx.fillStyle = '#f4ecd6'; ctx.fillRect(-W / 2, -H / 2, W, H); ctx.restore();
     ctx.fillStyle = 'rgba(150,120,70,0.08)'; for (let i = 0; i < 6; i++) ctx.fillRect(-W / 2, -H / 2 + i * H / 6, W, 2);
