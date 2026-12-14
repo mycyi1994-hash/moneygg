@@ -334,7 +334,7 @@ def _compose_music(meta: dict, duration: float, out_path: Path, mood: str, seed:
         from ..media.mystery import compose_mystery, hit_times
         audio = compose_mystery(duration, meta.get("plan"), meta.get("sfx", []), seed=seed)
         protect = hit_times(meta.get("plan"), meta.get("sfx", []))
-    elif mood in ("calm", "noir", "ai", "mint", "docfilm", "mintnoir", "goldrush", "seventies"):  # 롱폼: calm 편안한 · noir 실화 다큐 · ai 현대 AI 채널 (모두 아주 작게) — 효과음·환경음은 따로 또렷하게
+    elif mood in ("calm", "noir", "ai", "mint", "docfilm", "mintnoir", "goldrush", "seventies", "walton"):  # 롱폼: calm 편안한 · noir 실화 다큐 · ai 현대 AI 채널 (모두 아주 작게) — 효과음·환경음은 따로 또렷하게
         from ..media.mystery import hit_times
         import numpy as np
         if mood == "calm":
@@ -351,6 +351,8 @@ def _compose_music(meta: dict, duration: float, out_path: Path, mood: str, seed:
             from ..media.goldmusic import compose_goldrush as compose
         elif mood == "seventies":                                   # 경제 롱폼 3편 대통령 대 중앙은행: 실제 악기 소리(사운드폰트) 70년대 소울·펑크·디스코 (2026-12-08)
             from ..media.vkmusic import compose_seventies as compose
+        elif mood == "walton":                                      # 경제 롱폼 4편 월튼 가문: 잡화점 홍키통크·컨트리 길·한국 매장 음악 (2026-12-14)
+            from ..media.wtmusic import compose_walton as compose
         else:
             from ..media.noir import compose_noir as compose
         res = compose(duration, meta.get("plan"), meta.get("sfx", []), seed=seed, music=bool(meta.get("bgm", True)),

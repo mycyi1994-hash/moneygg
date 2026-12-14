@@ -135,8 +135,10 @@ put("o_evict", "전경 깊이", "45", [
 put("o_evict2", "매치 컷", "45", [
     sign(0, 960, 250, "BEN FRANKLIN", w=1150, h=230, bg="#c8302a", fg="#f6ecd0"),
     sign(0.2, 960, 470, "주인  샘 월튼", to="주인  집주인 아들", flip="g", w=760, h=130, bg="#f6ecd0", fg=INK, bg2="#2a211c", fg2="#f2c14e", font="sans"),
-    tag("r", "6개 주 1등", 430, 690, w=420, h=170, size=70),
-    stamp("x", "연장 거절", 1480, 690, size=74),
+    ch("sam", 330, 640, s=0.5, t=0.1, look=0.4, mood="idle", moods=[["x", "worry"]]),
+    ch("holmes", 1600, 640, s=0.54, t="x", look=-0.4, arm=[["x", 99]]),
+    tag("r", "6개 주 1등", 760, 720, w=400, h=160, size=66),
+    stamp("x", "연장 거절", 1180, 720, size=72),
 ], {"cue": {"r": "1등을", "x": "연장해", "g": "아들에게"}})
 
 # 2026 흰 바탕 — 680조 원 → 한국 사람 1명당 약 1,300만 원
@@ -144,10 +146,10 @@ RANK = next(c for c, _, kw in S if kw["k"] == "o_rank")
 assert "680조" in RANK and "1,300만" in RANK
 put("o_rank", "초근접(숫자)", "now", [
     txt(0.1, "세계에서 돈이 제일 많은 가문", 960, 170, size=60, color=INK),
-    num("m", "680조 원", 960, 400, size=250, color=GREEN, plain=True),
+    num(0.5, "680조 원", 960, 400, size=250, color=GREEN, plain=True),
     I("gr_people", "p", x=960, y=640, n=11, gap=120, s=0.42, go=0, **N),
     txt("p", "한국 사람 1명당 약 1,300만 원", 960, 800, size=60, color=RED),
-], {"cue": {"m": "재산은", "p": "1,300만"}, "sfx": [{"type": "m_cash", "cue": "m", "gain": 0.5}]}, bg="now")
+], {"cue": {"p": "1,300만", "m": "재산은"}, "sfx": [{"type": "m_cash", "cue": "m", "gain": 0.5}]}, bg="now")
 
 # 1998~2006 한국 매장 — 간판이 '월마트' → '이마트' 로 (16개)
 put("o_korea", "중간", "kr", [
@@ -170,14 +172,14 @@ put("o_q", "분할", "45", [
 
 # 지금 한국: 상가 계약서 + 상속세
 put("o_me", "삽입(서류)", "now", [
-    lease(0, 640, 450, 980, [
+    lease(0, 640, 430, 1060, [
         {"s": "상가건물 임대차 계약서", "t": 0.1},
         {"s": "임대료  월 ___ 만 원", "t": 0.3},
         {"s": "계약 기간  ____년", "t": 0.5},
         {"s": "계약 갱신  (임차인 요구 시)", "t": 0.7, "hl": "c"},
-    ], size=44),
+    ], size=50),
     tag("s", "상속세·증여세", 1480, 360, w=560, h=190, size=64, sub="자식에게 물려줄 때", subSize=44),
-    ch("kid", 1480, 700, s=0.4, t="s", look=-0.4),
+    ch("kid", 1480, 660, s=0.5, t="s", look=-0.4),
 ], {"cue": {"c": "계약서와", "s": "상속세가"}}, bg="now")
 
 
@@ -195,6 +197,8 @@ for a, b in zip(_KEYS, _KEYS[1:]):
     if a in SHOT and b in SHOT:
         assert _kind(SHOT[a]) != _kind(SHOT[b]), ("같은 샷 종류가 잇달아 나옴", a, b, SHOT[a], SHOT[b])
 
-MUSN: dict = {}
+MUSN = {"o_evict": "lost", "o_rank": "now", "o_korea": "seoul", "o_q": "stop", "o_me": "now", "c1_1945": "store", "c1_clause": "stop", "c1_out": "lost",
+        "c1_kr": "now", "c2_self": "road", "c2_sat": "now", "c3_1998": "seoul", "c3_count": "tense", "c3_sign": "stop", "c3_even": "tense",
+        "c4_turn": "kitchen", "c4_kr": "now", "e_now": "now", "e_bush": "stop", "e_bob": "road", "e_answer": "answer", "e_q": "outro"}
 AMB: dict = {"o_evict": ("street", 0.12), "o_korea": ("market", 0.12)}
 HOOKS: set = {"c1_lost", "c2_town", "c4_kr3"}
