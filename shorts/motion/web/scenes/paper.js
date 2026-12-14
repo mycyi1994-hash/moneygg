@@ -80,7 +80,9 @@ M.scenes.paper = (() => {
     const ha = b.t0 + (b.hook_at || 0), pk = !MJ && b.hook && b.t0 + (b.hook_at || 0) > 0 ? 0.03 * punch(t - ha) : 0;
     const wv = X.ST.name === 'cine' && !M.PROBE ? M.rng(900 + Math.floor(t * 12)) : null;   // 실사 다큐: 필름 흔들림 (1초 12번, 1px 안팎)
     const gx = wv ? (wv() - 0.5) * 1.6 : 0, gy = wv ? (wv() - 0.5) * 1.2 : 0;
-    if (MJ) return { x: cam.x + px * e, y: cam.y + py * e, z: cam.z * drift };           // 미주일기: 카메라는 서 있다 (키프레임만)
+    const sw = b.vis.sway || 0;                                       // sway: 손에 든 카메라처럼 늘 조금씩 흔들리며 흘러감 (멈춤 막기, 2026-12-14 월튼 편)
+    const sx = sw ? Math.sin(t * 0.9) * 14 * sw + Math.sin(t * 0.37) * 22 * sw : 0, sy = sw ? Math.cos(t * 0.71) * 9 * sw : 0, sz = sw ? Math.sin(t * 0.45) * 0.012 * sw : 0;
+    if (MJ) return { x: cam.x + px * e + sx, y: cam.y + py * e + sy, z: cam.z * drift + sz };           // 미주일기: 카메라는 서 있다 (키프레임만)
     return { x: cam.x + px * e + Math.sin(t * 0.7) * 4 + gx, y: cam.y + py * e + Math.cos(t * 0.53) * 3 + gy, z: cam.z * drift + pk };
   }
 

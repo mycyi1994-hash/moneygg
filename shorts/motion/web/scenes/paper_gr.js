@@ -632,7 +632,7 @@
   const RAW = (name, fn, self) => { D[name] = fn; X.RAWC.add(name); if (self != null) X.SELF[name] = self; };
   RAW('gr_air', (ctx, it, k, age) => {
     const W = 2100, H = 1000, n = it.n || 60, kind = it.kind || 'dust', r = M.rng(it.seed || 11);
-    ctx.save(); ctx.translate(-960, -440);
+    ctx.save(); if (it.cover) ctx.scale(it.cover, it.cover); ctx.translate(-960, -440);   // cover: 세로 쇼츠에서 가로 판을 키워 덮음
     if (it.beam) {                                                  // 비스듬한 빛줄기 두 갈래 (천천히 흔들림)
       ctx.save(); ctx.globalCompositeOperation = 'screen';
       [[0.28, 0.0], [0.62, 1.7]].forEach(([u, ph]) => {

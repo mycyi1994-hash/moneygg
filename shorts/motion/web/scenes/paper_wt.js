@@ -60,7 +60,7 @@
   // ============================================================ 바탕 (화면 전체, x=960 y=440, 맨 아래)
   RAW('wt_bg', (ctx, it, k, age) => {
     const kind = it.kind || 'kraft', W = 2200, H = 1200;
-    ctx.save(); ctx.translate(-960, -440);
+    ctx.save(); if (it.cover) ctx.scale(it.cover, it.cover); ctx.translate(-960, -440);   // cover: 세로 쇼츠에서 가로 판을 키워 덮음
     const grainy = (col, a, n, seed) => { const r = M.rng(seed); ctx.globalAlpha = a; ctx.fillStyle = col; for (let i = 0; i < n; i++) ctx.fillRect(-140 + r() * W, -120 + r() * H, 2, 2); ctx.globalAlpha = 1; };
     if (kind === 'kraft') {
       ctx.fillStyle = '#c7a47a'; ctx.fillRect(-140, -120, W, H); grainy('#5a3a1c', 0.12, 2400, 4);
@@ -92,9 +92,16 @@
   }, 0.01);
 
   // ============================================================ 시대 색 (패널 전체 위, depth 0)
+  // wt_band — 세로 쇼츠: 어두운 바탕·사진 위 제목 자리에 까는 종이 띠 {w, h, c}
+  RAW('wt_band', (ctx, it) => {
+    const w = it.w || 1200, h = it.h || 230;
+    ctx.save(); ctx.globalAlpha = it.a == null ? 0.95 : it.a; ctx.fillStyle = it.c || '#efe6cf'; ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(42,33,28,0.55)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-w / 2, h / 2); ctx.lineTo(w / 2, h / 2); ctx.stroke(); ctx.restore();
+  });
   RAW('wt_grade', (ctx, it, k, age) => {
     const W = 2100, H = 1000, era = it.era || '45', r = M.rng(Math.floor(age * 12) + 5);
-    ctx.save(); ctx.translate(-960, -440);
+    ctx.save(); if (it.cover) ctx.scale(it.cover, it.cover); ctx.translate(-960, -440);   // cover: 세로 쇼츠에서 가로 판을 키워 덮음
     if (era === '45') {
       ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = `rgba(200,150,80,${it.a == null ? 0.36 : it.a})`; ctx.fillRect(-90, -60, W, H);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.03 + 0.03 * r(); ctx.fillStyle = '#fff0d0'; ctx.fillRect(-90, -60, W, H);
