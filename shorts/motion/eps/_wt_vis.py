@@ -568,6 +568,7 @@ for _k, _v in VIS.items():
     if not any(it.get("type") in _PHOTO for it in _v["vis"]["items"]):
         _ex = max([abs(it.get("x", 960) - 960) + (it.get("w") or 0) / 2 for it in _v["vis"]["items"] if it.get("type") not in ("wt_bg", "gr_air", "wt_grade")] or [0])
         _v["vis"]["sway"] = 1.6 if _ex < 780 else 0   # 화면 끝 가까이 글자가 있으면 덜 흔듦
+VIS["e_q"]["vis"]["sway"] = 0.8   # 끝 장면: 사진 위 영수증, 다가감 끝에 멈춤(4차 완성본 523초) → 약하게 흔듦
 
 # ================================================================ 시대 색 · 공기층 (모든 비트)
 for k, v in VIS.items():
