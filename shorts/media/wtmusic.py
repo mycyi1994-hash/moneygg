@@ -245,8 +245,17 @@ def compose_walton(total: float, plan: list[dict] | None = None, sfx_list=(), se
 
     from . import vkmusic
     from .mystery import _sections
-    _, fx, amb = vkmusic.compose_seventies(total, plan=[], sfx_list=sfx_list, seed=seed, music=False)
+    mine = [e for e in sfx_list if str(e.get("type", "")).startswith("w_")]
+    _, fx, amb = vkmusic.compose_seventies(total, plan=[], sfx_list=[e for e in sfx_list if e not in mine], seed=seed, music=False)
     N = fx.shape[1]
+    for e in mine:                                                    # 이 편의 물건 소리 (트럭 경적·바코드 삑)
+        x = _obj(e["type"])
+        if x is None:
+            continue
+        a = int(float(e["t"]) * SR)
+        b = min(N, a + x.size)
+        if a < N:
+            fx[:, a:b] += (x[: b - a] * float(e.get("gain", 0.5)))[None, :]
     if not music:
         return np.zeros((2, N), dtype=np.float32), fx, amb
     rng = np.random.default_rng(seed)
@@ -277,3 +286,20 @@ def compose_walton(total: float, plan: list[dict] | None = None, sfx_list=(), se
     gsm *= np.minimum(1, tt / 1.0) * np.clip((total - tt) / 3.0, 0, 1)
     bed *= gsm[None, :]
     return bed.astype(np.float32), fx, amb
+
+
+def _obj(kind: str):
+    """물건 소리 합성: w_horn 트럭 공기 경적(두 음 화음, 0.9초) · w_beep 바코드 '삑'(0.11초)."""
+    import numpy as np
+    from scipy.signal import butter, lfilter
+    if kind == "w_horn":
+        n = int(0.9 * SR); tt = np.arange(n) / SR
+        x = sum(np.sign(np.sin(2 * np.pi * f * tt + 0.3 * np.sin(2 * np.pi * 5 * tt))) for f in (233.1, 293.7, 349.2)) / 3
+        b, a = butter(2, 2400 / (SR / 2)); x = lfilter(b, a, x)
+        env = np.minimum(1, tt / 0.04) * np.clip((0.9 - tt) / 0.15, 0, 1)
+        return (x * env * 0.32).astype(np.float32)
+    if kind == "w_beep":
+        n = int(0.11 * SR); tt = np.arange(n) / SR
+        env = np.minimum(1, tt / 0.004) * np.clip((0.11 - tt) / 0.01, 0, 1)
+        return (np.sin(2 * np.pi * 2730 * tt) * env * 0.28).astype(np.float32)
+    return None
