@@ -149,7 +149,7 @@ put("o_evict2", "매치 컷", "45", [
     sign(0.2, 960, 470, "주인  샘 월튼", to="주인  집주인 아들", flip="g", w=760, h=130, bg="#f6ecd0", fg=INK, bg2="#2a211c", fg2="#f2c14e", font="sans"),
     ch("sam", 330, 640, s=0.5, t=0.1, look=0.4, mood="idle", moods=[["x", "worry"]]),
     ch("holmes", 1600, 640, s=0.54, t="x", look=-0.4, arm=[["x", 99]]),
-    tag("r", "6개 주 1등", 760, 720, w=400, h=160, size=66),
+    tag("r", "6개 주 가맹점 1등", 760, 720, w=520, h=160, size=58),
     stamp("x", "연장 거절", 1180, 720, size=72),
 ], {"cue": {"r": "1등을", "x": "연장해", "g": "아들에게"}})
 
@@ -259,7 +259,7 @@ put("c1_kr2", "데이터", "now", [
     txt(0.2, "갱신 요구는 언제?", 1450, 240, size=58, color=INK),
     txt("q", "계약 끝나기", 1450, 380, size=56, color=INK),
     txt("q", "6개월 전 ~ 1개월 전", 1450, 470, size=70, color=RED),
-    txt("p", "(월세 3달 치 넘게 밀리면 예외)", 1450, 620, size=46, color="#5a5a50"),
+    txt("p", "(월세 3달 치 밀리면 예외)", 1450, 620, size=46, color="#5a5a50"),
 ], {"cue": {"q": "6개월", "p": "석"}}, bg="now")
 
 
@@ -280,12 +280,12 @@ put("c2_town", "실사", "70", [
     stamp("a", "44살", 1620, 170, size=70),
     tag("c", "큰 할인점 → 큰 도시", 540, 600, w=620, h=160, size=56, rot=-0.04),
     tag("s", "월마트 → 작은 마을", 1380, 600, w=620, h=160, size=56, rot=0.04),
-    txt("l", "경쟁 가게 없음 · 땅값 쌈", 960, 790, size=56, color=GOLD, box="rgba(20,12,6,0.8)"),
-], {"cue": {"a": "마흔네", "c": "도시로", "s": "작은", "l": "경쟁"}})
+    txt("l", "다른 큰 할인점이 없는 마을", 960, 790, size=56, color=GOLD, box="rgba(20,12,6,0.8)"),
+], {"cue": {"a": "마흔네", "c": "도시로", "s": "작은", "l": "다른"}})
 
 put("c2_truck", "롱(돌기)", "70", [
     I("wt_radius", 0, x=960, y=500, r=380, go=0.2, t1="g", dots=30, label="트럭으로 하루", labelSize=56, **N),
-    tag("w", "창고 먼저", 380, 330, w=440, h=170, size=70, rot=-0.05),
+    tag("w", "창고에서 하루", 380, 330, w=500, h=170, size=70, rot=-0.05),
     tag("m", "나르는 돈 ↓", 1540, 330, w=460, h=170, size=70, rot=0.05),
     ch("sam", 1560, 640, s=0.5, t="g", look=-0.5, hold="pencil"),
 ], {"cue": {"w": "물건", "g": "가게를", "m": "나르는"}, "sfx": [{"type": "w_horn", "cue": "g", "gain": 0.4}]})
@@ -302,7 +302,7 @@ put("c2_ipo", "근접(증서)", "70", [
 put("c2_share", "중간(문서)", "70", [
     lease(0, 560, 420, 860, [{"s": "PROFIT SHARING", "t": 0.1}, {"s": "대상: 직원 전체", "t": 0.3}, {"s": "이익 일부 → 적립", "t": "i", "hl": "i"},
                               {"s": "상당 부분 → 월마트 주식", "t": "j", "hl": "j"}], size=54, rot=-0.02),
-    cert("j", 1420, 440, 760, frm=10, to=400, go="j", head="WAL-MART STORES, INC.", sub="직원 계좌"),
+    lease("j", 1420, 440, 700, [{"s": "직원 계좌", "t": "j"}, {"s": "→ 월마트 주식", "t": "j", "hl": "j"}], size=60, rot=0.03),
 ], {"cue": {"i": "이익의", "j": "주식으로"}, "sfx": [{"type": "m_coins", "cue": "j", "gain": 0.45}]})
 
 put("c2_bob", "전경(차고)", "70", [
@@ -315,11 +315,12 @@ put("c2_bob", "전경(차고)", "70", [
 ], {"cue": {"b": "밥", "s": "스무"}}, bg="garage")
 
 put("c2_promise", "근접(얼굴)", "70", [
-    ch("sam", 560, 760, s=0.85, t=0, look=0.3, arm=[[0.3, 99]], say=say("20년이면 $100,000", t="m")),
+    ch("sam", 560, 760, s=0.85, t=0, look=0.3, arm=[[0.3, 99]], ),
+    tag("m", "밥 클라크의 기억", 560, 200, w=520, h=150, size=54, rot=-0.04),
     ch("bob", 1500, 780, s=0.75, t=0, look=-0.4, moods=[["l", "happy"]]),
     num("m", "$100,000", 1460, 170, size=140, plain=True),
     tag("q", "지켜졌을까?", 1460, 360, w=460, h=150, size=64, rot=0.04),
-], {"cue": {"m": "10만", "l": "웃었다고", "q": "지켜졌을까요"}}, bg="garage")
+], {"cue": {"m": "10만", "q": "지켜졌을까요"}}, bg="garage")
 
 SAT = next(c for c, _, kw in S if kw["k"] == "c2_sat")
 assert "2,400만 달러" in SAT and "보도에 따르면" in SAT
@@ -349,10 +350,11 @@ put("c3_1998", "근접(숫자판)", "kr", [
 
 put("c3_buy", "원문", "kr", [
     dual(0.2, 960, 360, 1700, [L("a majority interest in four units", "매장 4곳 지분 과반", 0.2, hl="four units"),
-                               L("and six sites for approximately $179 million", "+ 부지 6곳, 약 1억 7,900만 달러", "m", hl="$179 million")],
+                               L("as well as six undeveloped sites", "+ 미개발 부지 6곳", "s", hl="six undeveloped sites"),
+                               L("for approximately $179 million", "약 1억 7,900만 달러", "m", hl="$179 million")],
          head="WAL-MART 10-Q · 1998", size=66),
     stamp("k", "한국마크로", 960, 760, size=76),
-], {"cue": {"k": "한국마크로라는", "m": "1억"}, "sfx": [{"type": "m_flip", "cue": "k", "gain": 0.3}]})
+], {"cue": {"k": "한국마크로라는", "m": "약", "s": "아직"}, "sfx": [{"type": "m_flip", "cue": "k", "gain": 0.3}]})
 
 put("c3_shelf", "올려다보기", "kr", [
     I("wt_shelf", 0, x=960, y=380, w=1900, h=900, ladder=True, **N),
@@ -368,10 +370,10 @@ put("c3_mom", "근접(얼굴)", "kr", [
 
 put("c3_food", "분할", "kr", [
     I("gr_people", 0.2, x=560, y=600, n=5, gap=170, s=0.7, go=5, gt="k", **N),
-    tag(0.2, "월마트: 가전·옷", 480, 300, w=560, h=160, size=60, rot=-0.04),
-    tag("k", "한국 할인점: 채소·고기·생선", 1380, 300, w=680, h=160, size=52, rot=0.04),
-    txt("j", "가장 큰 이유 = 그날 저녁 장거리", 960, 800, size=56, color=INK),
-], {"cue": {"j": "그날", "f": "월마트는", "k": "할인점들은"}}, bg="mart")
+    tag(0.2, "월마트: 공산품", 480, 300, w=560, h=160, size=60, rot=-0.04),
+    tag("k", "한국 할인점: 신선식품", 1380, 300, w=640, h=160, size=56, rot=0.04),
+    txt("j", "작은 포장", 960, 800, size=60, color=INK),
+], {"cue": {"j": "작은", "f": "월마트는", "k": "할인점들은"}}, bg="mart")
 
 CNT = next(c for c, _, kw in S if kw["k"] == "c3_count")
 assert "2개" in CNT and "7,287억" in CNT and "99억" in CNT
@@ -450,12 +452,12 @@ put("c4_1953", "내려다보기", "45", [
     *[tag("k", "20%", 760 + i * 230, 360, w=170, h=110, size=56, rot=(-0.06 if i % 2 else 0.06)) for i in range(4)],
     ch("sam53", 230, 640, s=0.52, t=0.1, look=0.4),
     tag("p", "부부 합쳐 20%", 320, 280, w=420, h=140, size=52, rot=-0.04),
-    txt("a", "맏아들: 아홉 살도 안 됨", 1220, 170, size=56, color=INK),
+    txt("a", "맏아들: 여덟아홉 살", 1220, 170, size=56, color=INK),
 ], {"cue": {"k": "지분", "p": "부부", "a": "맏아들은"}, "sfx": [{"type": "m_rip", "cue": "k", "gain": 0.35}]}, bg="kitchen")
 
 put("c4_example", "데이터", "now", [
     I("gr_bars", 0.1, x=640, y=500, w=760, h=520, vmax=100, bars=[
-        {"v": 1.6, "label": "넘긴 날", "val": "8천만", "c": RED, "t": 0.2}, {"v": 80, "label": "나중", "val": "80억", "c": GREEN, "t": "n"}], **N),
+        {"v": 0.8, "label": "넘긴 날", "val": "8천만", "c": RED, "t": 0.2}, {"v": 80, "label": "나중", "val": "80억", "c": GREEN, "t": "n"}], **N),
     txt(0.1, "가게 값 1억 → 100억, 아이 몫 80%", 960, 120, size=56, color=INK),
     tag("g", "세금은 여기에만", 1400, 340, w=540, h=160, size=56, rot=0.04),
     tag("r", "오른 부분 = 아이 것", 1400, 620, w=560, h=160, size=54, rot=-0.04),
@@ -518,7 +520,7 @@ BOB = 707_000
 assert round(BOB / 100_000) == 7
 put("e_bob", "매치 컷(차고)", "70", [
     ch("bob", 520, 640, s=0.6, t=0.1, look=0.4, mood="happy", moods=[["s", "shock"]]),
-    reg(0, 1300, 500, 100000, BOB, go="s", w=760, dur=2.2, label="이익 공유 계좌 · 1992", labelSize=48),
+    reg(0, 1300, 500, 100000, BOB, go="s", w=760, dur=2.2, label="이익 공유 계좌 · 1990년대 초", labelSize=48),
     tag("x", "약속의 7배", 1620, 760, w=420, h=150, size=62, rot=0.05),
 ], {"cue": {"s": "70만", "x": "일곱"}, "sfx": [{"type": "m_cash", "cue": "s", "gain": 0.5}, {"type": "w_horn", "cue": "x", "gain": 0.25}]}, bg="garage")
 
