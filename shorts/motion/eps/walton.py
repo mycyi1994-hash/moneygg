@@ -15,10 +15,11 @@ HERO = ["샘 월튼", "월튼", "밥 클라크", "구학서", "부시", "주부"
 JARGON = ["상장", "이익 공유", "가맹점", "계약갱신요구권", "위성 통신망", "외환위기", "증여세", "상속세", "공제", "신탁", "적자", "임대차보호법"]
 PLAIN_EN: list = []
 
-try:                                                    # 화면은 다음 단계에서 씀
-    from ._wt_vis import AMB, HOOKS, MUSN, VIS          # type: ignore
-except ImportError:
-    AMB, HOOKS, MUSN, VIS = {}, set(), {}, {}
+from ._wt_assets import CREDITS as _AC, FILM_VF, FILMS, FOOTAGE, IMAGES as _DL
+from ._wt_vis import AMB, HOOKS, MUSN, VIS
+
+IMAGES = {k.rsplit(".", 1)[0]: f"assets/img/{k}" for k in _DL}
+STALE: list = []
 
 
 def _placeholder(note: str) -> dict:
@@ -26,23 +27,35 @@ def _placeholder(note: str) -> dict:
 
 
 def walton() -> dict:
+    from .buffett import _cues_ok
+    from .gold import bubble_sfx, fill_boxes
     beats = []
     keys = [kw["k"] for _, _, kw in S]
     assert len(set(keys)) == len(keys), "비트 이름(k)이 겹침"
     for cap, note, kw in S:
         key = kw["k"]
         v = VIS.get(key) or {"vis": _placeholder(note), "kw": {}}
+        if not _cues_ok(cap, v):
+            STALE.append(key)
+            print(f"   [경고] 비트 {key} cue 가 자막에 없음 → 임시 화면")
+            v = {"vis": _placeholder(note), "kw": {}}
         meta = {k: kw[k] for k in ("hook", "chap", "ask", "pre") if kw.get(k)}
         if key in HOOKS:
             meta["hook"] = True
         if key in MUSN:
             meta["mus"] = MUSN[key]
         meta.update(v.get("kw") or {})
+        fill_boxes(v["vis"])
+        if bubble_sfx(v["vis"]):
+            meta["sfx"] = list(meta.get("sfx") or []) + bubble_sfx(v["vis"])
         if key in AMB and "amb" not in meta:
             meta["amb"] = AMB[key]
         beats.append(pbeat(5, cap, v["vis"], **meta))
+    from ._mint_back import pin_edges, strip_src
+    strip_src(beats)
+    pin_edges(beats)
     return {"key": "walton", "series": "econ", "length": (8.5, 10), "look": "mint", "still": True, "file": "ECON_04_walton", "yt_title": YT,
-            "desc": "", "title": ["", ""], "beats": beats, "images": {}, "size": [1920, 1080], "style": "collage",
+            "desc": "", "title": ["", ""], "beats": beats, "images": IMAGES, "size": [1920, 1080], "style": "collage",
             "mood": "calm", "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
             "mascot": False, "page": 30, "hook_gap": 60, "workers": 3, "outro": 6.0, "crf": 22, "tc_silence": 200,
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
@@ -52,7 +65,8 @@ def walton() -> dict:
             "hero": HERO, "jargon": JARGON, "plain_en": PLAIN_EN,
             "story": {"claim": "가게를 뺏기고 한국에서도 진 집안이 세계 1위가 된 건, 무엇이 팔리는지 남보다 먼저 알았고 가게가 작을 때 아이들에게 미리 물려줬기 때문",
                       "words": ["가게", "물려"], "fall": keys.index("c3_shelf"), "turn": keys.index("c4_turn")},
-            "next": "", "assets": {}}
+            "next": "", "footage": sorted({it["clip"] for b in beats for it in b["vis"].get("items", []) if it.get("clip")}),
+            "assets": {"films": FILMS, "footage": FOOTAGE, "images": {}, "film_vf": FILM_VF}}
 
 
 EPISODE = {"walton": walton}
