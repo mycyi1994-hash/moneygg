@@ -156,7 +156,7 @@ put("o_evict2", "매치 컷", "45", [
 ], {"cue": {"r": "1등을", "x": "연장해", "g": "자기"}})
 
 # 2026 흰 바탕 — 680조 원 → 한국 사람 1명당 약 1,300만 원
-RANK = next(c for c, _, kw in S if kw["k"] == "o_rank")
+RANK = CAP.get("o_rank", "")
 assert "680조" in RANK and "1,300만" in RANK
 put("o_rank", "초근접(숫자)", "now", [
     depth("wt_waltons_510_2020", BAND, [[0, [0.0, 0.0, 1.04]], [11, [0.05, -0.04, 1.2]]], grade="brightness(0.42) saturate(0.6) contrast(1.1)"),
@@ -213,7 +213,7 @@ put("c1_cheap", "실사", "45", [
     txt("m", "마진 ↓  ×  더 많이 팔기", 960, 760, size=64, color=CREAM, box="rgba(20,12,6,0.78)"),
 ], {"cue": {"d": "도매상을", "s": "싸게", "m": "마진을"}, "sfx": [{"type": "m_amb", "cue": "d", "gain": 0.2}]})
 
-SALES = next(c for c, _, kw in S if kw["k"] == "c1_sales")
+SALES = CAP.get("c1_sales", "")
 assert "7만 2천" in SALES and "25만" in SALES and 250_000 / 72_000 > 3
 put("c1_sales", "초근접(금전등록기)", "45", [
     reg(0, 960, 360, 72000, 250000, go="u", w=700, dur=2.2, label="1년 매출", labelSize=58, drawer="x"),
@@ -242,8 +242,8 @@ put("c1_lost", "실사", "45", [
     raw("wt_closed_register1937", zoom=[1.16, 1.0], grade="grayscale(1) contrast(1.1) brightness(0.9)"),
     txt("a", "집주인 아들의 가게", 960, 200, size=62, color=CREAM, box="rgba(10,8,6,0.75)"),
     txt("w", "\"사업 인생 최악의 순간\"", 960, 600, size=78, color=GOLD, box="rgba(10,8,6,0.8)"),
-    stamp("s", "32살", 1560, 760, size=70),
-], {"cue": {"a": "아들의", "w": "최악의", "s": "서른두"}})
+    stamp("s", "1950", 1560, 760, size=70),
+], {"cue": {"a": "아들의", "w": "최악의", "s": "자서전에"}})
 
 put("c1_kr", "매치 컷", "now", [
     sign(0, 960, 250, "BEN FRANKLIN", to="2026 한국 상가", flip=0.3, w=1150, h=230, bg="#c8302a", fg="#f6ecd0", bg2="#1f6a3a", fg2="#ffffff", font="sans"),
@@ -251,7 +251,7 @@ put("c1_kr", "매치 컷", "now", [
     tag(0.3, "계약갱신요구권", 960, 590, w=640, h=160, size=70, rot=-0.02),
     num("y", "10년", 1600, 640, size=170, color=GREEN, plain=True),
     ch("kid", 330, 640, s=0.5, t=0.4, look=0.4, mood="happy"),
-], {"cue": {"l": "임대차보호법에는", "y": "10년까지는"}}, bg="now")
+], {"cue": {"l": "임대차보호법은", "y": "10년까지는"}}, bg="now")
 
 put("c1_kr2", "데이터", "now", [
     I("gr_bars", 0.1, x=640, y=480, w=860, h=460, vmax=10.5, bars=[
@@ -280,7 +280,7 @@ put("c2_town", "실사", "70", [
     tag("c", "큰 할인점 → 큰 도시", 540, 600, w=620, h=160, size=56, rot=-0.04),
     tag("s", "월마트 → 작은 마을", 1380, 600, w=620, h=160, size=56, rot=0.04),
     txt("l", "다른 큰 할인점이 없는 마을", 960, 790, size=56, color=GOLD, box="rgba(20,12,6,0.8)"),
-], {"cue": {"a": "마흔네", "c": "도시로", "s": "작은", "l": "다른"}})
+], {"cue": {"a": "마흔네", "c": "도시로", "s": "작은", "l": "냈습니다"}})
 
 put("c2_truck", "롱(돌기)", "70", [
     I("wt_radius", 0, x=960, y=530, r=360, go=0.2, t1="g", dots=30, label="트럭으로 하루", labelSize=56, **N),
@@ -289,7 +289,7 @@ put("c2_truck", "롱(돌기)", "70", [
     ch("sam", 1560, 640, s=0.5, t=0.3, look=-0.5, hold="pencil"),
 ], {"cue": {"w": "물건", "g": "가게를", "m": "나르는"}, "sfx": [{"type": "w_horn", "cue": "g", "gain": 0.4}]})
 
-IPO = next(c for c, _, kw in S if kw["k"] == "c2_ipo")
+IPO = CAP.get("c2_ipo", "")
 assert "16달러 50센트" in IPO
 put("c2_ipo", "근접(증서)", "70", [
     cert(0, 700, 440, 1000, frm=1, unit=" SHARE", head="WAL-MART STORES, INC.", sub="1970 상장"),
@@ -318,10 +318,10 @@ put("c2_promise", "근접(얼굴)", "70", [
     tag(0.3, "밥 클라크의 기억", 560, 200, w=520, h=150, size=54, rot=-0.04),
     ch("bob", 1500, 720, s=0.72, t=0, look=-0.4, moods=[["q", "happy"]]),
     num("m", "$100,000", 1460, 170, size=140, plain=True),
-    tag("q", "지켜졌을까?", 1460, 360, w=460, h=150, size=64, rot=0.04),
-], {"cue": {"m": "10만", "q": "지켜졌을까요"}}, bg="garage")
+    tag("q", "20년 뒤", 1460, 360, w=400, h=150, size=64, rot=0.04),
+], {"cue": {"m": "10만", "q": "20년만"}}, bg="garage")
 
-SAT = next(c for c, _, kw in S if kw["k"] == "c2_sat")
+SAT = CAP.get("c2_sat", "")
 assert "2,400만 달러" in SAT and "보도에 따르면" in SAT
 put("c2_sat", "당기기(하늘)", "70", [
     I("wt_sat", 0, x=960, y=470, go="c", n=8, w=1500, **N),
@@ -341,13 +341,13 @@ put("c2_now", "매치 컷", "now", [
 
 
 # ================================================================ 3장 한국 (1998~2006)
-FX = next(c for c, _, kw in S if kw["k"] == "c3_1998")
-assert "893원" in FX and "1,295원" in FX and 1 - 893 / 1295 > 0.30          # 달러로 보면 30% 넘게 싸짐
+FX = CAP.get("c3_1998", "")
+assert "1.5배 가까이" in FX and 1.4 < 1295.76 / 893.09 < 1.5 and 1 - 893.09 / 1295.76 > 0.30   # 화면 숫자판 893→1,295 · 꼬리표 30%↓ (F21)
 put("c3_1998", "중간(숫자판·도장·꼬리표)", "kr", [
     reg(0, 640, 360, 893, 1295, go="u", w=700, dur=2.0, label="1달러 =", labelSize=56, unit="₩"),
     stamp(0.2, "1998 IMF", 1500, 200, size=76),
     tag("c", "한국 회사 값 30%↓", 1420, 540, w=560, h=170, size=60, rot=0.04, sub="달러를 가진 회사 눈에"),
-], {"cue": {"u": "1,295원이", "c": "30%"}, "sfx": [{"type": "m_cash", "cue": "u", "gain": 0.4}]}, bg="mart")
+], {"cue": {"u": "달러", "c": "한국"}, "sfx": [{"type": "m_cash", "cue": "u", "gain": 0.4}]}, bg="mart")
 
 put("c3_buy", "원문", "kr", [
     dual(0.2, 960, 360, 1700, [L("a majority interest in four units", "매장 4곳 지분 과반", 0.2, hl="four units"),
@@ -355,7 +355,7 @@ put("c3_buy", "원문", "kr", [
                                L("for approximately $179 million", "약 1억 7,900만 달러", "m", hl="$179 million")],
          head="WAL-MART 10-Q · 1998", size=66),
     stamp("k", "한국마크로", 960, 720, size=76),
-], {"cue": {"k": "한국마크로라는", "m": "약", "s": "아직"}, "sfx": [{"type": "m_flip", "cue": "k", "gain": 0.3}]})
+], {"cue": {"k": "한국마크로라는", "m": "시작했습니다", "s": "부지"}, "sfx": [{"type": "m_flip", "cue": "k", "gain": 0.3}]})
 
 put("c3_shelf", "올려다보기", "kr", [
     I("wt_shelf", 0, x=960, y=380, w=1900, h=900, ladder=True, **N),
@@ -377,16 +377,13 @@ put("c3_food", "분할", "kr", [
     txt("j", "작은 포장", 1380, 740, size=56, color=INK),
 ], {"cue": {"j": "작은", "f": "월마트는", "k": "할인점들은"}}, bg="mart")
 
-CNT = next(c for c, _, kw in S if kw["k"] == "c3_count")
-assert "2개" in CNT and "7,287억" in CNT and "99억" in CNT
+CNT = CAP.get("c3_count", "")
+assert "2개" in CNT
 put("c3_count", "몰아치기", "kr", [
-    stamp(0.1, "2년 동안 매장 +2", 480, 240, size=80, rot=-0.06),
-    *[sign(0.3 + i * 0.2, 230 + i * 170, 580, "마트", w=160, h=84, bg="#1f4fb3" if i < 4 else "#f2c14e", fg="#ffffff" if i < 4 else INK, font="sans") for i in range(6)],
-    num(0.5, "7,287억 원", 1180, 430, size=170, color=INK, plain=True),
-    txt(0.5, "2005 매출", 1180, 300, size=52, color=INK),
-    num("l", "−99억", 1480, 680, size=170, color=RED, plain=True),
-    txt("l", "적자 (보도)", 1480, 530, size=52, color=RED),
-], {"cue": {"s": "2005년엔", "l": "적자"}, "sfx": [{"type": "m_stamp", "cue": "s", "gain": 0.4}, {"type": "m_stamp", "cue": "l", "gain": 0.6}]})
+    stamp(0.1, "2년 동안 매장 +2", 960, 220, size=90, rot=-0.05),
+    *[sign(0.2 + i * 0.1, 535 + i * 170, 520, "마트", w=160, h=84, bg="#1f4fb3" if i < 4 else "#f2c14e", fg="#ffffff" if i < 4 else INK, font="sans") for i in range(6)],
+    num("l", "4곳 → 6곳", 960, 720, size=130, color=RED, plain=True),
+], {"cue": {"l": "늘린"}, "sfx": [{"type": "m_stamp", "cue": "l", "gain": 0.5}]})
 
 put("c3_carrefour", "삽입(간판)", "kr", [
     sign(0, 960, 360, "CARREFOUR", to="이랜드", flip="e", w=1200, h=240, bg="#1f4fb3", fg="#ffffff", bg2="#c8302a", fg2="#ffffff", font="sans"),
@@ -410,15 +407,15 @@ put("c3_sign", "중간", "kr", [
     I("gr_people", 0, x=960, y=760, n=9, gap=190, s=0.8, go=0, **N),
 ], {"cue": {"m": "통째로"}}, bg="press", cam=[[0, 1.0], [6, 1.06]])
 
-PRICE = next(c for c, _, kw in S if kw["k"] == "c3_price")
+PRICE = CAP.get("c3_price", "")
 assert "8,250억" in PRICE and "16개" in PRICE
 put("c3_price", "당기기(쾅)", "kr", [
     num(0.25, "8,250억 원", 960, 360, size=260, plain=True),
     *[sign("n", 240 + (i % 8) * 206, 620 + (i // 8) * 100, "월마트", w=200, h=84, bg="#1f4fb3", fg="#ffffff", font="sans") for i in range(16)],
 ], {"cue": {"n": "매장"}, "sfx": [{"type": "m_stamp", "cue": "n", "gain": 0.7}]}, bg="press", cam=[[0, 1.0], [5, 1.06]])
 
-EVEN = next(c for c, _, kw in S if kw["k"] == "c3_even")
-assert "8,120억" in EVEN
+EVEN = CAP.get("c3_even", "")
+assert "8년" in EVEN and 8250 - 8120 == 130   # 화면 숫자 받은 돈·넣은 돈 (F27·F28)
 put("c3_even", "근접(숫자 둘)", "kr", [
     txt(0.1, "받은 돈", 560, 200, size=56, color=CREAM),
     num(0.1, "8,250억", 560, 330, size=150, plain=True),
@@ -426,7 +423,7 @@ put("c3_even", "근접(숫자 둘)", "kr", [
     num("i", "8,120억", 1360, 330, size=150, color="#e8e1d0", plain=True),
     txt("z", f"차이 {8250 - 8120}억 = 거의 0", 960, 500, size=64, color=GOLD),
     tag("r", "5년 안에 업계 2~3위 어려움", 960, 660, w=880, h=200, size=48, rot=-0.02, sub="월마트가 밝힌 철수 이유"),
-], {"cue": {"i": "8,120억", "z": "남는", "r": "5년"}}, bg="press")
+], {"cue": {"i": "넣은", "z": "겨우", "r": "5년"}}, bg="press")
 
 put("c3_signs", "매치 컷", "kr", [
     sign(0, 960, 280, "WAL*MART", to="이마트", flip="e", w=1300, h=260, bg="#1f4fb3", fg="#ffffff", bg2="#f2c14e", fg2="#2a211c", font="sans"),
@@ -434,8 +431,8 @@ put("c3_signs", "매치 컷", "kr", [
     tag("s", "직원 전부 → 신세계", 1500, 620, w=560, h=150, size=54, rot=0.04),
 ], {"cue": {"s": "신세계로", "e": "이마트로"}, "sfx": [{"type": "m_knock", "cue": "e", "gain": 0.4}]}, bg="mart")
 
-DE = next(c for c, _, kw in S if kw["k"] == "c3_germany")
-assert "85개" in DE and "10억 달러" in DE
+DE = CAP.get("c3_germany", "")
+assert not DE or ("85개" in DE and "10억 달러" in DE)
 put("c3_germany", "전경(철수)", "kr", [
     I("gr_people", 0.2, x=640, y=700, n=6, gap=200, s=0.65, go=0, **N),
     stamp(0.2, "2006.7  독일", 420, 220, size=70),
@@ -449,7 +446,7 @@ put("c3_germany", "전경(철수)", "kr", [
 put("c4_turn", "다가가기(부엌)", "45", [
     lease(0, 1180, 400, 1000, [{"s": "WALTON ENTERPRISES", "t": 0.2}, {"s": "1953", "t": 0.5}, {"s": "가족 회사", "t": 0.8}], size=60, rot=-0.03),
     ch("sam53", 360, 640, s=0.6, t=0.1, look=0.5, hold="pencil", mood="idle"),
-    stamp("w", "두 나라에서 지고도 세계 1위", 1180, 790, size=56, rot=-0.02),
+    stamp("w", "한국에서 지고도 세계 1위", 1180, 790, size=56, rot=-0.02),
 ], {"cue": {"w": "이"}, "pre": 6, "amb": ("kitchen", 0.14)}, bg="kitchen", cam=[[0, 1.0], [10, 1.08]])
 
 put("c4_1953", "내려다보기", "45", [
@@ -468,7 +465,7 @@ put("c4_example", "데이터", "now", [
     stamp(0.1, "예시", 330, 130, size=60),
     tag("g", "세금은 8천만 원에만", 420, 590, w=440, h=140, size=46, rot=0.04),
     tag("r", "오른 부분 = 아이 것", 1440, 340, w=560, h=160, size=54, rot=-0.04),
-], {"cue": {"g": "세금은", "r": "오른"}}, bg="now")
+], {"cue": {"g": "그날", "r": "오른"}}, bg="now")
 
 put("c4_quote", "원문", "45", [
     dual(0.2, 960, 330, 1580, [L("give your assets away before they appreciate", "재산이 오르기 전에 넘겨줘라", "b", hl="before they appreciate")],
@@ -541,9 +538,9 @@ put("e_regret", "근접(생각)", "70", [
 put("e_answer", "분할", "now", [
     pr(0.1, "wt_waltons_510_2020", 560, 430, 700, rot=-0.03),
     txt(0.2, "세계 1위가 된 이유", 1360, 140, size=62, color=INK),
-    tag("a", "1. 팔리는 것을 먼저 알았다", 1340, 330, w=760, h=160, size=56, rot=-0.02),
-    tag("b", "2. 작을 때 아이에게 넘겼다", 1340, 600, w=760, h=160, size=56, rot=0.02),
-], {"cue": {"a": "무엇이", "b": "가게가"}}, bg="now")
+    tag("a", "1. 작은 마을에서 싸게 팔았다", 1340, 330, w=760, h=160, size=56, rot=-0.02),
+    tag("b", "2. 작을 때 지분을 물려줬다", 1340, 600, w=760, h=160, size=56, rot=0.02),
+], {"cue": {"a": "첫째,", "b": "둘째,"}}, bg="now")
 
 SH = 100 * 2**11 * 3
 put("e_ipo", "근접(증서)", "70", [
@@ -555,10 +552,9 @@ put("e_ipo", "근접(증서)", "70", [
 put("e_q", "전경 깊이(회수)", "now", [
     depth("wt_benfranklin_sign1980", [{"band": [0.0, 0.42], "d": 0.35}, {"band": [0.4, 1.05], "d": 0.9}],
           [[0, [0.15, 0.05, 1.12]], [14, [0.0, -0.05, 1.0]]], grade="sepia(0.2) brightness(0.7)"),
-    I("wt_receipt", 0.3, x=960, y=420, w=330, items=[{"shop": "마트 결제", "amt": "장보기", "t": 0.3}, {"shop": "주유소 결제", "amt": "기름", "t": "g"},
-                                                       {"shop": "통신 요금", "amt": "휴대폰", "t": "h"}], **N),
+    I("wt_receipt", 0.3, x=960, y=420, w=330, items=[{"shop": "마트 결제", "amt": "장보기", "t": 0.3}], **N),
     txt("q", "그 회사 주식, 몇 주?", 960, 150, size=72, color=GOLD, box="rgba(20,12,6,0.8)"),
-], {"cue": {"g": "기름을", "h": "휴대폰", "q": "몇"}, "sfx": [{"type": "w_beep", "cue": "g", "gain": 0.3}, {"type": "m_cash", "cue": "q", "gain": 0.45}]}, bg=None)
+], {"cue": {"q": "몇"}, "sfx": [{"type": "m_cash", "cue": "q", "gain": 0.45}]}, bg=None)
 
 for _k in ("c4_example", "c4_kr", "c4_kr2", "c4_kr3", "e_answer", "e_now", "c1_kr2", "c2_sat", "c2_now"):        # 숫자만 있는 비트: 멈춤 막기 (7절)
     if _k in VIS:
