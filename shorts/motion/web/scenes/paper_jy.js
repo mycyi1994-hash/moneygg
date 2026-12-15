@@ -248,13 +248,16 @@
     box(ctx, -W / 2, -H / 2, W, H, 10, g, 5, '#3a4a2a');
     ctx.strokeStyle = 'rgba(40,70,40,0.5)'; ctx.lineWidth = 2; for (let i = 0; i < 26; i++) { ctx.beginPath(); ctx.ellipse(-W * 0.3, 0, 40 + i * 4, 30 + i * 3, 0, 0, Math.PI * 2); ctx.stroke(); }
     ctx.strokeRect(-W / 2 + 20, -H / 2 + 20, W - 40, H - 40);
-    ctx.save(); ctx.translate(W * 0.12, H * 0.05); ctx.scale(W / 900, W / 900);    // 거북선 (선 그림)
-    ctx.strokeStyle = '#2a3a22'; ctx.lineWidth = 4; ctx.fillStyle = 'rgba(60,90,50,0.35)';
-    ctx.beginPath(); ctx.moveTo(-200, 20); ctx.quadraticCurveTo(0, 80, 200, 20); ctx.lineTo(170, -20); ctx.lineTo(-170, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-160, -20); ctx.quadraticCurveTo(0, -110, 160, -20); ctx.fill(); ctx.stroke();
-    for (let i = -6; i <= 6; i++) { ctx.beginPath(); ctx.moveTo(i * 22, -60 + Math.abs(i) * 6); ctx.lineTo(i * 22 + 6, -74 + Math.abs(i) * 6); ctx.stroke(); }
-    ctx.beginPath(); ctx.moveTo(200, 0); ctx.quadraticCurveTo(250, -30, 240, -60); ctx.stroke();   // 용머리
-    for (let i = -4; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(i * 36, 30); ctx.lineTo(i * 36 - 20, 90); ctx.stroke(); }   // 노
+    ctx.save(); ctx.translate(W * 0.13, H * 0.06); ctx.scale(W / 900, W / 900);    // 거북선 (선 그림): 물결 · 배 몸통 · 등딱지(육각 무늬 + 위로 솟은 쇠못) · 앞 용머리 · 노
+    ctx.strokeStyle = '#2a3a22'; ctx.lineWidth = 4;
+    for (let w = 0; w < 3; w++) { ctx.beginPath(); for (let x = -250; x <= 250; x += 25) ctx.lineTo(x, 78 + w * 14 + Math.sin(x / 18 + w) * 4); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(60,90,50,0.45)'; ctx.beginPath(); ctx.moveTo(-210, 10); ctx.lineTo(190, 10); ctx.quadraticCurveTo(170, 60, 120, 66); ctx.lineTo(-170, 66); ctx.quadraticCurveTo(-205, 50, -210, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(60,90,50,0.3)'; ctx.beginPath(); ctx.moveTo(-190, 10); ctx.bezierCurveTo(-170, -95, 150, -95, 175, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 2.5; for (let r = 0; r < 2; r++) for (let c = -4; c <= 4; c++) { const cx = c * 34 + (r ? 17 : 0), cy = -20 - r * 30 + Math.abs(c) * 4; if (Math.abs(cx) > 150 - r * 30) continue; ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; ctx.lineTo(cx + Math.cos(a) * 14, cy + Math.sin(a) * 11); } ctx.closePath(); ctx.stroke(); }
+    ctx.lineWidth = 3; for (let c = -7; c <= 7; c++) { const x = c * 21, y = -70 + Math.pow(c / 7, 2) * 55; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 16); ctx.stroke(); }
+    ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(185, 0); ctx.quadraticCurveTo(215, -10, 222, -48); ctx.quadraticCurveTo(250, -52, 256, -30); ctx.quadraticCurveTo(240, -18, 226, -16); ctx.stroke();   // 용머리
+    ctx.beginPath(); ctx.arc(236, -40, 4, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(250, -32); ctx.lineTo(276, -36); ctx.stroke();                                  // 눈 · 내뿜는 연기
+    for (let i = -4; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 38, 50); ctx.lineTo(i * 38 - 24, 96); ctx.stroke(); }
     ctx.restore();
     ctx.font = `900 ${H * 0.26}px ${MONO}`; ctx.fillStyle = '#2a3a22'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('500', -W * 0.3, 0); recText(ctx, -W * 0.3 - H * 0.3, -H * 0.15, -W * 0.3 + H * 0.3, H * 0.15, 'jy_note');
@@ -269,10 +272,12 @@
     leg(-W * 0.42); leg(W * 0.42);
     ctx.fillStyle = it.c || '#c8302a'; ctx.fillRect(-W / 2, -H / 2 - W * 0.04, W, W * 0.05);
     ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 3; for (let x = -W / 2; x < W / 2; x += W * 0.04) { ctx.beginPath(); ctx.moveTo(x, -H / 2 - W * 0.04); ctx.lineTo(x + W * 0.02, -H / 2 + W * 0.01); ctx.stroke(); }
-    const tx = Math.sin(age * 0.35) * W * 0.3 * sw, ly = -H / 2 + H * (0.45 + 0.1 * Math.sin(age * 0.5));
+    const tx = (it.at == null ? 0 : it.at * W) + Math.sin(age * 0.35) * W * (it.at == null ? 0.3 : 0.05) * sw, ly = -H / 2 + H * (0.45 + 0.1 * Math.sin(age * 0.5));
     box(ctx, tx - W * 0.03, -H / 2 - W * 0.05, W * 0.06, W * 0.04, 4, '#f2c230', 3);
     ctx.strokeStyle = '#2a2420'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tx - 8, -H / 2); ctx.lineTo(tx - 8, ly); ctx.moveTo(tx + 8, -H / 2); ctx.lineTo(tx + 8, ly); ctx.stroke();
     box(ctx, tx - W * 0.08, ly, W * 0.16, W * 0.07, 3, '#5a6470', 4);
+    ctx.strokeStyle = 'rgba(20,24,30,0.55)'; ctx.lineWidth = 3; for (let i = 1; i < 6; i++) { const x = tx - W * 0.08 + i * W * 0.16 / 6; ctx.beginPath(); ctx.moveTo(x, ly + 4); ctx.lineTo(x, ly + W * 0.07 - 4); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(200,60,40,0.8)'; ctx.fillRect(tx - W * 0.08, ly + W * 0.07 - 10, W * 0.16, 7);
     ctx.restore();
   }, 0.01);
 
