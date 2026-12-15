@@ -60,6 +60,9 @@ def pr(t, name, x, y, w, h=None, rot=0.0, **kw):
 
 
 def ch(who, x, y=600, s=0.56, t=0.15, **kw):
+    if kw.pop("legs", True):                       # 다리까지 (허리에서 끊겨 공중에 떠 보이던 것, 2026-12-15 검수) — 머리 높이는 그대로, 발은 y≈940
+        s, y = round(s * 0.8, 3), y - 40
+        kw.setdefault("legs", 1)
     return I("gr_char", t, who=who, x=x, y=y, s=s, **{**N, **kw})
 
 
@@ -112,10 +115,11 @@ put("o_70", "걷기(고향)", "30", [
 ], {"cue": {"w": "70원을"}, "amb": ("wind", 0.1)}, bg="road")
 
 put("o_now", "데이터(계기)", "now", [
-    counter(0.2, 960, 290, 0, 7270000, go="c", w=1100, dur=2.2, label="2025년 현대차·기아가 판 차", labelSize=50, tail="727만 대", tailSize=54),
-    I("jy_ship", "s", x=760, y=760, w=560, dur=1.6, **N),
-    num("s", "배 5,000척", 1420, 700, size=120, plain=True),
-], {"cue": {"c": "727만", "s": "5,000척에"}}, bg="now")
+    counter(0.2, 960, 290, 0, 7270000, go=0.3, w=1100, dur=3.2, label="2025년 현대차·기아가 판 차", labelSize=50, tail="727만 대", tailSize=54),
+    I("jy_ship", 0.6, x=700, y=780, w=760, dur=4.0, **N),
+    txt(0.6, "HD현대 조선소 세 곳", 1420, 600, size=52, color=LIGHT),
+    num("s", "배 5,000척", 1420, 740, size=120, plain=True),
+], {"cue": {"s": "5,000척에"}}, bg="now")
 
 put("o_q", "초근접(얼굴)", "98", [
     raw("jy_face98", zoom=[1.08, 1.2], fx=0.42, fy=0.42, grade="contrast(1.06) saturate(0.85)"),
@@ -139,7 +143,8 @@ put("c1_take", "매치 컷(간판)", "30", [
 ], {"cue": {"k": "경일상회라는"}, "sfx": [{"type": "m_stamp", "cue": "k", "gain": 0.4}]}, bg="rice")
 
 put("c1_kr", "데이터(지금)", "now", [
-    num(0.2, "22살", 520, 380, size=230, plain=True),
+    num(0.2, "22살", 520, 250, size=200, plain=True),
+    ch("ju", 520, 640, s=0.56, t=0.1, look=0.3, mood="happy"),
     tag(0.2, "지금으로 치면", 1380, 230, w=520, h=140, size=56),
     txt("a", "아르바이트 하던 가게", 1380, 420, size=60, color=LIGHT),
     txt("a", "↓", 1380, 520, size=60, color=TEAL),
@@ -147,10 +152,11 @@ put("c1_kr", "데이터(지금)", "now", [
 ], {"cue": {"j": "지금으로", "a": "아르바이트하던", "s": "사장이"}}, bg="now")
 
 put("c1_close", "삽입(문 닫음)", "30", [
-    I("jy_sacks", 0, x=960, y=600, n=10, dur=0.1, s=0.8, **N),
-    txt(0.3, "전쟁 중인 일본", 520, 220, size=60, color=CREAM, box=BOX),
+    I("jy_sacks", 0, x=1240, y=780, n=10, dur=0.1, s=0.8, **N),
+    txt(0.3, "전쟁 중인 일본", 560, 160, size=60, color=CREAM, box=BOX),
     tag("n", "쌀 = 나라가 나눠 주는 물건", 1300, 240, w=760, h=150, size=54),
-    stamp("c", "2년 만에 문 닫음", 960, 430, size=90, rot=-0.1),
+    stamp("c", "2년 만에 문 닫음", 1240, 470, size=90, rot=-0.1, enter="slap"),
+    ch("ju", 420, 600, s=0.56, t=0.1, look=0.3, moods=[["c", "worry"]]),
 ], {"cue": {"c": "닫습니다.", "n": "나눠"}, "sfx": [{"type": "m_stamp", "cue": "c", "gain": 0.6}]}, bg="rice", drift=0.08)
 
 put("c1_garage", "중간(공장)", "30", [
@@ -172,8 +178,8 @@ put("c2_thai", "롱(길)", "60", [
 put("c2_trillion", "데이터(누적)", "now", [
     txt(0.2, "한국 건설사 해외 일감 누적", 960, 180, size=56, color=LIGHT),
     num(0.5, "1조 달러", 960, 340, size=180, plain=True),
-    txt("p", "■", 450, 640, size=120, color=GOLD),
-    txt("p", "■  ■  ■  ■  ■  ■", 1060, 640, size=120, color="#4d6a6e"),
+    txt(0.8, "■  ■  ■  ■  ■  ■  ■", 960, 620, size=130, color="#4d6a6e"),
+    txt("p", "■", 528, 620, size=130, color=GOLD),
     txt("p", "그중 7분의 1 = 현대건설", 1020, 790, size=56, color=GOLD),
 ], {"cue": {"p": "7분의"}, "sfx": [{"type": "m_cash", "cue": "p", "gain": 0.4}]}, bg="now")
 
@@ -184,14 +190,16 @@ put("c2_road", "따라가기(도로)", "60", [
 ], {"cue": {"k": "38.6km를"}, "amb": ("machine", 0.1)}, bg="road")
 
 put("c2_cost", "근접(기록)", "70", [
-    txt(0.2, "428km · 2년 5개월", 960, 240, size=76, color=LIGHT),
-    num("d", "순직 77명", 960, 520, size=190, color="#e8e2d6", plain=True, enter="fade"),
-    txt("d", "공식 기록", 960, 720, size=48, color="#bdb6aa"),
+    txt(0.2, "428km · 2년 5개월", 960, 180, size=72, color=LIGHT),
+    I("jy_road", 0.2, x=600, y=600, w=900, h=480, dur=2.2, km=428, size=52, **N),
+    num("d", "순직 77명", 1440, 520, size=160, color="#e8e2d6", plain=True, enter="fade"),
+    txt("d", "공식 기록", 1440, 690, size=48, color="#bdb6aa"),
 ], {"cue": {"d": "순직한"}}, bg="press", drift=0.09)
 
 put("c2_sea", "전경(바다)", "70", [
-    ch("juhat", 700, 600, s=0.5, t=0.1, look=0.6, flip=False),
-    txt(0.4, "다음은 바다", 1400, 260, size=72, color=INK, box="rgba(246,236,208,0.85)"),
+    ch("juhat", 520, 600, s=0.56, t=0.1, look=0.6, move=[[0.3, 0], [4.5, 380]]),
+    txt(0.4, "다음은 바다", 1400, 220, size=72, color=INK, box="rgba(246,236,208,0.85)"),
+    I("jy_ship", 1.0, x=1450, y=520, w=620, dur=2.5, **N),
 ], {"amb": ("sea", 0.14)}, bg="sand")
 
 # ================================================================ 3장 조선소 — 정점 (2:04~3:37)
@@ -224,14 +232,14 @@ put("c3_sand", "전경(모래밭)", "70", [
     txt(0.2, "1972 · 울산 미포만", 1380, 180, size=60, color=INK, box="rgba(246,236,208,0.85)"),
     stamp("a", "56살", 1500, 360, size=80),
     I("jy_ship", "b", x=1360, y=720, w=820, dur=5.0, **N),
-    txt("d", "도크 = 배를 짓는 거대한 웅덩이", 960, 820, size=46, color=CREAM, box=BOX),
+    txt("d", "도크 = 배를 짓는 거대한 웅덩이", 1300, 900, size=48, color=INK, box="rgba(246,236,208,0.92)"),
 ], {"cue": {"a": "쉰여섯", "s": "삽을", "d": "도크를", "b": "배도"}, "sfx": [{"type": "j_hammer", "t": 1.0, "gain": 0.3}], "amb": ("sea", 0.12)}, bg="sand", cam=[[0, 1.0], [10, 1.06]])
 
 put("c3_silence", "정점(계기·뱃고동)", "70", [
-    counter(0, 960, 260, 0, 827, go=0.3, w=700, dur=3.0, label="첫 삽부터", labelSize=52, tail="827일", tailSize=60),
-    I("jy_ship", "o", x=700, y=740, w=700, dur=0.6, name="ATLANTIC BARON", **N),
-    I("jy_ship", "o", x=1400, y=740, w=560, dur=0.9, name="BARONESS", **N),
-], {"cue": {"o": "애틀랜틱"}, "sfx": [{"type": "j_horn", "cue": "o", "gain": 0.6}]}, bg="sand", cam=[[0, 1.0], [9, 1.08]])
+    counter(0, 960, 250, 0, 827, go=0.3, w=700, dur=3.0, label="첫 삽부터", labelSize=54, labelColor=INK, tail="827일", tailSize=64, tailColor="#8a1f18"),
+    I("jy_ship", "o", x=620, y=720, w=820, dur=0.6, kind="tanker", name="ATLANTIC BARON", **N),
+    I("jy_ship", "o2", x=1440, y=860, w=760, dur=0.9, kind="tanker", name="ATLANTIC BARONESS", **N),
+], {"cue": {"o": "애틀랜틱", "o2": "두"}, "sfx": [{"type": "j_horn", "cue": "o", "gain": 0.6}]}, bg="harbor", cam=[[0, 1.0], [9, 1.08]])
 
 put("c3_after", "당기기(진수)", "70", [
     I("jy_crane", 0, x=960, y=240, w=1700, at=-0.3, **N),
@@ -289,37 +297,40 @@ pony = CAP["c4_pony"]
 assert "열 대 중 넷" in pony
 put("c4_pony", "데이터(차 10대)", "70", [
     txt(0.2, "포니 · 1976", 960, 180, size=72, color=CREAM, box=BOX),
-    I("jy_cars", 0.1, x=960, y=420, n=10, hi=4, go="f", gap=150, s=1.0, **N),
-    txt("f", "국내 승용차 10대 중 4대 (보도)", 960, 620, size=56, color=GOLD, box=BOX),
-    tag("m", "엔진·변속기 = 미쓰비시 기술", 960, 760, w=760, h=130, size=50, rot=-0.02),
+    I("jy_cars", 0.1, x=960, y=740, n=10, hi=4, go="f", gap=160, s=1.05, **N),
+    txt("f", "국내 승용차 10대 중 4대 (보도)", 960, 560, size=56, color=GOLD, box=BOX),
+    tag("m", "엔진·변속기 = 미쓰비시 기술", 960, 900, w=760, h=120, size=48, rot=-0.02),
 ], {"cue": {"f": "열", "m": "미쓰비시"}}, bg="factory")
 
 put("c4_lee", "근접(엔지니어)", "70", [
     ch("lee", 520, 600, s=0.58, t=0.1, look=0.3, hold="pencil"),
     txt(0.2, "포니를 만든 엔지니어 이충구", 1340, 220, size=54, color=CREAM, box=BOX),
-    num("n", "10명 남짓", 1340, 470, size=150, plain=True),
-    tag(0.3, "보도", 1650, 700, w=200, h=110, size=50),
+    num("n", "10명 남짓", 1300, 790, size=140, plain=True),
+    tag(0.3, "보도", 1720, 640, w=200, h=110, size=50),
 ], {"cue": {"n": "열"}}, bg="factory")
 
 put("c4_engine", "삽입(엔진)", "70", [
-    txt(0.1, "엔진 연구실", 620, 260, size=66, color=CREAM, box=BOX),
-    num("y", "1991", 620, 470, size=190, plain=True),
-    stamp("y", "첫 자체 엔진", 1340, 460, size=86),
+    txt(0.1, "엔진 연구실", 960, 200, size=66, color=CREAM, box=BOX),
+    ch("lee", 420, 600, s=0.56, t=0.1, look=0.4, hold="pencil", moods=[["y", "happy"]]),
+    num("y", "1991", 1000, 780, size=180, plain=True),
+    stamp("y", "첫 자체 엔진", 1520, 780, size=80, enter="slap"),
 ], {"cue": {"y": "1991년에"}, "sfx": [{"type": "j_hammer", "cue": "y", "gain": 0.4}], "amb": ("machine", 0.1)}, bg="factory")
 
 # ================================================================ 5장 아들들 (4:41~6:02)
 put("c5_sons", "실사(손 흔듦)", "98", [
     raw("jy_wave98", zoom=[1.0, 1.2], fx=0.4, grade="contrast(1.05) saturate(0.85)"),
-    tag("k", "정몽구 → 현대·기아차", 1340, 260, w=640, h=140, size=52),
-    tag("h", "정몽헌 → 그룹 전체", 1340, 700, w=600, h=140, size=52),
+    tag("k", "정몽구 → 현대·기아차", 1200, 150, w=560, h=130, size=48),
+    tag("h", "정몽헌 → 그룹 전체", 1200, 330, w=540, h=130, size=48),
 ], {"cue": {"k": "정몽구를", "h": "정몽헌에게"}, "amb": ("crowd", 0.12)}, bg=None)
 
 put("c5_split", "분할(갈라짐)", "98", [
     sign(0.1, 960, 200, "현대그룹", w=800, h=170, bg="#1f4fb3", fg="#ffffff", font="sans"),
-    ch("mk", 560, 600, s=0.54, t=0.1, look=-0.5, move=[["c", 0], [8, -200]]),
-    ch("mh", 1360, 600, s=0.54, t=0.1, look=0.5, move=[["c", 0], [8, 200]]),
-    stamp("c", "자동차 분리", 960, 440, size=80),
-    txt("b", "채권은행 요구", 960, 600, size=54, color=CREAM, box=BOX),
+    ch("mk", 460, 600, s=0.56, t=0.1, look=-0.5, mood="worry"),
+    ch("mh", 1460, 600, s=0.56, t=0.1, look=0.5, mood="worry"),
+    txt(0.3, "정몽구", 460, 950, size=48, color=CREAM, box=BOX),
+    txt(0.3, "정몽헌", 1460, 950, size=48, color=CREAM, box=BOX),
+    stamp("c", "자동차 분리", 960, 470, size=80),
+    txt("b", "채권은행 요구", 960, 640, size=54, color=CREAM, box=BOX),
 ], {"cue": {"c": "자동차", "b": "은행들의"}}, bg="press")
 
 put("c5_now", "데이터(순위)", "now", [
@@ -349,7 +360,7 @@ put("c5_hynix2", "데이터(계기)", "now", [
 ], {"cue": {"p": "47조"}, "sfx": [{"type": "m_cash", "cue": "p", "gain": 0.4}]}, bg="now", drift=0.09)
 
 put("c5_north", "삽입(특검)", "98", [
-    ch("mh", 360, 600, s=0.56, t=0.1, look=0.4, mood="worry"),
+    ch("mh", 400, 600, s=0.66, t=0.1, look=0.4, mood="worry"),
     txt(0.2, "특별검사 발표 · 2000 정상회담 직전", 1140, 190, size=52, color=LIGHT),
     txt(0.5, "북한 사업 → 아들 정몽헌", 1140, 300, size=52, color=TEAL),
     num("m", "4억 5천만 달러", 1140, 480, size=130, plain=True),
@@ -372,11 +383,11 @@ put("c6_repair", "중간(수리 조선소)", "70", [
 
 put("c6_navy", "롱(항구)", "now", [
     I("jy_crane", 0, x=960, y=220, w=1950, c="#9a2a22", at=-0.3, **N),
-    I("jy_ship", 0, x=520, y=800, w=600, dur=0.01, **N),
+    I("jy_ship", 0, x=560, y=850, w=760, dur=0.01, kind="navy", **N),
     txt(0.3, "2025 · 미 해군 배 정비", 1300, 330, size=56, color=LIGHT, box=BOX),
     tag("l", "미국 법: 외국 조선소는 미국 군함 못 지음", 1140, 490, w=1080, h=130, size=48, rot=-0.01),
     tag("h", "HD현대 · 1년 3개월 · 보급선 정비 4건 (보도)", 1220, 650, w=980, h=130, size=46, rot=0.02),
-], {"cue": {"n": "해군", "l": "미국", "h": "4건"}, "amb": ("harbor", 0.12)}, bg="now")
+], {"cue": {"n": "해군", "l": "미국", "h": "4건"}, "amb": ("harbor", 0.12)}, bg="harbor")
 
 car = CAP["c6_car"]
 assert "41.9%" in car
@@ -391,8 +402,9 @@ put("c6_tariff", "삽입(관세)", "now", [
     tag(0.1, "현대차 계산", 560, 230, w=440, h=140, size=56),
     num("t", "4조 1천억 원", 600, 460, size=140, color=RED, plain=True),
     txt("t", "관세로 줄어든 이익", 600, 640, size=52, color=LIGHT),
-    bars(0.3, 1460, 500, 520, 420, [{"v": 1.0, "label": "EU 수출 전년", "val": "", "c": "#5a7a7e", "t": 0.3}, {"v": 1.2, "label": "2025", "val": "+20%", "c": TEAL, "t": "e"}], vmax=1.3),
-], {"cue": {"t": "4조", "e": "EU로"}}, bg="now")
+    bars(0.3, 1460, 470, 560, 380, [{"v": 1.0, "label": "EU 수출 전년", "val": "100", "c": "#5a7a7e", "t": 0.3}, {"v": 1.2, "label": "2025", "val": "120", "c": TEAL, "t": "e"}], vmax=1.3),
+    stamp("a", "수출액 전체 역대 최대", 1400, 820, size=60, enter="slap"),
+], {"cue": {"t": "4조", "e": "EU로", "a": "수출액"}}, bg="now")
 
 put("c6_mideast", "전경(사막·지금)", "now", [
     txt(0.2, "한국 건설사 해외 일감 중 중동", 960, 180, size=54, color=INK, box="rgba(246,236,208,0.85)"),
@@ -418,10 +430,11 @@ put("e_cattle", "실사(판문각)", "98", [
 ], {"cue": {"n": "501마리가", "k": "강영락이었습니다."}, "sfx": [{"type": "j_moo", "t": 0.8, "gain": 0.4}], "amb": ("crowd", 0.1)}, bg=None)
 
 put("e_quote", "근접(말)", "98", [
-    I("jy_convoy", 0, x=960, y=700, n=6, speed=90, s=0.6, **N),
+    I("jy_convoy", 0, x=960, y=800, n=5, speed=90, s=0.9, gap=480, **N),
     txt(0.2, "보도에 따르면 · 판문점", 960, 180, size=50, color="#3a4a52"),
-    txt("q", "\"그 소 한 마리가 500마리가 되어", 960, 330, size=64, color=INK, box="rgba(246,236,208,0.9)"),
-    txt("q", "지난 빚을 갚으러 간다\"", 960, 450, size=64, color=INK, box="rgba(246,236,208,0.9)"),
+    I("wt_sign", "q", x=960, y=390, w=1240, h=260, s="", bg="#f6ecd0", **N),
+    txt("q", "\"그 소 한 마리가 500마리가 되어", 960, 340, size=64, color=INK),
+    txt("q", "지난 빚을 갚으러 간다\"", 960, 450, size=64, color=INK),
 ], {"cue": {"q": "그때"}}, bg="dmz")
 
 put("e_answer", "분할(답)", "98", [
@@ -435,7 +448,7 @@ put("e_answer", "분할(답)", "98", [
 
 put("e_lesson", "문서(관세 한 줄)", "now", [
     num(0.2, "41.9% → 미국", 960, 230, size=120, plain=True),
-    doc(0.3, 960, 470, 1100, [{"s": "관세 한 줄", "t": 0.1, "hl": "l"}], size=70, rot=-0.02),
+    doc(0.3, 960, 480, 620, [{"s": "관세 한 줄", "t": 0.1, "hl": "l"}], size=70, rot=-0.02),
     num("w", "= 4조 원", 960, 770, size=120, color=RED, plain=True),
 ], {"cue": {"l": "관세", "w": "4조"}}, bg="now")
 
