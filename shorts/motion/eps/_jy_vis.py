@@ -201,8 +201,8 @@ put("c3_london", "근접(빈손)", "70", [
     tag(0.5, "조선소", 1240, 400, w=420, h=140, size=60),
     stamp("n", "없음", 1640, 410, size=70, rot=-0.04),
     tag(1.0, "배 지은 경험", 1240, 640, w=460, h=140, size=56),
-    stamp("e", "없음", 1660, 650, size=70, rot=-0.04),
-], {"cue": {"n": "조선소도,", "e": "경험도"}, "amb": ("rain", 0.08)}, bg="press")
+    stamp("e", "없음", 1660, 650, size=70, rot=-0.04, enter="slap"),
+], {"cue": {"n": "조선소도,", "e": "배를"}, "amb": ("rain", 0.08)}, bg="press")
 
 put("c3_note", "초근접(지폐)", "70", [
     I("jy_note", 0.2, x=760, y=420, w=980, rot=-0.05, **N),
@@ -343,9 +343,9 @@ c5h = CAP["c5_hynix2"]
 assert "47조" in c5h
 put("c5_hynix2", "데이터(계기)", "now", [
     txt(0, "SK하이닉스 · 2025 영업이익", 960, 190, size=60, color=LIGHT),
-    I("gr_prop", 0, x=560, y=580, kind="chip", ps=2.0, **N),
+    I("gr_prop", 0, x=520, y=500, kind="chip", ps=2.0, **N),
     counter(0.05, 1300, 420, 0, 47, go="p", w=520, dur=1.6, tail="조 원 · 상장사 1위 (보도)", tailSize=50),
-    txt(0.6, "현대전자 → 채권단 → SK", 960, 760, size=54, color=TEAL),
+    txt(0.6, "현대전자 → 채권단 → SK", 1300, 780, size=52, color=TEAL),
 ], {"cue": {"p": "47조"}, "sfx": [{"type": "m_cash", "cue": "p", "gain": 0.4}]}, bg="now", drift=0.09)
 
 put("c5_north", "삽입(특검)", "98", [
