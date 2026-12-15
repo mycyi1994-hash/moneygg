@@ -133,7 +133,7 @@ put("c1_rice", "중간(가게)", "30", [
 
 put("c1_take", "매치 컷(간판)", "30", [
     sign(0, 960, 170, "복흥상회", to="경일상회", flip="k", w=760, h=170, bg="#2a211c", fg="#f2e2c0", bg2="#b8261e", fg2="#f6ecd0", font="serif"),
-    ch("owner", 1420, 600, s=0.54, t=0.1, look=-0.4, mood="idle", move=[["k", 0], [5.5, 300]]),
+    ch("owner", 1420, 600, s=0.54, t=0.1, look=-0.4, mood="idle", move=[["k", 0], [5.5, 120]]),
     ch("ju", 520, 600, s=0.54, t=0.1, look=0.4, mood="happy", moods=[[0, "idle"], ["k", "happy"]]),
     stamp(0.6, "4년쯤", 960, 420, size=76),
 ], {"cue": {"k": "경일상회라는"}, "sfx": [{"type": "m_stamp", "cue": "k", "gain": 0.4}]}, bg="rice")
@@ -178,7 +178,7 @@ put("c2_trillion", "데이터(누적)", "now", [
 ], {"cue": {"p": "7분의"}, "sfx": [{"type": "m_cash", "cue": "p", "gain": 0.4}]}, bg="now")
 
 put("c2_road", "따라가기(도로)", "60", [
-    I("jy_road", 0.1, x=960, y=520, w=1500, h=560, go="k", km=38.6, dur=3.5, **N),
+    I("jy_road", 0.1, x=960, y=520, w=1500, h=560, go=0.5, km=38.6, dur=4.5, **N),
     ch("juhat", 300, 600, s=0.5, t=0.1, look=0.4, move=[[0.3, 0], [6.5, 260]]),
     txt(0.3, "경부고속도로 · 서울 양재 → 오산", 960, 180, size=58, color=INK, box="rgba(246,236,208,0.85)"),
 ], {"cue": {"k": "38.6km를"}, "amb": ("machine", 0.1)}, bg="road")
@@ -207,7 +207,7 @@ put("c3_london", "근접(빈손)", "70", [
 put("c3_note", "초근접(지폐)", "70", [
     I("jy_note", 0.2, x=760, y=420, w=980, rot=-0.05, **N),
     txt(0.2, "회사 연혁에 따르면", 1500, 190, size=50, color=LIGHT),
-    tag("c", "차관", 1520, 560, w=420, h=200, size=110, sub="나라 밖 은행에서 빌린 큰돈", subSize=34),
+    tag("c", "차관", 1450, 560, w=560, h=210, size=110, sub="나라 밖 은행에서 빌린 큰돈", subSize=36),
 ], {"cue": {"c": "차관으로"}, "sfx": [{"type": "m_flip", "t": 0.3, "gain": 0.4}]}, bg="press", cam=[[0, 1.0], [10, 1.05]])
 
 put("c3_gov", "삽입(보증서)", "70", [
@@ -262,7 +262,7 @@ put("c3_card", "문서(합의)", "now", [
 put("c4_jubail", "전경(사막)", "70", [
     ch("juhat", 420, 600, s=0.56, t=0.1, look=0.4, arm=[["m", 99]]),
     txt(0.3, "1976 · 사우디아라비아 주베일 항만", 1180, 190, size=54, color=INK, box="rgba(246,236,208,0.85)"),
-    counter("m", 1250, 520, 0, 900000000, go="m", w=1000, dur=2.0, unit="$", tail="넘게", tailSize=52),
+    counter(0.3, 1250, 520, 0, 900000000, go=0.8, w=1000, dur=3.0, unit="$", tail="넘게", tailSize=52),
 ], {"cue": {"m": "9억"}, "amb": ("wind", 0.16)}, bg="desert")
 
 put("c4_worker", "근접(사람)", "70", [
@@ -288,7 +288,7 @@ pony = CAP["c4_pony"]
 assert "열 대 중 넷" in pony
 put("c4_pony", "데이터(차 10대)", "70", [
     txt(0.2, "포니 · 1976", 960, 180, size=72, color=CREAM, box=BOX),
-    I("jy_cars", 0.1, x=960, y=420, n=10, hi=4, go="f", gap=170, s=1.0, **N),
+    I("jy_cars", 0.1, x=960, y=420, n=10, hi=4, go="f", gap=150, s=1.0, **N),
     txt("f", "국내 승용차 10대 중 4대 (보도)", 960, 620, size=56, color=GOLD, box=BOX),
     tag("m", "엔진·변속기 = 미쓰비시 기술", 960, 760, w=760, h=130, size=50, rot=-0.02),
 ], {"cue": {"f": "열", "m": "미쓰비시"}}, bg="factory")
@@ -341,8 +341,9 @@ put("c5_hynix", "문서(맞바꾸기)", "98", [
 c5h = CAP["c5_hynix2"]
 assert "47조" in c5h
 put("c5_hynix2", "데이터(계기)", "now", [
-    txt(0.2, "SK하이닉스 · 2025 영업이익", 960, 190, size=56, color=LIGHT),
-    counter(0.3, 960, 420, 0, 47, go="p", w=700, dur=1.6, tail="조 원 · 상장사 1위 (보도)", tailSize=50),
+    txt(0, "SK하이닉스 · 2025 영업이익", 960, 190, size=60, color=LIGHT),
+    I("gr_prop", 0, x=560, y=470, kind="chip", ps=2.4, **N),
+    counter(0.05, 1300, 420, 0, 47, go="p", w=520, dur=1.6, tail="조 원 · 상장사 1위 (보도)", tailSize=50),
     txt(0.6, "현대전자 → 채권단 → SK", 960, 760, size=54, color=TEAL),
 ], {"cue": {"p": "47조"}, "sfx": [{"type": "m_cash", "cue": "p", "gain": 0.4}]}, bg="now", drift=0.09)
 
@@ -353,7 +354,7 @@ put("c5_north", "삽입(특검)", "98", [
 ], {"cue": {"m": "4억", "t": "세"}}, bg="press", drift=0.09)
 
 put("c5_kumgang", "전경(멈춤)", "98", [
-    counter(0.2, 960, 300, 0, 1960000, w=1000, dur=2.0, label="금강산 관광객", labelSize=50, tail="약 196만 명", tailSize=52),
+    counter(0.2, 960, 300, 0, 1960000, w=1000, dur=2.0, label="금강산 관광객", labelSize=54, labelColor=INK, tail="약 196만 명", tailSize=56, tailColor=RED),
     stamp("s", "2008.7 멈춤", 700, 650, size=70),
     tag("y", "18년 넘게 손님 없음", 1340, 650, w=560, h=140, size=52),
 ], {"cue": {"s": "멈춘", "y": "18년"}, "amb": ("wind", 0.1)}, bg="dmz")
@@ -363,15 +364,15 @@ put("c6_repair", "중간(수리 조선소)", "70", [
     I("jy_ship", 0, x=760, y=700, w=900, dur=0.01, **N),
     ch("juhat", 1500, 600, s=0.5, t=0.1, look=-0.4, hold="shovel"),
     txt("y", "1975 · 현대미포조선 (수리 전문)", 960, 190, size=54, color=INK, box="rgba(246,236,208,0.85)"),
-    counter("c", 960, 380, 0, 8200, go="c", w=600, dur=2.0, tail="척 · 30년 동안 고친 배", tailSize=46),
+    counter(0.3, 960, 380, 0, 8200, go=1.0, w=600, dur=3.0, tail="척 · 30년 동안 고친 배", tailSize=46),
 ], {"cue": {"y": "이듬해,", "c": "8,200척입니다."}, "sfx": [{"type": "j_spark", "t": 1.0, "gain": 0.4}, {"type": "j_hammer", "t": 2.0, "gain": 0.3}], "amb": ("harbor", 0.12)}, bg="sand")
 
 put("c6_navy", "롱(항구)", "now", [
     I("jy_crane", 0, x=960, y=220, w=1800, c="#9a2a22", swing=0.6, **N),
-    I("jy_ship", 0, x=700, y=740, w=860, dur=0.01, **N),
-    txt("n", "2025 · 미 해군 배 정비", 1380, 380, size=56, color=LIGHT, box=BOX),
-    tag("l", "미국 법: 외국 조선소는 미국 군함 못 지음", 960, 540, w=1100, h=130, size=48, rot=-0.01),
-    tag("h", "HD현대 · 1년 3개월 · 보급선 정비 4건 (보도)", 1240, 690, w=980, h=130, size=46, rot=0.02),
+    I("jy_ship", 0, x=520, y=800, w=600, dur=0.01, **N),
+    txt(0.3, "2025 · 미 해군 배 정비", 1300, 330, size=56, color=LIGHT, box=BOX),
+    tag("l", "미국 법: 외국 조선소는 미국 군함 못 지음", 1140, 490, w=1080, h=130, size=48, rot=-0.01),
+    tag("h", "HD현대 · 1년 3개월 · 보급선 정비 4건 (보도)", 1220, 650, w=980, h=130, size=46, rot=0.02),
 ], {"cue": {"n": "해군", "l": "미국", "h": "4건"}, "amb": ("harbor", 0.12)}, bg="now")
 
 car = CAP["c6_car"]
@@ -403,7 +404,7 @@ put("c6_ulsan", "데이터(사람)", "now", [
     txt(0.2, "울산 동구 조선업 30대 초반 (보도)", 960, 180, size=52, color=LIGHT),
     bars(0.3, 700, 520, 800, 420, [{"v": 8880, "label": "9년 전", "val": "약 8,880명", "c": "#5a7a7e", "t": 0.3},
                                     {"v": 2725, "label": "지금", "val": "2,725명", "c": RED, "t": "d"}], vmax=9500),
-    tag("f", "등록 외국인 6% 남짓", 1450, 480, w=520, h=150, size=52, sub="동구 주민 · 2025.3", subSize=34),
+    tag("f", "등록 외국인 6% 남짓", 1400, 480, w=620, h=160, size=50, sub="동구 주민 · 2025.3", subSize=36),
 ], {"cue": {"d": "2,725명으로", "f": "외국인이"}, "amb": ("street", 0.1)}, bg="now")
 
 # ================================================================ 끝 (7:34~8:34)
@@ -431,8 +432,8 @@ put("e_answer", "분할(답)", "98", [
 
 put("e_lesson", "문서(관세 한 줄)", "now", [
     num(0.2, "41.9% → 미국", 960, 230, size=120, plain=True),
-    doc(0.3, 960, 520, 1100, [{"s": "관세 한 줄", "t": 0.1, "hl": "l"}], size=70, rot=-0.02),
-    num("w", "= 4조 원", 960, 720, size=120, color=RED, plain=True),
+    doc(0.3, 960, 470, 1100, [{"s": "관세 한 줄", "t": 0.1, "hl": "l"}], size=70, rot=-0.02),
+    num("w", "= 4조 원", 960, 770, size=120, color=RED, plain=True),
 ], {"cue": {"l": "관세", "w": "4조"}}, bg="now")
 
 cnt = CAP["e_count"]

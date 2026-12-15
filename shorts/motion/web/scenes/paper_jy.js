@@ -150,7 +150,9 @@
   RAW('jy_counter', (ctx, it, k, age, info) => {
     const T = it.go == null ? 0.2 : at(info, it.go), dur = it.dur || 1.8, u = eo(seg(age, T, T + dur));
     const a = it.from || 0, b = it.to || 0, v = a + (b - a) * u, dec = it.dec || 0;
-    const s = (it.unit || '') + (dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US'));
+    const fmt = (x) => (it.unit || '') + (dec ? x.toFixed(dec) : Math.round(x).toLocaleString('en-US'));
+    const fin = fmt(b), cur = fmt(v);                                 // 칸 수 = 마지막 숫자 기준 (돌면서 칸이 늘지 않게)
+    const s = age < T ? fin.replace(/[0-9]/g, ' ') : cur.padStart(fin.length, ' ');   // 말하기 전엔 빈 칸 (가짜 숫자 금지, 7절)
     const n = s.length, W = it.w || 900, cw = Math.min(W / n, 150), ch = cw * 1.5, x0 = -cw * n / 2;
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 12;
     box(ctx, x0 - 24, -ch / 2 - 22, cw * n + 48, ch + 44, 16, '#2c2a28', 0); ctx.restore();
@@ -231,8 +233,9 @@
     poly(ctx, [[-W * 0.04 - (W * 0.46) * f(top), top], [W * 0.04 + (W * 0.46) * f(top), top], [W / 2, by], [-W / 2, by]], '#3a3a3a', 4);
     ctx.strokeStyle = '#f2c230'; ctx.lineWidth = 6; ctx.setLineDash([40, 40]); ctx.lineDashOffset = -age * 120;
     ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(0, by); ctx.stroke(); ctx.setLineDash([]);
-    if (it.km) { const km = (it.km * u).toFixed(1) + ' km'; ctx.font = `900 ${it.size || 64}px ${MONO}`; ctx.fillStyle = '#f4efe2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const y = by - 60; box(ctx, W * 0.32 - 130, y - 50, 260, 100, 10, '#1f6a3a', 5, '#f4efe2'); ctx.fillStyle = '#f4efe2'; ctx.fillText(km, W * 0.32, y); recText(ctx, W * 0.32 - 130, y - 50, W * 0.32 + 130, y + 50, 'jy_road'); }
+    if (it.km) { const v = it.km * u, km = (Number.isInteger(it.km) ? Math.round(v) : v.toFixed(1)) + ' km'; ctx.font = `900 ${it.size || 60}px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const bw = Math.max(260, ctx.measureText((Number.isInteger(it.km) ? it.km : it.km.toFixed(1)) + ' km').width + 60), y = by - 60, cx = W * 0.32;
+      box(ctx, cx - bw / 2, y - 50, bw, 100, 10, '#1f6a3a', 5, '#f4efe2'); ctx.fillStyle = '#f4efe2'; ctx.fillText(km, cx, y); recText(ctx, cx - bw / 2, y - 50, cx + bw / 2, y + 50, 'jy_road'); }
     ctx.restore();
   }, 0.01);
 
