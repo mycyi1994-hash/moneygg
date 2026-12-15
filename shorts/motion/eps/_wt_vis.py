@@ -234,8 +234,8 @@ put("c1_out", "중간", "45", [
     ch("holmes", 1000, 600, s=0.54, t="j", look=0.3, arm=[["m", 99]], hold="paper"),
     stamp("y", "1950", 1650, 200, size=70),
     txt("j", "집주인 = 동네 백화점 주인", 1180, 200, size=52, color=INK),
-    num("m", "$50,000", 1600, 430, size=130, color=GREEN, plain=True),
-    txt("f", "\"공정한 값\" — 샘 월튼", 1600, 640, size=56, color=INK),
+    num("m", "$50,000", 1500, 430, size=130, color=GREEN, plain=True),
+    txt("f", "\"공정한 값\" — 샘 월튼", 1500, 640, size=56, color=INK),
 ], {"cue": {"y": "1950년", "j": "백화점", "m": "5만", "f": "공정했다고"}, "sfx": [{"type": "m_coins", "cue": "m", "gain": 0.4}]})
 
 put("c1_lost", "실사", "45", [
@@ -345,9 +345,9 @@ FX = CAP.get("c3_1998", "")
 assert "1.5배 가까이" in FX and 1.4 < 1295.76 / 893.09 < 1.5 and 1 - 893.09 / 1295.76 > 0.30   # 화면 숫자판 893→1,295 · 꼬리표 30%↓ (F21)
 put("c3_1998", "중간(숫자판·도장·꼬리표)", "kr", [
     reg(0, 640, 360, 893, 1295, go="u", w=700, dur=2.0, label="1달러 =", labelSize=56, unit="₩"),
-    stamp(0.2, "1998 IMF", 1500, 200, size=76),
-    tag("c", "달러로 본 한국 회사 값 30%↓", 1400, 560, w=680, h=160, size=50, rot=0.04),
-], {"cue": {"u": "달러", "c": "한국"}, "sfx": [{"type": "m_cash", "cue": "u", "gain": 0.4}]}, bg="mart")
+    stamp("y", "1998 IMF", 1500, 200, size=76),
+    tag("c", "달러로 본 한국 회사 값 30%↓", 1320, 560, w=680, h=160, size=50, rot=0.04),
+], {"cue": {"u": "달러", "y": "1998년", "c": "싸"}, "sfx": [{"type": "m_cash", "cue": "u", "gain": 0.4}]}, bg="mart")   # 첫 문장(다리) 3초 멈춤(5판 287초) → 손 흔들림(아래) + 도장은 1998년에
 
 put("c3_buy", "원문", "kr", [
     dual(0.2, 960, 360, 1500, [L("a majority interest in four units", "매장 4곳 지분 과반", 0.2, hl="four units"),
@@ -444,7 +444,7 @@ put("c3_germany", "전경(철수)", "kr", [
 # ================================================================ 4장 1953 부엌 식탁 → 2026 한국 세법
 # 숨 쉬는 곳: 말 앞 6초, 부엌 장소 소리만 — 식탁 위 빈 서류, 샘이 연필을 듦
 put("c4_turn", "다가가기(부엌)", "45", [
-    lease(0, 1180, 400, 1000, [{"s": "WALTON ENTERPRISES", "t": 0.2}, {"s": "1953", "t": 0.5}, {"s": "가족 회사", "t": 0.8}], size=60, rot=-0.03),
+    lease(0, 1180, 320, 1000, [{"s": "WALTON ENTERPRISES", "t": 0.2}, {"s": "1953", "t": 0.5}, {"s": "가족 회사", "t": 0.8}], size=60, rot=-0.03),
     ch("sam53", 360, 640, s=0.6, t=0.1, look=0.5, hold="pencil", mood="idle"),
     stamp("w", "한국에서 지고도 세계 1위", 1180, 690, size=56, rot=-0.02),
 ], {"cue": {"w": "이"}, "pre": 6, "amb": ("kitchen", 0.14)}, bg="kitchen", cam=[[0, 1.0], [10, 1.08]])
@@ -544,19 +544,19 @@ put("e_answer", "분할", "now", [
 
 SH = 100 * 2**11 * 3
 put("e_ipo", "근접(증서)", "70", [
-    cert(0, 700, 430, 1000, frm=100, to=SH, go="n", head="WAL-MART STORES, INC.", sub="1970 · 100주 · $1,650"),
-    num("k", f"약 {round(SH * WMT * KRW / 1e11)},000억 원", 1520, 330, size=120, plain=True),
-    txt("k", "지금 값 (배당 빼고)", 1520, 480, size=52, color=CREAM),
+    cert(0, 620, 430, 900, frm=100, to=SH, go="n", head="WAL-MART STORES, INC.", sub="1970 · 100주 · $1,650"),
+    num("k", f"약 {round(SH * WMT * KRW / 1e11)},000억 원", 1450, 330, size=104, plain=True),
+    txt("k", "지금 값 (배당 빼고)", 1450, 480, size=52, color=CREAM),
 ], {"cue": {"n": "분할을", "k": "우리"}, "sfx": [{"type": "m_cash", "cue": "k", "gain": 0.5}]}, bg="press")
 
 put("e_q", "전경 깊이(회수)", "now", [
     depth("wt_benfranklin_sign1980", [{"band": [0.0, 0.42], "d": 0.35}, {"band": [0.4, 1.05], "d": 0.9}],
           [[0, [0.15, 0.05, 1.12]], [14, [0.0, -0.05, 1.0]]], grade="sepia(0.2) brightness(0.7)"),
-    I("wt_receipt", 0.3, x=960, y=420, w=330, items=[{"shop": "마트 결제", "amt": "장보기", "t": 0.3}], **N),
-    txt("q", "그 회사 주식, 몇 주?", 960, 150, size=72, color=GOLD, box="rgba(20,12,6,0.8)"),
+    I("wt_receipt", 0.3, x=700, y=420, w=330, items=[{"shop": "마트 결제", "amt": "장보기", "t": 0.3}], **N),
+    txt("q", "그 회사 주식, 몇 주?", 1290, 430, size=72, color=GOLD, box="rgba(20,12,6,0.8)"),
 ], {"cue": {"q": "몇"}, "sfx": [{"type": "m_cash", "cue": "q", "gain": 0.45}]}, bg=None)
 
-for _k in ("c4_example", "c4_kr", "c4_kr2", "c4_kr3", "e_answer", "e_now", "c1_kr2", "c2_sat", "c2_now"):        # 숫자만 있는 비트: 멈춤 막기 (7절)
+for _k in ("c3_1998", "c4_example", "c4_kr", "c4_kr2", "c4_kr3", "e_answer", "e_now", "c1_kr2", "c2_sat", "c2_now"):        # 숫자만 있는 비트: 멈춤 막기 (7절)
     if _k in VIS:
         VIS[_k]["vis"]["drift"] = 0.09
 
@@ -566,6 +566,7 @@ for _k, _v in VIS.items():
     if not any(it.get("type") in _PHOTO for it in _v["vis"]["items"]):
         _ex = max([abs(it.get("x", 960) - 960) + (it.get("w") or 0) / 2 for it in _v["vis"]["items"] if it.get("type") not in ("wt_bg", "gr_air", "wt_grade")] or [0])
         _v["vis"]["sway"] = 1.6 if _ex < 780 else 0   # 화면 끝 가까이 글자가 있으면 덜 흔듦
+VIS["c3_1998"]["vis"]["sway"] = 1.6   # 꼬리표를 안쪽(1320)으로 당기고 흔듦 — 5판 287초 멈춤
 VIS["e_q"]["vis"]["sway"] = 0.8   # 끝 장면: 사진 위 영수증, 다가감 끝에 멈춤(4차 완성본 523초) → 약하게 흔듦
 
 # ================================================================ 시대 색 · 공기층 (모든 비트)
