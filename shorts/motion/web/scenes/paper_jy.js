@@ -3,10 +3,10 @@
 //         owner(복흥상회 주인 — 대머리·한복 조끼) · kang(강영락 — 점퍼·짧은 머리) · han(쿠웨이트 근로자 — 흰 안전모·파란 작업복)
 //         lee(엔지니어 — 안경·흰 가운) · mk(큰아들 쪽 — 넓은 어깨·가르마) · mh(정몽헌 — 마른 몸·안경)   ※ 살아 있는 인물은 말풍선·생각 구름 없음
 //   jy_bg      바탕: 'rice' 1930년대 쌀가게 판자벽·쌀가마 · 'road' 1968 고속도로 공사(산·흙길) · 'sand' 1972 미포만 모래밭·바다 ·
-//              'desert' 1976 사막 항만 · 'factory' 공장 철골 · 'dmz' 판문점 하늘색 건물 · 'now' 2026 짙은 청록 바탕 + 흰 격자 · 'press' 어두운 회의실
+//              'desert' 1976 사막 항만 · 'harbor' 조선소 앞바다 · 'factory' 공장 철골 · 'dmz' 판문점 하늘색 건물 · 'now' 2026 짙은 청록 바탕 + 흰 격자 · 'press' 어두운 회의실
 //   jy_grade   시대 색: '30' 바랜 흑갈색 · '60' 바랜 녹황 컬러 · '70' 코닥 주황 · '98' 차가운 비디오 · 'now' 맑은 청록 (과거 갈색과 다르게)
 //   jy_counter 기계식 숫자 계기(숫자·쉼표만 돎, 한글 반쪽 없음) {from, to, go, dur, w, label, unit, tail}
-//   jy_ship    배 옆모습이 블록 단위로 쌓임 {go, dur, name, w, launch(t) 미끄러져 나감}
+//   jy_ship    배 옆모습이 블록 단위로 쌓임 {go, dur, name, w, kind: cargo|tanker|navy, launch(t) 미끄러져 나감}
 //   jy_convoy  소를 실은 트럭 행렬이 왼→오로 지나감 {n, speed, y}
 //   jy_road    원근 도로가 앞으로 그려짐 + km 말뚝 {go, dur, km}
 //   jy_note    거북선을 그린 옛 지폐 그림 {w, go(뒤집기)}
@@ -33,15 +33,15 @@
   // ============================================================ 인물
   const P = X.grP || (X.grP = {});
   Object.assign(P, {
-    ju: { skin: '#e9bd94', hair: 'short', hairC: '#1e1a16', beard: null, coat: '#9a8a62', lapel: '#857650', shirt: '#e8e2d2', tie: null, brow: '#1e1a16', smile: 0.6 },
-    juhat: { skin: '#e2b48a', hair: 'helmet', hairC: '#2a2420', helmC: '#f2c230', beard: null, coat: '#7c8088', lapel: '#6c7078', shirt: '#e8e6e0', tie: null, brow: '#2a2420', smile: 0.5 },
-    ju98: { skin: '#e4b996', hair: 'side', hairC: '#e8e6e0', beard: null, coat: '#262a30', lapel: '#1c2026', shirt: '#f4f2ee', tie: 'tie', tieC: '#8a2a2a', brow: '#cfcac0', smile: 0.6, jowls: true },
-    owner: { skin: '#eec39c', hair: 'bald', hairC: '#6a6258', beard: null, coat: '#5a6a5a', lapel: '#4a5a4a', shirt: '#efe8d6', tie: null, vest: '#5a6a5a', brow: '#6a6258', smile: 0.3 },
-    kang: { skin: '#e6b892', hair: 'short', hairC: '#2a2622', beard: null, coat: '#4f5a3a', lapel: '#434c30', shirt: '#e8e4d8', tie: null, brow: '#2a2622', smile: 0.2 },
-    han: { skin: '#d9a77c', hair: 'helmet', hairC: '#1e1a16', helmC: '#f4f2ec', beard: 'stubble', coat: '#3f5f8a', lapel: '#36537a', shirt: '#3f5f8a', tie: null, brow: '#1e1a16', smile: 0.1 },
-    lee: { skin: '#ecc29e', hair: 'part', hairC: '#1e1a16', beard: null, coat: '#f2f2ee', lapel: '#dedcd6', shirt: '#cfd8e2', tie: 'tie', tieC: '#2f4a6e', brow: '#1e1a16', glasses: true, smile: 0.5 },
-    mk: { skin: '#e4b48c', hair: 'part', hairC: '#26221e', beard: null, coat: '#3a3e48', lapel: '#30343c', shirt: '#f2f0ea', tie: 'tie', tieC: '#1f4fb3', brow: '#26221e', jowls: true, smile: 0.2 },
-    mh: { skin: '#ecc4a0', hair: 'side', hairC: '#1e1a16', beard: null, coat: '#5a5e66', lapel: '#4c5058', shirt: '#f2f0ea', tie: 'tie', tieC: '#6a6a6a', brow: '#1e1a16', glasses: true, smile: 0.3 },
+    ju: { pants: '#6e6248', skin: '#e9bd94', hair: 'short', hairC: '#1e1a16', beard: null, coat: '#9a8a62', lapel: '#857650', shirt: '#e8e2d2', tie: null, brow: '#1e1a16', smile: 0.6 },
+    juhat: { pants: '#4a4e56', skin: '#e2b48a', hair: 'helmet', hairC: '#2a2420', helmC: '#f2c230', beard: null, coat: '#7c8088', lapel: '#6c7078', shirt: '#e8e6e0', tie: null, brow: '#2a2420', smile: 0.5 },
+    ju98: { pants: '#262a30', skin: '#e4b996', hair: 'side', hairC: '#e8e6e0', beard: null, coat: '#262a30', lapel: '#1c2026', shirt: '#f4f2ee', tie: 'tie', tieC: '#8a2a2a', brow: '#cfcac0', smile: 0.6, jowls: true },
+    owner: { pants: '#4a4036', skin: '#eec39c', hair: 'bald', hairC: '#6a6258', beard: null, coat: '#5a6a5a', lapel: '#4a5a4a', shirt: '#efe8d6', tie: null, vest: '#5a6a5a', brow: '#6a6258', smile: 0.3 },
+    kang: { pants: '#3a4030', skin: '#e6b892', hair: 'short', hairC: '#2a2622', beard: null, coat: '#4f5a3a', lapel: '#434c30', shirt: '#e8e4d8', tie: null, brow: '#2a2622', smile: 0.2 },
+    han: { pants: '#2f4a6e', skin: '#d9a77c', hair: 'helmet', hairC: '#1e1a16', helmC: '#f4f2ec', beard: 'stubble', coat: '#3f5f8a', lapel: '#36537a', shirt: '#3f5f8a', tie: null, brow: '#1e1a16', smile: 0.1 },
+    lee: { pants: '#3a3e48', skin: '#ecc29e', hair: 'part', hairC: '#1e1a16', beard: null, coat: '#f2f2ee', lapel: '#dedcd6', shirt: '#cfd8e2', tie: 'tie', tieC: '#2f4a6e', brow: '#1e1a16', glasses: true, smile: 0.5 },
+    mk: { pants: '#2c3038', skin: '#e4b48c', hair: 'part', hairC: '#26221e', beard: null, coat: '#3a3e48', lapel: '#30343c', shirt: '#f2f0ea', tie: 'tie', tieC: '#1f4fb3', brow: '#26221e', jowls: true, smile: 0.2 },
+    mh: { pants: '#44484f', skin: '#ecc4a0', hair: 'side', hairC: '#1e1a16', beard: null, coat: '#5a5e66', lapel: '#4c5058', shirt: '#f2f0ea', tie: 'tie', tieC: '#6a6a6a', brow: '#1e1a16', glasses: true, smile: 0.3 },
   });
   X.grHair = X.grHair || {};
   X.grHair.helmet = (ctx, p, front) => {                             // 안전모 (둥근 머리 + 앞 챙 + 가운데 줄)
@@ -113,6 +113,13 @@
       ctx.fillStyle = '#0f3a40'; ctx.fillRect(-140, -120, W, H);
       ctx.strokeStyle = 'rgba(200,255,240,0.09)'; ctx.lineWidth = 2; for (let x = -140; x < 2060; x += 64) { ctx.beginPath(); ctx.moveTo(x, -120); ctx.lineTo(x, 1080); ctx.stroke(); }
       for (let y = -120; y < 1080; y += 64) { ctx.beginPath(); ctx.moveTo(-140, y); ctx.lineTo(2060, y); ctx.stroke(); }
+    } else if (kind === 'harbor') {                                   // 조선소 앞바다: 하늘 · 먼 산과 크레인 실루엣 · 넓은 바다 (배가 물에 뜸)
+      sky('#c4d0d6', '#ece6d6', 420);
+      poly(ctx, [[-140, 420], [300, 360], [700, 400], [1100, 340], [1500, 390], [2060, 350], [2060, 440], [-140, 440]], '#8a968e');
+      ctx.strokeStyle = 'rgba(90,60,50,0.55)'; ctx.lineWidth = 8; [[1380, 250], [1640, 230]].forEach(([x, y]) => { ctx.beginPath(); ctx.moveTo(x - 60, 430); ctx.lineTo(x - 50, y); ctx.lineTo(x + 50, y); ctx.lineTo(x + 60, 430); ctx.moveTo(x - 90, y); ctx.lineTo(x + 90, y); ctx.stroke(); });
+      const g = ctx.createLinearGradient(0, 430, 0, 1080); g.addColorStop(0, '#6f8f9c'); g.addColorStop(1, '#3f5f6e'); ctx.fillStyle = g; ctx.fillRect(-140, 430, W, 700);
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 3; for (let i = 0; i < 22; i++) { const y = 450 + Math.pow(i / 22, 1.4) * 620, ph = age * (20 + i * 3) + i * 70, amp = 2 + i * 0.4; ctx.beginPath(); for (let x = -140; x < 2060; x += 40) ctx.lineTo(x, y + Math.sin((x + ph) / (60 + i * 6)) * amp); ctx.stroke(); }
+      grainy('#20343c', 0.15, 2000, 11);
     } else if (kind === 'press') {                                    // 어두운 회의실 (갈라짐·특검)
       const g = ctx.createRadialGradient(960, 340, 60, 960, 340, 1200); g.addColorStop(0, '#3a3430'); g.addColorStop(1, '#120f0d'); ctx.fillStyle = g; ctx.fillRect(-140, -120, W, H);
       ctx.fillStyle = 'rgba(0,0,0,0.3)'; for (let x = -140; x < 2060; x += 160) ctx.fillRect(x, -120, 6, H);
@@ -179,22 +186,34 @@
     const W = it.w || 1300, H = W * 0.32, T = it.go == null ? 0.1 : at(info, it.go), dur = it.dur || 4, u = seg(age, T, T + dur);
     const L = it.launch == null ? -1 : at(info, it.launch), sl = L < 0 ? 0 : eo(seg(age, L, L + 3.5)) * (it.slide || 500);
     ctx.save(); ctx.translate(sl, sl * 0.04);
-    const cols = 14, rows = 4, bw = W / cols, bh = H * 0.62 / rows, total = cols * rows;
+    const kind = it.kind || 'cargo', flat = kind !== 'cargo';          // tanker = 유조선(낮은 선체·갑판 배관), navy = 회색 군 보급선(가운데 선실)
+    const cols = 14, rows = flat ? 2 : 4, bw = W / cols, bh = H * 0.62 / 4 * (flat ? 1.25 : 1), total = cols * rows;
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const idx = r * cols + c, kk = seg(u * total, idx, idx + 1); if (kk <= 0) continue;
       const x = -W / 2 + c * bw, y = H * 0.2 - (r + 1) * bh, taper = r === 0 ? (c === 0 ? 0.55 : c === cols - 1 ? 0.3 : 1) : 1;
       ctx.globalAlpha = kk; ctx.save(); ctx.translate(0, (1 - kk) * -120);
-      const col = r === 0 ? '#9a2a22' : r === 1 ? '#7a2018' : '#3a3e48';
+      const col = kind === 'navy' ? (r === 0 ? '#4a5058' : '#6b7480') : kind === 'tanker' ? (r === 0 ? '#9a2a22' : '#2a2e36') : r === 0 ? '#9a2a22' : r === 1 ? '#7a2018' : '#3a3e48';
       if (c === cols - 1 && r <= 1) poly(ctx, [[x, y], [x + bw * 1.5, y - (r === 1 ? 30 : 0)], [x + bw * 0.8, y + bh], [x, y + bh]], col, 4);
       else box(ctx, x + 2, y + (1 - taper) * bh * 0.5, bw - 4, bh * taper, 3, col, 4);
       ctx.restore();
     }
     ctx.globalAlpha = 1;
-    if (u >= 0.98) {                                                  // 뒤 선실 + 굴뚝
-      box(ctx, -W / 2 + bw * 0.6, H * 0.2 - rows * bh - H * 0.42, bw * 2.4, H * 0.42, 4, '#f2f0ea', 4);
-      box(ctx, -W / 2 + bw * 1.2, H * 0.2 - rows * bh - H * 0.62, bw * 0.9, H * 0.22, 4, '#c8302a', 4);
-      if (it.name) { ctx.font = `900 ${H * 0.12}px ${MONO}`; ctx.fillStyle = '#f4efe2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        const y = H * 0.2 - bh * 1.5; ctx.fillText(it.name, W * 0.2, y); const lw = ctx.measureText(it.name).width; recText(ctx, W * 0.2 - lw / 2, y - H * 0.08, W * 0.2 + lw / 2, y + H * 0.08, 'jy_ship'); }
+    if (u >= 0.98) {
+      const deck = H * 0.2 - rows * bh;
+      if (kind === 'navy') {                                          // 가운데 회색 선실 + 돛대 + 뒤 헬기 갑판
+        box(ctx, -W * 0.18, deck - H * 0.36, W * 0.3, H * 0.36, 4, '#8a929c', 4);
+        box(ctx, -W * 0.1, deck - H * 0.5, W * 0.14, H * 0.14, 4, '#9aa2ac', 4);
+        ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-W * 0.03, deck - H * 0.5); ctx.lineTo(-W * 0.03, deck - H * 0.78); ctx.moveTo(-W * 0.07, deck - H * 0.68); ctx.lineTo(W * 0.01, deck - H * 0.68); ctx.stroke();
+        for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(W * (0.16 + i * 0.09), deck); ctx.lineTo(W * (0.16 + i * 0.09), deck - H * 0.3); ctx.lineTo(W * (0.2 + i * 0.09), deck - H * 0.3); ctx.stroke(); }   // 보급용 기둥
+      } else {
+        box(ctx, -W / 2 + bw * 0.6, deck - H * 0.42, bw * 2.4, H * 0.42, 4, '#f2f0ea', 4);          // 뒤 선실 + 굴뚝
+        box(ctx, -W / 2 + bw * 1.2, deck - H * 0.62, bw * 0.9, H * 0.22, 4, '#c8302a', 4);
+        if (kind === 'tanker') { ctx.strokeStyle = '#c8c2b4'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-W / 2 + bw * 3.2, deck - 10); ctx.lineTo(W / 2 - bw * 1.2, deck - 10); ctx.stroke();   // 갑판 배관 + 작은 기둥
+          ctx.lineWidth = 4; for (let x = -W / 2 + bw * 4; x < W / 2 - bw; x += bw * 1.6) { ctx.beginPath(); ctx.moveTo(x, deck); ctx.lineTo(x, deck - 26); ctx.stroke(); } }
+      }
+      if (it.name) { let fs = H * 0.12; ctx.font = `900 ${fs}px ${MONO}`; const tw = ctx.measureText(it.name).width; if (tw > W * 0.6) { fs *= W * 0.6 / tw; ctx.font = `900 ${fs}px ${MONO}`; }
+        ctx.fillStyle = '#f4efe2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const y = H * 0.2 - bh * (flat ? 1.0 : 1.5); ctx.fillText(it.name, W * 0.2, y); const lw = ctx.measureText(it.name).width; recText(ctx, W * 0.2 - lw / 2, y - H * 0.08, W * 0.2 + lw / 2, y + H * 0.08, 'jy_ship'); }
     }
     ctx.restore();
     if (M.RECA) { const m = ctx.getTransform(); M.RECA.push({ k: 'm', t: 'jy_ship', b: [m.e - W / 2 * m.a, m.f - H * 0.9 * m.d, m.e + W / 2 * m.a, m.f + H * 0.2 * m.d].map(Math.round) }); }

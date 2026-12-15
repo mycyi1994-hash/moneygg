@@ -249,7 +249,7 @@
     let fs = H * 0.6; ctx.font = `900 ${fs}px ${it.font === 'sans' ? SANS : HAHM}`; let tw = ctx.measureText(s).width; if (tw > W * 0.88) { fs *= W * 0.88 / tw; ctx.font = `900 ${fs}px ${it.font === 'sans' ? SANS : HAHM}`; tw = W * 0.88; }
     ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, 0, 6);
     ctx.restore();
-    recText(ctx, -W / 2, -H / 2, W / 2, H / 2, 'wt_sign');
+    if (s) recText(ctx, -W / 2, -H / 2, W / 2, H / 2, 'wt_sign');   // 글 없는 판(글 받침)은 겹침 대상 아님
   }, 0.01);
 
   // ============================================================ wt_shelf — 높은 진열대 + 사다리 (올려다본 구도) {w, h}

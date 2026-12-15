@@ -278,7 +278,14 @@
     ctx.translate(0, (1 - ein) * 520); ctx.globalAlpha *= clamp(ein * 2);
     if (it.flip) ctx.scale(-1, 1);
     // 바닥 그림자
-    if (it.ground) { ctx.save(); ctx.globalAlpha *= 0.25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(0, 430, 260, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    if (it.ground || it.legs) { ctx.save(); ctx.globalAlpha *= 0.25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(0, it.legs ? 832 : 430, it.legs ? 220 : 260, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    if (it.legs) {                                                   // 다리 (바지 + 구두) — 걸을 때 번갈아 흔듦 (2026-12-15 정주영 편: 허리에서 끊겨 떠 보이던 것)
+      const pc = p.pants || '#3a3632', sw = moving ? Math.sin(tt * 9) * 0.12 : 0;
+      [[-1, sw], [1, -sw]].forEach(([sd, o]) => { ctx.save(); ctx.translate(sd * 82, 380); ctx.rotate(o);
+        ctx.beginPath(); ctx.roundRect(-60, 0, 120, 420, 18); ctx.fillStyle = pc; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(sd * 20 - 6, 30, 12, 360);
+        ctx.beginPath(); ctx.ellipse(sd * 22, 424, 84, 32, 0, 0, Math.PI * 2); ctx.fillStyle = '#26201c'; ctx.fill(); ctx.stroke(); ctx.restore(); });
+    }
     ctx.scale(1, 1 + breath); ctx.translate(0, -breath * 400);
     const nod = talking ? Math.sin(tt * 7.5) * 0.025 : Math.sin(tt * 0.9) * 0.012;
     P._skin = p.skin;
@@ -287,7 +294,7 @@
     head(ctx, p, it.flip ? -look : look, o, blink, mood);
     ctx.restore();
     ctx.restore();
-    if (M.RECA) { const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b); M.RECA.push({ k: 'm', t: 'gr_char', b: [m.e - 230 * sc, m.f - 400 * sc, m.e + 230 * sc, m.f + 430 * sc].map(Math.round) }); }
+    if (M.RECA) { const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b); M.RECA.push({ k: 'm', t: 'gr_char', b: [m.e - 230 * sc, m.f - 400 * sc, m.e + 230 * sc, m.f + (it.legs ? 850 : 430) * sc].map(Math.round) }); }
     // 말풍선 (조각 좌표 기준, 캐릭터 크기와 무관하게 글자 크기 유지)
     const BL = [...(it.say ? [it.say] : []), ...(it.bubbles || [])];   // 말(인용 = 말풍선) · 생각(구름)
     BL.forEach((sy, bi) => {
