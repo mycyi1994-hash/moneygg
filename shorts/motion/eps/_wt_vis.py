@@ -346,11 +346,11 @@ assert "1.5배 가까이" in FX and 1.4 < 1295.76 / 893.09 < 1.5 and 1 - 893.09 
 put("c3_1998", "중간(숫자판·도장·꼬리표)", "kr", [
     reg(0, 640, 360, 893, 1295, go="u", w=700, dur=2.0, label="1달러 =", labelSize=56, unit="₩"),
     stamp(0.2, "1998 IMF", 1500, 200, size=76),
-    tag("c", "한국 회사 값 30%↓", 1420, 540, w=560, h=170, size=60, rot=0.04, sub="달러를 가진 회사 눈에"),
+    tag("c", "달러로 본 한국 회사 값 30%↓", 1400, 560, w=680, h=160, size=50, rot=0.04),
 ], {"cue": {"u": "달러", "c": "한국"}, "sfx": [{"type": "m_cash", "cue": "u", "gain": 0.4}]}, bg="mart")
 
 put("c3_buy", "원문", "kr", [
-    dual(0.2, 960, 360, 1700, [L("a majority interest in four units", "매장 4곳 지분 과반", 0.2, hl="four units"),
+    dual(0.2, 960, 360, 1500, [L("a majority interest in four units", "매장 4곳 지분 과반", 0.2, hl="four units"),
                                L("as well as six undeveloped sites", "+ 미개발 부지 6곳", "s", hl="six undeveloped sites"),
                                L("for approximately $179 million", "약 1억 7,900만 달러", "m", hl="$179 million")],
          head="WAL-MART 10-Q · 1998", size=66),
@@ -446,7 +446,7 @@ put("c3_germany", "전경(철수)", "kr", [
 put("c4_turn", "다가가기(부엌)", "45", [
     lease(0, 1180, 400, 1000, [{"s": "WALTON ENTERPRISES", "t": 0.2}, {"s": "1953", "t": 0.5}, {"s": "가족 회사", "t": 0.8}], size=60, rot=-0.03),
     ch("sam53", 360, 640, s=0.6, t=0.1, look=0.5, hold="pencil", mood="idle"),
-    stamp("w", "한국에서 지고도 세계 1위", 1180, 790, size=56, rot=-0.02),
+    stamp("w", "한국에서 지고도 세계 1위", 1180, 690, size=56, rot=-0.02),
 ], {"cue": {"w": "이"}, "pre": 6, "amb": ("kitchen", 0.14)}, bg="kitchen", cam=[[0, 1.0], [10, 1.08]])
 
 put("c4_1953", "내려다보기", "45", [
