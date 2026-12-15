@@ -544,7 +544,7 @@ put("e_answer", "분할", "now", [
 
 SH = 100 * 2**11 * 3
 put("e_ipo", "근접(증서)", "70", [
-    cert(0, 620, 430, 900, frm=100, to=SH, go="n", head="WAL-MART STORES, INC.", sub="1970 · 100주 · $1,650"),
+    cert(0, 640, 430, 880, frm=100, to=SH, go="n", head="WAL-MART STORES, INC.", sub="1970 · 100주 · $1,650"),
     num("k", f"약 {round(SH * WMT * KRW / 1e11)},000억 원", 1450, 330, size=104, plain=True),
     txt("k", "지금 값 (배당 빼고)", 1450, 480, size=52, color=CREAM),
 ], {"cue": {"n": "분할을", "k": "우리"}, "sfx": [{"type": "m_cash", "cue": "k", "gain": 0.5}]}, bg="press")
