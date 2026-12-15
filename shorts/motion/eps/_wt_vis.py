@@ -40,7 +40,8 @@ def ar(img: str) -> float:
 
 # ---------------------------------------------------------------- 조각 도우미
 def put(k: str, shot: str, era: str, items: list, kw: dict | None = None, bg: str | None = "kraft", **vk) -> None:
-    assert k in CAP, k
+    if k not in CAP:          # 5판(2026-12-15)에서 뺀 비트(o_korea·o_me·c3_carrefour·c4_kr·c4_kr2·c4_kr3): 그림은 남겨 두고 쓰지 않음
+        return
     its = ([I("wt_bg", 0, kind=bg, **CEN, z=-3, **N)] if bg else []) + items
     if bg in DARK:
         vk.setdefault("dark", True)
@@ -177,8 +178,8 @@ put("o_korea", "중간", "kr", [
 # 질문 — 1937 문 닫은 가게 금전등록기 (실제 사진) 옆에 질문
 put("o_q", "분할", "45", [
     pr(0, "wt_mainstreet_night1939", 520, 430, 760, rot=-0.02),
-    txt(0.2, "가게를 뺏기고,", 1380, 250, size=62, color=INK),
-    txt(0.6, "한국에서도 쫓겨난 집안이", 1380, 350, size=62, color=INK),
+    txt(0.2, "첫 가게를 뺏긴", 1380, 250, size=62, color=INK),
+    txt(0.6, "사람의 집안이", 1380, 350, size=62, color=INK),
     txt("q", "어떻게", 1380, 500, size=96, color=RED),
     txt("q", "세계 1위 부자가 됐을까?", 1380, 620, size=72, color=INK),
 ], {"cue": {"q": "어떻게"}})
@@ -255,11 +256,10 @@ put("c1_kr", "매치 컷", "now", [
 put("c1_kr2", "데이터", "now", [
     I("gr_bars", 0.1, x=640, y=480, w=860, h=460, vmax=10.5, bars=[
         {"v": 5, "label": "샘 월튼 (1945~50)", "val": "5년", "c": RED, "t": 0.1}, {"v": 10, "label": "지금 한국이라면", "val": "10년", "c": GREEN, "t": 0.8}], **N),
-    txt(0.2, "갱신 요구는 언제?", 1450, 240, size=58, color=INK),
-    txt(0.4, "계약 끝나기", 1450, 350, size=56, color=INK),
-    txt(0.6, "6개월 전 ~ 1개월 전", 1450, 490, size=70, color=RED),
-    txt(0.8, "(월세 3달 치 밀리면 예외)", 1450, 620, size=46, color="#5a5a50"),
-], {"cue": {}}, bg="now")
+    txt(0.2, "같은 자리에서", 1450, 260, size=58, color=INK),
+    num("f", "+5년", 1450, 440, size=170, color=GREEN, plain=True),
+    txt(0.8, "(월세 3달 치 밀리면 예외)", 1450, 640, size=46, color="#5a5a50"),
+], {"cue": {"f": "5년을"}}, bg="now")
 
 
 # ================================================================ 2장 벤턴빌 → 월마트 (1950~1987)
@@ -343,7 +343,7 @@ put("c2_now", "매치 컷", "now", [
 # ================================================================ 3장 한국 (1998~2006)
 FX = next(c for c, _, kw in S if kw["k"] == "c3_1998")
 assert "893원" in FX and "1,295원" in FX and 1 - 893 / 1295 > 0.30          # 달러로 보면 30% 넘게 싸짐
-put("c3_1998", "근접(숫자판)", "kr", [
+put("c3_1998", "중간(숫자판·도장·꼬리표)", "kr", [
     reg(0, 640, 360, 893, 1295, go="u", w=700, dur=2.0, label="1달러 =", labelSize=56, unit="₩"),
     stamp(0.2, "1998 IMF", 1500, 200, size=76),
     tag("c", "한국 회사 값 30%↓", 1420, 540, w=560, h=170, size=60, rot=0.04, sub="달러를 가진 회사 눈에"),
@@ -506,7 +506,8 @@ put("c4_kr4", "다가가기(아이 방)", "now", [
     lease(0.2, 1280, 290, 820, [{"s": "주식 계좌", "t": 0.2}, {"s": "이름: 우리 아이", "t": 0.4}, {"s": "넣은 날: 0살", "t": 0.6, "hl": "j"}], size=56, rot=0.03),
     I("gr_bars", "o", x=1280, y=660, w=640, h=200, vmax=5, bars=[{"v": 1, "label": "넣은 날", "val": "", "c": RED, "t": "o"}, {"v": 3.5, "label": "나중", "val": "", "c": GREEN, "t": "o"}], **N),
     tag("o", "오른 만큼 = 아이 것", 1500, 505, w=420, h=130, size=44, rot=-0.03),
-], {"cue": {"j": "주식으로", "o": "오른"}}, bg="now", cam=[[0, 1.0], [8, 1.06]])
+    tag("m", "미성년 10년 2,000만 원까지 0원", 520, 220, w=640, h=140, size=46, rot=-0.02),
+], {"cue": {"j": "주식으로", "o": "오른", "m": "미성년"}}, bg="now", cam=[[0, 1.0], [8, 1.06]])
 
 # ================================================================ 끝
 put("e_now", "당기기(숫자)", "now", [
@@ -560,7 +561,8 @@ put("e_q", "전경 깊이(회수)", "now", [
 ], {"cue": {"g": "기름을", "h": "휴대폰", "q": "몇"}, "sfx": [{"type": "w_beep", "cue": "g", "gain": 0.3}, {"type": "m_cash", "cue": "q", "gain": 0.45}]}, bg=None)
 
 for _k in ("c4_example", "c4_kr", "c4_kr2", "c4_kr3", "e_answer", "e_now", "c1_kr2", "c2_sat", "c2_now"):        # 숫자만 있는 비트: 멈춤 막기 (7절)
-    VIS[_k]["vis"]["drift"] = 0.09
+    if _k in VIS:
+        VIS[_k]["vis"]["drift"] = 0.09
 
 # ================================================================ 손에 든 카메라 흔들림 (완성 mp4 '멈춤' 24곳, 2026-12-14): 화면 가득 사진·옛 영상이 없는 비트
 _PHOTO = ("mint_raw", "mint_rawoff", "gr_depth")
@@ -584,8 +586,9 @@ for a, b in zip(_KEYS, _KEYS[1:]):
     if a in SHOT and b in SHOT:
         assert _kind(SHOT[a]) != _kind(SHOT[b]), ("같은 샷 종류가 잇달아 나옴", a, b, SHOT[a], SHOT[b])
 
-MUSN = {"o_evict": "lost", "o_rank": "now", "o_korea": "seoul", "o_q": "stop", "o_me": "now", "c1_1945": "store", "c1_clause": "stop", "c1_out": "lost",
-        "c1_kr": "now", "c2_self": "road", "c2_sat": "now", "c3_1998": "seoul", "c3_count": "tense", "c3_sign": "stop", "c3_even": "tense",
-        "c4_turn": "kitchen", "c4_kr": "now", "e_now": "now", "e_bush": "stop", "e_bob": "road", "e_answer": "answer", "e_q": "outro"}
-AMB: dict = {"o_evict": ("street", 0.12), "o_korea": ("market", 0.12)}
-HOOKS: set = {"c1_lost", "c2_town", "c4_kr3"}
+# 5판(2026-12-15) 순서: 오프닝 → 뉴포트·권리법 → 1950~1992(1953 거실 = kitchen, 1962 = road) → 한국 → 답
+MUSN = {"o_evict": "lost", "o_rank": "now", "o_q": "stop", "c1_1945": "store", "c1_clause": "stop", "c1_out": "lost",
+        "c1_kr": "now", "c2_self": "road", "c4_1953": "kitchen", "c4_kr4": "now", "c2_town": "road", "c2_sat": "now", "e_bush": "stop", "e_bob": "road",
+        "c3_1998": "seoul", "c3_count": "tense", "c3_sign": "stop", "c3_even": "tense", "c4_turn": "stop", "e_now": "now", "e_answer": "answer", "e_q": "outro"}
+AMB: dict = {"o_evict": ("street", 0.12), "c3_shelf": ("market", 0.12)}
+HOOKS: set = {"c1_lost", "c2_town", "c3_1998"}

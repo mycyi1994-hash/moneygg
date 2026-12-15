@@ -54,17 +54,17 @@ def walton() -> dict:
     from ._mint_back import pin_edges, strip_src
     strip_src(beats)
     pin_edges(beats)
-    return {"key": "walton", "series": "econ", "length": (8.5, 10), "look": "mint", "still": True, "file": "ECON_04_walton", "yt_title": YT,
+    return {"key": "walton", "series": "econ", "length": (7, 10), "look": "mint", "still": True, "file": "ECON_04_walton", "yt_title": YT,
             "desc": "", "title": ["", ""], "beats": beats, "images": IMAGES, "size": [1920, 1080], "style": "collage",
             "mood": "walton", "music_vary": True, "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
             "mascot": False, "page": 30, "hook_gap": 60, "workers": 3, "outro": 6.0, "crf": 22, "tc_silence": 200,
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
             "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0},
             # 첫 숫자 3초 규칙은 이 편에서 12초로: 4.3 '첫 문장 = 가장 센 구체적 사실'(사용자 2026-12-14)이 먼저, 680조는 10초 안
-            "nine": False, "r85_rules": {"fall": (0.35, 0.55), "first_num": 12.0}, "promise": ["월마트"],
+            "nine": False, "r85_rules": {"fall": (0.15, 0.35), "first_num": 12.0}, "promise": ["월마트"],
             "hero": HERO, "jargon": JARGON, "plain_en": PLAIN_EN,
-            "story": {"claim": "가게를 뺏기고 한국에서도 진 집안이 세계 1위가 된 건, 무엇이 팔리는지 남보다 먼저 알았고 가게가 작을 때 아이들에게 미리 물려줬기 때문",
-                      "words": ["가게", "물려"], "fall": keys.index("c3_shelf"), "turn": keys.index("c4_turn")},
+            "story": {"claim": "첫 가게를 뺏긴 집안이 세계 1위가 된 건, 무엇이 팔리는지 남보다 먼저 알았고 가게가 작을 때 아이들에게 미리 물려줬기 때문",
+                      "words": ["가게", "물려"], "fall": keys.index("c1_lost"), "turn": keys.index("c4_turn")},
             "next": "", "footage": sorted({it["clip"] for b in beats for it in b["vis"].get("items", []) if it.get("clip")}),
             "assets": {"films": FILMS, "footage": FOOTAGE, "images": {}, "film_vf": FILM_VF}}
 
