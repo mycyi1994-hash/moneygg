@@ -17,7 +17,7 @@ def wm(path: str, name: str, w: int | None = 1920) -> list:
 
 
 IMAGES = {
-    "mc_octopus1904.jpg": {"tif": LOC + "master/pnp/ppmsca/25800/25884u.tif", "w": 2600, "crop": [0.0, 0.0, 1.0, 1.0]},   # Puck 〈Next!〉 1904 (우도 케플러) 스탠더드오일 문어 — LOC ppmsca 25884
+    "mc_octopus1904.jpg": {"tif": LOC + "master/pnp/ppmsca/25800/25884u.tif", "w": 4400, "crop": [0.545, 0.09, 0.965, 0.64]},   # 펼친 두 쪽 중 오른쪽 쪽(문어 눈·유정탑·의사당). Puck 〈Next!〉 1904 (우도 케플러) 스탠더드오일 문어 — LOC ppmsca 25884
     "mc_bubble1901.jpg": LOC + "service/pnp/cph/3g00000/3g07000/3g07800/3g07880v.jpg",       # Puck 〈Wall Street Bubbles — Always the Same〉 1901
     "mc_ticker1922.jpg": LOC + "service/pnp/ds/06700/06719v.jpg",                          # 뉴욕증권거래소 시세기 통제실 1922
 }
@@ -62,7 +62,7 @@ FOOTAGE = {
     "mc_oil_pipe": ("fc-fc-94", 11.0, 19.0, 1280),          # 1921 유전: 큰 관을 굴리는 일꾼들
     "mc_oil_derrick": ("fc-fc-94", 35.0, 6.5, 1280),        # 1921 유전탑 · 연기
     "mc_phone_rows": ("fc-fc-94", 564.0, 19.5, 1280),       # 줄지어 앉은 교환원 (584초 흰 화면 전에서 끊음)
-    "mc_phone_ops": ("fc-fc-94", 513.0, 22.0, 1280),        # 교환대에 잭을 꽂는 손 (512초 검은 화면 뒤)
+    "mc_phone_ops": ("fc-fc-94", 526.0, 10.0, 1280),     # 교환원 손이 플러그를 꽂음 (523초 하얗게 날아간 장면 뒤)
     "mc_phone_rack": ("fc-fc-1010a-b", 361.0, 9.5, 1280),   # 교환국 천장 케이블 다발 (371초 글자 카드 전)
     "mc_gm_hands": ("MasterHa1936", 91.0, 28.0, 1280),      # 숙련공 얼굴 · 손 (88~90초 겹침 화면 뒤)
     "mc_gm_wheel": ("MasterHa1936", 255.0, 30.0, 1280),     # 큰 바퀴 · 기계 · 지붕 채광창 (251초 'GEAR & AXLE' 표지 뒤)

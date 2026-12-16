@@ -23,11 +23,11 @@
   const eio = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
   const TAU = Math.PI * 2;
   const OUT = '#1e1812', SANS = '"Pretendard", sans-serif', SERIF = '"Hahmlet", serif', PEN = '"NanumPen", "Gaegu", cursive';
-  function recText(ctx, x0, y0, x1, y1, t) {
+  function recText(ctx, x0, y0, x1, y1, t, str) {
     if (!M.RECA || ctx.globalAlpha <= 0.3) return;
     const m = ctx.getTransform(), q = [[x0, y0], [x1, y1], [x0, y1], [x1, y0]].map(([px, py]) => [m.a * px + m.c * py + m.e, m.b * px + m.d * py + m.f]);
     const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]);
-    M.RECA.push({ k: 't', t, plate: 1, b: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(Math.round) });
+    M.RECA.push({ k: 't', t, s: String(str == null ? t : str).slice(0, 24), plate: 1, b: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(Math.round) });
   }
   // 글자 (겹침 검사 상자 = 실제 화면 좌표)
   function T(ctx, s, x, y, size, col, o = {}) {
@@ -37,7 +37,7 @@
     if (o.stroke) { ctx.lineWidth = o.stroke; ctx.strokeStyle = o.strokeC || 'rgba(0,0,0,0.6)'; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }
     ctx.fillStyle = col; ctx.fillText(s, x, y);
     ctx.restore();
-    if (o.rec !== false) recText(ctx, x0, y - size * 0.6, x0 + w, y + size * 0.6, o.tag || 'mc_text');
+    if (o.rec !== false) recText(ctx, x0, y - size * 0.6, x0 + w, y + size * 0.6, o.tag || 'mc_text', s);
     return w;
   }
   const box = (ctx, x, y, w, h, r, fill, lw = 0, st = OUT) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (lw) { ctx.lineWidth = lw; ctx.strokeStyle = st; ctx.stroke(); } };
@@ -149,7 +149,7 @@
       for (let row = 0; row < 7; row++) for (let c = 0; c < 38; c++) {
         const x = -100 + c * cw, y = -40 + row * (chh + 14), fl = Math.floor(age * 2 + r0() * 50) % 9;
         ctx.fillStyle = '#16120c'; ctx.fillRect(x, y, cw - 6, chh);
-        if ((c * 7 + row * 3 + fl) % 5 !== 0) { ctx.fillStyle = row % 3 === 1 ? 'rgba(255,90,70,0.8)' : 'rgba(255,176,60,0.75)'; ctx.font = `700 46px "Courier New", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        if ((c * 7 + row * 3 + fl) % 5 !== 0) { ctx.fillStyle = row % 3 === 1 ? 'rgba(255,90,70,0.34)' : 'rgba(255,176,60,0.3)'; ctx.font = `700 46px "Courier New", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(String((c * 13 + row * 7 + Math.floor(age * 1.5 + c)) % 10), x + cw / 2 - 3, y + chh / 2 + 2); }
       }
       [['#ff3fa4', 600], ['#3fe4ff', 616]].forEach(([c, y]) => { ctx.save(); ctx.shadowColor = c; ctx.shadowBlur = 24; ctx.fillStyle = c; ctx.globalAlpha = 0.6 + 0.3 * Math.sin(age * 3 + y); ctx.fillRect(-140, y, W, 6); ctx.restore(); });
@@ -175,6 +175,17 @@
       ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 2;
       for (let x = -140; x < 2060; x += 80) { ctx.beginPath(); ctx.moveTo(x, -120); ctx.lineTo(x, 1080); ctx.stroke(); }
       for (let y = -120; y < 1080; y += 80) { ctx.beginPath(); ctx.moveTo(-140, y); ctx.lineTo(2060, y); ctx.stroke(); }
+      const rs = M.rng(31);                                             // 아래: 유리 빌딩 숲(창마다 불이 켜졌다 꺼짐) — 빈 바닥 대신 지금의 도시
+      for (let i = 0; i < 22; i++) {
+        const bw = 70 + rs() * 90, bx = -120 + i * 98 + rs() * 20, bh = 160 + rs() * 260, by = 900 - bh;
+        ctx.fillStyle = i % 2 ? '#1b1546' : '#221a58'; ctx.fillRect(bx, by, bw, bh + 200);
+        ctx.strokeStyle = 'rgba(200,180,255,0.25)'; ctx.lineWidth = 2; ctx.strokeRect(bx, by, bw, bh + 200);
+        for (let wy = by + 18; wy < 900; wy += 30) for (let wx = bx + 10; wx < bx + bw - 14; wx += 22) {
+          const on = (Math.floor(wx * 7 + wy * 3 + Math.floor(age * 0.8 + i) * 13) % 7) < 3;
+          if (on) { ctx.fillStyle = (wx + wy) % 3 < 1 ? 'rgba(255,236,170,0.55)' : 'rgba(190,170,255,0.45)'; ctx.fillRect(wx, wy, 10, 14); }
+        }
+      }
+      const fg = ctx.createLinearGradient(0, 760, 0, 1000); fg.addColorStop(0, 'rgba(18,13,44,0)'); fg.addColorStop(1, 'rgba(18,13,44,0.85)'); ctx.fillStyle = fg; ctx.fillRect(-140, 760, W, 400);
     }
     if (it.dim) { ctx.fillStyle = `rgba(0,0,0,${it.dim})`; ctx.fillRect(-140, -120, W, H); }
     ctx.restore();
@@ -253,18 +264,18 @@
     '1950': { bg: '#f2ead2', ed: '#8a2a22', fg: '#8a2a22', font: SANS },
     '1987': { bg: '#140a1e', ed: '#ff3fa4', fg: '#ffe6f6', font: SANS, neon: '#ff3fa4' },
     '2000': { bg: '#071a10', ed: '#3aff8a', fg: '#aaffcc', font: SANS, neon: '#3aff8a' },
-    'now': { bg: 'rgba(255,255,255,0.12)', ed: 'rgba(255,255,255,0.7)', fg: '#ffffff', font: SANS },
+    'now': { bg: 'rgba(52,40,112,0.92)', ed: 'rgba(255,255,255,0.7)', fg: '#ffffff', font: SANS },
     'cert': { bg: '#efe4c4', ed: '#7a5a1a', fg: '#2a1e08', font: SERIF },
   };
   function plate(ctx, it, s, sub, w, h, era, dimK, age) {
-    const P0 = PLATE[era] || PLATE.cert, size = it.size || Math.min(h * 0.5, w / Math.max(2, s.length) * 1.3);
+    const P0 = PLATE[era] || PLATE.cert, size = it.size || Math.min(h * (sub ? 0.42 : 0.5), w / Math.max(2, s.length) * 1.3);
     ctx.save();
     ctx.save(); ctx.shadowColor = P0.neon || 'rgba(0,0,0,0.5)'; ctx.shadowBlur = P0.neon ? 26 + 8 * Math.sin(age * 5) : 22; ctx.shadowOffsetY = P0.neon ? 0 : 10;
     box(ctx, -w / 2, -h / 2, w, h, era === 'now' ? 22 : 10, P0.bg, P0.neon ? 5 : 6, P0.ed); ctx.restore();
     if (!P0.neon && era !== 'now') { box(ctx, -w / 2 + 10, -h / 2 + 10, w - 20, h - 20, 6, null, 2, P0.ed); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.arc(sx * (w / 2 - 22), sy * (h / 2 - 22), 6, 0, TAU); ctx.fillStyle = P0.ed; ctx.fill(); }); }
-    const ty = sub ? -h * 0.12 : 0;
+    const ty = sub ? -h * 0.14 : 0;
     T(ctx, s, 0, ty, size, P0.fg, { font: P0.font, weight: 800, glow: P0.neon, blur: 14, tag: 'mc_plate' });
-    if (sub) T(ctx, sub, 0, h * 0.28, it.subSize || Math.max(36, size * 0.42), P0.fg, { font: SANS, weight: 700, tag: 'mc_plate' });
+    if (sub) T(ctx, sub, 0, h * 0.3, it.subSize || Math.max(36, size * 0.42), P0.fg, { font: SANS, weight: 700, tag: 'mc_plate' });
     if (dimK > 0) { ctx.globalAlpha = dimK * 0.6; box(ctx, -w / 2, -h / 2, w, h, 10, '#000'); }
     ctx.restore();
   }
@@ -481,12 +492,12 @@
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18; box(ctx, -W / 2, -H / 2, W, H, 6, '#efe2bf'); ctx.restore();
     ctx.strokeStyle = '#6a4a1a'; ctx.lineWidth = 6; ctx.strokeRect(-W / 2 + 30, -H / 2 + 30, W - 60, H - 60); ctx.lineWidth = 2; ctx.strokeRect(-W / 2 + 46, -H / 2 + 46, W - 92, H - 92);
     rosette(ctx, -W / 2 + 150, H / 2 - 150, 80, 6, age * 0.1, '#6a4a1a', 0.6);
-    T(ctx, it.head || 'AANDEEL', 0, -H / 2 + 120, 80, '#3a2408', { font: SERIF, tag: 'mc_cert' });
+    T(ctx, it.head || 'AANDEEL', -60, -H / 2 + 110, 72, '#3a2408', { font: SERIF, tag: 'mc_cert' });
     ctx.strokeStyle = 'rgba(40,26,8,0.75)'; ctx.lineWidth = 3;
     for (let l = 0; l < 7; l++) { const y = -H / 2 + 220 + l * 56, x1 = W / 2 - 90 - (l === 6 ? 300 : r() * 80); ctx.beginPath(); ctx.moveTo(-W / 2 + 90, y);
       for (let x = -W / 2 + 90; x < x1; x += 14) ctx.lineTo(x, y + Math.sin(x * 0.3 + l) * 6 + (r() - 0.5) * 6); ctx.stroke(); }
     ctx.beginPath(); ctx.arc(W / 2 - 160, H / 2 - 130, 56, 0, TAU); ctx.fillStyle = '#a8282a'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#6a1418'; ctx.stroke();
-    if (it.year) T(ctx, it.year, W / 2 - 190, -H / 2 + 120, 56, '#3a2408', { font: SERIF, tag: 'mc_cert' });
+    if (it.year) T(ctx, it.year, W / 2 - 130, -H / 2 + 110, 56, '#3a2408', { font: SERIF, tag: 'mc_cert' });
     ctx.restore();
     if (M.RECA) { const m = ctx.getTransform(); M.RECA.push({ k: 'm', t: 'mc_cert', b: [m.e - W / 2, m.f - H / 2, m.e + W / 2, m.f + H / 2].map(Math.round) }); }
   }, 0.01);

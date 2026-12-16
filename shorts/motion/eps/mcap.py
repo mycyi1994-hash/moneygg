@@ -74,4 +74,24 @@ def mcap() -> dict:
 
 
 EPISODE = {"mcap": mcap}
-THUMBS: dict = {}
+
+
+def _thumb(ep):
+    """썸네일: Puck 1904 스탠더드오일 문어(의회도서관, 진짜 판화) + 이 편의 왕관 + 글 2줄.
+    제목(시가총액·1위·400년·동인도회사·엔비디아·애플)과 같은 말을 쓰지 않음 — '가장 비싼 회사'·'3,500배'. 숫자는 대본에서 꺼냄."""
+    import re
+    cap = next(c for c, _, kw in S if kw["k"] == "o_billion")
+    big = re.findall(r"([\d,]+)배", cap)[0]
+    assert big == "3,500"
+    N0 = {"in": "none"}
+    return {"vignette": 0.0, "art": [], "over": [
+        I("nxthumb_grad", 0, x=960, y=540, w=1920, h=1080, dir="v", stops=[[0, "#1d2a24"], [1, "#070b09"]], **N0),
+        I("nxthumb_photo", 0, img="mc_octopus1904", x=600, y=540, w=1200, h=1080, fx=0.25, fy=0.62, zoom=1.1, **N0),
+        I("nxthumb_grad", 0, x=1080, y=540, w=360, h=1080, dir="h", stops=[[0, "rgba(7,11,9,0)"], [1, "#070b09"]], **N0),
+        I("mc_crown", 0, x=1500, y=230, size=1.15, halo=True, **N0),
+        I("nxthumb_text", 0, s="가장 비싼 회사", x=1500, y=520, size=118, family="Hahmlet", weight=800, fill="#ffffff", maxW=760, **N0),
+        I("nxthumb_text", 0, s=f"{big}배", x=1500, y=760, size=230, family="Hahmlet", weight=800, fill="#ffc94a", maxW=780, **N0),
+    ]}
+
+
+THUMBS = {"mcap": _thumb}
