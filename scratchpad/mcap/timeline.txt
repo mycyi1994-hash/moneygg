@@ -1,0 +1,56 @@
+    0.0  10.5 o_billion    H
+   10.5  10.4 o_mcap        
+   20.9   4.2 o_twelve      
+   25.1   5.4 o_q          H
+   30.5   8.4 v_ship        
+   38.9   9.3 v_share       
+   48.1  10.5 v_myth       H
+   58.6   8.8 v_peak       H
+   67.4   9.3 s_oil         
+   76.7   7.1 s_top         
+   83.8  10.2 s_steel       
+   94.0   5.2 s_note       H
+   99.2   6.8 s_ussteel     
+  106.0   8.3 s_water       
+  114.3   8.7 s_court       
+  123.0   7.7 s_triple     H
+  130.7   9.5 t_att         
+  140.2   8.3 t_crash       
+  148.6   9.6 t_gm          
+  158.2  12.4 t_wilson     H
+  170.5   4.9 t_ibm        H
+  175.5  12.1 t_bet         
+  187.6   8.6 t_1980        
+  196.1   9.0 t_breakup     
+  205.2   8.4 j_ntt         
+  213.6   8.8 j_price      H
+  222.4  12.0 j_peak        
+  234.4   9.3 j_32          
+  243.7   4.8 j_fall        
+  248.5  11.1 j_now         
+  259.6   9.5 n_ms          
+  269.1   8.9 n_cisco      H
+  278.0  11.5 n_bubble      
+  289.6   9.0 n_ge         H
+  298.6   8.6 n_exxon       
+  307.2   8.7 n_petro      H
+  315.9   6.5 n_petro2      
+  322.4   7.3 n_dow         
+  329.7  10.5 a_apple       
+  340.2   6.8 a_1t          
+  347.0   7.0 a_aramco     H
+  354.0   7.1 a_back        
+  361.1   8.0 a_oil         
+  369.0  10.3 a_nvda       H
+  379.4   5.7 a_5t          
+  385.1   9.0 a_2026       H
+  394.0   9.2 a_huang       
+  403.3   4.7 a_now         
+  408.0  10.1 e_pattern     
+  418.0   7.8 e_why         
+  425.9   7.9 e_korea       
+  433.8  10.1 e_rank        
+  443.9  11.2 e_spacex     H
+  455.1   6.6 e_tsmc        
+  461.7   3.8 e_think       
+  465.6  11.4 e_q           
