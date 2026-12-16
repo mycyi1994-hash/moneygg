@@ -26,7 +26,7 @@ from .bgm import SR, _hp, _lp
 from .vkmusic import _at, _click, _env, _fluid, _read, _tape, soundfont
 
 CACHE = Path(__file__).resolve().parents[2] / "output" / "cache" / "mcmus"
-VERSION = 1
+VERSION = 3                                                        # 곡을 고치면 올림 (캐시 무효)
 
 # 구간: (BPM, 스윙, 질감 'x'(옛 녹음 테이프) / 'n'(깨끗하게))
 KINDS = {"voc": (84, 0.0, "n"), "oil": (100, 0.0, "x"), "phone": (126, 0.2, "x"), "tokyo": (112, 0.0, "n"),
@@ -121,16 +121,16 @@ def compose_section(kind: str, bars: int, seed: int) -> dict:
         elif kind == "oil":                                          # 래그타임: 왼손 쿵(근음)-짝(화음) · 오른손 16분 당김음 · 튜바 · 쇳소리
             for k in range(4):
                 if k % 2 == 0:
-                    n(0, b0 + k, root - (12 if k == 2 else 0) + 12, 0.45, 76)
+                    n(0, b0 + k, root - (12 if k == 2 else 0) + 12, 0.45, 92)
                 else:
                     for m in ch[:3]:
-                        n(0, b0 + k, m - 12, 0.35, 58)
+                        n(0, b0 + k, m - 12, 0.35, 76)
             rh = [0, 0.5, 0.75, 1.25, 1.5, 2, 2.5, 2.75, 3.25, 3.5]
             for j, k in enumerate(rh):
                 if intro and k >= 2:
                     break
                 m = ch[(j * 2 + bar) % len(ch)] + (12 if j in (2, 6) else 0)
-                n(0, b0 + k, m, 0.3 if k % 0.5 else 0.22, 72 if k in (0.75, 2.75) else 60)
+                n(0, b0 + k, m, 0.3 if k % 0.5 else 0.22, 100 if k in (0.75, 2.75) else 86)
             if not intro:
                 n(1, b0, root - 12 + 12, 0.8, 86)
                 n(1, b0 + 2, root + 7 - 12 + 12, 0.8, 80)
@@ -239,18 +239,18 @@ def compose_section(kind: str, bars: int, seed: int) -> dict:
                 if bar % 2 == 0:
                     n(7, b0 + 1, ch[2] + 12, 2.5, 34)
         elif kind == "now":                                          # 맑은 피아노 8분 분산 · 낮은 신스 펄스(8분) · 패드
-            arp = [ch[0] - 12, ch[1] - 12, ch[2] - 12, ch[-1], ch[2] - 12, ch[1] - 12, ch[-1], ch[2]]
+            arp = [ch[0], ch[1], ch[2], ch[-1] + 12, ch[2], ch[1], ch[-1] + 12, ch[2] + 12]   # 가운데~높은 음역 (맑게)
             for e in range(8):
                 if intro and e % 2:
                     continue
-                n(0, b0 + e / 2, arp[e], 0.9, 52 if e % 4 == 0 else 40)
+                n(0, b0 + e / 2, arp[e], 0.9, 88 if e % 4 == 0 else 74)   # 사운드폰트 피아노는 여리게 치면 먹먹함 → 세게 치고 크기는 뒤에서 맞춤
             n(6, b0, ch[0] - 12, 4, 30)
             if not intro:
                 for e in range(8):
                     n(1, b0 + e / 2, root - 12 + 12, 0.3, 62 if e % 2 == 0 else 46)
             if bar % 8 == 4 and bar + 2 <= bars:
                 for bb, m, d in THEME["now"]:
-                    n(0, b0 + bb, m, d * 0.95, 58)
+                    n(0, b0 + bb, m + 12, d * 0.95, 96)
         else:                                                        # end: 현 · 콘트라베이스 위에 앞 시대 동기를 두 마디씩
             for m in ch:
                 n(3, b0, m - 12, 3.9, 42)
@@ -259,10 +259,10 @@ def compose_section(kind: str, bars: int, seed: int) -> dict:
             if 0 <= slot < len(RECALL) and (bar - 2) % 2 == 0 and bar + 2 <= bars:
                 c, mel = RECALL[slot]
                 for bb, m, d in mel:
-                    n(c, b0 + bb, m, d * 0.92, 66)
+                    n(c, b0 + bb, m, d * 0.92, 84)
             elif slot >= len(RECALL) or bar < 2:
                 for e in range(4):
-                    n(2, b0 + e, ch[e % len(ch)] + (12 if e == 3 else 0), 1.8, 44 if e == 0 else 34)
+                    n(2, b0 + e, ch[e % len(ch)] + (12 if e == 3 else 0), 1.8, 72 if e == 0 else 60)
             if bar == bars - 1:
                 n(7, b0, 75, 3.5, 56)
     return T
