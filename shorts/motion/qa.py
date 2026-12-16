@@ -38,7 +38,9 @@ PROBE9 = {"still": 2.2, "lively": 3.0}
 AMBIENT = {"crowd", "sizzle", "propeller", "wind", "sea", "mine", "street", "office", "rain", "bells", "cheer", "ticker",
            "machine", "train", "river", "fire", "birds", "night", "market", "room", "press", "clock", "heartbeat",
            "bank", "typing", "exchange", "mill", "storm", "river", "camp", "harbor", "server",
-           "gasline", "tvroom", "newsroom", "hall", "traffic"}   # river~server = goldmusic, gasline~traffic(+crowd) = vkmusic 합성 장소 소리      # 환경음(깔리는 소리) 종류 (아래 줄 = 지폐 판 녹음 장소 소리)
+           "gasline", "tvroom", "newsroom", "hall", "traffic",
+           "dock", "foundry", "switchboard", "trading", "serverroom"}
+# ↑ 환경음(깔리는 소리) 종류: river~server = goldmusic, gasline~traffic(+crowd) = vkmusic, dock~serverroom = mcmusic(시총 1위 편) 합성 장소 소리
 MEDIA = {"photo", "footage", "newsclip", "img", "still", "cine_page", "nx_cine", "mint_etch", "vk_tv",
          "mint_raw", "mint_rawoff", "mint_print", "mint_contact", "mint_loupe"}   # + 지폐 판 장면 종류(2026-11-14): 원래 사진·옛 영상·인화 사진·밀착 인화지·문서 초근접    # 진짜 자료(사진·옛 영상·옛 신문·문서 지면·옛 판화)
 # + nxh1_doc 은 옛 신문·증권 원본(news=True)일 때만 (다시 조판한 편지는 진짜 자료로 세지 않음)
