@@ -112,7 +112,16 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
 - 늘 움직임: 모든 장면에 공기층 `gr_air`(먼지·빛줄기·사금 / 빛 점) + 2초 넘게 멈춘 곳 0. 롱테이크 가끔(20~30초 컷 없이: `gr_flow` 돈의 길, `gr_line` 따라가는 선).
 - 크기·여백: 글자 44px+(보조 36px+, **손글씨도 36px+ 굵게**), 핵심 숫자 120px+, 글자는 가로 240~1800·세로 170~830 안. 오른쪽 칸 글자는 `depth=0`.
   어두운 바탕 큰 숫자는 판화 숫자 대신 금색 글자(`num(..., plain=True)`). 글자 떨림 없음(에피소드 `still: True`). 화면에 출처 글 없음(`_mint_back.strip_src`).
-- 화면 도구: `gr_depth`(풍경 = 가로 띠·초상 = 인물 타원, focus 로 초점 이동) · `gr_prop` 물건 확대 · 지도 `mint_map`(에피소드 `geo`, bounds 는 화면 비율에 맞춤) ·
+- **진짜 자료 도구 (2026-12-19)** — 사람 대신 진짜 자료가 주인공:
+  · 사진 자동 입체: `gr_depth` 에 `auto="push"`(또는 pull·pan·tilt·rack·away·still, `{"move":…, "s":0.8}`) → 사람·물체(앞)와 배경을 자동으로 나눠
+    겹·카메라·초점을 그림판 끝까지 펼침(`depth.py`, U²-Net 공개 모델, 앞 겹 그림 `web/assets/img/_mask/`). 손으로 준 layers·cam·focus 가 있으면 그대로.
+  · 이름 있는 카메라: 비트(또는 shots 한 컷)에 `camera="push"|"pull"|"pan"|"tilt"|"away"|"still"` 또는 `("push", x, y[, z])` → 그림판 끝까지 이어지는 cam
+    (다가가기 = 긴장 · 당기기 = 충격 · 따라가기 = 이동 · 멀어지기 = 고립 · 멈춤 = 숨 쉬는 곳). 이름을 주면 그 판의 느린 흐름은 꺼짐.
+  · 사람 없는 세트: `gr_set`(x=960, y=440, `room` living·office·kitchen·bank, `era` 1970·2026·1930, `dim` 밤, `screen={img|clip, kind}` / `screens=[…]`)
+    — 시계 초침·블라인드 빛·커튼·흔들리는 전등이 늘 움직이고 카메라 이름이 없으면 천천히 다가감. 화면 칸 `kind` = tv70·tv·window·frame·phone·monitor
+    (`gr_screen` 으로 따로 세울 수도). **화면 속으로**: 다음 비트 `trans="portal"` = 앞 장면 화면(TV·창문·액자) 속으로 들어가 화면 가득, `"unportal"` = 반대.
+    화면 상자는 부품이 `X.screen()` 으로 알려 줌(vk_tv·gr_set·gr_screen), 없으면 `vis.portal=[x0,y0,x1,y1]`.
+- 화면 도구: `gr_depth`(풍경 = 가로 띠·초상 = 인물 타원, focus 로 초점 이동, `blurMax`) · `gr_prop` 물건 확대 · 지도 `mint_map`(에피소드 `geo`, bounds 는 화면 비율에 맞춤) ·
   매치 컷(같은 자리에서 물건·시대가 바뀜) · 옛 영상 복원 필터 `FILM_VF`(deflicker·hqdn3d·unsharp, 640px 무성 영화는 약하게, 바꾸면 프레임 폴더 지우고 다시 뽑기).
 - 조각 쓸 때 주의: 화면 전체를 덮는 조각(gr_air·gr_grade·gr_depth)은 반드시 `x=960, y=440` · 이어 그리는 조각은 `slot` + `slotCut`
   (+ 이어받는 쪽 `cont=True`) · 카메라 당김(cam)은 화면 가득 사진에만(글자 옆에서 쓰면 끝이 잘림).
@@ -168,7 +177,7 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
   말 끝→컷 간격(말 중간 컷은 따로 셈) · 같은 넘김 소리. 볼커 편: 샷 93개 길이 가운데 7.1초, 몰아치기·붙들기·롱테이크 0, 92컷 전부 말 끝 0.25초 뒤, m_flip 68%.
 
 ### 4.8 엔진 할 일 (아직 안 됨)
-- 세트 장면(그린 장소 + 소품, 사람 없이) · TV·창문 속으로 들어가 화면 가득이 되는 전환 · 카메라 움직임 메뉴.
+- (세트·화면 속으로·카메라 이름·사진 자동 입체는 2026-12-19 됨 — 4.4 '진짜 자료 도구') 세트 방 더(주유소·회의실·공장), 옛 영상에도 자동 입체.
 
 ## 5. 다른 형식의 핵심 규칙 (요약 — 자세한 건 history)
 - **쇼츠 공통**: 0초 첫 화면부터 가장 센 숫자(손으로 쓴 숫자 금지) · 3초 안 첫 훅 → 10초 안 훅 3번 → 20초마다 훅 · 55~65초 · 끝 = 댓글 A/B(구독 요청 금지) ·
@@ -190,7 +199,8 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
 - `shorts/motion/eps/` — 편 모듈(`EPISODE`·`THUMBS` 자동 등록), `_kit.py`(I·kin·film·chapter), `_oa.py`(V), `_mint_back.py`, 데이터 `eps/data/*.csv`.
 - `shorts/motion/web/` — `frame.html`(스크립트 목록) · `kits/paper.js`(M.PAPER: 판·색·글자·boil) · `scenes/paper.js`(카메라·전환·자막) ·
   `scenes/paper_kinds.js`(items 조각·drawItem·slot) · `scenes/paper_mint*.js`(지폐 판 장면 종류·물건) · `scenes/paper_gr.js`(gr_dual·gr_flow·gr_bars·gr_line·gr_page·gr_air · 옛 편만: gr_char·gr_people) ·
-  `scenes/paper_vk.js`(볼커 편: vk_tv·vk_flap·vk_gauge·녹음테이프).
+  `scenes/paper_vk.js`(볼커 편: vk_tv·vk_flap·vk_gauge·녹음테이프) · `scenes/paper_set.js`(사람 없는 세트 gr_set · 세트 속 화면 gr_screen).
+- `shorts/motion/depth.py` — 사진 자동 입체(앞 겹 분할·카메라 이름 → gr_depth 키프레임). `paper._auto_depth`·`paper._camera` 가 build 때 펼침.
 - `shorts/motion/assets.py` — 그림·옛 영상 구간 프레임(`ensure_footage`, `web/assets/film/<구간>@30`, 시작점 바꾸면 폴더 지우고 다시)·글꼴·지도. 편 자료표는 에피소드 `assets`.
 - `shorts/tts/` — typecast(한국어, 기본 필재 tc_68257f68bc6e3c161ab5078d)·eleven(영어)·edge(임시)·srt. `shorts/media/` — 음악·효과음(sfxlib = CC0 녹음 `sfx_cc0/`).
 - `shorts/drive.py` — 드라이브 큰 파일 업로드. `config/` — 쇼츠 말투(style_guide·examples)·구조·속도. `docs/성과기록.csv` — 올린 편의 48시간 수치.

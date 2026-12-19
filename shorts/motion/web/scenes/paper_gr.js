@@ -690,9 +690,12 @@
     if (CACHE[k]) return CACHE[k];
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
     g.drawImage(img, 0, 0, W, H);
-    if (L.band || L.ell || L.poly) {
+    if (L.band || L.ell || L.poly || L.mask) {
       const m = document.createElement('canvas'); m.width = W; m.height = H; const mg = m.getContext('2d');
       mg.filter = `blur(${(L.feather == null ? 0.02 : L.feather) * W}px)`; mg.fillStyle = '#000';
+      const mk = L.mask && X.imgs[L.mask];                              // 자동 앞 겹 (depth.py: 사람·물체 알파 그림, 2026-12-19)
+      if (L.mask && !(mk && mk.width)) return null;                      // 아직 못 받은 겹은 그리지 않고 저장도 안 함 (빈 겹이 굳지 않게)
+      if (mk && mk.width) mg.drawImage(mk, 0, 0, W, H);
       if (L.band) { mg.fillRect(-W, L.band[0] * H, W * 3, (L.band[1] - L.band[0]) * H); }
       if (L.ell) { mg.beginPath(); mg.ellipse(L.ell[0] * W, L.ell[1] * H, L.ell[2] * W, L.ell[3] * H, 0, 0, Math.PI * 2); mg.fill(); }
       if (L.poly) { mg.beginPath(); L.poly.forEach(([x, y], i) => (i ? mg.lineTo(x * W, y * H) : mg.moveTo(x * W, y * H))); mg.closePath(); mg.fill(); }
@@ -709,10 +712,11 @@
     ctx.save(); ctx.beginPath(); ctx.rect(-W / 2, -H / 2, W, H); ctx.clip();
     layers.forEach((L, i) => {
       const lc = i === 0 ? null : layerCanvas(img, L, Math.round(dw), Math.round(dh), i, it.img + (it.id || ''));
+      if (i && !lc) return;
       const par = 0.25 + 0.75 * L.d, z = 1 + (cam[2] - 1) * (0.6 + 0.6 * L.d);
       const ox = -cam[0] * 90 * par, oy = -cam[1] * 60 * par;
       ctx.save(); ctx.translate(ox, oy); ctx.scale(z, z);
-      const blur = focus == null ? 0 : Math.min(9, Math.abs(L.d - focus) * 10);
+      const blur = focus == null ? 0 : Math.min(it.blurMax || 9, Math.abs(L.d - focus) * 10);   // blurMax: 자동 입체는 배경을 덜 흐림 (글자·간판이 배경에 있어도 읽히게)
       ctx.filter = `${it.grade || ''} ${blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : ''}`.trim() || 'none';
       if (i === 0) ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
       else {

@@ -514,6 +514,11 @@ M.PAPER = (() => {
   }
   // 한 줄 글자. o: font(serif|hand|sans) size weight color align alpha rot maxW box(분홍 상자 강조) stroke(테두리색) plate(글 뒤 띠 색)
   const MR = [];                                           // 이 프레임에 그린 사진·영상·서류 상자 (지폐 판 글자 띠 자동) — scenes/paper.js 가 프레임마다 비움
+  function screen(ctx, x0, y0, x1, y1) {                  // 세트의 화면(TV·창문·액자·전화) 상자를 그림판 좌표로 남김 → portal 전환이 그 속으로 들어감 (2026-12-19)
+    const m = ctx.getTransform(), P = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
+    const xs = P.map((q) => q[0]), ys = P.map((q) => q[1]);
+    if (ctx.globalAlpha > 0.5) (M.PAPER.SCREENS || (M.PAPER.SCREENS = [])).push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(Math.round));
+  }
   function lumOf(c) {                                     // 글자색 밝기 0~1 (#rgb·#rrggbb·rgb(a)) — 모르면 밝다고 봄
     const v = String(c || '').trim(); let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v), r, g, b;
     if (m) { const h = m[1].length === 3 ? m[1].split('').map((q) => q + q).join('') : m[1]; [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); }
@@ -1166,7 +1171,7 @@ M.PAPER = (() => {
     ctx.fillStyle = g; ctx.fillRect(0, 0, P.w, P.h);
   }
 
-  return { MR, IK, OC, I2, THEMES, mintTheme, C, L, V, S, ST, STYLES, setStyle, mijoo, noir, noirItem, noirCtx, mint, mintCtx, mintColor, mintLive, mintVig, rosette, MINT, vignette, motes, atmosNoir, dayInk, post, imgs, num, parse, text, serif, hand, marker, shadowed, tape, polaroid, drawImg, imgRect, card, stamp, arrow, blob, wipe,
+  return { MR, screen, IK, OC, I2, THEMES, mintTheme, C, L, V, S, ST, STYLES, setStyle, mijoo, noir, noirItem, noirCtx, mint, mintCtx, mintColor, mintLive, mintVig, rosette, MINT, vignette, motes, atmosNoir, dayInk, post, imgs, num, parse, text, serif, hand, marker, shadowed, tape, polaroid, drawImg, imgRect, card, stamp, arrow, blob, wipe,
     atmos, plate, tiltDraw,
     ink, background, grain, glow, title, tab, serifF, handF, sansF, boil, slap, roll, circle, underline, dust, sparkle, tag, bubble,
     layer, handShape, reach, pushpin, yarn, typed, speech, sticker, film };

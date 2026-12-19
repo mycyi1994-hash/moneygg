@@ -132,6 +132,7 @@
     const cx = (fx == null ? 0.5 : fx) * iw, cy = (fy == null ? 0.5 : fy) * ih;
     return [clamp(cx - sw / 2, 0, iw - sw), clamp(cy - sh / 2, 0, ih - sh), sw, sh];
   }
+  X.srcOf = srcOf; X.cropOf = cropOf;                                // 세트의 화면(scenes/paper_set.js)도 같은 방식으로 그림·옛 영상을 채움
   function recBox(ctx, x0, y0, x1, y1, t, extra) {
     if (!M.RECA || ctx.globalAlpha <= 0.3) return;
     const m = ctx.getTransform(), q = [[x0, y0], [x1, y1]].map(([px, py]) => [m.a * px + m.c * py + m.e, m.b * px + m.d * py + m.f]);
@@ -224,6 +225,7 @@
     recBox(ctx, sx, sy, sx + sw, sy + sh, 'nx_cine');
     if (X.L.mint) { const m = ctx.getTransform(); X.MR.push([m.e + sx * m.a, m.f + sy * m.d, m.e + (sx + sw) * m.a, m.f + (sy + sh) * m.d]); }
     recBox(ctx, -W / 2, -H / 2, W / 2, H / 2, 'vk_tv');
+    X.screen(ctx, sx, sy, sx + sw, sy + sh);                           // portal 전환: 이 TV 화면 속으로 들어가 화면 가득
     // 아래 자막 띠 (70년대 방송: 노란 글자 + 검은 띠)
     if (it.label) {
       const L = it.label, kk = seg(age, at(info, L.t || 0.4), at(info, L.t || 0.4) + 0.3); if (kk > 0) {

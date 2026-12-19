@@ -756,11 +756,57 @@ def test_shotline():
     print("✓ 샷 시간표 (한 문장 안 컷 · 돌아오기 · J·L 컷 · 붙들기 · 자막 따로 · 샷 표) OK")
 
 
+def test_real_tools():
+    """진짜 자료 도구 (2026-12-19): 사진 자동 입체(auto) · 이름 있는 카메라(camera) · 화면 속으로(portal) · 사람 없는 세트(gr_set)."""
+    from shorts.motion import depth, paper
+    from shorts.motion.paper import build, pbeat
+    for k in depth.MOVES:                                              # 카메라 이름마다 키프레임 시각이 앞으로만 감
+        mv = depth.move(k, {"c": [0.7, 0.4]}, 6.0)
+        ts = [c[0] for c in mv["cam"]]
+        assert ts == sorted(ts) and ts[-1] <= 6.0 + 1e-9, (k, ts)
+    assert depth.layers({"ok": True, "area": 0.1, "key": "x__fg"})[-1]["mask"] == "x__fg"
+    assert "mask" not in str(depth.layers(None))                      # 나눌 수 없으면 바닥 띠만
+    orig = depth.info
+    depth.info = lambda n: {"key": "ph__fg", "png": "assets/img/_mask/ph.png", "c": [0.6, 0.45], "area": 0.3, "ok": True}
+    try:
+        AIR = {"type": "text", "t": 0, "s": "글", "x": 960, "y": 300, "size": 60}
+        B = [pbeat(4, "첫 장면은 거실입니다.", {"kind": "items", "items": [{"type": "gr_set", "t": 0, "x": 960, "y": 440, "room": "living",
+                                                                    "screen": {"img": "ph"}}, AIR]}, hook=True, camera=("push", 1290, 330)),
+             pbeat(4, "그 화면 속으로 들어갑니다.", {"kind": "items", "trans": "portal", "group": "P",
+                                                 "items": [{"type": "gr_depth", "t": 0, "x": 960, "y": 440, "img": "ph", "auto": "rack"}]}),
+             pbeat(4, "같은 사진을 계속 봅니다.", {"kind": "items", "group": "P", "items": [AIR]}),
+             pbeat(4, "다시 거실로 나옵니다.", {"kind": "items", "trans": "unportal", "items": [{"type": "gr_set", "t": 0, "x": 960, "y": 440, "room": "office"}]})]
+        d, _ = build({"title": "도구 시험", "beats": B, "hook_gap": 1e9, "size": [1920, 1080], "images": {"ph": "assets/img/ph.jpg"}}, None)
+    finally:
+        depth.info = orig
+    b0, b1, b3 = d["beats"][0], d["beats"][1], d["beats"][3]
+    assert b0["cam"][0]["x"] == 1290 and b0["cam"][0]["d"] == 4.0 and b0["vis"]["drift"] == 0.004   # 이름 → 그림판 끝까지 이어지는 키프레임 + 흐름 끔
+    it = b1["vis"]["items"][0]
+    assert "auto" not in it and it["layers"][-1]["mask"] == "ph__fg" and it["blurMax"] == 6
+    assert abs(it["cam"][-1][0] - 8.0) < 1e-6, it["cam"]               # 길이 = 같은 그림판(P) 두 비트를 합친 8초
+    assert d["images"]["ph__fg"] == "assets/img/_mask/ph.png"
+    assert b3["cam"] and b3["cam"][0]["z"] == 1.07                     # 세트 장면은 이름이 없어도 천천히 다가감
+    assert b1["vis"]["trans"] == "portal" and b3["vis"]["trans"] == "unportal"
+    assert any(e["type"] == "whoosh" and abs(e["t"] - b1["t0"] - 0.12) < 1e-6 for e in d["sfx"])
+    msg = ""
+    try:
+        build({"title": "x", "beats": [pbeat(3, "틀린 이름.", {"kind": "items", "items": [AIR]}, hook=True, camera="zoomzoom")], "hook_gap": 1e9}, None)
+    except AssertionError as e:
+        msg = str(e)
+    assert "zoomzoom" in msg, "없는 카메라 이름을 통과시킴"
+    web = Path(paper.__file__).parent / "web"
+    assert "scenes/paper_set.js" in (web / "frame.html").read_text(encoding="utf-8")
+    js = (web / "scenes" / "paper_set.js").read_text(encoding="utf-8")
+    assert all(f"'{k}'" in js for k in ("gr_set", "gr_screen", "living", "office", "kitchen", "bank", "window", "frame", "phone", "monitor"))
+    assert "portal" in (web / "scenes" / "paper.js").read_text(encoding="utf-8")
+    print("✓ 진짜 자료 도구 (자동 입체 · 이름 있는 카메라 · 화면 속으로 · 사람 없는 세트) OK")
+
+
 if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
-           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline]
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools]
     failed = 0
     for fn in fns:
         try:

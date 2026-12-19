@@ -13,7 +13,7 @@ M.scenes.paper = (() => {
   let D, B, bufA, bufB, bufC;
   const idx = (t) => { let i = 0; for (let j = 0; j < B.length; j++) if (t >= B[j].t0) i = j; return i; };
   const punch = (age) => (age < 0 ? 0 : Math.exp(-age / 0.18) * Math.min(1, age / 0.03));
-  const TR = { slide: 0.38, tear: 0.8, drop: 0.55, zoom: 0.5, crumple: 0.85, burn: 1.15, page: 0.7, flash: 0.35, dissolve: 0.9, black: 0.85, spin: 0.95 };
+  const TR = { slide: 0.38, tear: 0.8, drop: 0.55, zoom: 0.5, crumple: 0.85, burn: 1.15, page: 0.7, flash: 0.35, dissolve: 0.9, black: 0.85, spin: 0.95, portal: 1.3, unportal: 1.3 };
 
   function init(d) {
     D = d; B = d.beats;
@@ -96,6 +96,7 @@ M.scenes.paper = (() => {
     if (buf === bufA) M.GLYC = buf;                                  // 검사기 글자 기록은 지금 비트를 그리는 버퍼에서만 (lib.js)
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, P.w, P.h);
     X.MR.length = 0;                                                  // 이 장면에 그린 사진 상자 (지폐 판 글자 띠 자동)
+    X.SCREENS = [];                                                   // 이 장면의 화면(TV·창문·액자) 상자 — portal 전환이 그 속으로 들어감 (X.screen)
     c.save(); c.translate(-P.x, -P.y);
     const cam = camAt(i, t);
     X.S.z = cam.z; X.S.cam = cam;                                    // 지도처럼 화면에서 굵기를 일정하게 할 때 · 깊이감
@@ -267,6 +268,21 @@ M.scenes.paper = (() => {
     ctx.translate(px, py + 6 * e); ctx.scale(s, s); ctx.translate(-px, -py);
   }
 
+  // portal: 바깥 장면(out)의 화면 상자 r 이 패널 가득으로 커지고, 그 속에 안쪽 장면(inn)이 보임. k 0→1 = 들어감 (unportal 은 1→0)
+  function portal(ctx, out, inn, r, k, P) {
+    const e = M.ease.inOutCubic(Math.max(0, Math.min(1, k))), rw = r[2] - r[0], rh = r[3] - r[1];
+    const R = [r[0] * (1 - e), r[1] * (1 - e), r[2] + (P.w - r[2]) * e, r[3] + (P.h - r[3]) * e], Rw = R[2] - R[0], Rh = R[3] - R[1];
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, P.w, P.h);
+    ctx.save(); ctx.globalAlpha = 1 - M.seg(e, 0.75, 1);              // 바깥 장면: 화면 상자가 R 에 오도록 같이 커짐 (카메라가 화면 쪽으로 빨려 감)
+    ctx.translate(R[0] - r[0] * Rw / rw, R[1] - r[1] * Rh / rh); ctx.scale(Rw / rw, Rh / rh); ctx.drawImage(out, 0, 0); ctx.restore();
+    const z = Math.max(Rw / P.w, Rh / P.h);                           // 안쪽 장면: 상자를 꽉 채우게(가운데 맞춤) 그리고 상자 밖은 자름
+    ctx.save(); ctx.beginPath(); ctx.rect(R[0], R[1], Rw, Rh); ctx.clip();
+    ctx.translate(R[0] + Rw / 2, R[1] + Rh / 2); ctx.scale(z, z); ctx.drawImage(inn, -P.w / 2, -P.h / 2); ctx.restore();
+    if (e < 0.98) { ctx.save(); ctx.globalAlpha = 0.5 * (1 - e); ctx.strokeStyle = '#000'; ctx.lineWidth = 6; ctx.strokeRect(R[0], R[1], Rw, Rh); ctx.restore();   // 유리 테 + 반사
+      const g = ctx.createLinearGradient(R[0], R[1], R[0] + Rw * 0.6, R[1] + Rh); g.addColorStop(0, `rgba(255,255,255,${0.14 * (1 - e)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(R[0], R[1], Rw, Rh); }
+  }
+
   function frame(ctx, t) {
     const X = M.PAPER, P = X.L.P;
     X.S.t = t;
@@ -281,14 +297,16 @@ M.scenes.paper = (() => {
     let tr = b.vis.trans || 'slide', dur = TR[tr] || 0.38;
     if (X.L.mijoo) {                                                  // 미주일기: 미끄러짐·디졸브(0.5초)·어두워졌다 밝아지기만
       if (X.L.mint && tr === 'black') tr = 'rosette';                 // 지폐 판: 검게 어두워지는 대신 기요셰 장미가 열리며 바뀜
-      if (!['slide', 'dissolve', 'black', 'cut'].concat(X.L.noir ? ['zoom'] : [], X.L.mint ? ['rosette', 'page', 'press', 'counter', 'ink', 'lift', 'resolve', 'iris', 'glow', 'drop', 'zoom', 'flash', 'tv', 'leak'] : []).includes(tr)) tr = 'dissolve';   // 어두운 판: 앞 장면의 한 점으로 빨려 들어감(zoom)도 씀
+      if (!['slide', 'dissolve', 'black', 'cut', 'portal', 'unportal'].concat(X.L.noir ? ['zoom'] : [], X.L.mint ? ['rosette', 'page', 'press', 'counter', 'ink', 'lift', 'resolve', 'iris', 'glow', 'drop', 'zoom', 'flash', 'tv', 'leak'] : []).includes(tr)) tr = 'dissolve';   // 어두운 판: 앞 장면의 한 점으로 빨려 들어감(zoom)도 씀
       dur = tr === 'black' ? TR.black : tr === 'zoom' ? 1.0 : tr === 'rosette' ? 0.95 : tr === 'page' ? 0.7 : tr === 'press' ? 0.55 : tr === 'counter' ? 0.6
-        : tr === 'ink' ? 0.85 : tr === 'lift' ? 0.8 : tr === 'resolve' ? 0.9 : tr === 'iris' ? 0.6 : tr === 'glow' ? 0.85 : tr === 'drop' ? 0.55 : tr === 'flash' ? 0.45 : tr === 'tv' ? 0.6 : tr === 'leak' ? 0.85 : 0.5;
+        : tr === 'ink' ? 0.85 : tr === 'lift' ? 0.8 : tr === 'resolve' ? 0.9 : tr === 'iris' ? 0.6 : tr === 'glow' ? 0.85 : tr === 'drop' ? 0.55 : tr === 'flash' ? 0.45 : tr === 'tv' ? 0.6 : tr === 'leak' ? 0.85
+        : tr === 'portal' || tr === 'unportal' ? TR.portal : 0.5;
     }
+    if (b.vis.trDur) dur = b.vis.trDur;
     const moving = p && b.gs === b.t0 && age < dur && tr !== 'cut';
     if (!moving) ctx.drawImage(render(bufA, i, t), 0, 0);
     else {
-      const k = age / dur, cur = render(bufA, i, t), old = render(bufB, i - 1, t);
+      const k = age / dur, cur = render(bufA, i, t), scCur = X.SCREENS, old = render(bufB, i - 1, t), scOld = X.SCREENS;
       if (tr === 'slide') {                                      // 휙 넘김 + 잔상
         const e = M.ease.inOutCubic(k), bl = Math.sin(k * Math.PI) * 70;
         [[old, -e * P.w], [cur, (1 - e) * P.w]].forEach(([cv, ox]) => {
@@ -326,6 +344,11 @@ M.scenes.paper = (() => {
         const e2 = M.ease.outCubic(M.seg(k, 0.35, 1));
         ctx.save(); ctx.globalAlpha = e2; ctx.translate(P.w / 2, P.h / 2); ctx.scale(1.25 - 0.25 * e2, 1.25 - 0.25 * e2); ctx.translate(-P.w / 2, -P.h / 2);
         ctx.drawImage(cur, 0, 0); ctx.restore();
+      } else if (tr === 'portal' || tr === 'unportal') {            // 세트의 화면(TV·창문·액자) 속으로 들어가 화면 가득 / 화면 가득에서 물러나 화면 속으로 (2026-12-19)
+        const back = tr === 'unportal', sc = (back ? scCur : scOld) || [];
+        const big = sc.reduce((a, r) => (!a || (r[2] - r[0]) * (r[3] - r[1]) > (a[2] - a[0]) * (a[3] - a[1]) ? r : a), null);
+        const r = b.vis.portal || big || [P.w * 0.3, P.h * 0.3, P.w * 0.7, P.h * 0.7];
+        portal(ctx, back ? cur : old, back ? old : cur, r, back ? 1 - k : k, P);
       } else if (tr === 'crumple') { ctx.drawImage(cur, 0, 0); crumple(ctx, old, k); }
       else if (tr === 'burn') { ctx.drawImage(cur, 0, 0); burn(ctx, old, k, b.vis.burnAt); }
       else if (tr === 'page') pageTurn(ctx, old, cur, k);

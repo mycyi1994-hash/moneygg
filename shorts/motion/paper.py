@@ -205,6 +205,7 @@ TRANS_SFX = {                                    # 장면 전환 소리: 휙(종
     "dissolve": [{"type": "whoosh", "dur": 0.9, "gain": 0.1, "at": 0.35}],
     "black": [{"type": "thud", "gain": 0.45, "at": 0.42}],
     "spin": [{"type": "whoosh", "dur": 0.85, "gain": 0.32, "at": 0.0}, {"type": "thud", "gain": 0.42, "at": 0.9}],
+    "portal": [{"type": "whoosh", "dur": 1.1, "gain": 0.2, "at": 0.12}], "unportal": [{"type": "whoosh", "dur": 1.0, "gain": 0.16, "at": 0.0}],
 }
 
 # 조각(items) 등장 소리 — 자동. 조각에 sfx=False 면 끔, sfx={"type", "gain"} 면 그 소리로
@@ -336,7 +337,8 @@ _MINT_TRANS.update({                                                    # 장면
     "ink": [{"type": "m_sub", "gain": 0.36, "at": 0.12}], "lift": [{"type": "m_flip", "gain": 0.3, "at": 0.05}, {"type": "m_knock", "gain": 0.16, "at": 0.0}],
     "resolve": [{"type": "m_slide", "gain": 0.28, "at": 0.05}], "iris": [{"type": "m_place", "gain": 0.3, "at": 0.08}],
     "glow": [], "drop": [{"type": "m_place", "gain": 0.34, "at": 0.3}],
-    "tv": [{"type": "m_flip", "gain": 0.42, "at": 0.0}], "leak": [{"type": "v_whoosh", "gain": 0.3, "at": 0.1}]})   # 볼커 편: TV 채널 돌림 · 필름 빛샘
+    "tv": [{"type": "m_flip", "gain": 0.42, "at": 0.0}], "leak": [{"type": "v_whoosh", "gain": 0.3, "at": 0.1}],   # 볼커 편: TV 채널 돌림 · 필름 빛샘
+    "portal": [{"type": "v_whoosh", "gain": 0.24, "at": 0.15}], "unportal": [{"type": "v_whoosh", "gain": 0.2, "at": 0.0}]})   # 화면 속으로 들어감·나옴 (2026-12-19)
 _MONEY = re.compile(r"[$₩원조억]")
 
 
@@ -521,6 +523,86 @@ def _is_cut(it: dict) -> bool:
     return it.get("cut") is True or it.get("xcut") is True
 
 
+def _auto_depth(out: list, images: dict) -> dict:
+    """gr_depth 조각의 auto(카메라 이름) → 겹(depth.layers) + cam·focus 키프레임 (2026-12-19 진짜 자료 도구).
+    auto = "push" | {"move": "push", "s": 0.8} | True(=push). 길이 = 조각이 나온 때부터 그 그림판(gs)이 끝날 때까지.
+    손으로 준 layers·cam·focus 가 있으면 그대로 둠. 반환: 앞 겹 그림 {key: png} (data["images"] 에 더함)."""
+    from . import depth
+    ge = {}
+    for b in out:
+        ge[b["gs"]] = max(ge.get(b["gs"], 0.0), b["t1"])
+    masks = {}
+    for b in out:
+        for it in b["vis"].get("items") or []:
+            if it.get("type") != "gr_depth" or not it.get("auto") or it.get("cont"):
+                continue
+            a = it["auto"]
+            kind, s = (a.get("move", "push"), a.get("s", 1.0)) if isinstance(a, dict) else ("push" if a is True else a, 1.0)
+            src = images.get(it.get("img"))
+            meta = depth.info(Path(src).name) if src else None
+            if meta and meta.get("ok"):
+                masks[meta["key"]] = meta["png"]
+            it.setdefault("layers", depth.layers(meta))
+            start = b["t0"] + _at(b, it.get("t")) + (it.get("dt") or 0)
+            mv = depth.move(kind, meta, round(ge[b["gs"]] - start, 2), s)
+            for k, v in mv.items():
+                it.setdefault(k, v)
+            it.setdefault("blurMax", 6 if kind == "rack" else 3)
+            it.pop("auto")
+    return masks
+
+
+CAMERA = {"push": "다가가기(긴장)", "pull": "당기기(충격: 확대에서 빠르게 물러남)", "pan": "따라가기(이동: 왼→오)",
+          "tilt": "훑어 내리기(위→아래)", "away": "멀어지기(고립: 천천히 물러남)", "still": "멈춤(숨 쉬는 곳)"}
+_CAM_ALIAS = {"follow": "pan"}
+
+
+def _camera(out: list, ep: dict) -> None:
+    """비트의 camera = 이름 있는 카메라 움직임 → 그 그림판(gs) 끝까지 이어지는 cam 키프레임 (2026-12-19 진짜 자료 도구).
+    camera = "push" | ("push", x, y[, z]) | {"move": "push", "at": [x, y], "z": 1.2, "t": cue|초}.  x·y = 패널 좌표(기본 패널 가운데).
+    이름을 주면 그 그림판의 느린 흐름(drift)은 거의 끔 (두 움직임이 싸우지 않게). 이름 목록 CAMERA."""
+    wide = (ep.get("size") or [1080, 1920])[0] > (ep.get("size") or [1080, 1920])[1]
+    cx, cy = (ep["size"][0] / 2, 440) if wide else (540, 910)
+    ge = {}
+    for b in out:
+        ge[b["gs"]] = max(ge.get(b["gs"], 0.0), b["t1"])
+    calm = set()
+    for b in out:
+        c = b.pop("camera", None) or b["vis"].pop("camera", None)
+        if not c and not b.get("cam") and b["gs"] == b["t0"] and any(it.get("type") == "gr_set" and not it.get("cont") for it in b["vis"].get("items") or []):
+            c = {"move": "push", "z": 1.07}                            # 세트 장면은 카메라 이름이 없어도 천천히 다가감 (그린 방은 스스로 거의 안 움직임)
+        if not c:
+            continue
+        if isinstance(c, str):
+            c = {"move": c}
+        elif isinstance(c, (list, tuple)):
+            c = {"move": c[0], **({"at": [c[1], c[2]]} if len(c) > 2 else {}), **({"z": c[3]} if len(c) > 3 else {})}
+        kind = _CAM_ALIAS.get(c["move"], c["move"])
+        assert kind in CAMERA, f"카메라 이름 '{c['move']}' 없음 (있는 것: {', '.join(CAMERA)})"
+        x, y = c.get("at") or (cx, cy)
+        t0 = _at(b, c.get("t"))
+        d = max(1.0, ge[b["gs"]] - b["t0"] - t0)
+        z = c.get("z")
+        if kind == "push":
+            ks = [(t0, x, y, z or 1.14, d)]
+        elif kind == "pull":
+            ks = [(t0, x, y, z or 1.35, 0.01), (t0 + 0.05, cx, cy, 1.0, min(1.1, d * 0.5))]
+        elif kind == "pan":
+            w = 220 if wide else 160
+            ks = [(t0, x - w, y, z or 1.14, 0.01), (t0 + 0.05, x + w, y, z or 1.14, d)]
+        elif kind == "tilt":
+            ks = [(t0, x, y - 170, z or 1.16, 0.01), (t0 + 0.05, x, y + 170, z or 1.16, d)]
+        elif kind == "away":
+            ks = [(t0, x, y, z or 1.24, 0.01), (t0 + 0.05, cx, cy, 1.0, d)]
+        else:                                                      # still
+            ks = []
+        b["cam"] = [{"t": round(k[0], 3), "x": round(k[1], 1), "y": round(k[2], 1), "z": k[3], "d": round(k[4], 3)} for k in ks] + list(b.get("cam") or [])
+        calm.add(b["gs"])
+    for b in out:                                                  # 같은 그림판 전체에서 흐름을 같이 꺼야 비트 경계에서 튀지 않음
+        if b["gs"] in calm and b["vis"].get("drift") is None:
+            b["vis"]["drift"] = 0.004
+
+
 def _continuity(out: list) -> None:
     """같은 그림판(group)을 이어 쓰는 비트에서, 앞 비트가 끝 0.32초 전에 지운 그림을 다음 비트가 같은 자리에 다시 띄우면
     0.3초 동안 그림이 사라졌다 다시 뜸(2026-11-11 화면 평가: 엔비디아 7:57·10:44·11:11). → 앞 그림은 비트 끝까지 두고(cut),
@@ -683,7 +765,7 @@ def _punch(b: dict) -> list[dict]:
 # ---------------------------------------------------------------- 샷 시간표 (2026-12-19 엔진 피드백: 단위가 '문장' — 문장 하나 = 그림 하나 = 넘김)
 _VIS_KEEP = ("kind", "bg", "dark", "drift", "set", "theme", "plate", "film", "glow", "atmos")   # 새 컷이 따로 정하지 않으면 이어받는 판 설정 (같은 세계, 다른 화각)
 _SPAN_TAGS = ("me", "peak", "react", "k", "ask", "autosfx")                                     # 문장 전체에 걸친 표시 → 그 문장의 컷마다
-_NOT_PIC = ("items", "at", "trans", "hardcut", "resume", "cam")                                 # 붙들기·돌아오기 때 이어받지 않는 것 (새 조각·cue·전환)
+_NOT_PIC = ("items", "at", "trans", "hardcut", "resume", "cam", "camera", "portal")                                 # 붙들기·돌아오기 때 이어받지 않는 것 (새 조각·cue·전환)
 
 
 def _inherit(vis: dict, pv: dict) -> dict:
@@ -925,13 +1007,15 @@ def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
             b["gs"] = next(x["gs"] for x in reversed(out[:i]) if x["vis"].get("group") == b["vis"]["resume"])
         else:
             b["gs"] = b["t0"]
+    masks = _auto_depth(out, ep.get("images") or {})
+    _camera(out, ep)
     _continuity(out)
     total = round(t, 2)
     hooks = [b["t0"] + b.get("hook_at", 0) for b in out if b.get("hook")]
     gap = ep.get("hook_gap", 21)                                   # 훅 사이 최대 간격 (쇼츠 21초, 롱폼은 에피소드가 정함)
     bad = [(round(a, 1), round(b2, 1)) for a, b2 in zip(hooks, hooks[1:] + [total]) if b2 - a > gap]
     assert hooks and hooks[0] == 0 and not bad, f"훅 간격이 {gap}초를 넘음: {bad}" 
-    data = {"title": ep["title"], "beats": out, "total": total, "end": total, "images": ep.get("images", {}),
+    data = {"title": ep["title"], "beats": out, "total": total, "end": total, "images": {**ep.get("images", {}), **masks},
             "geo": ep.get("geo"), "style": ep.get("style", "collage"), "sfx": _sfx(out, ep.get("style"), ep.get("look")), "plan": _plan(out),
             "flags": ep.get("flags", []), **({"size": ep["size"]} if ep.get("size") else {}),
             "footage": ep.get("footage_meta", {}), "bgm": ep.get("bgm", True), "mascot": ep.get("mascot", True), "look": ep.get("look"),
@@ -1363,6 +1447,8 @@ def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, tim
     from .render import preview as _preview, render as _render
     ep = episodes()[key]()
     ensure_images([Path(p).name for p in ep.get("images", {}).values()], strict=not preview)
+    from . import depth
+    depth.ensure(ep)                                               # 사진 자동 입체(auto): 앞 겹 그림을 미리 만들어 둠
     if ep.get("geo"):
         ensure_geo(Path(ep["geo"]).stem)
     if ep.get("flags"):
