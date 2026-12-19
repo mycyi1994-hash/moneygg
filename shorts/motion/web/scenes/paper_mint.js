@@ -6,6 +6,7 @@
 'use strict';
 (() => {
   const X = M.PAPER, D = X.D, seg = M.seg, TAU = Math.PI * 2;
+  X.override('nx_cine', 'nx_space', 'shade', 'nx_const', 'nxana_num');   // 일부러 덮어씀: 지폐 판이면 판화로, 아니면 원래 부품(orig)으로 넘김
   const INK = { sepia: [75, 50, 32] };
   const IK = (a) => X.IK(a), OC = (a) => X.OC(a), I2 = (a) => X.I2(a);
   const inkOf = (n) => INK[n] || X.MINT.inkRGB.split(',').map(Number);   // 'green' = 지금 테마의 잉크

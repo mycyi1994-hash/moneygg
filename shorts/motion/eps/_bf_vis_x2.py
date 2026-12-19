@@ -10,9 +10,9 @@ import math
 
 from ._bf_kit import GOLD, IVORY, RED, ch, chi, circle, cross, etch, plate, slam, stacks, tankfill
 from ._kit import I
-from ._oa import V
-from ._oa_nx import flow, rain
-from ._oa_vis_mj import label
+from ._items import V
+from ._nx import flow, rain
+from ._items import label
 
 VIS = {}
 LIGHT, GOLDT, SOFT, REDT = "#f3efe6", "#e8c75a", "#cfc9bb", "#d0655b"

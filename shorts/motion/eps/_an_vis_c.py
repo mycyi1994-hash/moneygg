@@ -42,9 +42,9 @@ import random
 from pathlib import Path
 
 from ._kit import I
-from ._oa import V, num
-from ._oa_nx import cine, const, dicon, dpath, qmark, space, trace
-from ._oa_vis_mj import label, src, word
+from ._items import V, num
+from ._nx import cine, const, dicon, dpath, qmark, space, trace
+from ._items import label, src, word
 
 LIGHT, GOLDT, REDT, GRAYT, CAPT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296", "#bdb6a6"
 PLATE = "rgba(6,7,10,0.85)"

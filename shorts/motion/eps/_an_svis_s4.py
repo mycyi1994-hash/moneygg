@@ -5,10 +5,10 @@ nxanb_shelf · nxanb_balance · nxanb_ground · nxanb_light)을 세로로 다시
 'steal' 은 판사의 말이라 칠하지 않고 'slog' 만. 합의 금액·작품당 금액·자료 폐기는 보도 (화면에도 '보도').
 """
 from ._kit import I
-from ._oa import num
-from ._oa_nx import const, dpath, qmark
-from ._oa_svis import vcredit, vspace
-from ._oa_vis_mj import word
+from ._items import num
+from ._nx import const, dpath, qmark
+from ._items import vcredit, vspace
+from ._items import word
 from ._an_svis_s1 import CAPT, GOLDT, GRAYT, LIGHT, REDT, G, absg, doc, fixed, keep, lab, lb, main_card, outs
 from ._an_svis_s1 import put as _put
 

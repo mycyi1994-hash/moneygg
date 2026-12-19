@@ -45,7 +45,16 @@
   const fmt = (v, it) => (it.pre || '') + (it.fmt === 'kr' ? korean(v, it.dec || 0) : it.fmt === 'plain' ? String(Math.round(v)) : X.num(v, it.dec || 0)) + (it.suf || '');
 
   // ---------------------------------------------------------------- 그리기 (모두 (0,0) 기준, 등장 효과는 바깥에서)
-  const D = {};
+  // 부품 장부 (2026-12-19 부품 정리): 이름마다 등록한 파일을 적어 둠 → 다른 파일이 같은 이름을 모르고 덮어쓰면 오류(그리기 전에 멈춤).
+  // 일부러 덮어쓸 때(지폐 판·어두운 판이 기본 부품을 바꿔 그림)는 그 파일에서 먼저 X.override('이름', …). 장부 = window.__kindReg() (python -m shorts.motion.kinds)
+  const KREG = {}, OVER = {};
+  const fileOf = () => { const s = document.currentScript; return s ? s.getAttribute('src') : 'runtime'; };
+  const D = new Proxy({}, { set(o, k, v) {
+    const f = fileOf(), prev = KREG[k] || [];
+    if (prev.length && !prev.includes(f) && !(OVER[k] || []).includes(f)) console.error(`부품 이름 겹침: '${String(k)}' — ${prev.join(', ')} 에 이미 있는데 ${f} 가 덮어씀 (일부러면 그 파일에서 먼저 X.override('${String(k)}'))`);
+    KREG[k] = prev.concat([f]); o[k] = v; return true; } });
+  X.override = (...names) => { const f = fileOf(); names.forEach((n) => { OVER[n] = (OVER[n] || []).concat([f]); }); };
+  window.__kindReg = () => ({ reg: KREG, over: OVER });
   D.photo = (ctx, it, k, age) => {
     const kb = M.ease.inOutSine(seg(age, 0, it.kb || 7));
     const zz = it.zoom || (it.kbz === false ? null : [1, 1.07]);            // 줌을 안 주면 7초 동안 7% 천천히 다가감 (켄 번즈)

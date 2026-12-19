@@ -5,10 +5,10 @@ nxanc_gavel · nxanc_scale · nxanc_note · nxanc_net)을 세로로 다시 놓�
 비방 인용을 흐리게 한 판(anc_pi_p8b · anc_pi_p2b)만 씀. 정치인 얼굴 사진 없음. 항소법원은 화면에도 '보도'.
 """
 from ._kit import I
-from ._oa import num
-from ._oa_nx import const, dpath, qmark
-from ._oa_svis import vcredit, vspace
-from ._oa_vis_mj import word
+from ._items import num
+from ._nx import const, dpath, qmark
+from ._items import vcredit, vspace
+from ._items import word
 from ._an_svis_s1 import CAPT, GOLDT, GRAYT, LIGHT, REDT, G, doc, fixed, lab, lb, main_card, outs, paper, quote
 from ._an_svis_s1 import put as _put
 from ._an_vis_c import HL

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from ..paper import pbeat
 from ._kit import I
-from ._oa import V
+from ._items import V
 
 FULL = dict(x=960, y=440, w=2040, h=1180)
 IMAGES = {"gr_camp1850": "assets/img/gr_camp1850.jpg", "gr_sf1851": "assets/img/gr_sf1851.jpg"}

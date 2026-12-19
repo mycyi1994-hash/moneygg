@@ -9,10 +9,10 @@ VIS = {비트 번호(0부터): {"vis": …, "kw": {…}}}. 사실·숫자·날�
 import re
 
 from ._kit import I
-from ._oa import V, num
-from ._oa_nx import const, dpath, orb, qmark
-from ._oa_svis import vcredit, vspace
-from ._oa_vis_mj import prt, word
+from ._items import V, num
+from ._nx import const, dpath, orb, qmark
+from ._items import vcredit, vspace
+from ._items import prt, word
 
 LIGHT, GOLDT, REDT, GRAYT, CAPT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296", "#d9d3c4"
 PL = "rgba(6,7,10,0.8)"                                    # 실사·문서 위 글 받침

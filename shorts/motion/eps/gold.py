@@ -12,8 +12,8 @@ from ._gr_assets import CREDITS as _AC, FILM_VF, FILMS, FOOTAGE, IMAGES as _DL
 from ._gr_script import CREDITS_SRC, DESC_HEAD, LADDER, S, YT
 from ._gr_vis import VIS
 from . import _gr_vis2, _gr_vis3, _gr_vis4  # noqa: F401  (2026-11-19 2판 말풍선·물건·공기층 → 3판 깊이·시대 색 → 3.1판 최종 검수 고침)
-from ._kit import I
-from ._oa import V
+from ._kit import I, bubble_sfx, fill_boxes  # noqa: F401  (공용으로 옮김 2026-12-19)
+from ._items import V
 
 HERO = ["브래넌", "마셜", "피어스", "리바이", "데이비스", "폴크", "올트먼", "젠슨", "브리그스"]
 JARGON = ["영업이익률", "잉여현금흐름", "기업가치", "시가총액", "HBM", "D램", "GPU", "데이터센터", "약정", "재고"]
@@ -54,33 +54,8 @@ def _clips(beats) -> list:
     return sorted(out)
 
 
-def fill_boxes(vis: dict) -> None:
-    """(2026-11-19 "테두리 안에 글자가 없다") 카드·전광판의 줄이 cue 에 맞춰 늦게 떠서 빈 상자만 먼저 보이던 것 →
-    줄은 비트 시작 0.25초부터 0.3초 간격으로 차례로 다 나옴 (강조는 형광펜·도장·동그라미가 cue 에)."""
-    for it in vis.get("items") or []:
-        key = {"mint_card": "lines", "mint_board": "rows", "mint_note": "lines"}.get(it.get("type"))
-        if key:
-            for j, ln in enumerate(it.get(key) or []):
-                ln["t"] = round(0.25 + 0.3 * j, 2)
-            if isinstance(it.get("t"), str):
-                it["t"] = 0.15
-
-
-def bubble_sfx(vis: dict) -> list:
-    """말풍선이 뜰 때 '톡' (말 = g_pop, 생각 구름 = g_think)."""
-    out = []
-    for it in vis.get("items") or []:
-        if it.get("type") != "gr_char":
-            continue
-        for bb in ([it["say"]] if it.get("say") else []) + list(it.get("bubbles") or []):
-            t = bb.get("t", 0)
-            e = {"type": "g_think" if bb.get("kind") == "think" else "g_pop", "gain": 0.32}
-            out.append({**e, "cue": t} if isinstance(t, str) else {**e, "at": float(t)})
-    return out
-
-
 def gold() -> dict:
-    from .buffett import _cues_ok
+    from ._kit import cues_ok as _cues_ok
     beats = []
     for i, (cap, note, kw) in enumerate(S):
         v = VIS.get(i) or {"vis": _placeholder(note), "kw": {}}

@@ -14,7 +14,7 @@ import zlib
 from pathlib import Path
 
 from ._kit import I
-from ._oa import V
+from ._items import V
 from ._vk_assets import FOOTAGE
 from ._vk_script import S, _col
 

@@ -36,9 +36,9 @@
 import re
 
 from ._kit import I
-from ._oa import V, num
-from ._oa_nx import cine, const, dicon, dpath, qmark, space
-from ._oa_vis_mj import label, src, word
+from ._items import V, num
+from ._nx import cine, const, dicon, dpath, qmark, space
+from ._items import label, src, word
 
 LIGHT, GOLDT, REDT, GRAYT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296"
 PL = "rgba(6,7,10,0.78)"                                    # 실사 위 글 받침

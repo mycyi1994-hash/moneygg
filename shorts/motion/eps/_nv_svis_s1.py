@@ -7,10 +7,10 @@ VIS = {비트 번호(0부터): {"vis": …, "kw": {…}}}. 사실·숫자·날�
 import re
 
 from ._kit import I
-from ._oa import V, num
-from ._oa_nx import cine, const, dpath, flow, qmark
-from ._oa_svis import vcredit, vspace
-from ._oa_vis_mj import prt, word
+from ._items import V, num
+from ._nx import cine, const, dpath, flow, qmark
+from ._items import vcredit, vspace
+from ._items import prt, word
 from ._nv_vis_a import D8K, H, _sub
 
 LIGHT, GOLDT, REDT, GRAYT, CAPT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296", "#d9d3c4"

@@ -9,7 +9,7 @@ from __future__ import annotations
 import importlib
 
 from ..paper import pbeat
-from ._oa import V, card
+from ._items import V, card
 from ._nv_script import S
 from ._nv_assets import CREDITS as _AC, DOWNLOAD, FILM_VF, FILMS, FOOTAGE, IMAGES
 

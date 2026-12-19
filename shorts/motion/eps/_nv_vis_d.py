@@ -17,9 +17,9 @@ paper_noir_h2.js nxh2_paper, g5·g6 등)은 이름 그대로 부름 · 이 구�
 import re
 
 from ._kit import I
-from ._oa import V, num
-from ._oa_nx import cine, const, dicon, dpath, flow, ground, qmark, space
-from ._oa_vis_mj import label, src, word
+from ._items import V, num
+from ._nx import cine, const, dicon, dpath, flow, ground, qmark, space
+from ._items import label, src, word
 
 LIGHT, GOLDT, REDT, GRAYT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296"
 CAPT = "#d9d3c4"                                   # 실사 위 이름표 (밝은 회색)

@@ -12,8 +12,8 @@ from __future__ import annotations
 from ._kit import I
 from ._oa import V, num
 from ._oa_assets import IMAGES
-from ._oa_nx import cine, dicon, dpath, flow, net, orb, space
-from ._oa_vis_mj import label, src, word
+from ._nx import cine, dicon, dpath, flow, net, orb, space
+from ._items import label, src, word
 
 IMAGES.setdefault("oakland_fed", "assets/img/oa_p_oakland_federal_bldg.jpg")
 

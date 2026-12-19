@@ -4,10 +4,10 @@
 """
 from ._kit import I
 from ._oa import V, num
-from ._oa_nx import (cine, const, dicon, dpath, flow, gate, ground, hang, mline, morph, net, orb, plane, qmark, rain, scale, space, tower,
+from ._nx import (cine, const, dicon, dpath, flow, gate, ground, hang, mline, morph, net, orb, plane, qmark, rain, scale, space, tower,
                      trace)
-from ._oa_nx import phone as nphone
-from ._oa_vis_mj import label, src, word
+from ._nx import phone as nphone
+from ._items import label, src, word
 
 LIGHT, GOLDT, REDT, GRAYT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296"
 
@@ -21,7 +21,7 @@ def put(k, items, kw=None, **vk):
 
 import math  # noqa: E402
 
-from ._oa_vis_mj import prt   # noqa: E402  인화 사진 (논문 첫 쪽)
+from ._oa_vis_mj import prt   # noqa: E402  인화 사진(논문 첫 쪽)
 
 WH = "영상: The White House (2025.1.21)"
 JUR = "Photo: Steve Jurvetson, CC BY 2.0"

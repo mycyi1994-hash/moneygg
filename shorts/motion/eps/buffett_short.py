@@ -12,9 +12,9 @@ from ..paper import pbeat
 from ._bf_assets import DOWNLOAD, FILM_VF, FILMS, FOOTAGE, IMAGES
 from ._bf_kit import (GOLD, GOLDT, GRAYT, LIGHT, REDT, ch, clip, coin, doc, etch, person, plate, rect, slam, stacks, tankfill)
 from ._kit import I
-from ._oa import V
-from ._oa_nx import space
-from ._oa_vis_mj import label
+from ._items import V
+from ._nx import space
+from ._items import label
 
 N = {"in": "none"}
 DY = 445

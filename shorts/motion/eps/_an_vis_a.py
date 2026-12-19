@@ -10,9 +10,9 @@
 인물 자료 (3장 담당 참고): sen23b_amodei(k5, 모두 발언 2560초~) · ana_amodei_b(k24, 2612초~) · b_amodei2(k25, 4200초~) · ana_bengio · ana_russell(k24) · no10(k13).
 """
 from ._kit import I
-from ._oa import V
-from ._oa_nx import cine, const, flow, ground, net, orb, qmark, space
-from ._oa_vis_mj import label, src, word
+from ._items import V
+from ._nx import cine, const, flow, ground, net, orb, qmark, space
+from ._items import label, src, word
 
 LIGHT, GOLDT, REDT, GRAYT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296"
 PL = "rgba(6,7,10,0.78)"                                    # 실사 위 글 받침

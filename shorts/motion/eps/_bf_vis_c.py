@@ -4,9 +4,9 @@ import math
 from ._bf_kit import (GOLD, GOLDT, GRAYT, IVORY, LIGHT, PL, RED, REDT, arrow, box, ch, chi, circle, coin, cross, curve, doc, etch, paper, person,
                       plate, rect, series, slam, stacks, tank, tankfill, umbrella)
 from ._kit import I
-from ._oa import V
-from ._oa_nx import cine, const, flow, qmark, rain, space
-from ._oa_vis_mj import label, src, word
+from ._items import V
+from ._nx import cine, const, flow, qmark, rain, space
+from ._items import label, src, word
 
 VIS = {}
 

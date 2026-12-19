@@ -31,7 +31,7 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
   **완본은 드라이브에 올려도 채팅으로도 꼭 보냄**(사용자는 채팅을 봄 — 2026-12-09 "완본이 없는거니? 50초짜리만": 채팅엔 파일럿만 있었음). 파일럿·부분본은 캡션에 "파일럿(처음 N초, 완본 아님)".
 - 새 컨테이너 준비물: `pip install -r requirements.txt -r requirements-media.txt faster-whisper playwright==1.63.0 mido` (크로미움은 미리 깔림, 같은 1.63.0)
   + 실제 악기 소리 `apt-get install -y fluidsynth musescore-general-soundfont` (볼커 편부터 음악 = 코드로 작곡 → 사운드폰트로 연주, `shorts/media/vkmusic.py`).
-- 새 기능을 넣으면 `tests/test_offline.py`. 위키미디어 upload 서버는 429 가 오래 감 → 그림은 조사 단계에서 미리 받기(Special:FilePath·thumb, 안 되면 대체 사진).
+- 새 기능을 넣으면 `tests/test_offline.py`. 새 부품을 만들기 전에 `docs/부품목록.md` 에서 비슷한 것부터 찾음(669개 — 같은 일을 하는 부품을 또 만들지 않게). 위키미디어 upload 서버는 429 가 오래 감 → 그림은 조사 단계에서 미리 받기(Special:FilePath·thumb, 안 되면 대체 사진).
   loc.gov 검색은 막혀 있음(tile.loc.gov 그림 서버만 열림).
 
 ## 3. 형식별 빠른 안내
@@ -196,7 +196,11 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
 - `shorts/motion/render.py` — 크로미움 캔버스 → ffmpeg, `workers` 갈래 나눠 그리기, `--part` 부분 렌더, 음악 섞기(`_compose_music` mood 목록).
 - `shorts/motion/qa.py` — 화면 검사(움직임·채움·빈 칸 `flat`·빈 화면·반쪽 빔·멈춤·겹침·끝 닿음, 환경음 이름 `AMBIENT`), `scan_full`(한 번 그리며 표본·겹침 상자·모든 글자·오류),
   완성 mp4 검사(+ 음량 폭). `retention.py` — 대본 검사(질문·날짜·시청자 몫, `sentences` = 컷으로 나뉜 그림 비트를 문장으로). `bar41.py` — 글자 자동 검사·빈 칸·4.1 성적표·샷 표(`shot_stats`).
-- `shorts/motion/eps/` — 편 모듈(`EPISODE`·`THUMBS` 자동 등록), `_kit.py`(I·kin·film·chapter), `_oa.py`(V), `_mint_back.py`, 데이터 `eps/data/*.csv`.
+- `shorts/motion/eps/` — 편 모듈(`EPISODE`·`THUMBS` 자동 등록), 데이터 `eps/data/*.csv`. **공용 도우미만 서로 가져다 씀**(편끼리 의존 0, `kinds.eps_deps`):
+  `_kit.py`(I·kin·film·chapter·cues_ok·fill_boxes) · `_items.py`(V·num·text·card·date·icon·credit·full·tv·win·pic·lower·quote·word·label·prt·src·vspace·vcredit) ·
+  `_nx.py`(어두운 판: space·net·flow·cine·dicon·dpath·const·qmark…) · `_mint_back.py`. 옛 이름 `_oa`·`_oa_nx` 는 다시 내보내기만 함(새 편은 쓰지 않음).
+- `shorts/motion/kinds.py` — 부품 목록: `python -m shorts.motion.kinds` (부품 수·실수 겹침·편끼리 의존·안 쓰는 부품), `--write` = `docs/부품목록.md`(연출가 메뉴).
+  부품 이름은 브라우저가 등록할 때 파일까지 장부에 적음 → 다른 파일이 같은 이름을 모르고 덮어쓰면 오류. 일부러 덮어쓸 땐 그 파일 맨 위에 `X.override('이름')`.
 - `shorts/motion/web/` — `frame.html`(스크립트 목록) · `kits/paper.js`(M.PAPER: 판·색·글자·boil) · `scenes/paper.js`(카메라·전환·자막) ·
   `scenes/paper_kinds.js`(items 조각·drawItem·slot) · `scenes/paper_mint*.js`(지폐 판 장면 종류·물건) · `scenes/paper_gr.js`(gr_dual·gr_flow·gr_bars·gr_line·gr_page·gr_air · 옛 편만: gr_char·gr_people) ·
   `scenes/paper_vk.js`(볼커 편: vk_tv·vk_flap·vk_gauge·녹음테이프) · `scenes/paper_set.js`(사람 없는 세트 gr_set · 세트 속 화면 gr_screen).

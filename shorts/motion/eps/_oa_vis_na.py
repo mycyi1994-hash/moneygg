@@ -8,8 +8,8 @@
 """
 from ._kit import I
 from ._oa import V, bldg, num, stairs
-from ._oa_nx import cine, dpath, flow, net, orb, space
-from ._oa_vis_mj import label, src, word
+from ._nx import cine, dpath, flow, net, orb, space
+from ._items import label, src, word
 
 SAT = "Contains modified Copernicus Sentinel data 2024–2026"
 SATG = "saturate(0.85) brightness(1.08) contrast(1.08)"     # 원래 어두운 위성 사진은 조금 밝게

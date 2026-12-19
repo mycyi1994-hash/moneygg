@@ -130,7 +130,7 @@ THUMB_TXT = {
 def _thumb(key: str):
     def spec(ep):
         from ._kit import I
-        from ._oa_nx import space
+        from ._nx import space
         a, b, c = THUMB_TXT[key]
         return {"vignette": 0.6,
                 "art": [space(0, seed=23, n=420, drift=0, neb=True, a=0.9, w=1080, h=1920, x=540, y=960),

@@ -10,7 +10,7 @@ import csv
 from pathlib import Path
 
 from ._kit import I
-from ._oa import V
+from ._items import V
 
 VIS: dict = {}
 FULL = dict(x=960, y=440, w=2040, h=1180)

@@ -3,9 +3,9 @@
 이 편 전용 = web/scenes/paper_noir_nvs2.js (nxnvs2_…). 주가는 나스닥 공식 일별 종가(분할 반영, 본편 _nv_vis_b.PX), 문서는 SEC EDGAR 원문.
 """
 from ._kit import I
-from ._oa import num
-from ._oa_svis import vcredit, vspace
-from ._oa_vis_mj import word
+from ._items import num
+from ._items import vcredit, vspace
+from ._items import word
 from ._nv_svis_s1 import (CAPT, GOLDT, GRAYT, LIGHT, REDT, SEC, G, end_card, fixed, outs)
 from ._nv_svis_s1 import lab2 as lab, lb2 as lb   # 2026-11-11: 이름표 66px 이상
 from ._nv_svis_s1 import put as _put

@@ -9,10 +9,10 @@ import math
 import random
 
 from ._kit import I
-from ._oa import num
-from ._oa_nx import dpath, orb, const, qmark
-from ._oa_svis import vcredit, vspace
-from ._oa_vis_mj import word
+from ._items import num
+from ._nx import dpath, orb, const, qmark
+from ._items import vcredit, vspace
+from ._items import word
 from ._an_svis_s1 import CAPT, GOLDT, GRAYT, LIGHT, REDT, G, fixed, keep, lab, lb, main_card, outs, paper, quote
 from ._an_svis_s1 import put as _put
 from ._an_vis_c import _CITIES, _GEO

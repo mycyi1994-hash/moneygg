@@ -11,9 +11,10 @@
 from __future__ import annotations
 
 from ._kit import I, kin
+from ._items import vcredit, vlower, vspace  # noqa: F401  (공용으로 옮김 2026-12-19)
 from ._oa import GRAY, INK, NAVY, RED, WHITE, YEL, V, icon, knobs, num, stairs, text
 from ._oa_vis_mj import LINE, label, prt, word
-from ._oa_nx import cine, dicon, dpath, flow, net, orb, space
+from ._nx import cine, dicon, dpath, flow, net, orb, space
 
 LINEO = {"color": LINE, "fill": "rgba(0,0,0,0)"}          # 선 그림 아이콘 (검정 판 위에선 미색 선)
 
@@ -23,9 +24,6 @@ SATG = "saturate(0.85) brightness(1.08) contrast(1.08)"     # 원래 어두운 �
 ILYC = {"zoom": (3.5, 3.7), "fx": 0.61, "fy": 0.67}          # cine 용 수츠케버 확대
 
 
-def vspace(t=0, seed=7, **kw) -> dict:
-    """세로 패널 깊은 우주 (맨 앞에, 화면 고정)."""
-    return space(t, seed=seed, x=540, y=910, w=1300, h=1100, **kw)
 SAT = "Contains modified Copernicus Sentinel data 2024–2026"
 WH = "영상: The White House (2025.1.21)"
 SEN25 = "영상: 미국 상원 상무위원회 (2025.5.8)"
@@ -50,15 +48,6 @@ def vwide(t, clip, y=734, **kw) -> dict:
 
 def vstill(t, img, **kw) -> dict:
     return I("photo", t, img=img, x=540, y=910, w=1080, h=960, frame="none", **{"in": "none", **kw})
-
-
-def vcredit(t, s, light=False) -> dict:
-    extra = {"stroke": "rgba(0,0,0,0.7)"} if light else {}
-    return I("text", t, s=s, x=1050, y=1378, size=24, font="sans", color=CHALK if light else GRAY, align="right", depth=0, z=9, **extra)
-
-
-def vlower(t, name, sub=None, y=1330) -> dict:
-    return I("lower", t, s=name, **({"sub": sub} if sub else {}), x=50, y=y, depth=0, size=54, ss=32)
 
 
 def END(it: dict) -> dict:

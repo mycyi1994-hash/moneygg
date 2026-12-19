@@ -17,9 +17,9 @@
 """
 from ._kit import I
 from ._oa import V, num
-from ._oa_nx import cine, const, dicon, dpath, flow, ground, mline, net, orb, plane, qmark, space, trace
-from ._oa_nx import phone as nphone
-from ._oa_vis_mj import label, src, word
+from ._nx import cine, const, dicon, dpath, flow, ground, mline, net, orb, plane, qmark, space, trace
+from ._nx import phone as nphone
+from ._items import label, src, word
 
 LIGHT, GOLDT, REDT, GRAYT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296"
 CAP = "#bdb6a6"                    # 사진·영상 아래 이름표

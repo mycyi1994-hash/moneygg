@@ -15,7 +15,7 @@ import re
 
 from ._kit import I
 from ._oa import V, num
-from ._oa_nx import cine, const, dicon, dpath, flow, orb, plane, qmark, rain, space, trace
+from ._nx import cine, const, dicon, dpath, flow, orb, plane, qmark, rain, space, trace
 from ._oa_vis_g3 import G
 from ._oa_vis_g4 import (_A0, _A1, _GPT, _H, _H5, _LINE, _MS, _NEXT, _OA, _RING, _ST, ALT, ALT_AT, BRO, BRO_AT, CEO, MSX, OA_SIGN, OAX, OAY, box,
                          circ, coin, coins, doc, gears, glass, hang2, hq, pmorph, route, slab, stair, still)
@@ -23,7 +23,7 @@ from ._oa_vis_g4 import _NIGHT as NIGHT
 from ._oa_vis_g4 import clock as clock4
 from ._oa_vis_g4 import face as medal
 from ._oa_vis_g5 import _PATH, _RIDGE, dashes, nx
-from ._oa_vis_mj import label, src, word
+from ._items import label, src, word
 
 LIGHT, GOLDT, REDT, GRAYT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296"
 CAPT = "#d9d3c4"                                   # 실사 위 이름표 (밝은 회색)

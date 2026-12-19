@@ -20,9 +20,9 @@
        180 조이스틱 + 'toys' · 182 장난감 실루엣, 하나에 희미한 빛 (열린 질문)
 """
 from ._kit import I
-from ._oa import V, num
-from ._oa_nx import cine, const, dicon, dpath, flow, qmark, space, trace
-from ._oa_vis_mj import label, prt, src, word
+from ._items import V, num
+from ._nx import cine, const, dicon, dpath, flow, qmark, space, trace
+from ._items import label, prt, src, word
 
 LIGHT, GOLDT, REDT, GRAYT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296"
 CAP = "#bdb6a6"

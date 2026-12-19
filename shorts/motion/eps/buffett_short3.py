@@ -16,7 +16,7 @@ from ..paper import pbeat
 from ._bf_assets import DOWNLOAD, FILM_VF, FILMS, FOOTAGE, IMAGES
 from ._bf_kit import GOLD, IVORY, RED, ch, cross, tankfill
 from ._kit import I
-from ._oa_nx import rain
+from ._nx import rain
 from .buffett_short import DY, LIGHT, B, N, txt
 
 GOLDT, SOFT, REDB = "#e8c75a", "#cfc9bb", "#e0604e"

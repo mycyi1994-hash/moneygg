@@ -1,7 +1,7 @@
 """AI 골드러시 편 부품 시험 (캐릭터·직독직해)."""
 from ..paper import pbeat
 from ._kit import I
-from ._oa import V
+from ._items import V
 
 
 def grtest():

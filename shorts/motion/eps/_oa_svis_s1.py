@@ -5,11 +5,11 @@ VIS = {비트 번호(0부터): {"vis": …, "kw": {…}}}. 사실·숫자·출�
 """
 from ._kit import I
 from ._oa import V, num
-from ._oa_nx import (cine, const, dicon, dpath, flow, gate, ground, hang, mline, morph, net, orb, plane, qmark, rain, scale, space, tower,
+from ._nx import (cine, const, dicon, dpath, flow, gate, ground, hang, mline, morph, net, orb, plane, qmark, rain, scale, space, tower,
                      trace)
-from ._oa_nx import phone as nphone
-from ._oa_svis import vcredit, vspace
-from ._oa_vis_mj import label, prt, word
+from ._nx import phone as nphone
+from ._items import vcredit, vspace
+from ._items import label, prt, word
 
 LIGHT, GOLDT, REDT, GRAYT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296"
 

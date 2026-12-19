@@ -9,8 +9,8 @@ from __future__ import annotations
 from ._bf_kit import GOLD, doc, slam, tankfill
 from ._bf_vis_d import BET, GH, GX0, GX1, GY0, X0, X1, Y0, YH, _cum, _line, _pts
 from ._kit import I
-from ._oa import V
-from ._oa_nx import flow
+from ._items import V
+from ._nx import flow
 
 VIS = {}
 LIGHT, GOLDT, SOFT, REDT = "#f3efe6", "#e8c75a", "#cfc9bb", "#d0655b"

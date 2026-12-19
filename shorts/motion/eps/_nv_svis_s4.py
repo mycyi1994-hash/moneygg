@@ -4,10 +4,10 @@
 사람 얼굴·이름 없음 (혐의 단계 인물) — 라벨 바꿔 달기는 분필 재연.
 """
 from ._kit import I
-from ._oa import num
-from ._oa_nx import const, dicon, dpath, qmark
-from ._oa_svis import vcredit, vspace
-from ._oa_vis_mj import word
+from ._items import num
+from ._nx import const, dicon, dpath, qmark
+from ._items import vcredit, vspace
+from ._items import word
 from ._nv_svis_s1 import (CAPT, GOLDT, GRAYT, LIGHT, REDT, G, end_card, fixed, outs, page, paper)
 from ._nv_svis_s1 import lab2 as lab, lb2 as lb   # 2026-11-11: 이름표 66px 이상
 from ._nv_svis_s1 import put as _put

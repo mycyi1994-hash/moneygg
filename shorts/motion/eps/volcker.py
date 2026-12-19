@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from ..paper import pbeat
 from ._kit import I
-from ._oa import V
+from ._items import V
 from ._vk_assets import CREDITS as _AC, FILM_VF, FILMS, FOOTAGE, IMAGES as _DL
 from ._vk_script import CREDITS_SRC, DESC_HEAD, LADDER, S, YT
 from ._vk_vis import AMB, HOOKS, MUSN, VIS
@@ -41,8 +41,8 @@ def _clips(beats) -> list:
 
 
 def volcker() -> dict:
-    from .buffett import _cues_ok
-    from .gold import bubble_sfx, fill_boxes
+    from ._kit import cues_ok as _cues_ok
+    from ._kit import bubble_sfx, fill_boxes
     beats = []
     keys = [kw["k"] for _, _, kw in S]
     assert len(set(keys)) == len(keys), "비트 이름(k)이 겹침"

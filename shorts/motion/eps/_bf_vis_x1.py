@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from ._bf_kit import GOLD, ch, person, rect, tankfill
 from ._kit import I
-from ._oa import V
+from ._items import V
 
 VIS = {}
 LIGHT, GOLDT, SOFT, REDT = "#f3efe6", "#e8c75a", "#cfc9bb", "#d0655b"

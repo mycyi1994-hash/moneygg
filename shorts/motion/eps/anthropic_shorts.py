@@ -159,7 +159,7 @@ THUMB_BG = {   # 썸네일 바탕: 그 편의 실제 문서 쪽(어둡게) — �
 
 def _thumb(key: str):
     def spec(ep):
-        from ._oa_nx import space
+        from ._nx import space
         a, b, c = THUMB_TXT[key]
         bg = THUMB_BG.get(key)
         art = [space(0, seed=23, n=420, drift=0, neb=True, a=0.9, w=1080, h=1920, x=540, y=960)]

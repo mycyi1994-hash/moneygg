@@ -8,9 +8,10 @@ v2 (2026-11-10 사용자 선택 '셋 다 섞기'):
 """
 from ._kit import I
 from ._oa import V, knobs, num, phone
-from ._oa_nx import cine, dicon, dpath, flow, net, orb, space
+from ._nx import cine, dicon, dpath, flow, net, orb, space
 from ._oa_vis_b import DEC, R2, R3, R4, cxy, loglin
-from ._oa_vis_mj import JUR, label, line, src, word
+from ._items import label, line, src, word
+from ._oa_vis_mj import JUR
 
 LIGHT, GOLD, REDL, GRAYL = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296"   # 어두운 판 위 글 색 (미색·금색·낮은 빨강·회색)
 CHALK = "#e9e2cf"                                                        # 분필빛 선

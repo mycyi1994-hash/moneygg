@@ -11,7 +11,8 @@ from __future__ import annotations
 import importlib
 
 from ..paper import pbeat
-from ._oa import V, card
+from ._items import V, card
+from ._kit import cues_ok as _cues_ok  # noqa: F401  (공용으로 옮김 2026-12-19)
 from ._bf_script import CREDITS_SRC, DESC_HEAD, LADDER, S, YT
 from ._bf_assets import CREDITS as _AC, DOWNLOAD, FILM_VF, FILMS, FOOTAGE, IMAGES, MEDIA
 
@@ -38,22 +39,6 @@ def _placeholder(note: str) -> dict:
 
 STALE: list = []
 BACKLOG: list = []                                                  # 글자 받침으로 바뀐 것 (검사용)
-
-
-def _cues_ok(cap: str, v: dict) -> bool:
-    from ..paper import _kn, _plain
-    words = [_kn(w) for w in _plain(cap).split()]
-    kw = v.get("kw") or {}
-    cue = kw.get("cue") or {}
-    need = list(cue.values()) + [w for w in (kw.get("hook_cue"),) if isinstance(w, str) and w not in cue]
-    for w in need:
-        w = cue.get(w, w)
-        if not any(x.startswith(_kn(w)) for x in words):
-            return False
-    for (c, *_r) in kw.get("cam") or []:
-        if isinstance(c, str) and c not in cue and not any(x.startswith(_kn(c)) for x in words):
-            return False
-    return True
 
 
 # 지폐 색 테마 (2026-11-14 "다채롭게"): 이야기 부분마다 지폐 한 장의 색 — 시작·지금 녹색 → 1951~67 역사 청회색 → 플로트 원리 적갈색 →

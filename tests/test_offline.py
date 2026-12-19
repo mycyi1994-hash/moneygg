@@ -802,11 +802,25 @@ def test_real_tools():
     print("✓ 진짜 자료 도구 (자동 입체 · 이름 있는 카메라 · 화면 속으로 · 사람 없는 세트) OK")
 
 
+def test_parts():
+    """부품 정리 (2026-12-19): 부품 이름이 실수로 겹치지 않음(일부러 덮어쓰기는 X.override) · 편끼리 의존 0 · 공용 도우미 · 옛 이름 호환."""
+    from shorts.motion import kinds
+    assert kinds.eps_deps() == [], kinds.eps_deps()
+    from shorts.motion.eps import _items, _kit, _nx, _oa, _oa_nx
+    assert _oa.V is _items.V and _oa_nx.space is _nx.space and callable(_kit.cues_ok) and callable(_kit.fill_boxes)
+    R = kinds.registry()
+    assert not R["errors"], R["errors"]
+    dup = {k: v for k, v in R["reg"].items() if len(set(v)) > 1}
+    assert all(set(v[1:]) <= set(R["over"].get(k, [])) for k, v in dup.items()), dup
+    assert len(R["reg"]) > 600 and "gr_set" in R["reg"] and R["reg"]["gr_set"] == ["scenes/paper_set.js"]
+    print(f"✓ 부품 정리 (부품 {len(R['reg'])}개 · 일부러 덮어쓰기 {len(R['over'])}개 · 편끼리 의존 0) OK")
+
+
 if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
-           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools]
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_parts]
     failed = 0
     for fn in fns:
         try:

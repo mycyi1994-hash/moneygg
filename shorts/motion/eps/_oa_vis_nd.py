@@ -11,8 +11,8 @@ from __future__ import annotations
 from ._kit import I
 from ._oa import GRAY, INK, NAVY, RED, YEL, V, num
 from ._oa_vis_d import GPT, BOX, _px, _py, gpt_chart, mk
-from ._oa_vis_mj import LINE, label, line, prt, src, word
-from ._oa_nx import cine, dicon, dpath, flow, net, orb, space
+from ._items import LINE, label, line, prt, src, word
+from ._nx import cine, dicon, dpath, flow, net, orb, space
 
 LIGHT, GOLD, RD, GR = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296"
 

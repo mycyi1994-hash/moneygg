@@ -3,9 +3,9 @@
 from ._bf_kit import (GOLD, GOLDT, GRAYT, IVORY, LIGHT, PL, RED, REDT, TAP, arrow, box, car, ch, chi, circle, clip, clock, coin, cross, curve, doc,
                       etch, person, plate, rect, slam, stacks, tank, tankfill)
 from ._kit import I
-from ._oa import V
-from ._oa_nx import cine, const, flow, qmark, space
-from ._oa_vis_mj import label, src, word
+from ._items import V
+from ._nx import cine, const, flow, qmark, space
+from ._items import label, src, word
 
 VIS = {}
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 
 from ._kit import I
-from ._oa import V
+from ._items import V
 
 VIS = {}
 LIGHT, GOLDT, SOFT = "#f3efe6", "#e8c75a", "#cfc9bb"

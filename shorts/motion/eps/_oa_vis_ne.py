@@ -10,8 +10,8 @@ from __future__ import annotations
 from ._kit import I
 from ._oa import GRAY, INK, NAVY, RED, YEL, V, full, knobs, num, phone, stairs
 from ._oa_assets import IMAGES
-from ._oa_vis_mj import LINE, label, line, prt, src, word
-from ._oa_nx import cine, dicon, dpath, flow, net, orb, space
+from ._items import LINE, label, line, prt, src, word
+from ._nx import cine, dicon, dpath, flow, net, orb, space
 
 IMAGES.setdefault("e_epoch_p1", "assets/img/oa_e_epoch_data_p1.jpg")   # 빌랄로보스 외, arXiv 2211.04325v2 첫 쪽 (CC BY 4.0)
 

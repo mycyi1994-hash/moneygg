@@ -17,10 +17,10 @@ import re
 
 from ._kit import I
 from ._oa import V, num
-from ._oa_nx import cine, const, dicon, dpath, flow, mline, net, orb, qmark, space
+from ._nx import cine, const, dicon, dpath, flow, mline, net, orb, qmark, space
 from ._oa_vis_g4 import box, circ, coin, route
 from ._oa_vis_g5 import dashes
-from ._oa_vis_mj import label, src, word
+from ._items import label, src, word
 
 LIGHT, GOLDT, REDT, GRAYT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296"
 CAP = "#bdb6a6"

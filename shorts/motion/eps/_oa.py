@@ -9,80 +9,8 @@
 
 from __future__ import annotations
 
-from ._kit import I, kin, scard  # noqa: F401  (kin 은 화면 담당이 그대로 씀)
-
-INK, NAVY, RED, YEL, GRAY, WHITE = "#1b1b1f", "#284161", "#8a373a", "#e1c870", "#7b7466", "#ffffff"
-
-
-def full(t, clip, **kw) -> dict:
-    """화면 가득 영상 (청문회·백악관·위성·NASA). 세피아 없이."""
-    return I("footage", t, clip=clip, x=960, y=440, w=1920, h=880, frame="none", tint=0, clean=True, **{"in": "none", **kw})
-
-
-def tv(t, clip, x=1200, y=420, w=760, h=428, label=None, **kw) -> dict:
-    """작은 TV 틀 영상 (360p 백악관 영상 등)."""
-    it = I("footage", t, clip=clip, x=x, y=y, w=w, h=h, frame="tv", tint=0, clean=True, **kw)
-    if label:
-        it["label"] = label
-    return it
-
-
-def win(t, clip, x, y, w, h, label=None, **kw) -> dict:
-    """사진 틀(테이프) 속 영상."""
-    it = I("footage", t, clip=clip, x=x, y=y, w=w, h=h, frame="photo", tint=0, clean=True, **kw)
-    if label:
-        it["label"] = label
-    return it
-
-
-def pic(t, img, x, y, w, h, cap=None, rot=0.0, **kw) -> dict:
-    """사진 (폴라로이드 틀, 켄 번즈). cap = 아래 손글씨."""
-    return I("photo", t, img=img, x=x, y=y, w=w, h=h, rot=rot, **({"caption": cap} if cap else {}), **kw)
-
-
-def still(t, img, **kw) -> dict:
-    """화면 가득 사진(정지 화면·위성)."""
-    return I("photo", t, img=img, x=960, y=440, w=1920, h=880, frame="none", **{"in": "none", **kw})
-
-
-def lower(t, name, sub=None, x=110, y=810) -> dict:
-    """하단 이름표 (화면 고정)."""
-    return I("lower", t, s=name, **({"sub": sub} if sub else {}), x=x, y=y, depth=0)
-
-
-def quote(t, en, ko, src, x=960, y=440, w=1240, h=None, **kw) -> dict:
-    """인용 카드: 영어 원문(남색) · 한국어(검정, 크게) · 출처(손글씨)."""
-    rows = ([(en, 40, "serif", NAVY)] if en else []) + [(ko, 56, "serif", INK)] + ([(src, 36, "hand", GRAY)] if src else [])
-    hh = h or round(sum(r[1] * 1.22 for r in rows) + 110)
-    return scard(t, x, y, w, hh, rows, **kw)
-
-
-def card(t, s, x, y, w=420, h=150, size=50, font="hand", color=INK, rot=0.0, **kw) -> dict:
-    """작은 쪽지 카드 한 줄."""
-    return scard(t, x, y, w, h, [(s, size, font, color)], rot=rot, **kw)
-
-
-def date(t, s, x, y, **kw) -> dict:
-    """날짜 쪽지 (노란 포스트잇 느낌)."""
-    return scard(t, x, y, max(260, 38 * len(s) + 60), 120, [(s, 54, "hand", INK)], fill="#f6e27c", rot=kw.pop("rot", -0.03), **kw)
-
-
-def num(t, v, x, y, size=180, color=RED, v0=None, **kw) -> dict:
-    """촤라락 숫자. pre/suf/unit 은 kw 로."""
-    return I("num", t, v=v, v0=v if v0 is None else v0, x=x, y=y, size=size, color=color, **kw)
-
-
-def text(t, s, x, y, size=64, font="serif", color=INK, **kw) -> dict:
-    return I("text", t, s=s, x=x, y=y, size=size, font=font, color=color, **kw)
-
-
-def icon(t, name, x, y, s=1.0, **kw) -> dict:
-    return I("icon", t, name=name, x=x, y=y, s=s, **kw)
-
-
-def credit(t, s) -> dict:
-    """출처 글 (오른쪽 아래, 작게, 화면 고정)."""
-    return I("text", t, s=s, x=1800, y=856, size=28, font="sans", color=GRAY, align="right", depth=0, z=8)
+from ._items import (GRAY, INK, NAVY, RED, WHITE, YEL, I, V, card, credit, date, full, icon, kin, lower, num, pic,  # noqa: F401  (옛 편 호환: 공용 도우미를 다시 내보냄)
+                     quote, scard, still, text, tv, win)
 
 
 def sat_split(t=0, cap=True) -> list[dict]:
@@ -127,8 +55,3 @@ def board(t, seats, x=960, y=430, **kw) -> dict:
 
 def era(t, cells, x=960, y=420, **kw) -> dict:
     return I("oa_era", t, cells=[list(c) for c in cells], x=x, y=y, **kw)
-
-
-def V(items: list, group: str | None = None, **kw) -> dict:
-    """비트 그림(vis): V([조각…], '그룹', dark=True, trans='slide', bg='desk' …)."""
-    return {"kind": "items", "items": items, **({"group": group} if group else {}), **kw}

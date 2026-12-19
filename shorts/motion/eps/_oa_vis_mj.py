@@ -9,12 +9,11 @@
 좌표: 패널 1920×880 기준(화면에서는 100px 아래, 자막은 화면 y 1003).
 """
 from ._kit import I
+from ._items import LINE, PAPERW, label, line, prt, src, word  # noqa: F401  (공용으로 옮김 2026-12-19)
 from ._oa import GRAY, INK, NAVY, RED, YEL, V, num, phone, text
-from ._oa_nx import cine, const, dicon, dpath, flow, gate, ground, hang, mline, morph, net, orb, plane, qmark, rain, space, trace
-from ._oa_nx import phone as nphone, scale, tower
+from ._nx import cine, const, dicon, dpath, flow, gate, ground, hang, mline, morph, net, orb, plane, qmark, rain, space, trace
+from ._nx import phone as nphone, scale, tower
 
-LINE = "#44413d"          # 선 그림 회색
-PAPERW = "#ecebe6"        # 어두운 판 위 글(종이색)
 SAT = "Contains modified Copernicus Sentinel data 2024–2026"
 WH = "영상: The White House (2025.1.21)"
 JUR = "Photo: Steve Jurvetson, CC BY 2.0"
@@ -22,30 +21,6 @@ SEN25 = "영상: 미국 상원 상무위원회 (2025.5.8)"
 NAIP = "항공사진: USDA NAIP 2022 (퍼블릭 도메인)"
 ORNL = "Photo: Oak Ridge National Laboratory, CC BY 2.0"
 ILYA = {"zoom": [2.3, 2.4], "fx": 0.61, "fy": 0.64}      # 2014 스탠퍼드 패널 사진에서 수츠케버(오른쪽 둘째)
-
-
-def word(t, s, x, y, size=110, color=NAVY, **kw):
-    """핵심 낱말 하나: 굵은 명조, 왼쪽에서 오른쪽으로 써짐."""
-    return I("text", t, s=s, x=x, y=y, size=size, font="serif", color=color, enter="wipe", w=int(size * 0.95 * len(s)) + 40, **kw)
-
-
-def label(t, s, x, y, size=46, color=GRAY, **kw):
-    """손글씨 이름표·날짜. 어두운 판에서는 1.2배 (레퍼런스는 글자 높이가 화면의 3.5~5%)."""
-    return I("text", t, s=s, x=x, y=y, size=round(size * 1.2) if size < 56 else size, font="hand", color=color, **kw)
-
-
-def prt(t, img, x, y, w, h, cap=None, rot=0.0, **kw):
-    """인화 사진: 흰 테두리 + 그림자, 테이프 없음, 천천히 다가감."""
-    return I("photo", t, img=img, x=x, y=y, w=w, h=h, rot=rot, tape=False, zoom=kw.pop("zoom", [1.0, 1.05]),
-             **({"caption": cap} if cap else {}), **kw)
-
-
-def line(t, pts, color=LINE, width=4, **kw):
-    return I("line", t, pts=pts, color=color, width=width, **kw)
-
-
-def src(t, s, **kw):
-    return I("text", t, s=s, x=1830, y=860, size=24, font="sans", color=GRAY, align="right", depth=0, z=8, **kw)
 
 
 VIS = {}

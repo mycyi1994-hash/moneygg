@@ -9,9 +9,9 @@
   → 청사진(36) → 공시+분할(199) → 칩 사진(37·205) → 칠판(38) → 우주(41)
 """
 from ._kit import I
-from ._oa import V, num
-from ._oa_nx import cine, const, dicon, dpath, flow, orb, qmark, space, trace
-from ._oa_vis_mj import label, prt, src, word
+from ._items import V, num
+from ._nx import cine, const, dicon, dpath, flow, orb, qmark, space, trace
+from ._items import label, prt, src, word
 
 LIGHT, GOLDT, REDT, GRAYT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296"
 PL = "rgba(6,7,10,0.78)"                                    # 실사 위 글 받침

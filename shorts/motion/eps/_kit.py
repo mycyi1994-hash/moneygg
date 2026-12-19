@@ -165,3 +165,46 @@ def B(cap: str, vis: dict, **kw) -> dict:
     """비트 줄여 쓰기 (길이는 목소리가 정하므로 5초로 둠): B("자막 *강조*", V([...]), cue={...}, hook=True …)."""
     from ..paper import pbeat
     return pbeat(5.0, cap, vis, **kw)
+
+
+# ---- 편 만들 때 공용 (2026-12-19 부품 정리: 버핏·골드 편에 있던 것을 다른 편이 빌려 쓰던 것)
+def cues_ok(cap: str, v: dict) -> bool:
+    """비트 화면(v)의 cue·hook_cue·카메라 낱말이 모두 자막에 있나 (없으면 편이 임시 화면으로 바꿈)."""
+    from ..paper import _kn, _plain
+    words = [_kn(w) for w in _plain(cap).split()]
+    kw = v.get("kw") or {}
+    cue = kw.get("cue") or {}
+    need = list(cue.values()) + [w for w in (kw.get("hook_cue"),) if isinstance(w, str) and w not in cue]
+    for w in need:
+        w = cue.get(w, w)
+        if not any(x.startswith(_kn(w)) for x in words):
+            return False
+    for (c, *_r) in kw.get("cam") or []:
+        if isinstance(c, str) and c not in cue and not any(x.startswith(_kn(c)) for x in words):
+            return False
+    return True
+
+
+def fill_boxes(vis: dict) -> None:
+    """(2026-11-19 "테두리 안에 글자가 없다") 카드·전광판의 줄이 cue 에 맞춰 늦게 떠서 빈 상자만 먼저 보이던 것 →
+    줄은 비트 시작 0.25초부터 0.3초 간격으로 차례로 다 나옴 (강조는 형광펜·도장·동그라미가 cue 에)."""
+    for it in vis.get("items") or []:
+        key = {"mint_card": "lines", "mint_board": "rows", "mint_note": "lines"}.get(it.get("type"))
+        if key:
+            for j, ln in enumerate(it.get(key) or []):
+                ln["t"] = round(0.25 + 0.3 * j, 2)
+            if isinstance(it.get("t"), str):
+                it["t"] = 0.15
+
+
+def bubble_sfx(vis: dict) -> list:
+    """말풍선이 뜰 때 '톡' (말 = g_pop, 생각 구름 = g_think)."""
+    out = []
+    for it in vis.get("items") or []:
+        if it.get("type") != "gr_char":
+            continue
+        for bb in ([it["say"]] if it.get("say") else []) + list(it.get("bubbles") or []):
+            t = bb.get("t", 0)
+            e = {"type": "g_think" if bb.get("kind") == "think" else "g_pop", "gain": 0.32}
+            out.append({**e, "cue": t} if isinstance(t, str) else {**e, "at": float(t)})
+    return out

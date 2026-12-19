@@ -20,9 +20,9 @@
        97 Q9: 콜드 오픈 k6 의 경주로 + 빈 심판석 + 별 하나 (양자택일·참여 유도 없음)
 """
 from ._kit import I
-from ._oa import V
-from ._oa_nx import cine, const, dpath, qmark, space
-from ._oa_vis_mj import label, src, word
+from ._items import V
+from ._nx import cine, const, dpath, qmark, space
+from ._items import label, src, word
 
 LIGHT, GOLDT, REDT, GRAYT = "#f3efe6", "#e8c75a", "#d0655b", "#a7a296"
 CAP, TEALT = "#bdb6a6", "#a9cde2"
