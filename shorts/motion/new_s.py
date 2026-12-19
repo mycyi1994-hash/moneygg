@@ -206,7 +206,7 @@ NIKKEI = [
 
 def _spx_month(ym: str) -> float:
     import pandas as pd
-    d = pd.read_csv(datasets.RAW / "spx_monthly.csv", parse_dates=["Date"]).set_index("Date")["SP500"]
+    d = pd.read_csv(datasets.fetch("spx_monthly.csv", max_age_hours=24 * 365), parse_dates=["Date"]).set_index("Date")["SP500"]   # 없으면 받음 (예전엔 캐시가 있어야만 돌았음)
     return float(d[ym].iloc[0])
 
 

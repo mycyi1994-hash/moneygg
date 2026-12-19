@@ -11,8 +11,7 @@ from __future__ import annotations
 import math
 import zlib
 
-from pathlib import Path
-
+from ..assets import img_ratio
 from ._kit import I
 from ._items import V
 from ._vk_assets import FOOTAGE
@@ -26,19 +25,10 @@ FULL = dict(x=960, y=440, w=2040, h=1180)
 GOLD, RED, LIGHT, INK, ORANGE, BLUE = "#f2c14e", "#c8302a", "#f3efe6", "#2a211c", "#f08a2a", "#7fd6ff"
 CAP = {kw["k"]: cap for cap, _, kw in S}
 DARK = {"navy", "now", "board", "wood"}
-_IMG = Path(__file__).resolve().parents[1] / "web" / "assets" / "img"
-_AR: dict = {}
 
 
 def ar(img: str) -> float:
-    if img not in _AR:
-        try:
-            from PIL import Image
-            with Image.open(_IMG / f"{img}.jpg") as im:
-                _AR[img] = im.width / im.height
-        except Exception:
-            _AR[img] = 4 / 3
-    return _AR[img]
+    return img_ratio(f"{img}.jpg")                                  # 그림이 없으면 4:3 어림 + assets.GUESSED 에 적음 (paper.make 가 멈춤)
 
 
 # ---------------------------------------------------------------- 자료 (FRED 원자료 → 화면 숫자, 대본 _check 와 같은 표)

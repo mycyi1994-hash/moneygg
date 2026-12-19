@@ -15,7 +15,14 @@ from .new_s import ask, beat, build, hook
 
 # ---------------------------------------------------------------- 공통 도우미
 def _usdkrw() -> tuple[float, str]:
-    d = json.loads((datasets.RAW / "currency_latest.json").read_text())
+    path = datasets.RAW / "currency_latest.json"
+    if not path.exists():                                         # 새 기계: 그날(2026-10-17) 스냅숏이 없음 → 오늘 환율로 (이미 올린 편과 숫자가 다를 수 있음을 알림)
+        import sys
+
+        from .new_d import _currency_latest
+        _currency_latest()
+        print("⚠  환율 스냅숏(currency_latest.json)이 없어 오늘 환율로 계산함 — 이미 올린 S안 4탄과 숫자가 다를 수 있음", file=sys.stderr)
+    d = json.loads(path.read_text())
     return float(d["usd"]["krw"]), str(d["date"])
 
 
@@ -221,7 +228,7 @@ KR_CPI = 2.9            # 한국 2026년 9월 소비자물가 전년 동월 대�
 
 def _ves_weekly():
     import pandas as pd
-    fx = pd.read_csv(datasets.RAW / "fx_daily.csv")
+    fx = pd.read_csv(datasets.fetch("fx_daily.csv", max_age_hours=24 * 365))
     v = fx[fx.Country == "Venezuela"].dropna().copy()       # 미 연준 H.10 (GitHub datasets/exchange-rates)
     v["Date"] = pd.to_datetime(v.Date)
     s = v.set_index("Date")["Exchange rate"]

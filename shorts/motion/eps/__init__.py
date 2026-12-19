@@ -43,6 +43,13 @@ def load() -> dict:
     return out
 
 
+def reload() -> None:
+    """편 모듈을 처음부터 다시 불러옴 (그림을 받은 뒤 그림 크기로 짓는 화면을 다시 계산할 때 — paper.make)."""
+    import sys
+    for name in [m for m in sys.modules if m.startswith(f"{__name__}.")]:
+        del sys.modules[name]
+
+
 def load_thumbs() -> dict:
     """편 모듈의 THUMBS = {"키": 함수(ep) → 썸네일 장면} 모음 (paper_thumb.SPECS 에 더해짐 → 두 편을 동시에 만들어도 공용 파일을 안 고침)."""
     out = {}

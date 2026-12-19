@@ -1,0 +1,707 @@
+{
+ "key": "volcker",
+ "made": "2026-12-19",
+ "note": "web/assets 는 git 에 없음 → python -m shorts.motion.manifest <편> --fetch 로 되살림. src.url = 다시 받으면 같은 그림, src.orig = 원래 주소(잘라 낸 그림이라 다시 받으면 다름 → 백업 브랜치), src 없음 = 손으로 만든 것(백업 브랜치에만 있음)",
+ "images": {
+  "vk_arco_station1976.jpg": {
+   "sha": "57da0dbe9bdc3797",
+   "bytes": 683255,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/mrg/00000/00017u.tif"
+   }
+  },
+  "vk_carter_energy_meeting1979.jpg": {
+   "sha": "9d0f8dbf3c045064",
+   "bytes": 444607,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:ppmsca:56500:56575u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_carter_inflation_brief1977.jpg": {
+   "sha": "418596faadd0260e",
+   "bytes": 813261,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/54400/54454u.tif"
+   }
+  },
+  "vk_carter_on_tv1977.jpg": {
+   "sha": "354d0ec02c9c20ec",
+   "bytes": 866296,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/09700/09765u.tif"
+   }
+  },
+  "vk_cpi_price_agent1971.jpg": {
+   "sha": "0e8f9e8db5d5482d",
+   "bytes": 855860,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/50400/50493u.tif"
+   }
+  },
+  "vk_doc_55mph_police.jpg": {
+   "sha": "8b41be581bd79098",
+   "bytes": 140161,
+   "src": {
+    "orig": "https://live.staticflickr.com/4020/4272489126_6f75c4d1d7_o.jpg"
+   }
+  },
+  "vk_doc_danryan_traffic.jpg": {
+   "sha": "e64bab0d03e832d3",
+   "bytes": 93556,
+   "src": {
+    "orig": "https://live.staticflickr.com/8520/8674890587_874980c49c_o.jpg"
+   }
+  },
+  "vk_doc_family_dinner.jpg": {
+   "sha": "9fdc8a7ff0325106",
+   "bytes": 177592,
+   "src": {
+    "orig": "https://live.staticflickr.com/3599/3681591061_8bcf0bac5f_o.jpg"
+   }
+  },
+  "vk_doc_gas_appointment1974.jpg": {
+   "sha": "b118535106898bd4",
+   "bytes": 156987,
+   "src": {
+    "orig": "https://live.staticflickr.com/4045/4271769243_8ab5a9e6a5_o.jpg"
+   }
+  },
+  "vk_doc_gas_paying_more1974.jpg": {
+   "sha": "ec9ca0f2900b9f93",
+   "bytes": 170698,
+   "src": {
+    "orig": "https://live.staticflickr.com/2740/4271797925_c37fe80f30_o.jpg"
+   }
+  },
+  "vk_doc_gas_signs_portland1973.jpg": {
+   "sha": "207e168f28ad216a",
+   "bytes": 163255,
+   "src": {
+    "orig": "https://live.staticflickr.com/2627/4271651983_8821ceb8cb_o.jpg"
+   }
+  },
+  "vk_doc_gascan_line1973.jpg": {
+   "sha": "014a54e1c3d876b0",
+   "bytes": 115593,
+   "src": {
+    "orig": "https://live.staticflickr.com/2729/4272498928_96b8685cc1_o.jpg"
+   }
+  },
+  "vk_doc_gasstation_dawn1973.jpg": {
+   "sha": "188c39ae63bb8cc4",
+   "bytes": 205260,
+   "src": {
+    "orig": "https://live.staticflickr.com/4014/4271754551_3035e90320_o.jpg"
+   }
+  },
+  "vk_doc_grocery_shopping1973.jpg": {
+   "sha": "19a92d2ae2a15a4c",
+   "bytes": 135697,
+   "src": {
+    "orig": "https://live.staticflickr.com/8539/8676019950_2bfa3024d8_o.jpg"
+   }
+  },
+  "vk_doc_housing_aerial1975.jpg": {
+   "sha": "16ebc35c58dd29a9",
+   "bytes": 168729,
+   "src": {
+    "orig": "https://live.staticflickr.com/7104/7158874556_15f1186366_o.jpg"
+   }
+  },
+  "vk_doc_housing_construction1975.jpg": {
+   "sha": "456fd97dc98c43e2",
+   "bytes": 144275,
+   "src": {
+    "orig": "https://live.staticflickr.com/7224/7159033926_3c673133dd_o.jpg"
+   }
+  },
+  "vk_doc_i5_nogas1973.jpg": {
+   "sha": "5a28e718570b4237",
+   "bytes": 152277,
+   "src": {
+    "orig": "https://live.staticflickr.com/4055/4272453454_b60a020a7d_o.jpg"
+   }
+  },
+  "vk_doc_lastcar_sorry1973.jpg": {
+   "sha": "5e0e1fd02758cae9",
+   "bytes": 137137,
+   "src": {
+    "orig": "https://live.staticflickr.com/4056/4272498450_de152ee649_o.jpg"
+   }
+  },
+  "vk_doc_lasvegas_shopping1972.jpg": {
+   "sha": "6d2e5d4456ca258a",
+   "bytes": 89756,
+   "src": {
+    "orig": "https://live.staticflickr.com/7198/7136525311_1c6bd2c48f_o.jpg"
+   }
+  },
+  "vk_doc_mobilehome_kitchen.jpg": {
+   "sha": "d9c84efadcec3494",
+   "bytes": 195727,
+   "src": {
+    "orig": "https://live.staticflickr.com/1347/4727544428_e9372b8ce6_o.jpg"
+   }
+  },
+  "vk_doc_new_housing_orange1975.jpg": {
+   "sha": "40f816695f2c723c",
+   "bytes": 145104,
+   "src": {
+    "orig": "https://live.staticflickr.com/7099/7158908434_2cc70d1c4a_o.jpg"
+   }
+  },
+  "vk_doc_nogas_lincolncity1973.jpg": {
+   "sha": "b92538b0ed160814",
+   "bytes": 126575,
+   "src": {
+    "orig": "https://live.staticflickr.com/4049/4271720183_33d9c4a870_o.jpg"
+   }
+  },
+  "vk_doc_oddeven_a1974.jpg": {
+   "sha": "56b2f553ea883863",
+   "bytes": 139086,
+   "src": {
+    "orig": "https://live.staticflickr.com/4058/4271783399_56a3e9997f_o.jpg"
+   }
+  },
+  "vk_doc_oddeven_lines1974.jpg": {
+   "sha": "2d56297c4ef511d2",
+   "bytes": 156570,
+   "src": {
+    "orig": "https://live.staticflickr.com/4040/4272531294_1034111f1b_o.jpg"
+   }
+  },
+  "vk_doc_oddeven_newspaper1974.jpg": {
+   "sha": "81bb05c7e351c5c5",
+   "bytes": 151722,
+   "src": {
+    "orig": "https://live.staticflickr.com/2733/4272512102_2134f3b253_o.jpg"
+   }
+  },
+  "vk_doc_outofgas1973.jpg": {
+   "sha": "f647003ba1ec3815",
+   "bytes": 152732,
+   "src": {
+    "orig": "https://live.staticflickr.com/4016/4271653593_49196e7ef5_o.jpg"
+   }
+  },
+  "vk_doc_police_gas1973.jpg": {
+   "sha": "003066c930a3ad55",
+   "bytes": 124540,
+   "src": {
+    "orig": "https://live.staticflickr.com/4024/4272499506_bd7c2cb70b_o.jpg"
+   }
+  },
+  "vk_doc_pump_29cents.jpg": {
+   "sha": "15618c713e5299fd",
+   "bytes": 136059,
+   "src": {
+    "orig": "https://live.staticflickr.com/2677/4272536624_91069f5bf0_o.jpg"
+   }
+  },
+  "vk_doc_seniors_inflation_march1973a.jpg": {
+   "sha": "3c1454ce52ec97cb",
+   "bytes": 116701,
+   "src": {
+    "orig": "https://live.staticflickr.com/8524/8674856567_efabf604d6_o.jpg"
+   }
+  },
+  "vk_doc_seniors_inflation_march1973b.jpg": {
+   "sha": "d3b19e6ed6fcb5da",
+   "bytes": 140201,
+   "src": {
+    "orig": "https://live.staticflickr.com/8539/8674855835_f1fcfe17c5_o.jpg"
+   }
+  },
+  "vk_doc_sunday_lonecar1973.jpg": {
+   "sha": "65c64985bc325647",
+   "bytes": 195496,
+   "src": {
+    "orig": "https://live.staticflickr.com/2724/4272491554_71617df13a_o.jpg"
+   }
+  },
+  "vk_doc_trafficjam_herald1973.jpg": {
+   "sha": "d680d99333c90f03",
+   "bytes": 150552,
+   "src": {
+    "orig": "https://live.staticflickr.com/2547/3769851052_5394a36636_o.jpg"
+   }
+  },
+  "vk_doc_tv_living_room.jpg": {
+   "sha": "82a00b9e5ff606fc",
+   "bytes": 172428,
+   "src": {
+    "orig": "https://live.staticflickr.com/1355/4727541406_65929787c8_o.jpg"
+   }
+  },
+  "vk_fed_boardroom.jpg": {
+   "sha": "b87e86fc0fe4532b",
+   "bytes": 176857,
+   "src": {
+    "orig": "https://live.staticflickr.com/1452/25511741313_d3ff976b55_o.jpg"
+   }
+  },
+  "vk_fed_eccles_1937.jpg": {
+   "sha": "7521dcf9b3a595fd",
+   "bytes": 209539,
+   "src": {
+    "orig": "https://live.staticflickr.com/7346/11208619053_25e5a1e049_o.jpg"
+   }
+  },
+  "vk_fed_eccles_building.jpg": {
+   "sha": "8c5a1b2b98dda12b",
+   "bytes": 320787,
+   "src": {
+    "orig": "https://live.staticflickr.com/1561/26114196145_5b376dd142_o.jpg"
+   }
+  },
+  "vk_fed_eccles_closeup.jpg": {
+   "sha": "44a20fb1b0686132",
+   "bytes": 258608,
+   "src": {
+    "orig": "https://live.staticflickr.com/1472/26088280186_672c1bc85b_o.jpg"
+   }
+  },
+  "vk_fed_eccles_eagle.jpg": {
+   "sha": "b26ce34a1e37e45b",
+   "bytes": 157084,
+   "src": {
+    "orig": "https://live.staticflickr.com/1526/26114201185_42c2e5c44a_o.jpg"
+   }
+  },
+  "vk_fed_eccles_entrance.jpg": {
+   "sha": "2436efec280ec9a0",
+   "bytes": 186500,
+   "src": {
+    "orig": "https://live.staticflickr.com/1701/26088200676_f08dec9df9_o.jpg"
+   }
+  },
+  "vk_fed_greenspan_bernanke_volcker2005.jpg": {
+   "sha": "39e11a291caf28e3",
+   "bytes": 162329,
+   "src": {
+    "orig": "https://live.staticflickr.com/65535/55130393978_02a091ae47_o.jpg"
+   }
+  },
+  "vk_fed_miller_portrait.jpg": {
+   "sha": "5e2c7c9d9df2939d",
+   "bytes": 105453,
+   "src": {
+    "orig": "https://live.staticflickr.com/5451/13896606200_63b1eb4c12_o.jpg"
+   }
+  },
+  "vk_fed_volcker_greenspan2013.jpg": {
+   "sha": "4af894abbb4a358e",
+   "bytes": 99638,
+   "src": {
+    "orig": "https://live.staticflickr.com/7209/13896575917_b5b5622128_o.jpg"
+   }
+  },
+  "vk_fed_warsh_portrait2026.jpg": {
+   "sha": "710583b982101211",
+   "bytes": 669724,
+   "src": {
+    "orig": "https://live.staticflickr.com/65535/55341882470_b800ff76fb_o.jpg"
+   }
+  },
+  "vk_foodstamps1975.jpg": {
+   "sha": "ba2b0c33556d93fc",
+   "bytes": 793330,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmscd/04500/04586u.tif"
+   }
+  },
+  "vk_ford_carter_tv_debate1976.jpg": {
+   "sha": "ad5f9226f428bfc5",
+   "bytes": 571432,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/08400/08496u.tif"
+   }
+  },
+  "vk_ford_congress1974.jpg": {
+   "sha": "66755e39d22fe213",
+   "bytes": 908210,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/08400/08445u.tif"
+   }
+  },
+  "vk_ford_win_speech1974.jpg": {
+   "sha": "7ceff3cbad63a489",
+   "bytes": 833944,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/55600/55600u.tif"
+   }
+  },
+  "vk_gas_dealers_protest1979.jpg": {
+   "sha": "28bbeb9f07025038",
+   "bytes": 561489,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:ppmsca:56600:56600u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_gas_price_sign1981.jpg": {
+   "sha": "1fe17ab53c0e3d35",
+   "bytes": 758991,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/98500/98597u.tif"
+   }
+  },
+  "vk_gas_pump_liter1980.jpg": {
+   "sha": "cc8b61226c52c037",
+   "bytes": 1166347,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:ppmsca:98200:98233u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_gas_signs_line1974.jpg": {
+   "sha": "0ee7a42c6cd30e9c",
+   "bytes": 1183653,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/55400/55448u.tif"
+   }
+  },
+  "vk_gasline_1979a.jpg": {
+   "sha": "22a2138cf8e5f31c",
+   "bytes": 377365,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:ppmsca:03400:03432u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_gasline_1979b.jpg": {
+   "sha": "f39098fa1c30fc1c",
+   "bytes": 421888,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:ppmsca:03400:03433u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_gasline_director1979.jpg": {
+   "sha": "0afd041f326d6b93",
+   "bytes": 330393,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:ds:00700:00758u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_grocery1976.jpg": {
+   "sha": "037e1fb4995b4765",
+   "bytes": 1197711,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/86200/86210u.tif"
+   }
+  },
+  "vk_grocery_carts1980.jpg": {
+   "sha": "9fc2485a69d0df7f",
+   "bytes": 909837,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/98200/98246u.tif"
+   }
+  },
+  "vk_march_for_jobs1975.jpg": {
+   "sha": "194766cd17edc49a",
+   "bytes": 916157,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmscd/04500/04580u.tif"
+   }
+  },
+  "vk_miller_fed1979.jpg": {
+   "sha": "75e585a7b5f1d062",
+   "bytes": 671722,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:gtfy:02500:02576u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_mobil_signs1976.jpg": {
+   "sha": "8f8e1600e75ae7e8",
+   "bytes": 848144,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:mrg:01600:01643u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_nixon_ike_dollar1971.jpg": {
+   "sha": "041b972722dcd677",
+   "bytes": 788942,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:ppmsca:50400:50469u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_no_inflation_sign1975.jpg": {
+   "sha": "fa06d2768181cf9e",
+   "bytes": 909806,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmscd/04600/04600u.tif"
+   }
+  },
+  "vk_penny_shortage1980.jpg": {
+   "sha": "1473f4f9aed6ca10",
+   "bytes": 915745,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/98200/98250u.tif"
+   }
+  },
+  "vk_reagan_oval1981.jpg": {
+   "sha": "4cddb7e238f61054",
+   "bytes": 855914,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/98600/98648u.tif"
+   }
+  },
+  "vk_safeway1982.jpg": {
+   "sha": "e84b3faac8400cac",
+   "bytes": 916352,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/85400/85401u.tif"
+   }
+  },
+  "vk_shell_station_nyc1977.jpg": {
+   "sha": "a0e5dbed7f708f41",
+   "bytes": 723432,
+   "src": {
+    "orig": "https://tile.loc.gov/storage-services/master/pnp/mrg/00000/00019u.tif"
+   }
+  },
+  "vk_texaco_sign1976.jpg": {
+   "sha": "bddcf3ac722ceab4",
+   "bytes": 726171,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:mrg:01600:01648u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_tractorcade1979.jpg": {
+   "sha": "cc7b99bbe6f51b89",
+   "bytes": 443231,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:ppmsca:56500:56540u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_tractors_night1977.jpg": {
+   "sha": "875c4250f172c4d9",
+   "bytes": 539299,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:ds:00700:00761u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_tractors_whitehouse1979.jpg": {
+   "sha": "c338854ce7907685",
+   "bytes": 558633,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:ppmsca:56500:56559u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_trump_official2025.jpg": {
+   "sha": "2a7a61fb4e34003f",
+   "bytes": 473798,
+   "src": {
+    "orig": "https://www.whitehouse.gov/wp-content/uploads/2025/06/President-Donald-Trump-Official-Presidential-Portrait.png"
+   }
+  },
+  "vk_volcker_senate1983.jpg": {
+   "sha": "788d00fe98b42edf",
+   "bytes": 809190,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:ppmsca:87400:87454u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_welfare_line1975.jpg": {
+   "sha": "26c047f3b42fefaa",
+   "bytes": 371171,
+   "src": {
+    "orig": "https://tile.loc.gov/image-services/iiif/master:pnp:ds:00700:00754u/full/2400,/0/default.jpg"
+   }
+  },
+  "vk_whpo_burns_nixon_podium1970.jpg": {
+   "sha": "f1366c0cad98deb7",
+   "bytes": 56777,
+   "src": {
+    "orig": "https://www.nixonlibrary.gov/sites/default/files/forresearchers/find/av/whpo_cs/37-whpo-2881-cs.jpg"
+   }
+  },
+  "vk_whpo_burns_oath1970.jpg": {
+   "sha": "46d35a7c8001eaeb",
+   "bytes": 62466,
+   "src": {
+    "orig": "https://www.nixonlibrary.gov/sites/default/files/forresearchers/find/av/whpo_cs/37-whpo-2881-cs.jpg"
+   }
+  },
+  "vk_whpo_campdavid_group1971.jpg": {
+   "sha": "4dd03c9bb38a071d",
+   "bytes": 182250,
+   "src": {
+    "orig": "https://www.nixonlibrary.gov/sites/default/files/forresearchers/find/av/whpo_cs/37-whpo-7018-cs.jpg"
+   }
+  },
+  "vk_whpo_campdavid_meeting1971.jpg": {
+   "sha": "acc8a08cbf2cafa3",
+   "bytes": 73446,
+   "src": {
+    "orig": "https://www.nixonlibrary.gov/sites/default/files/forresearchers/find/av/whpo_cs/37-whpo-7020-cs.jpg"
+   }
+  },
+  "vk_whpo_nixon_burns_ehrlichman1970.jpg": {
+   "sha": "23870beab4c2d1fe",
+   "bytes": 206809,
+   "src": {
+    "orig": "https://www.nixonlibrary.gov/sites/default/files/forresearchers/find/av/whpo_cs/37-whpo-5301-cs.jpg"
+   }
+  },
+  "vk_whpo_nixon_burns_oval1970.jpg": {
+   "sha": "cf6e7b232c874522",
+   "bytes": 51893,
+   "src": {
+    "orig": "https://www.nixonlibrary.gov/sites/default/files/forresearchers/find/av/whpo_cs/37-whpo-2883-cs.jpg"
+   }
+  },
+  "vk_whpo_tv_cameras_0815_1971.jpg": {
+   "sha": "a30917b782b31641",
+   "bytes": 114088,
+   "src": {
+    "orig": "https://www.nixonlibrary.gov/sites/default/files/forresearchers/find/av/whpo_cs/37-whpo-7022-cs.jpg"
+   }
+  }
+ },
+ "footage": {
+  "vk_auto_line": {
+   "film": "vk_dayamerica",
+   "url": "https://archive.org/download/DayinAme1968/DayinAme1968.mp4",
+   "start": 485.2,
+   "dur": 4.6,
+   "fps": 30,
+   "n": 139
+  },
+  "vk_capitol": {
+   "film": "vk_dayamerica",
+   "url": "https://archive.org/download/DayinAme1968/DayinAme1968.mp4",
+   "start": 308.0,
+   "dur": 14.0,
+   "fps": 30,
+   "n": 421
+  },
+  "vk_carline": {
+   "film": "vk_circuit1",
+   "url": "https://archive.org/download/WhentheC1975/WhentheC1975.mp4",
+   "start": 794.0,
+   "dur": 10.0,
+   "fps": 30,
+   "n": 301
+  },
+  "vk_commuters": {
+   "film": "vk_circuit1",
+   "url": "https://archive.org/download/WhentheC1975/WhentheC1975.mp4",
+   "start": 614.0,
+   "dur": 14.0,
+   "fps": 30,
+   "n": 421
+  },
+  "vk_day_crowd": {
+   "film": "vk_dayamerica",
+   "url": "https://archive.org/download/DayinAme1968/DayinAme1968.mp4",
+   "start": 248.0,
+   "dur": 8.0,
+   "fps": 30,
+   "n": 241
+  },
+  "vk_day_traffic": {
+   "film": "vk_dayamerica",
+   "url": "https://archive.org/download/DayinAme1968/DayinAme1968.mp4",
+   "start": 233.2,
+   "dur": 5.4,
+   "fps": 30,
+   "n": 163
+  },
+  "vk_eltrain": {
+   "film": "vk_dayamerica",
+   "url": "https://archive.org/download/DayinAme1968/DayinAme1968.mp4",
+   "start": 201.2,
+   "dur": 8.4,
+   "fps": 30,
+   "n": 252
+  },
+  "vk_employment": {
+   "film": "vk_circuit1",
+   "url": "https://archive.org/download/WhentheC1975/WhentheC1975.mp4",
+   "start": 544.0,
+   "dur": 3.0,
+   "fps": 30,
+   "n": 90
+  },
+  "vk_highway": {
+   "film": "vk_circuit1",
+   "url": "https://archive.org/download/WhentheC1975/WhentheC1975.mp4",
+   "start": 206.0,
+   "dur": 8.0,
+   "fps": 30,
+   "n": 240
+  },
+  "vk_meat_locker": {
+   "film": "vk_meat",
+   "url": "https://archive.org/download/how_to_buy_meat_1/how_to_buy_meat_1.mp4",
+   "start": 640.0,
+   "dur": 16.0,
+   "fps": 30,
+   "n": 481
+  },
+  "vk_plates": {
+   "film": "vk_bep",
+   "url": "https://archive.org/download/WashingtonStoriesBureauOfEngravingAndPrintingEngraving/Washington%20Stories%20Bureau%20of%20Engraving%20and%20Printing--Engraving.mp4",
+   "start": 426.0,
+   "dur": 18.4,
+   "fps": 30,
+   "n": 553
+  },
+  "vk_powerlines": {
+   "film": "vk_circuit2",
+   "url": "https://archive.org/download/WhentheC1975_2/WhentheC1975_2.mp4",
+   "start": 754.0,
+   "dur": 5.4,
+   "fps": 30,
+   "n": 163
+  },
+  "vk_press_run": {
+   "film": "vk_bep",
+   "url": "https://archive.org/download/WashingtonStoriesBureauOfEngravingAndPrintingEngraving/Washington%20Stories%20Bureau%20of%20Engraving%20and%20Printing--Engraving.mp4",
+   "start": 452.0,
+   "dur": 22.0,
+   "fps": 30,
+   "n": 660
+  },
+  "vk_pumpjack": {
+   "film": "vk_circuit1",
+   "url": "https://archive.org/download/WhentheC1975/WhentheC1975.mp4",
+   "start": 826.0,
+   "dur": 9.0,
+   "fps": 30,
+   "n": 271
+  },
+  "vk_sheet_flip": {
+   "film": "vk_bep",
+   "url": "https://archive.org/download/WashingtonStoriesBureauOfEngravingAndPrintingEngraving/Washington%20Stories%20Bureau%20of%20Engraving%20and%20Printing--Engraving.mp4",
+   "start": 500.0,
+   "dur": 14.0,
+   "fps": 30,
+   "n": 420
+  },
+  "vk_steel": {
+   "film": "vk_dayamerica",
+   "url": "https://archive.org/download/DayinAme1968/DayinAme1968.mp4",
+   "start": 592.0,
+   "dur": 19.0,
+   "fps": 30,
+   "n": 571
+  },
+  "vk_street": {
+   "film": "vk_dayamerica",
+   "url": "https://archive.org/download/DayinAme1968/DayinAme1968.mp4",
+   "start": 776.0,
+   "dur": 10.0,
+   "fps": 30,
+   "n": 301
+  },
+  "vk_tanker": {
+   "film": "vk_circuit1",
+   "url": "https://archive.org/download/WhentheC1975/WhentheC1975.mp4",
+   "start": 436.0,
+   "dur": 10.0,
+   "fps": 30,
+   "n": 300
+  }
+ },
+ "geo": "assets/geo/world.json"
+}

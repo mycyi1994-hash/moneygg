@@ -81,7 +81,7 @@ def _ep(key, b0, b1, desc):
              pbeat(8, CAP1, b1, cue=CUE1, mus="build1")]
     return {"key": key, "look": "mint", "file": f"ECON_02_look_{key[-1]}", "yt_title": f"AI 골드러시 깔 시안 {key[-1].upper()}", "desc": desc,
             "title": ["", ""], "beats": beats, "images": IMAGES, "size": [1920, 1080], "style": "collage", "mood": "mintnoir", "music_vary": True,
-            "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "mascot": False, "page": 30, "hook_gap": 42, "hook_shake": 0.25,
+            "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "test": True, "mascot": False, "page": 30, "hook_gap": 42, "hook_shake": 0.25,
             "workers": 1, "outro": 1.5, "crf": 20, "tc_silence": 200, "tight": (0.9, 0.7), "breathe": (0.5, 0.7, 1.2), "jcut": 0.25,
             "mix": {"phone_db": 9.0, "min_lu": 8.0}, "nine": False, "qa": False}
 

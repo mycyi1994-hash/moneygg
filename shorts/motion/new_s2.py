@@ -181,9 +181,9 @@ HAG_SEOUL = 80.3       # 만원, 서울 참여 학생 월평균
 @lru_cache(maxsize=1)
 def _spx_fx():
     import pandas as pd
-    spx = pd.read_csv(datasets.RAW / "spx_monthly.csv", parse_dates=["Date"]).set_index("Date")["SP500"]
+    spx = pd.read_csv(datasets.fetch("spx_monthly.csv", max_age_hours=24 * 365), parse_dates=["Date"]).set_index("Date")["SP500"]
     spx = spx[spx > 0]
-    fx = pd.read_csv(datasets.RAW / "fx_daily.csv", parse_dates=["Date"])
+    fx = pd.read_csv(datasets.fetch("fx_daily.csv", max_age_hours=24 * 365), parse_dates=["Date"])
     fx = fx[fx["Country"] == "South Korea"].set_index("Date")["Exchange rate"].astype(float)
     return spx, fx.resample("MS").mean().dropna()
 

@@ -422,6 +422,30 @@ def register(reg: dict) -> None:
     IMAGES.update(reg.get("images") or {})
 
 
+def _stream(url: str, dest: Path, tries: int = 6) -> None:
+    """큰 파일 받기: 중간에 끊기면(연결 재설정) 받은 데까지 두고 그 뒤부터 이어 받음 (2026-12-19 금 편 옛 영화가 끊겨 새 기계에서 못 만듦)."""
+    import time
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    for i in range(tries):
+        have = tmp.stat().st_size if tmp.exists() else 0
+        try:
+            with requests.get(url, stream=True, timeout=600, headers={"Range": f"bytes={have}-"} if have else {}) as r:
+                if r.status_code == 416:                                # 이미 다 받음
+                    break
+                r.raise_for_status()
+                with open(tmp, "ab" if have and r.status_code == 206 else "wb") as f:
+                    for chunk in r.iter_content(1 << 20):
+                        f.write(chunk)
+            break
+        except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError, requests.Timeout) as e:
+            if i == tries - 1:
+                raise
+            print(f"   ↻ 받기가 끊김 ({tmp.stat().st_size if tmp.exists() else 0:,}바이트까지) → 이어 받기: {str(e)[:60]}")
+            time.sleep(3 * (i + 1))
+    tmp.replace(dest)
+
+
 def ensure_footage(names, fps: int = 15, width: int = 640) -> dict:
     """옛 기록 영화에서 필요한 구간만 프레임(JPG)으로 뽑아 web/assets/film/<이름>/ 에 둠 (영화는 처음 한 번만 받음).
     반환: {이름: {n, fps, dir}} → 장면 데이터 d.footage."""
@@ -438,14 +462,7 @@ def ensure_footage(names, fps: int = 15, width: int = 640) -> dict:
             src = ASSET_DIR / "film" / f"_{film}.mp4"
             if not src.exists():
                 print(f"   기록 영화 내려받는 중: {film}")
-                src.parent.mkdir(parents=True, exist_ok=True)
-                with requests.get(FILMS[film], stream=True, timeout=600) as r:
-                    r.raise_for_status()
-                    tmp = src.with_suffix(".part")
-                    with open(tmp, "wb") as f:
-                        for chunk in r.iter_content(1 << 20):
-                            f.write(chunk)
-                    tmp.replace(src)
+                _stream(FILMS[film], src)
             dest.mkdir(parents=True, exist_ok=True)
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(start), "-t", str(dur), "-i", str(src),
                             "-vf", ",".join(filter(None, [f"fps={fps}", FILM_VF.get(film), f"scale={w}:-2"])), "-q:v", "3" if fps != 15 else "4", str(dest / "%04d.jpg")], check=True)
@@ -526,6 +543,26 @@ def _pdf_jpg(spec: dict) -> bytes:
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=90)
     return buf.getvalue()
+
+
+GUESSED: dict = {}                                                # 그림이 없어 크기를 어림한 파일 → 어림값 (paper.make 가 보고 멈춤)
+_RATIO: dict = {}
+
+
+def img_ratio(name: str, guess: float = 4 / 3) -> float:
+    """그림 가로/세로. 파일이 없으면 guess 를 돌려주되 GUESSED 에 적어 둠 (예전엔 조용히 4:3 → 그림 없는 기계에서 다른 영상, 2026-12-19).
+    어림값은 기억하지 않음 → 그림을 받은 뒤 다시 부르면 진짜 값."""
+    if name not in _RATIO:
+        p = ASSET_DIR / "img" / name
+        try:
+            from PIL import Image
+            with Image.open(p) as im:
+                _RATIO[name] = im.width / im.height
+        except (FileNotFoundError, OSError):
+            GUESSED[name] = guess
+            return guess
+    GUESSED.pop(name, None)
+    return _RATIO[name]
 
 
 def ensure_images(names, strict: bool = True) -> list[str]:

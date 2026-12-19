@@ -31,6 +31,7 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
   **완본은 드라이브에 올려도 채팅으로도 꼭 보냄**(사용자는 채팅을 봄 — 2026-12-09 "완본이 없는거니? 50초짜리만": 채팅엔 파일럿만 있었음). 파일럿·부분본은 캡션에 "파일럿(처음 N초, 완본 아님)".
 - 새 컨테이너 준비물: `pip install -r requirements.txt -r requirements-media.txt faster-whisper playwright==1.63.0 mido` (크로미움은 미리 깔림, 같은 1.63.0)
   + 실제 악기 소리 `apt-get install -y fluidsynth musescore-general-soundfont` (볼커 편부터 음악 = 코드로 작곡 → 사운드폰트로 연주, `shorts/media/vkmusic.py`).
+  + 편 자료 되살리기 `python -m shorts.motion.manifest <편> --fetch` (백업 브랜치 `asset-cache-<키>`·`voice-cache-<키>` → 주소로 받기 → 옛 영상 프레임. `paper` 명령도 모자라면 스스로 함).
 - 새 기능을 넣으면 `tests/test_offline.py`. 새 부품을 만들기 전에 `docs/부품목록.md` 에서 비슷한 것부터 찾음(669개 — 같은 일을 하는 부품을 또 만들지 않게). 위키미디어 upload 서버는 429 가 오래 감 → 그림은 조사 단계에서 미리 받기(Special:FilePath·thumb, 안 되면 대체 사진).
   loc.gov 검색은 막혀 있음(tile.loc.gov 그림 서버만 열림).
 
@@ -67,6 +68,9 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
 2. 조사 도우미 → `scratchpad/<키>/research.md`: 사실표(F01…, 원문 인용·URL·신뢰도) + 자료표(사진 URL·라이선스, 옛 영상 구간 시각).
    이때 같이 확보: **움직이는 옛 영상**(화면 가득 20%+ 분량), **쓸 수 있는 실제 녹음**(대통령 연설·청문회 = 정부 기록), **기록이 남은 보통 사람 1명**(편지·증언·인터뷰),
    소품에 적힌 실제 글(각목·편지 원문 등 — 볼커 편은 각목 글을 못 구해 읽지 못함).
+   받은 그림은 편의 자료표(공용 `assets.images` = 다시 받으면 같은 것 · 에피소드 `sources` = 원래 주소 · 손으로 자른 것)에 적고, 조사가 끝나면
+   `python -m shorts.motion.manifest <편> --backup --write` (주소로 다시 받을 수 없는 그림 → `asset-cache-<키>` 브랜치, 지문 목록 → `docs/자료목록/<편>.json`, 커밋).
+   web/assets 는 git 에 없어서 이걸 안 하면 컨테이너가 사라질 때 같이 사라짐(2026-12-19: only-AI 3편의 법원 쪽 그림·잘라 둔 청문회 영상이 이렇게 사라짐).
 3. 대본 `eps/_<약칭>_script.py` (비트 = 자막·메모·hook/chap/ask) → `paper.script_check`
    (30초 안 약속 낱말·60초 안 질문·질문 공백·추락 35~55%·30초당 용어 3·숫자 6 이하·썸네일 글자 크기) + 4.1 대본 합격선.
    길이 9~15분 ≈ 3,400~4,500음절(필재 1.05 + breathe 0.6/0.85/1.4). 대본에 **장별 시간 배분표**를 먼저 적고 씀(시청자 몫 25%+).
@@ -214,6 +218,8 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
   `scenes/paper_vk.js`(볼커 편: vk_tv·vk_flap·vk_gauge·녹음테이프) · `scenes/paper_set.js`(사람 없는 세트 gr_set · 세트 속 화면 gr_screen).
 - `shorts/motion/depth.py` — 사진 자동 입체(앞 겹 분할·카메라 이름 → gr_depth 키프레임). `paper._auto_depth`·`paper._camera` 가 build 때 펼침.
 - `shorts/motion/assets.py` — 그림·옛 영상 구간 프레임(`ensure_footage`, `web/assets/film/<구간>@30`, 시작점 바꾸면 폴더 지우고 다시)·글꼴·지도. 편 자료표는 에피소드 `assets`.
+  큰 파일은 끊기면 이어 받음(`_stream`). PDF 쪽 그림은 `{"pdf": 주소, "page": 쪽, "dpi"}` 로 적으면 없을 때 다시 그림.
+- `shorts/motion/manifest.py` — 편 자료 목록·백업·되살리기 (`<편>` 상태 · `--write` docs/자료목록 · `--backup [--all]` asset-cache-<키> · `--fetch`).
 - `shorts/tts/` — typecast(한국어, 기본 필재 tc_68257f68bc6e3c161ab5078d)·eleven(영어)·edge(임시)·srt. `shorts/media/` — 음악·효과음(sfxlib = CC0 녹음 `sfx_cc0/`, score = 악보 데이터 작곡기, 마지막 음량 맞춤 = render.master_af·level_env).
 - `shorts/drive.py` — 드라이브 큰 파일 업로드. `config/` — 쇼츠 말투(style_guide·examples)·구조·속도. `docs/성과기록.csv` — 올린 편의 48시간 수치.
 
@@ -227,9 +233,12 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
   위키미디어 429 → 미리 받기, 안 되면 대체 사진을 쓰고 사용자에게 알림.
 - 어두운 숫자 장면이 완성 mp4 에서 '멈춤'(움직임 2.4 미만 2초+)으로 잡힘(볼커 편 11곳) → 모든 비트에 `gr_air` + 숫자만 있는 장면은 vis `drift` 0.09,
   근본 해결은 숫자를 세트·또렷한 진짜 자료 위에 두는 것(옅은 영상 판 땜질 금지 — 4.4). 사진 다가감·drift 는 끝으로 갈수록 느려짐 → 10초 넘는 비트는 움직이는 영상이나 카메라 움직임 둘.
-- 이미 렌더한 뒤 일부만 고칠 때 → 고칠 구간을 **원본 키프레임~키프레임**으로 넓혀 그 구간만 `render --part`(프레임 번호, 조각마다 키프레임으로 시작) →
-  원본은 `-f segment -segment_frames <키프레임들> -c copy` 로 그대로 자르고 concat(-c copy) + 원본 소리 복사. 전체 재인코딩은 필름 입자가 뭉개져 움직임 값이 0.2~0.3 떨어짐.
-  끼운 뒤 `ffmpeg -f null` 로 풀기 오류 0 확인.
+- 이미 렌더한 뒤 일부만 고칠 때 → `python -m shorts paper <편> --redo 3:10-3:25,7:02-7:10` (`--src` 원본, 기본 output/paper/<파일>.mp4) → `<파일>_redo.mp4`.
+  고칠 구간을 원본 키프레임~키프레임으로 넓혀 그 프레임만 다시 그리고 원본은 -c copy 로 잘라 이어 붙임 + 원본 소리 그대로, 끝에 풀기 오류 0·프레임 수 같음을 확인
+  (시험: 40초 중 145프레임만 13초에 다시 그림, 앞뒤 원본 조각·소리 그대로). 전체 재인코딩은 필름 입자가 뭉개져 움직임 값이 0.2~0.3 떨어짐.
+  대본·목소리가 바뀌어 길이가 달라졌으면 길이 검사에서 멈춤 → 전체 렌더.
+- 새 기계에서 같은 편이 다르게 나옴 → 그림이 없을 때 크기를 조용히 4:3 으로 어림하던 곳(볼커 편 `_vk_vis.ar`)은 이제 `assets.img_ratio` 가 `GUESSED` 에 적고
+  paper.make 가 받은 뒤 편 모듈을 다시 불러 지음(그래도 남으면 멈춤). 그림 크기로 화면을 짓는 새 코드는 `img_ratio` 를 씀.
 - 계기판·숫자판이 cue 전까지 '0.0%' 같은 가짜 숫자를 띄움 → 시작 값(`from`)을 주거나 숨김(vk_gauge 고침), 바늘은 목소리가 숫자를 말하기 전에 닿게.
 - 렌더가 5분 만에 끊김 → nohup 대신 run_in_background. 잘린 part 는 못 살림.
 - 목소리 길이가 모자라면 다시 합성하지 말고 `breathe` 를 늘림. Typecast 끝에 엉뚱한 말이 붙으면 받아쓰기 대조가 다시 합성함.

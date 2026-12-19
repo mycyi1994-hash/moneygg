@@ -15,7 +15,8 @@ from ._oa_shorts_script import SHORTS
 from ._kit import scard
 
 MAIN = "'클수록 똑똑해진다'는 믿음에서 시작된 오픈AI의 AGI 전략, 스타게이트"
-IMG_S = {"thumb_main": "assets/img/oa_thumb_main.jpg", "e_epoch_p1": "assets/img/oa_e_epoch_data_p1.jpg"}   # 본편 썸네일 (본편 안내 비트 카드, output/paper 의 썸네일을 복사해 둠)
+IMG_S = {"thumb_main": "assets/img/oa_thumb_main.jpg", "e_epoch_p1": "assets/img/oa_e_epoch_data_p1.jpg"}
+LOCAL = {"thumb_main": "oa_thumb_main.jpg", "e_epoch_p1": "oa_e_epoch_data_p1.jpg"}   # 손으로 만든 그림 (썸네일 = python -m shorts paper openai --thumb 결과 복사)   # 본편 썸네일 (본편 안내 비트 카드, output/paper 의 썸네일을 복사해 둠)
 FILES = {"oa_s1": "AI_01s1_abilene", "oa_s2": "AI_01s2_five_days", "oa_s3": "AI_01s3_scaling", "oa_s4": "AI_01s4_giant_models"}
 
 SRC = {   # 쇼츠마다 설명란 '자료' 줄 (본편 사실표와 같은 1차 자료)

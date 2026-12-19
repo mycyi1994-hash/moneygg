@@ -1445,11 +1445,36 @@ def shot_table(ep: dict) -> dict:
     return bar41.shot_stats(est, ep.get("look"))
 
 
-def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, times=None, qa: bool = True) -> dict:
+def _sec(x: str) -> float:
+    """'3:10' · '190' · '1:02:05' → 초."""
+    t = 0.0
+    for part in str(x).strip().split(":"):
+        t = t * 60 + float(part)
+    return t
+
+
+def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, times=None, qa: bool = True,
+         redo: str | None = None, src: str | None = None) -> dict:
+    """redo='3:10-3:25,7:02-7:10' 이면 완성 영상(src, 기본 out_dir/<file>.mp4)의 그 구간만 다시 그려 끼운 <file>_redo.mp4 (소리는 원본 그대로)."""
     from .assets import ensure_flags, ensure_geo, ensure_images
     from .render import preview as _preview, render as _render
+    from . import assets as _as, manifest
     ep = episodes()[key]()
+    if any(not r["have"] for r in manifest.status(key, ep)["images"].values()):   # 새 기계: 백업 브랜치에서 되살리고 → 주소로 받음
+        manifest.fetch(key, ep, strict=not preview)
     ensure_images([Path(p).name for p in ep.get("images", {}).values()], strict=not preview)
+    gap = manifest.report(key)
+    if gap and not preview:
+        raise RuntimeError("자료가 모자람 (목소리·렌더 전에 멈춤):\n  " + "\n  ".join(gap) +
+                           f"\n→ 그림을 web/assets/img 에 넣거나 python -m shorts.motion.manifest {key} --fetch (백업 브랜치 asset-cache-{key})")
+    if set(_as.GUESSED) & {Path(p).name for p in ep.get("images", {}).values()}:   # 그림이 없을 때 크기를 어림해 지은 편(편 모듈이 불러올 때 계산) → 받은 뒤 다시 불러 지음
+        from .eps import reload as _reload
+        _as.GUESSED.clear()
+        _reload()
+        ep = episodes()[key]()
+        left = set(_as.GUESSED) & {Path(p).name for p in ep.get("images", {}).values()}
+        if left and not preview:
+            raise RuntimeError(f"그림 크기를 어림한 곳이 남음 (그림 없음): {', '.join(sorted(left)[:8])}")
     from . import depth
     depth.ensure(ep)                                               # 사진 자동 입체(auto): 앞 겹 그림을 미리 만들어 둠
     if ep.get("mood") == "score":                                   # 악보 음악: 틀린 악기·무늬·화음 이름은 목소리·렌더 전에 멈춤
@@ -1463,8 +1488,8 @@ def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, tim
         ensure_flags(ep["flags"], shapes=("4x3",))
     if ep.get("footage"):                                          # 옛 기록 영상 구간 → 프레임 그림
         from .assets import ensure_footage
-        new = not ep.get("tts_legacy", (ep.get("voice") or "") not in ("", None) and ep.get("voice") != _suho())
-        ep["footage_meta"] = ensure_footage(ep["footage"], fps=ep.get("film_fps", 30 if new else 15), width=1280 if new else 640)
+        fps, w = manifest.film_fps(ep)
+        ep["footage_meta"] = ensure_footage(ep["footage"], fps=fps, width=w)
     out_dir.mkdir(parents=True, exist_ok=True)
     from . import retention
     if qa and ep.get("qa", True) and not preview and retention.on(ep):   # 8.5 행동강령: Typecast 크레딧을 쓰기 전에 대본부터
@@ -1487,6 +1512,23 @@ def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, tim
     if qa and ep.get("qa", True):                                   # 롱폼·새 편은 렌더 전에 꼭 검사
         res["qa"] = check(data, strict=True, ep=ep)
     stem = ep["file"] + ("" if clips else "_novoice") + ("_edge" if take and take.get("provider") == "edge" else "")
+    if redo:                                                       # 부분 다시 그리기 (키프레임~키프레임, 원본 소리 그대로)
+        from .render import _frames, redo as _redo
+        srcp = Path(src) if src else out_dir / f"{stem}.mp4"
+        assert srcp.exists(), f"다시 그릴 완성 영상이 없음: {srcp}"
+        fps = 30
+        n = _frames(srcp)
+        assert abs(n - round(data["total"] * fps)) <= 2, (f"완성 영상({n}프레임)과 지금 시간표({round(data['total'] * fps)}프레임) 길이가 다름 → "
+                                                         "대본·목소리가 바뀌었으면 부분 다시 그리기 대신 전체 렌더")
+        out = srcp.with_name(srcp.stem.removesuffix("_redo") + "_redo.mp4")
+        cur, done = srcp, []
+        for rng in redo.split(","):
+            a, b = (_sec(x) for x in rng.split("-"))
+            r = _redo("paper", data, cur, a, b, out, fps=fps, crf=ep.get("crf", 17), workers=ep.get("workers", 1))
+            done.append((round(r["a"], 2), round(r["b"], 2)))
+            cur = out
+        res.update(mp4=str(out), redo=done)
+        return res
     mp4 = _render("paper", data, out_dir / f"{stem}.mp4", mood=ep["mood"], voice=clips or None, crf=ep.get("crf", 17),
                   workers=ep.get("workers", 1))                   # 롱폼은 나눠 그리기 (4코어 기준 3갈래)
     (out_dir / f"{stem}.srt").write_text(srt({"beats": srt_pages(data)}), encoding="utf-8")

@@ -148,12 +148,12 @@ def _render_range(scene: str, data: dict, a: int, b: int, fps: int, crf: int, pa
     return part
 
 
-def _render_parallel(scene: str, data: dict, total: int, fps: int, crf: int, workers: int, base: Path) -> list[str]:
+def _render_parallel(scene: str, data: dict, total: int, fps: int, crf: int, workers: int, base: Path, start: int = 0) -> list[str]:
     """프레임을 workers 개 구간으로 나눠 동시에 그림 (롱폼용, 4코어에서 약 2배 빠름). 일꾼마다 따로 파이썬·브라우저를 띄움
-    (python -m shorts.motion.render --part …). 반환: 순서대로 조각 경로."""
+    (python -m shorts.motion.render --part …). start~total-1 번째 프레임만 (부분 다시 그리기). 반환: 순서대로 조각 경로."""
     import json
     import sys
-    cuts = [round(total * i / workers) for i in range(workers + 1)]
+    cuts = [start + round((total - start) * i / workers) for i in range(workers + 1)]
     parts = [str(base.with_suffix(f".part{i}.mp4").resolve()) for i in range(workers)]
     dfile = base.with_suffix(".data.json").resolve()
     dfile.write_text(json.dumps({"scene": scene, "data": data}, ensure_ascii=False,
@@ -166,7 +166,7 @@ def _render_parallel(scene: str, data: dict, total: int, fps: int, crf: int, wor
     dfile.unlink(missing_ok=True)
     if any(codes):
         raise RuntimeError(f"나눠 그리기 일꾼 실패: {codes}")
-    print(f"   … {total}프레임을 {workers}갈래로 그림 ({time.time() - t0:.0f}초)")
+    print(f"   … {total - start}프레임을 {workers}갈래로 그림 ({time.time() - t0:.0f}초)")
     return parts
 
 
@@ -252,6 +252,56 @@ def render(scene: str, data: dict, out_path: Path, fps: int = 30, mood: str = "e
         finally:
             browser.close()
             httpd.shutdown()
+
+
+def keyframes(mp4) -> list[float]:
+    """영상의 키프레임 시각(초). 부분 다시 그리기는 키프레임에서 키프레임까지만 바꿔 끼움 (-c copy 로 이어 붙일 수 있게)."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-skip_frame", "nokey", "-show_entries", "frame=pts_time",
+                        "-of", "csv=p=0", str(mp4)], capture_output=True, text=True, check=True)
+    vals = (ln.split(",")[0].strip() for ln in r.stdout.splitlines())
+    return sorted({float(x) for x in vals if x and x != "N/A"})
+
+
+def _frames(mp4) -> int:
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries", "stream=nb_read_packets",
+                        "-of", "csv=p=0", str(mp4)], capture_output=True, text=True, check=True)
+    return int(r.stdout.strip())
+
+
+def redo(scene: str, data: dict, src, a: float, b: float, out_path: Path, fps: int = 30, crf: int = 17, workers: int = 1) -> dict:
+    """완성 영상 src 의 a~b 초만 다시 그려 끼움 (CLAUDE.md 7절: 전체를 다시 인코딩하면 필름 입자가 뭉개져 움직임 값이 0.2~0.3 떨어짐).
+    고칠 구간을 앞뒤 키프레임까지 넓혀 그 프레임만 그리고 → 원본은 그 키프레임에서 -c copy 로 잘라 → 이어 붙이고 원본 소리 그대로.
+    끝에 풀기 오류 0 · 프레임 수가 원본과 같은지 확인. 반환: {mp4, a, b, frames}."""
+    import tempfile
+    src, out_path = Path(src), Path(out_path)
+    n = _frames(src)
+    kf = keyframes(src)
+    ka = max([k for k in kf if k <= a + 1e-3] or [0.0])
+    later = [k for k in kf if k >= b - 1e-3]
+    fa, fb = round(ka * fps), (round(later[0] * fps) if later else n)
+    assert 0 <= fa < fb <= n, f"다시 그릴 구간이 이상함: 프레임 {fa}~{fb} (전체 {n})"
+    print(f"   다시 그리기: {ka:.2f}~{fb / fps:.2f}초 (키프레임에 맞춰 넓힘, 프레임 {fa}~{fb - 1} · {fb - fa}장)")
+    with tempfile.TemporaryDirectory(dir=str(out_path.parent)) as td:
+        tdp = Path(td)
+        new = _render_parallel(scene, data, fb, fps, crf, max(1, workers), tdp / "new.mp4", start=fa)
+        cuts = [f for f in (fa, fb) if 0 < f < n]
+        if cuts:
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-map", "0:v", "-c", "copy", "-f", "segment",
+                            "-segment_frames", ",".join(map(str, cuts)), "-reset_timestamps", "1", str(tdp / "seg%03d.mp4")], check=True)
+            segs = sorted(tdp.glob("seg*.mp4"))
+            assert len(segs) == len(cuts) + 1, f"원본 자르기 조각 수가 다름: {len(segs)}"
+        pieces = ([segs[0]] if fa > 0 else []) + list(map(Path, new)) + ([segs[-1]] if fb < n else [])   # 앞 원본 + 새로 그린 것 + 뒤 원본
+        lst = tdp / "list.txt"
+        lst.write_text("".join(f"file '{p.resolve()}'\n" for p in pieces), encoding="utf-8")
+        tmp = out_path.with_suffix(".redo.mp4")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-i", str(src),
+                        "-map", "0:v", "-map", "1:a?", "-c", "copy", "-movflags", "+faststart", str(tmp)], check=True)
+    err = subprocess.run(["ffmpeg", "-v", "error", "-i", str(tmp), "-f", "null", "-"], capture_output=True, text=True).stderr.strip()
+    m = _frames(tmp)
+    if err or m != n:
+        raise RuntimeError(f"끼운 영상 확인 실패 (원본 그대로 둠): 프레임 {m}/{n}, 풀기 오류 {err[:300]}")
+    tmp.replace(out_path)
+    return {"mp4": str(out_path), "a": ka, "b": fb / fps, "frames": fb - fa}
 
 
 def master_af(wav, mode: str | None = None) -> str:

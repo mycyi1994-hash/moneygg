@@ -292,12 +292,16 @@ def _cmd_paper(args) -> int:
             continue
         print(f"🎬 종이 콜라주 '{name}' 만드는 중…")
         try:                                   # 이미 만든 목소리는 저장해 둔 걸 쓰므로 키가 없어도 다시 만들 수 있음
-            res = make(name, OUTPUT_DIR / "paper", voice=voice, preview=args.preview, qa=not args.no_qa)
+            res = make(name, OUTPUT_DIR / "paper", voice=voice, preview=args.preview, qa=not args.no_qa,
+                       redo=args.redo, src=args.src)
         except TypecastError as e:
             print(f"❌ {e}. 환경 변수 TYPECAST_API_KEY 를 설정하거나 --no-voice 로 만드세요.")
             continue
         if res.get("png"):
             print(f"✅ 미리보기 {len(res['png'])}장: {Path(res['png'][0]).parent}")
+            ok += 1
+        elif res.get("redo"):
+            print(f"✅ 부분 다시 그리기 {', '.join(f'{a:.1f}~{b:.1f}초' for a, b in res['redo'])}: {res['mp4']} (소리는 원본 그대로)")
             ok += 1
         elif res.get("mp4"):
             print(f"✅ 완성 ({res['total']:.1f}초): {res['mp4']}\n   자막: {res['srt']}\n   설명란: {res['txt']}")
@@ -398,6 +402,8 @@ def main(argv: list[str] | None = None) -> int:
     p_pa.add_argument("--no-qa", action="store_true", help="렌더 전 화면 검사(빈 화면·작은 그림) 건너뛰기")
     p_pa.add_argument("--check", action="store_true", help="8.5 대본·썸네일 검사만 (목소리·렌더 없이)")
     p_pa.add_argument("--shots", action="store_true", help="샷 표만 (컷 길이·몰아치기·붙들기·롱테이크·넘김 소리, 목소리·렌더 없이)")
+    p_pa.add_argument("--redo", help="완성 영상의 이 구간만 다시 그려 끼움 (예: 3:10-3:25,7:02-7:10 → <파일>_redo.mp4, 소리는 원본)")
+    p_pa.add_argument("--src", help="--redo 의 원본 완성 영상 (기본 output/paper/<파일>.mp4)")
 
     p_m3 = sub.add_parser("m3d", help="3D 미제사건 쇼츠 (three.js 3D 장면 + Typecast 내레이션, 약 40초)")
     p_m3.add_argument("names", nargs="*", help="에피소드 이름 (cooper·gardner·celeste)")

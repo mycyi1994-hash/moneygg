@@ -20,6 +20,8 @@ LOCAL = {
     "anb_bartz_p4": "anb_bartz_p4.jpg",
     "anb_bartz_p9": "anb_bartz_p9.jpg",
 }
+_CAI = "https://arxiv.org/pdf/2212.08073v1"
+MAKE = {f"anb_cai_p{n}.jpg": {"pdf": _CAI, "page": n, "dpi": 160, "gray": False} for n in (1, 7, 8)}   # 없으면 PDF 에서 그 쪽을 다시 그림 (2026-12-19 재현성)
 REMOTE = {
     "anb_udhr_er": ("anb_udhr_er.jpg", "Eleanor_Roosevelt_UDHR.jpg"),
 }

@@ -6,6 +6,7 @@
   FILMS   = {"영화키": "내려받을 mp4 주소"}                          (잘라 둔 _<영화키>.mp4 가 web/assets/film 에 있으면 안 받음)
   FOOTAGE = {"구간 이름": ("영화키", 시작초, 길이초, 가로화소)}
   FILM_VF = {"영화키": "ffmpeg 필터"}                               (사진 이어 붙인 타임랩스면 "tmix=frames=9")
+  MAKE    = {"파일 이름": {"pdf": 주소, "page": 쪽, "dpi": 160, "gray": False}}   손으로 만든 쪽 그림 → 없으면 PDF 에서 다시 그림
   CREDITS = ["설명란 '자료' 줄 (저작자·라이선스)"]
 오픈AI 편 자료(_oa_assets)도 같은 이름으로 그대로 씀. 이 편에 쓸 만한 것:
   영상  sen23b_amodei (2023.7.25 상원 법사위, 아모데이 모두 발언 — 미국 정부 저작물) · b_amodei2 (같은 날 다른 답변) · oa_sen23b_3600
@@ -35,6 +36,7 @@ for _p in "abcd":
         IMAGES[k] = f"assets/img/{f}"
         if src:
             DOWNLOAD[f] = src if src.startswith("http") else W + src + "?width=1600"
+    DOWNLOAD.update(getattr(_m, "MAKE", {}))                 # MAKE = {"파일": {"pdf": 주소, "page": 쪽, …}} 손으로 만든 쪽 그림을 다시 만드는 법
     FILMS.update(getattr(_m, "FILMS", {}))
     FOOTAGE.update(getattr(_m, "FOOTAGE", {}))
     FILM_VF.update(getattr(_m, "FILM_VF", {}))

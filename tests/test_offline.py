@@ -286,6 +286,9 @@ def test_paper_engine3():
     rng = np.random.default_rng(0)
     assert all(np.all(np.isfinite(paper_fx(k, rng))) for k in ("crumple", "flame", "page", "type", "ding", "pin", "projector"))
     eps = {k: f for k, f in paper.episodes().items() if k != "tulip" and not f().get("size")}   # 가로 롱폼은 test_paper_long
+    made = {f for m in list(sys.modules.values()) if (m.__name__ or "").startswith("shorts.motion.eps.")   # 손으로 만든 그림(LOCAL 에 적힌 것) — 출처는
+            for a in ("LOCAL", "_LOCAL", "REMOTE", "_REMOTE") for v in (getattr(m, a, None) or {}).values()
+            for f in [v if isinstance(v, str) else (v[0] if isinstance(v, tuple) and len(v) == 2 and not v[1] else None)] if f}                 # 편 자료 파일 머리말, 파일은 백업 브랜치(manifest)
     from shorts.motion import retention
     emoji = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
     for key, fn in eps.items():                                    # 2편부터: 길이·훅·그림체·제목·설명·그림 출처
@@ -306,7 +309,7 @@ def test_paper_engine3():
         else:
             assert "댓글" in e["desc"] and "구독" not in caps_all, key
         local = Path("shorts/motion/web") if e.get("series") == "only-AI" else None   # only-AI: 위성·정지 화면·썸네일은 직접 만든 파일
-        assert all(Path(p).name in IMAGES or (local and (local / p).exists()) for p in e.get("images", {}).values()), key
+        assert all(Path(p).name in IMAGES or (local and ((local / p).exists() or Path(p).name in made)) for p in e.get("images", {}).values()), key
         assert e["beats"][-1]["vis"]["kind"] in ("ab", "items") and (e.get("series") == "only-AI" or "댓글" in e["beats"][-1]["cap"]), key
     print(f"✓ 종이 콜라주 3판 엔진 (효과음 {len(ty)}종, 에피소드 {len(eps)}편 규칙) OK")
 
@@ -321,7 +324,7 @@ def test_paper_long():
     from shorts.motion.eps import _mcd_data as m
     from shorts.motion import retention
     assert (m.RENT_EOK, m.ROYALTY_EOK, m.RENT_X, m.MIN_RENT_EOK) == (104, 60, 1.7, 315)
-    longs = {k: e for k, e in ((k, f()) for k, f in paper.episodes().items()) if e.get("size") and e.get("style") != "cine"}   # 실사 다큐 시안은 따로
+    longs = {k: e for k, e in ((k, f()) for k, f in paper.episodes().items()) if e.get("size") and e["size"][0] > e["size"][1] and e.get("style") != "cine" and not e.get("test")}   # 실사 다큐 시안은 따로 · 세로 크기를 적은 지폐 판 쇼츠(buffett_short)는 빼고
     assert "mcd" in longs and "mcd" in SPECS
     for key, e in longs.items():
         d, _ = paper.build(e)
@@ -348,8 +351,10 @@ def test_paper_long():
     from shorts.motion.assets import FILMS, FOOTAGE
     rng = np.random.default_rng(1)                                             # 환경음 (BGM 말고 소리로 풍성하게)
     assert all(np.all(np.isfinite(paper_fx(k, rng, 1.5))) for k in ("propeller", "sizzle", "phone", "crowd"))
-    film = Path("shorts/motion/web/assets/film")                                # only-AI: 청문회·위성 영상은 잘라 둔 파일(_oa_*.mp4)
-    assert all((f in FILMS or (film / f"_{f}.mp4").exists()) and dur > 0 for f, _, dur, *_ in FOOTAGE.values())    # 옛 기록 영상 구간 (4번째 값 = 프레임 가로)
+    film = Path("shorts/motion/web/assets/film")                                # only-AI: 청문회·위성 영상은 손으로 잘라 둔 파일(_oa_*.mp4) — 옛 컨테이너와 함께 사라짐
+    assert all(dur > 0 for _f, _, dur, *_ in FOOTAGE.values())                  # 옛 기록 영상 구간 (4번째 값 = 프레임 가로)
+    used = {n for k, e in longs.items() if e.get("series") != "only-AI" for n in (e.get("footage") or [])}   # 경제·역사 편: 원본 영화 주소가 꼭 있어야 새 기계에서 다시 뽑힘
+    assert all(FOOTAGE[n][0] in FILMS or (film / f"_{FOOTAGE[n][0]}.mp4").exists() for n in used), [n for n in used if FOOTAGE[n][0] not in FILMS]
     w = align("1.9퍼센트, 그중 0.5퍼센트는 형제 몫.", [("1.9퍼센트", 0.1, 0.6), ("그중", 0.8, 0.3), ("0.5퍼센트는", 1.2, 0.7),
                                                       ("형제", 2.0, 0.3), ("몫", 2.4, 0.2)])
     assert [x["text"] for x in w] == ["1.9퍼센트,", "그중", "0.5퍼센트는", "형제", "몫."] and w[2]["start"] == 1.2
@@ -527,7 +532,7 @@ def test_voice_default():
     from shorts.motion import m3d, paper
     from shorts.tts import typecast
     assert typecast.DEFAULT_VOICE == typecast.SUHO == "tc_656825f6e05ddffee8b0ef5e" and typecast.TEMPOS[typecast.SUHO] == 1.0
-    allx = {k: f() for k, f in paper.episodes().items()}
+    allx = {k: e for k, e in ((k, f()) for k, f in paper.episodes().items()) if not e.get("test")}   # 엔진 시험용 편(grtest)은 빼고
     old = {k: e for k, e in allx.items() if e.get("series") != "only-AI"}
     new = {k: e for k, e in allx.items() if e.get("series") == "only-AI"}
     assert new and all((e.get("voice") or typecast.DEFAULT_VOICE) == typecast.SUHO for e in new.values()), list(new)
@@ -842,6 +847,32 @@ def test_score_music():
     print("✓ 악보 음악 · 음량 곡선 · 마지막 맞춤")
 
 
+def test_repro():
+    """6단계 (2026-12-19): 자료 목록 · 그림 크기 어림은 기록 · 부분 다시 그리기 시각."""
+    from shorts.motion import assets, manifest
+    from shorts.motion.paper import _sec, episodes
+    assert _sec("3:10") == 190 and _sec("1:02:05") == 3725 and _sec("12.5") == 12.5
+    assets.GUESSED.clear()
+    assert assets.img_ratio("없는그림_테스트.jpg") == 4 / 3 and "없는그림_테스트.jpg" in assets.GUESSED
+    assert "없는그림_테스트.jpg" not in assets._RATIO, "어림값은 기억하지 않음 (그림을 받은 뒤엔 진짜 값)"
+    assets.GUESSED.clear()
+    ep = episodes()["volcker"]()
+    nd = manifest.needs(ep)
+    assert len(nd["images"]) >= 70 and all("orig" in (s or {}) for s in nd["images"].values()), "볼커 편 그림은 원래 주소(sources)가 적혀 있음"
+    assert nd["footage"] and all(f["url"] and f["fps"] == 30 for f in nd["footage"].values())
+    lst = manifest.DOCS / "volcker.json"
+    if lst.exists():
+        import json
+        d = json.loads(lst.read_text(encoding="utf-8"))
+        assert set(d["images"]) == set(nd["images"]) and all(len(r["sha"]) == 16 for r in d["images"].values())
+    st = {"images": {"a.jpg": {"have": False, "src": None}, "b.jpg": {"have": True, "src": {"url": "x"}, "diff": "0"}},
+          "footage": {"f": {"n": 0}}, "geo": None, "listed": False}
+    rep = manifest.report("x", st)
+    assert len(rep) == 3 and "받을 주소가 없는 것 1장" in rep[0], rep
+    assert "asset-cache-" in open(manifest.__file__, encoding="utf-8").read()
+    print("✓ 재현성 (자료 목록 · 어림 기록 · 부분 다시 그리기 시각)")
+
+
 def test_parts():
     """부품 정리 (2026-12-19): 부품 이름이 실수로 겹치지 않음(일부러 덮어쓰기는 X.override) · 편끼리 의존 0 · 공용 도우미 · 옛 이름 호환."""
     from shorts.motion import kinds
@@ -860,7 +891,7 @@ if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
-           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_parts]
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_repro, test_parts]
     failed = 0
     for fn in fns:
         try:

@@ -29,7 +29,8 @@ def grtest():
         {"kind": "fab", "x": 5500, "label": "이천 공장", "sub": "영업이익률 80%", "t": 20}], **{"in": "none"})], set="desk", drift=0.0)
     beats = [pbeat(4, "브래넌이 거리를 뛰어다니며 외쳤습니다.", v1, hook=True), pbeat(4, "인물 넷을 한 화면에.", v2), pbeat(5, "직독직해 시험.", v3), pbeat(24, "롱테이크 시험.", v4)]
     return {"key": "grtest", "look": "mint", "still": True, "file": "grtest", "yt_title": "grtest", "desc": "", "title": ["", ""], "beats": beats,
-            "images": {}, "size": [1920, 1080], "style": "collage", "mood": "mintnoir", "mascot": False, "qa": False, "page": 30, "outro": 0.5, "hook_gap": 99}
+            "images": {}, "size": [1920, 1080], "style": "collage", "mood": "mintnoir", "mascot": False, "qa": False, "page": 30, "outro": 0.5, "hook_gap": 99,
+            "test": True}                                         # 엔진 시험용 (실제 편 규칙 검사에서 뺌)
 
 
 EPISODE = {"grtest": grtest}

@@ -81,7 +81,8 @@ def volcker() -> dict:
                       "words": ["금리", "대출"], "fall": keys.index("c2_cpi74"), "turn": keys.index("c4_1984")},
             "ladder": LADDER,
             "footage": _clips(beats),
-            "assets": {"films": FILMS, "footage": FOOTAGE, "images": {}, "film_vf": FILM_VF}}
+            "assets": {"films": FILMS, "footage": FOOTAGE, "images": {}, "film_vf": FILM_VF},
+            "sources": _DL}                                          # 그림 원래 주소 (밀착 인화지에서 잘라 낸 것은 다시 받으면 다름 → 백업 브랜치가 먼저)
 
 
 EPISODE = {"volcker": volcker}

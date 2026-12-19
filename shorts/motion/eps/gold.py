@@ -94,7 +94,8 @@ def gold() -> dict:
                       "words": ["골드러시", "삽"], "fall": 34, "turn": 83},
             "ladder": LADDER,
             "footage": _clips(beats),
-            "assets": {"films": FILMS, "footage": FOOTAGE, "images": {}, "film_vf": FILM_VF}}
+            "assets": {"films": FILMS, "footage": FOOTAGE, "images": {}, "film_vf": FILM_VF},
+            "sources": _DL}                                          # 그림 원래 주소 (조사 때 미리 받음 · manifest --fetch 가 마지막 수단으로 씀)
 
 
 EPISODE = {"gold": gold}
