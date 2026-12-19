@@ -764,7 +764,7 @@ def _punch(b: dict) -> list[dict]:
 
 # ---------------------------------------------------------------- 샷 시간표 (2026-12-19 엔진 피드백: 단위가 '문장' — 문장 하나 = 그림 하나 = 넘김)
 _VIS_KEEP = ("kind", "bg", "dark", "drift", "set", "theme", "plate", "film", "glow", "atmos")   # 새 컷이 따로 정하지 않으면 이어받는 판 설정 (같은 세계, 다른 화각)
-_SPAN_TAGS = ("me", "peak", "react", "k", "ask", "autosfx")                                     # 문장 전체에 걸친 표시 → 그 문장의 컷마다
+_SPAN_TAGS = ("me", "peak", "react", "k", "ask", "autosfx", "loop", "pay")                                     # 문장 전체에 걸친 표시 → 그 문장의 컷마다
 _NOT_PIC = ("items", "at", "trans", "hardcut", "resume", "cam", "camera", "portal")                                 # 붙들기·돌아오기 때 이어받지 않는 것 (새 조각·cue·전환)
 
 

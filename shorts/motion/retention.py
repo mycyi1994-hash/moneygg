@@ -170,6 +170,31 @@ def viewer_asks(data: dict) -> list[float]:
     return out
 
 
+def loop_stats(data: dict) -> dict | None:
+    """궁금증 고리(비트 loop='L1' 여는 곳 → pay='L1' 푸는 곳). 0초 질문(ask)은 늘 열려 있으니 셈에 넣지 않음.
+    tagged=False 면 None (옛 편은 질문 공백으로 잼). gap = 30초~끝 30초 전에서 열린 고리가 하나도 없는 가장 긴 구간."""
+    bt = beat_texts(data)
+    op, cl = {}, {}
+    for b, _, _ in bt:
+        if b.get("loop"):
+            op.setdefault(b["loop"], b["t0"])
+        if b.get("pay"):
+            cl.setdefault(b["pay"], b["t1"])
+    if not op:
+        return None
+    total = float(data["total"])
+    a, z = 30.0, max(30.0, total - 30.0)
+    gap, at, cur = 0.0, (a, a), a
+    for s0, s1 in sorted((op[k], cl.get(k, total)) for k in op):
+        if s0 > cur and min(s0, z) - cur > gap:
+            gap, at = min(s0, z) - cur, (cur, min(s0, z))
+        cur = max(cur, s1)
+    if cur < z and z - cur > gap:
+        gap, at = z - cur, (cur, z)
+    return {"n": len(op), "open": sorted(set(op) - set(cl)), "gap": round(gap), "gap_at": (round(at[0]), round(at[1])),
+            "long": sorted(k for k in op if k in cl and cl[k] - op[k] > 240)}
+
+
 def date_stats(data: dict, win: float = 30.0) -> dict:
     """날짜(1971년·10월 6일·70년대) 개수 · 30초당 평균 · 가장 빽빽한 30초 · 날짜로 시작하는 비트."""
     hits = []
@@ -302,13 +327,15 @@ def check(data: dict, ep: dict, rules: dict | None = None, thumbs: bool = True) 
         probs.append("'그런데' 반전이 추락보다 앞에 있음")
 
     # ---- 유지
-    loops = asks + [t for t, s, _ in pages if any(p in s for p in OPEN_LOOP)]
+    tagged_loops = [bb["t0"] for bb in beats if bb.get("loop") or bb.get("pay")]      # 새 편: 대본의 loop=/pay= 표시 (대본법 1.5)
+    loops = asks + (tagged_loops or [t for t, s, _ in pages if any(p in s for p in OPEN_LOOP)])
     end_ask = [t for t in asks if t >= total - R["end_ask"]]
     mid = [t for t in loops if t < total - R["end_ask"]]
     g, a, b = _gaps(mid, mid[0] if mid else 0.0, total - R["end_ask"])
     st["ask_gap"] = round(g)
     if g > R["ask_gap"]:
-        probs.append(f"질문·열린 고리 공백 {_mmss(a)}–{_mmss(b)} ({g / 60:.1f}분) > {R['ask_gap'] / 60:.0f}분 → 다시 묻는 질문이나 '뒤에서 다시' 같은 고리")
+        probs.append(f"질문·열린 고리 공백 {_mmss(a)}–{_mmss(b)} ({g / 60:.1f}분) > {R['ask_gap'] / 60:.0f}분 → 예상과 어긋나는 사실 하나로 작은 고리를 여세요"
+                     " (수사 질문·'뒤에서 다시' 말고 — docs/대본법.md 1.5)")
     if not hero:
         probs.append("ep['hero'] 없음 → 주인공·주요 인물 이름 목록을 적을 것 (사람 공백 검사)")
     hero_t = [t for t, s, _ in pages if any(h in s for h in people)] + [bb["t0"] for bb in beats if bb.get("hero")]

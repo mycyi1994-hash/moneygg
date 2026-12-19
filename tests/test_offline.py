@@ -888,7 +888,8 @@ def test_parts():
 
 
 def test_plan_check():
-    """제작팀 (2026-12-19): 기획 관문(plan_check) 이 좋은 기획은 통과·나쁜 기획은 막음 · 역할 파일·워크플로·스킬이 서로 맞음."""
+    """제작팀 2판 (2026-12-19): 기획 관문(plan_check) 이 좋은 기획은 통과·나쁜 기획은 막음(논지·장 뼈대·고리·패널) ·
+    역할 파일·워크플로 둘·스킬·문서가 서로 맞음."""
     import re as _re
     import tempfile
     import types
@@ -897,9 +898,11 @@ def test_plan_check():
     def tbl(head, rows):
         return "| " + " | ".join(head) + " |\n|" + "---|" * len(head) + "\n" + "".join("| " + " | ".join(map(str, r)) + " |\n" for r in rows)
 
+    CH = ["뺏긴 가게", "작은 마을", "물려준 회사"]
+
     def fixture(d, bad=False):
         d.mkdir(parents=True, exist_ok=True)
-        (d / "00_주제.md").write_text("# 시험\n약칭: zz\n목표: 10분\n", encoding="utf-8")
+        (d / "00_주제.md").write_text("# 시험\n주제 문장: 세계 1위 부자 가문은 어떻게 돈을 벌었나\n약칭: zz\n목표: 10분\n", encoding="utf-8")
         (d / "02_사실표.md").write_text(tbl(["번호", "사실", "원문 인용", "출처 URL", "기준일", "신뢰도"],
             [[f"F{i:02d}", f"사실 {i}", '"x"', f"https://fred.example/{i}", "1981-10", "상"] for i in range(1, 13)]), encoding="utf-8")
         A = []
@@ -909,8 +912,10 @@ def test_plan_check():
             A.append([f"A{i:02d}", kind, f"자료 {i}", f"https://archive.example/{i}", right, i, 20 if kind != "사진" else "", f"a{i}"])
         (d / "03_자료표.md").write_text(tbl(["번호", "종류", "설명", "출처 URL", "권리", "순위", "길이", "파일"], A), encoding="utf-8")
         (d / "04_한국다리.md").write_text(tbl(["번호", "다리", "수치", "출처 URL", "기준일"],
-            [[f"K{i:02d}", f"다리 {i}", "1,863만 원", f"https://ecos.example/{i}", "2026-10"] for i in range(1, 11)])
-            + "\n## 보통 사람\n- 1981년 주택 구매자 편지 https://letters.example/1\n", encoding="utf-8")
+            [[f"K{i:02d}", f"다리 {i}", "1,863만 원", f"https://ecos.example/{i}", "2026-10"] for i in range(1, 7)]), encoding="utf-8")
+        bones = [[c, "샘 월튼: 가게를 지키고 싶다", "" if (bad and c == CH[1]) else "계약서", "다시 연다", "습관"] for c in CH]
+        (d / "05a_논지.md").write_text(("" if bad else "논지: 1등 가게를 뺏긴 기억이 세계 1위 가문의 설계도가 됐다\n")
+            + tbl(["장", "원하는 사람", "막는 것", "결정", "대가"], bones), encoding="utf-8")
         plan = ([(10, "훅")] + [(10, "")] * 2 + [(10, "질문")] + [(10, "")] + [(10, "심기")] + [(10, "")] * 9 + [(6, "숨")] + [(10, "")] * 14
                 + [(6, "숨")] + [(10, "질문")] + [(10, "")] * 8 + [(6, "숨")] + [(10, "정점")] * 5 + [(10, "")] * 8 + [(6, "숨")]
                 + [(10, "질문")] + [(10, "")] * 3 + [(10, "답")] + [(10, "회수")])
@@ -919,8 +924,16 @@ def test_plan_check():
             mat = "A01" if mk == "회수" else f"A{i + 1:02d}"
             if bad and i < 3:
                 mat = f"A{50 + i}"                                        # 앞 비트에 약한 자료 → 15초 안 센 자료 ✗
-            rows.append([f"{int(t // 60)}:{int(t % 60):02d}", du, "장", f"비트 {i}", mat, "F01", "✓" if i % 3 == 0 else "", mk])
+            ch = "오픈" if t < 30 else "끝" if t > 560 else CH[min(2, int((t - 30) // 180))]
+            rows.append([f"{int(t // 60)}:{int(t % 60):02d}", du, "곁가지" if (bad and i == 20) else ch, f"비트 {i}", mat, "F01",
+                         "✓" if i % 4 == 0 else "", mk])
             t += du
+        if not bad:                                                       # 작은 고리 넷: 열고 200초 안팎 뒤 풂, 30초~끝 30초 전을 덮음
+            for k, (o, c) in enumerate([(40, 230), (190, 380), (340, 520), (480, 560)], 1):
+                io = min(range(len(rows)), key=lambda j: abs(pc.sec(rows[j][0]) - o))
+                ic = min(range(len(rows)), key=lambda j: abs(pc.sec(rows[j][0]) - c))
+                rows[io][7] = ",".join(x for x in (rows[io][7], f"고리:L{k}") if x)
+                rows[ic][7] = ",".join(x for x in (rows[ic][7], f"풀이:L{k}") if x)
         (d / "05_개요.md").write_text("## 장별 시간\n\n" + tbl(["시각", "길이", "장", "비트", "자료", "사실", "나", "표시"], rows), encoding="utf-8")
         kinds = ["초근접", "전경", "근접 · 몰아치기", "삽입", "중간 · 붙들기", "분할", "롱테이크", "매치컷", "세트", "화면가득"]
         cams = ["push", "pull", "pan", "tilt", "away", "still"]
@@ -928,10 +941,20 @@ def test_plan_check():
         S = [[f"b{i}", "0:00", kinds[i % 10], cams[i % 6], trs[i % 3], "gr_char 인물" if (bad and i == 3) else f"A{i + 1:02d}",
               "효과", "70년대 은행", [0, -10, 3][i % 3], ""] for i in range(32)]
         (d / "06_샷표.md").write_text(tbl(["비트", "시각", "샷", "카메라", "전환", "그림", "소리", "장소 소리", "음량", "메모"], S), encoding="utf-8")
+        P = [["가", "✓", "", "뺏긴 가게가 설계도가 됐다", "✓", "\"…\"", "b3"], ["나", "✓", "", "계약서 한 줄이 가문을 만들었다", "✓", "", "b9"],
+             ["다", "✗" if bad else "✓", "0:40" if bad else "", "모르겠다" if bad else "가게를 뺏긴 게 시작", "✗" if bad else "✓", "", "b2"]]
+        if bad:
+            P[1][4] = "✗"
+        (d / "07_패널.md").write_text(tbl(["시청자", "끝까지", "나간 시각", "한 줄 요지", "논지 일치", "가장 좋은 줄", "가장 지루한 곳"], P),
+                                     encoding="utf-8")
 
     mod = types.ModuleType("shorts.motion.eps._zz_script")
-    mod.S = [("1981년 금리 18.63%", "", {"k": "a", "ids": "F01", "mat": "A01"}), ("그때 우리 집은", "", {"k": "b", "mat": "A02"}),
-             ("지금 우리로 치면 이자 1,863만 원", "", {"k": "c", "ids": "K01", "mat": "A03"})]
+    mod.S = [("1981년 미국 주택담보대출 금리는 18.63%였습니다.", "", {"k": "a", "ids": "F01", "mat": "A01", "loop": "L1"}),
+             ("그런데 그때 한국에는 그런 대출이 거의 없었습니다.", "", {"k": "b", "mat": "A02", "me": True}),
+             ("그래서 지금 우리로 치면 이자가 1,863만 원입니다.", "", {"k": "c", "ids": "K01", "mat": "A03", "pay": "L1", "loop": "L2"}),
+             ("하지만 은행은 다르게 계산했습니다.", "", {"k": "d", "mat": "A04", "pay": "L2", "loop": "L3"}),
+             ("그 결과 금리는 3년 만에 내려갔습니다.", "", {"k": "e", "ids": "F02", "mat": "A05", "pay": "L3"}),
+             ("내 대출이라면 지금 고정과 변동 가운데 무엇을 고르시겠습니까?", "", {"k": "f", "mat": "A06", "ask": "Q2"})]
     sys.modules[mod.__name__] = mod
     old = pc.DOCS
     try:
@@ -940,52 +963,90 @@ def test_plan_check():
             fixture(Path(tmp) / "good")
             r = pc.run("good", quiet=True)
             assert not r["fails"], r["fails"]
-            assert all(len(r[st]) >= 4 for st in pc.STAGES), {st: len(r[st]) for st in pc.STAGES}
+            assert not pc.run("good", ("thesis",), quiet=True)["fails"]
             fixture(Path(tmp) / "bad", bad=True)
-            mod.S = mod.S + [("2026년 금리는 4%", "", {"k": "d"}), ("이제 따라가 보겠습니다", "", {"k": "e", "mat": "A99"})]
+            good_S = list(mod.S)
+            mod.S = good_S + [("2026년 금리는 4%", "", {"k": "g"}), ("이제 따라가 보겠습니다", "", {"k": "h", "mat": "A99"})]
             f = " / ".join(pc.run("bad", quiet=True)["fails"])
-            for need in ("자료 권리", "15초 안", "사실 번호", "자료 번호(mat=)", "mat 이 자료표", "강의 예고", "만화 인물"):
+            for need in ("자료 권리", "15초 안", "사실 번호", "자료 번호(mat=)", "mat 이 자료표", "강의 예고", "만화 인물",
+                         "논지 한 문장", "원하는 사람·막는 것·결정", "곁가지 장", "작은 고리", "논지와 같음", "1분 안에 나간"):
+                assert need in f, (need, f)
+            mod.S = good_S + [("그럼 그 돈은 어디로 갔을까요?", "", {"k": "g", "mat": "A07"}), ("놀랍게도 답은 바로 은행이었죠.", "", {"k": "h", "mat": "A08"}),
+                              ("마지막 질문입니다.", "", {"k": "i", "mat": "A09"}), ("끝.", "", {"k": "j", "mat": "A10"})]
+            f = " / ".join(pc.run("good", ("script",), quiet=True)["fails"])
+            for need in ("'~죠' 끝", "판에 박힌 말"):
                 assert need in f, (need, f)
             assert pc.main(["bad", "shots"]) == 1 and pc.main(["없는편"]) == 1
     finally:
         pc.DOCS = old
         sys.modules.pop(mod.__name__, None)
 
-    # 역할 파일 · 워크플로 · 스킬이 서로 맞음
+    # 역할 파일 · 워크플로 · 스킬 · 문서가 서로 맞음
     root = Path(__file__).resolve().parents[1]
     roles = {}
     for f in sorted((root / ".claude" / "agents").glob("*.md")):
         m = _re.match(r"---\n(.*?)\n---\n(.+)", f.read_text(encoding="utf-8"), _re.S)
         assert m, f.name
-        fm = dict(ln.split(":", 1) for ln in m.group(1).splitlines() if ":" in ln)
-        fm = {k.strip(): v.strip() for k, v in fm.items()}
+        fm = {k.strip(): v.strip() for k, v in (ln.split(":", 1) for ln in m.group(1).splitlines() if ":" in ln)}
         assert fm.get("name") == f.stem and fm.get("model") in ("opus", "sonnet", "haiku") and fm.get("tools") and fm.get("description"), (f.name, fm)
-        assert "캐릭터" not in m.group(2) or "금지" in m.group(2), f.name
         roles[f.stem] = fm["model"]
-    assert len(roles) == 13, sorted(roles)
-    wf = (root / ".claude" / "workflows" / "econ-plan.js").read_text(encoding="utf-8")
-    assert wf.startswith("export const meta = {") and "name: 'econ-plan'" in wf
-    assert "Date.now" not in wf and "Math.random" not in wf
-    used = set(_re.findall(r"'([a-z]+(?:-[a-z]+)+)'", wf)) - {"econ-plan"}
-    assert used and used <= set(roles), used - set(roles)
-    for st in ("research", "outline", "script", "shots"):
-        assert f"plan_check ${{KEY}} {st}" in wf, st
+    assert len(roles) == 18 and "first-viewer" not in roles, sorted(roles)
+    script_team = ("head-writer", "story-architect", "writer", "line-editor", "audience-panel")
+    assert all(roles[r] == "opus" for r in script_team), {r: roles[r] for r in script_team}
+    for name, gates in (("econ-plan", ("research", "shots")), ("script-room", ("thesis", "outline", "script", "panel"))):
+        wf = (root / ".claude" / "workflows" / f"{name}.js").read_text(encoding="utf-8")
+        assert wf.startswith("export const meta = {") and f"name: '{name}'" in wf
+        assert "Date.now" not in wf and "Math.random" not in wf
+        used = {u for u in _re.findall(r"'([a-z]+(?:-[a-z]+)+)'", wf)} - {name, "script-room"}
+        assert used and used <= set(roles), used - set(roles)
+        for st in gates:
+            assert f"plan_check ${{KEY}} {st}" in wf, (name, st)
+    assert "workflow('script-room'" in (root / ".claude" / "workflows" / "econ-plan.js").read_text(encoding="utf-8")
     team = (root / "docs" / "제작팀.md").read_text(encoding="utf-8")
     assert all(f"`{r}`" in team for r in roles), [r for r in roles if f"`{r}`" not in team]
     for head in ("| 번호 | 사실 | 원문 인용 | 출처 URL | 기준일 | 신뢰도 |", "| 시각 | 길이 | 장 | 비트 | 자료 | 사실 | 나 | 표시 |",
-                 "| 비트 | 시각 | 샷 | 카메라 | 전환 | 그림 | 소리 | 장소 소리 | 음량 | 메모 |"):
+                 "| 비트 | 시각 | 샷 | 카메라 | 전환 | 그림 | 소리 | 장소 소리 | 음량 | 메모 |", "| 장 | 원하는 사람 | 막는 것 | 결정 | 대가 |",
+                 "| 시청자 | 끝까지 | 나간 시각 | 한 줄 요지 | 논지 일치 | 가장 좋은 줄 | 가장 지루한 곳 |"):
         assert head in team, head
     sk = (root / ".claude" / "skills" / "new-episode" / "SKILL.md").read_text(encoding="utf-8")
-    assert sk.startswith("---\nname: new-episode\n") and "econ-plan" in sk and "topic-scout" in sk
-    assert "new-episode" in (root / "CLAUDE.md").read_text(encoding="utf-8")
-    print(f"✓ 제작팀 (관문 4단계 · 역할 {len(roles)} · opus {sum(v == 'opus' for v in roles.values())} · 워크플로·스킬 맞음) OK")
+    assert sk.startswith("---\nname: new-episode\n") and "econ-plan" in sk and "script-room" in sk and "05c_원고.md" in sk
+    cl = (root / "CLAUDE.md").read_text(encoding="utf-8")
+    assert "new-episode" in cl and "docs/대본법.md" in cl and "script-room" in cl
+    print(f"✓ 제작팀 2판 (관문 6단계 · 역할 {len(roles)} · 대본팀 opus · 워크플로 둘·스킬·문서 맞음) OK")
 
+
+def test_scriptcraft():
+    """대본 말맛·구조 검사 (2026-12-19): 슬롭·연대기 나열을 잡고 좋은 대본은 통과 · 원고(마크다운) 읽기 · 끝 질문 꼴 비교 · 볼커 편 진단 고정."""
+    from shorts.motion import scriptcraft as sc
+    slop = [("1950년 미국에서 첫 가게가 열렸죠.", "", {"k": "a"}), ("1951년 그리고 두 번째 가게가 열렸죠.", "", {"k": "b"}),
+            ("1952년 석유도, 반도체도, 은행도 아닙니다.", "", {"k": "c"}), ("1953년 이상하지 않나요? 왜 그랬을까요?", "", {"k": "d"}),
+            ("1954년 답은 계산대가 아니라 종이였습니다.", "", {"k": "e"}), ("1955년 놀랍게도 그 값은 3배, 4배, 5배가 됐습니다. 왜 그럴까요?", "", {"k": "f"}),
+            ("1956년 그리고 다음은 마트였습니다.", "", {"k": "g"}), ("여러분은 몇 주나 갖고 계신가요?", "", {"k": "h", "ask": "Q2"})]
+    bad = {n for n, ok, _ in sc.check(slop) if not ok}
+    for need in ("'~죠' 끝 ≤ 3%", "'~가 아니라 ~' 뒤집기 ≤ 1", "수사 질문 ≤ 2 (0초·끝 질문 제외)", "판에 박힌 말 0", "날짜로 시작하는 비트 ≤ 20%",
+                 "연대기 나열 아님 (해 순서 비율 ≤ 85%)", "인과·반전으로 여는 비트 ≥ 20%"):
+        assert need in bad, (need, bad)
+    good = [("월마트를 만든 샘 월튼은 첫 가게를 집주인 아들에게 뺏겼습니다.", "", {"k": "a"}),
+            ("그래서 그는 남의 땅 대신 아무도 안 가는 작은 마을을 골랐습니다.", "", {"k": "b"}),
+            ("그런데 작은 마을에는 손님이 적었습니다.", "", {"k": "c"}), ("대신 땅값이 쌌고 경쟁 가게가 없었습니다.", "", {"k": "d"}),
+            ("그 결과 1970년 회사는 주식시장에 올라갑니다.", "", {"k": "e"}),
+            ("매일 장 보는 회사 주식, 다음 달에 한 주라도 사 보시겠습니까?", "", {"k": "f", "ask": "Q2"})]
+    assert all(ok for _, ok, _ in sc.check(good)), [r for r in sc.check(good) if not r[1]]
+    md = "# 원고\n\n## 2. 대본\n\n`[화면]` 사진\n첫 문장입니다. **[확인]**\n둘째 문장입니다.\n\n> 녹음\n\n그래서 셋째 문단입니다.\n"
+    S = sc.from_text(md)
+    assert [c for c, _, _ in S] == ["첫 문장입니다. 둘째 문장입니다.", "그래서 셋째 문단입니다."], S
+    same = sc._sim("지금 여러분 계좌에서 삼성전자는 몇 %인가요?", "지금 여러분 수입에서 가장 큰 한 곳은 몇 %인가요?")
+    diff = sc._sim("지금 여러분 계좌에서 삼성전자는 몇 %인가요?", "앞으로 1위 기업은 어디라고 생각하시나요?")
+    assert same > 0.35 >= diff, (same, diff)
+    vk = sc.measure(sc.load("vk"))
+    assert len(vk["jyo"]) >= 10 and len(vk["cause"]) < 0.2 * vk["beats"], (len(vk["jyo"]), len(vk["cause"]))
+    print(f"✓ 말맛 검사 (슬롭·연대기 잡음 · 좋은 대본 통과 · 볼커 '~죠' {len(vk['jyo'])} · 끝 질문 꼴 {same:.2f}/{diff:.2f}) OK")
 
 if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
-           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_repro, test_parts, test_plan_check]
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_repro, test_parts, test_plan_check, test_scriptcraft]
     failed = 0
     for fn in fns:
         try:

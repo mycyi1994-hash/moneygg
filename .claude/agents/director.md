@@ -1,6 +1,6 @@
 ---
 name: director
-description: 연출가 — 대본을 샷 설계표(06_샷표.md)와 소리 데이터(eps/_<약칭>_sound.py: 악보·음량 곡선·장소 소리)로 만든다.
+description: 연출가(연출팀 팀장) — 대본의 비트마다 샷·카메라·전환·장소 소리 자리를 설계한다(06_샷표.md). 악보·음량 곡선은 음악감독이 이 표로 짠다.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: opus
 ---
@@ -18,9 +18,7 @@ model: opus
    - 카메라는 감정으로: 긴장 = 다가가기, 충격 = 당기기, 이동 = 따라가기, 고립 = 멀어지기. 전환은 뜻으로: 시간 = 녹아들기, 충격 = 컷, 같은 자리 = 매치 컷. 같은 넘김 소리 반복 금지.
    - 정점 40초: 앞 30초 몰아치기 → 정적 1~2초 → 쾅, 카메라는 천천히 다가감. 숨 쉬는 곳은 실제 녹음·장소 소리만.
    - 화면 가득 진짜 자료 35%+, 움직이는 옛 영상 20%+, 원문 카드 8장 이하, 한 화면에 그림 세계 둘까지. 만화 인물·군중 그림·마스코트 금지.
-2. `shorts/motion/eps/_<약칭>_sound.py` — `SCORE`(mood 'score' 악보: `shorts/media/score.py` 머리말 형식, 편마다 새 조·악기·리듬, 같은 분위기 3분 넘게 금지),
-   `MUS = {비트: 음악 구간}`, `LVL = {비트: dB}`(조용한 곳과 큰 곳 8dB+, 정점 앞이 가장 조용), `AMB = {비트: (장소 소리, 크기)}`(장소 소리 50%+, 종이·사무 효과음은 절반 이하).
-   `python -c "from shorts.media.score import check; from shorts.motion.eps._<약칭>_sound import SCORE; print(check(SCORE))"` 가 빈 목록이어야 함.
+2. 소리 칸(소리·장소 소리·음량)은 음악감독(`sound-designer`)이 이 표를 보고 `eps/_<약칭>_sound.py` 로 옮긴다 — 칸을 비우지 말고 뜻을 적는다(무슨 소리·왜).
 
 ## 관문
 `python -m shorts.motion.plan_check <키> shots` 가 모두 ✓.

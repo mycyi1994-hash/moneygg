@@ -20,7 +20,9 @@ BAR = {
     "film_area": 0.12,      # 앞에 또렷이 (패널의 12% 넘게, 불투명도 0.5 넘게)
     "cards": 8,             # 원문 카드 ≤ 8장
     "min_px": 36,           # 글자·손글씨 ≥ 36px
-    "me": 0.25,             # 시청자 몫 ≥ 25%
+    "me": 0.25,             # 시청자 몫 ≥ 25% (고리를 단 새 편은 20~35% — 대본법 1.2, 주제를 덮지 않게)
+    "me_band": (0.20, 0.35),
+    "loop_gap": 120,        # 궁금증 고리가 하나도 안 열린 구간 ≤ 2분 (대본법 1.5)
     "me_gap": 180,          # '지금으로' 다리 공백 ≤ 3분
     "dates": 2.0,           # 날짜 30초에 ≤ 2개
     "ask_gap": 300,         # 시청자 질문 공백 ≤ 5분
@@ -492,8 +494,14 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
     pp = people(data)
     row("영상미", "만화 인물", "없음" if not pp else f"{sum(pp.values())}조각 ({', '.join(f'{k} {v}' for k, v in pp.items())})", "0 (사람은 진짜 자료로만)", not pp)
     me = retention.viewer_share(data)
-    row("대본", "시청자 몫(내 돈·한국)", f"{me['share']:.0%}" + ("" if me["tagged"] else " (낱말로 어림 — 비트에 me=True)"), f"≥ {R['me']:.0%}",
-        me["share"] >= R["me"])
+    lp = retention.loop_stats(data)
+    if lp is None:
+        row("대본", "시청자 몫(내 돈·한국)", f"{me['share']:.0%}" + ("" if me["tagged"] else " (낱말로 어림 — 비트에 me=True)"), f"≥ {R['me']:.0%}",
+            me["share"] >= R["me"])
+    else:
+        lo, hi = R["me_band"]
+        row("대본", "시청자 몫(내 돈·한국)", f"{me['share']:.0%}" + ("" if me["tagged"] else " (낱말로 어림 — 비트에 me=True)"),
+            f"{lo:.0%}~{hi:.0%}", lo <= me["share"] <= hi)
     row("대본", "'지금으로' 다리 공백", f"{me['gap'] / 60:.1f}분 ({_mmss(me['gap_at'][0])}–{_mmss(me['gap_at'][1])})", f"≤ {R['me_gap'] / 60:.0f}분",
         me["gap"] <= R["me_gap"])
     ds = retention.date_stats(data)
@@ -501,8 +509,12 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
         f"≤ {R['dates']:.0f}", ds["per30"] <= R["dates"])
     asks = sorted(retention.viewer_asks(data))
     total = float(data["total"])
-    g, a, b = retention._gaps(asks, 0.0, total)
-    row("대본", "시청자 질문 공백", f"{g / 60:.1f}분 ({_mmss(a)}–{_mmss(b)}, 인용 속 '?' 뺌)", f"≤ {R['ask_gap'] / 60:.0f}분", g <= R["ask_gap"])
+    if lp is None:
+        g, a, b = retention._gaps(asks, 0.0, total)
+        row("대본", "시청자 질문 공백", f"{g / 60:.1f}분 ({_mmss(a)}–{_mmss(b)}, 인용 속 '?' 뺌)", f"≤ {R['ask_gap'] / 60:.0f}분", g <= R["ask_gap"])
+    else:
+        row("대본", "궁금증 고리 공백", f"{lp['gap'] / 60:.1f}분 ({_mmss(lp['gap_at'][0])}–{_mmss(lp['gap_at'][1])}, 고리 {lp['n']}개"
+            + (f", 안 풀림 {lp['open']}" if lp["open"] else "") + ")", f"≤ {R['loop_gap'] / 60:.0f}분", lp["gap"] <= R["loop_gap"] and not lp["open"])
     row("대본", "한 주장에 증거", "사람이 봄", "≤ 3", None)
     pk = peak(data, ep)
     row("연출", "정점 길이", "표시 없음 (ep['peak'] = [첫 비트, 끝 비트])" if not pk else f"{pk['len']:.0f}초 ({_mmss(pk['t0'])}–{_mmss(pk['t1'])})",

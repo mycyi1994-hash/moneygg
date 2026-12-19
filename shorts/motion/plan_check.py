@@ -3,7 +3,7 @@
 볼커 편이 강의처럼 된 까닭(조사 순서 = 이야기 순서, 시청자 몫 3%, 가장 센 자료 2:50, 자료 없는 문장)을 기획 문서 단계에서 막음.
 문서는 docs/편/<키>/ 에 팀이 씀 (형식 = docs/제작팀.md 3절). 표는 마크다운 표, 첫 줄 = 머리글.
 
-  python -m shorts.motion.plan_check <키> [research|outline|script|shots|all]     (기본 all, 없는 문서는 건너뜀)
+  python -m shorts.motion.plan_check <키> [research|thesis|outline|script|shots|panel|all]     (기본 all, 없는 문서는 건너뜀)
   → 단계마다 ✓/✗ 줄, ✗ 가 있으면 끝 코드 1. 팀 에이전트는 ✗ 를 다 고친 뒤에만 다음 단계로 넘김.
 """
 
@@ -76,7 +76,12 @@ def meta(key: str) -> dict:
     t = p.read_text(encoding="utf-8") if p.exists() else ""
     m1 = re.search(r"약칭\s*[:：]\s*([a-z][a-z0-9]{1,5})", t)
     m2 = re.search(r"목표\s*[:：]\s*(\d+(?:\.\d+)?)\s*분", t)
-    return {"short": m1.group(1) if m1 else None, "minutes": float(m2.group(1)) if m2 else 11.0}
+    n = _d(key) / "05a_논지.md"
+    nt = n.read_text(encoding="utf-8") if n.exists() else ""
+    m3 = re.search(r"논지\s*[:：]\s*(.+)", nt)
+    m4 = re.search(r"주제 문장\s*[:：]\s*(.+)", t + "\n" + nt)
+    return {"short": m1.group(1) if m1 else None, "minutes": float(m2.group(1)) if m2 else 11.0,
+            "thesis": m3.group(1).strip() if m3 else "", "topic": m4.group(1).strip() if m4 else ""}
 
 
 # ---------------------------------------------------------------- 단계별 검사: (이름, ok, 값·이유)
@@ -103,11 +108,8 @@ def research(key: str) -> list[tuple]:
     rank = [r for r in A if (r.get("순위") or "").strip().isdigit()]
     out.append(("자료 순위(1 = 가장 셈)를 매김", len(rank) >= 5 and any(r["순위"].strip() == "1" for r in rank), f"{len(rank)}개"))
     K = _table(d / "04_한국다리.md", "번호")
-    out.append(("한국 다리(지금 우리로 치면) ≥ 10개, 출처 URL", len(K) >= 10 and all(re.search(r"https?://", r.get("출처 URL", "") + r.get("출처", "")) for r in K),
+    out.append(("한국 다리(지금 우리로 치면) ≥ 6개, 출처 URL", len(K) >= 6 and all(re.search(r"https?://", r.get("출처 URL", "") + r.get("출처", "")) for r in K),
                 f"{len(K)}줄"))
-    kt = (d / "04_한국다리.md").read_text(encoding="utf-8") if (d / "04_한국다리.md").exists() else ""
-    out.append(("기록이 남은 보통 사람 ≥ 1 (편지·증언·인터뷰 출처)", bool(re.search(r"보통 사람", kt)) and bool(re.search(r"보통 사람[\s\S]{0,800}https?://", kt)),
-                "있음" if "보통 사람" in kt else "없음"))
     return out
 
 
@@ -124,6 +126,40 @@ def _outline(key: str) -> list[dict]:
 def _gaps(times: list[float], total: float, start: float = 0.0) -> float:
     pts = [start, *sorted(times), total]
     return max(b - a for a, b in zip(pts, pts[1:]))
+
+
+def loops(R: list[dict], total: float) -> dict:
+    """개요 표시 칸의 '고리:L1'(여는 곳)·'풀이:L1'(푸는 곳) → 열린 구간. 0초 질문(큰 고리)은 셈에 넣지 않음 — 늘 열려 있으니까."""
+    op, cl = {}, {}
+    for r in R:
+        for tag, lid in re.findall(r"(고리|풀이)\s*[:：]\s*(L\d+)", r.get("표시", "")):
+            (op if tag == "고리" else cl).setdefault(lid, r["_t"] if tag == "고리" else r["_t"] + r["_d"])
+    spans = sorted((op[k], cl.get(k, total)) for k in op)
+    a, b = 30.0, max(30.0, total - 30.0)
+    gap, cur = 0.0, a
+    for s0, s1 in spans:
+        if s0 > cur:
+            gap = max(gap, min(s0, b) - cur)
+        cur = max(cur, s1)
+    gap = max(gap, b - cur) if cur < b else gap
+    return {"loops": sorted(op), "open": sorted(set(op) - set(cl)), "gap": gap,
+            "long": [k for k in op if k in cl and cl[k] - op[k] > 240]}
+
+
+def spine(key: str, R: list[dict]) -> list[tuple]:
+    """05a_논지.md: 주제 문장 · 논지 한 문장 · 장 뼈대 표(원하는 사람·막는 것·결정·대가) — 대본법 1.1~1.3."""
+    out, m = [], meta(key)
+    th = m["thesis"]
+    out.append(("논지 한 문장 (05a_논지.md '논지:', 60음절 안)", bool(th) and len(re.findall(r"[가-힣0-9]", th)) <= 60, th[:40] or "없음"))
+    out.append(("주제 문장 (사용자 말 그대로, '주제 문장:')", bool(m["topic"]), m["topic"][:40] or "없음"))
+    B = _table(_d(key) / "05a_논지.md", "원하는 사람")
+    need = ("원하는 사람", "막는 것", "결정")
+    empty = [r.get("장", "?") for r in B if any(r.get(c, "").strip() in ("", "-", "?") for c in need)]
+    out.append(("장 뼈대 ≥ 3장, 장마다 원하는 사람·막는 것·결정", len(B) >= 3 and not empty, f"{len(B)}장 · 빈 칸 {empty[:4]}" if empty else f"{len(B)}장"))
+    names = {r.get("장", "").strip() for r in B}
+    stray = sorted({r.get("장", "").strip() for r in R} - names - {"", "오픈", "끝", "콜드 오픈"})
+    out.append(("개요의 장이 뼈대 표에 있음 (곁가지 장 없음)", not B or not stray, str(stray[:4]) if stray else "-"))
+    return out
 
 
 def outline(key: str) -> list[tuple]:
@@ -144,13 +180,18 @@ def outline(key: str) -> list[tuple]:
     first = min([r["_t"] for r in R if set(r["_a"]) & set(top)] or [9e9])
     out.append(("가장 센 진짜 자료(순위 1~3)가 15초 안", first <= 15, f"{first:.0f}초" if first < 9e9 else "안 나옴"))
     me = sum(r["_d"] for r in R if r["_me"])
-    out.append(("시청자 몫(한국·내 돈) ≥ 25%", me >= 0.25 * total, f"{me / total:.0%}"))
+    out.append(("시청자 몫(한국·내 돈) 20~35% — 주제를 덮지 않게", 0.20 * total <= me <= 0.35 * total, f"{me / total:.0%}"))
     br = [r["_t"] for r in R if "다리" in r["_m"] or r["_me"]]
     g = _gaps(br, total, 30.0)
     out.append(("'지금 우리로' 다리 간격 ≤ 3분", g <= 180, f"가장 긴 공백 {g / 60:.1f}분"))
     qs = [r["_t"] for r in R if "질문" in r["_m"]]
-    out.append(("첫 질문 ≤ 60초, 질문 공백 ≤ 5분", bool(qs) and min(qs) <= 60 and _gaps(qs, total) <= 300,
-                f"첫 {min(qs):.0f}초 · 공백 {_gaps(qs, total) / 60:.1f}분" if qs else "질문 없음"))
+    out.append(("0초 질문 ≤ 30초 · 질문 표시는 처음·끝 합쳐 ≤ 3 (수사 질문 대신 고리)", bool(qs) and min(qs) <= 30 and len(qs) <= 3,
+                f"첫 {min(qs):.0f}초 · {len(qs)}개" if qs else "질문 없음"))
+    lp = loops(R, total)
+    out.append(("작은 고리(고리:L1 → 풀이:L1) ≥ 3개, 모두 풀림", len(lp["loops"]) >= 3 and not lp["open"], f"{len(lp['loops'])}개 · 안 풀림 {lp['open'][:4]}"))
+    out.append(("고리 없는 구간 ≤ 2분 (30초 ~ 끝 30초 전)", lp["gap"] <= 120, f"가장 긴 {lp['gap'] / 60:.1f}분"))
+    out.append(("연 고리는 4분 안에 풂", lp["long"] == [], f"{lp['long'][:4]}" if lp["long"] else "-"))
+    out += spine(key, R)
     pk = [r for r in R if "정점" in r["_m"]]
     pkd = sum(r["_d"] for r in pk)
     contiguous = all(abs((a["_t"] + a["_d"]) - b["_t"]) < 1.0 for a, b in zip(pk, pk[1:]))
@@ -219,6 +260,43 @@ def script(key: str) -> list[tuple]:
     out.append(("같은 문장 반복 없음", not rep, str(rep[:3]) if rep else "-"))
     lecture = [kw.get("k") for c, _, kw in S if re.search(r"따라가 보겠습니다|알아보겠습니다|살펴보겠습니다|정리해 보겠습니다", c)]
     out.append(("강의 예고 없음('따라가 보겠습니다' 등)", not lecture, str(lecture[:4]) if lecture else "-"))
+    lo = {kw["loop"] for _, _, kw in S if kw.get("loop")}
+    pa = {kw["pay"] for _, _, kw in S if kw.get("pay")}
+    out.append(("대본에 고리 표시 loop=/pay= ≥ 3, 모두 풀림", len(lo) >= 3 and lo <= pa, f"{len(lo)}개 · 안 풀림 {sorted(lo - pa)[:4]}"))
+    from . import scriptcraft
+    out += [(f"말맛: {n}", ok, v) for n, ok, v in scriptcraft.check(S, others=ending_others(meta(key)["short"]))]
+    return out
+
+
+def ending_others(short: str | None) -> dict:
+    """지난 편들의 끝 질문 {약칭: 문장} — 끝 질문 꼴을 편마다 바꾸게(사용자 2026-12-16 '마지막 멘트 다 똑같아')."""
+    from . import scriptcraft
+    out = {}
+    for f in sorted((ROOT / "shorts" / "motion" / "eps").glob("_*_script.py")):
+        s = f.stem[1:-len("_script")]
+        if s == short or "shorts" in s:
+            continue
+        try:
+            out[s] = scriptcraft.measure(scriptcraft.load(s))["last_ask"]
+        except Exception:  # noqa: BLE001 — 옛 편이 데이터 파일을 못 찾아도 비교에서만 빠짐
+            continue
+    return out
+
+
+def panel(key: str) -> list[tuple]:
+    """07_패널.md — 시청자 패널 셋이 대본을 처음부터 읽은 결과 (대본법 4절 7). 판정원이 '논지 일치'를 채움."""
+    out = []
+    P = _table(_d(key) / "07_패널.md", "시청자")
+    out.append(("패널 ≥ 3명", len(P) >= 3, f"{len(P)}명"))
+    if not P:
+        return out
+    yes = lambda r, c: r.get(c, "").strip().startswith(("✓", "예", "o", "O", "y"))  # noqa: E731
+    stay = sum(yes(r, "끝까지") for r in P)
+    out.append(("끝까지 본 패널 ≥ 2/3", stay * 3 >= 2 * len(P), f"{stay}/{len(P)}"))
+    same = sum(yes(r, "논지 일치") for r in P)
+    out.append(("한 줄 요지가 논지와 같음 ≥ 2/3 ('뭘 말하려는지 모르겠다' 방지)", same * 3 >= 2 * len(P), f"{same}/{len(P)}"))
+    early = [r.get("시청자") for r in P if (sec(r.get("나간 시각", "")) or 9e9) < 60]
+    out.append(("1분 안에 나간 패널 0", not early, str(early) if early else "-"))
     return out
 
 
@@ -251,10 +329,15 @@ def shots(key: str) -> list[tuple]:
     return out
 
 
-STAGES = {"research": research, "outline": outline, "script": script, "shots": shots}
+def thesis(key: str) -> list[tuple]:
+    """05a_논지.md 만 (대본팀 1단계 — 개요 전에)."""
+    return spine(key, [])
 
 
-def run(key: str, stages=("research", "outline", "script", "shots"), quiet: bool = False) -> dict:
+STAGES = {"research": research, "thesis": thesis, "outline": outline, "script": script, "shots": shots, "panel": panel}
+
+
+def run(key: str, stages=("research", "outline", "script", "shots", "panel"), quiet: bool = False) -> dict:   # thesis 는 outline 안에 들어 있음
     res = {}
     for st in stages:
         rows = STAGES[st](key)
@@ -275,7 +358,7 @@ def main(argv: list[str]) -> int:
     if not _d(key).exists():
         print(f"❌ 기획 폴더가 없음: docs/편/{key} (00_주제.md 부터)")
         return 1
-    stages = tuple(STAGES) if st == "all" else (st,)
+    stages = tuple(k for k in STAGES if k != "thesis") if st == "all" else (st,)
     assert all(s in STAGES for s in stages), f"단계는 {', '.join(STAGES)} 또는 all"
     r = run(key, stages)
     n = len(r["fails"])

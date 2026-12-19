@@ -42,7 +42,7 @@ def _clips(beats) -> list:
 
 def volcker() -> dict:
     from ._kit import cues_ok as _cues_ok
-    from ._kit import bubble_sfx, fill_boxes
+    from ._kit import bubble_sfx, fill_boxes, script_meta
     beats = []
     keys = [kw["k"] for _, _, kw in S]
     assert len(set(keys)) == len(keys), "비트 이름(k)이 겹침"
@@ -53,7 +53,7 @@ def volcker() -> dict:
             STALE.append(key)
             print(f"   [경고] 비트 {i} {key} cue 가 자막에 없음 → 임시 화면")
             v = {"vis": _placeholder(note), "kw": {}}
-        meta = {k: kw[k] for k in ("hook", "chap", "ask", "pre", "tape") if kw.get(k)}
+        meta = script_meta(kw)
         if key in HOOKS:
             meta["hook"] = True
         if key in MUSN:

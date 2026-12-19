@@ -168,6 +168,14 @@ def B(cap: str, vis: dict, **kw) -> dict:
 
 
 # ---- 편 만들 때 공용 (2026-12-19 부품 정리: 버핏·골드 편에 있던 것을 다른 편이 빌려 쓰던 것)
+SCRIPT_META = ("hook", "chap", "ask", "pre", "tape", "me", "loop", "pay")   # 대본 b(…) 의 표시 중 비트로 넘길 것 (me = 시청자 몫, loop/pay = 궁금증 고리 열기/풀기 — docs/대본법.md 1.5)
+
+
+def script_meta(kw: dict) -> dict:
+    """대본 비트의 표시(kw) → pbeat 에 넘길 것만."""
+    return {k: kw[k] for k in SCRIPT_META if kw.get(k)}
+
+
 def cues_ok(cap: str, v: dict) -> bool:
     """비트 화면(v)의 cue·hook_cue·카메라 낱말이 모두 자막에 있나 (없으면 편이 임시 화면으로 바꿈)."""
     from ..paper import _kn, _plain
