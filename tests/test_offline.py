@@ -887,11 +887,105 @@ def test_parts():
     print(f"✓ 부품 정리 (부품 {len(R['reg'])}개 · 일부러 덮어쓰기 {len(R['over'])}개 · 편끼리 의존 0) OK")
 
 
+def test_plan_check():
+    """제작팀 (2026-12-19): 기획 관문(plan_check) 이 좋은 기획은 통과·나쁜 기획은 막음 · 역할 파일·워크플로·스킬이 서로 맞음."""
+    import re as _re
+    import tempfile
+    import types
+    from shorts.motion import plan_check as pc
+
+    def tbl(head, rows):
+        return "| " + " | ".join(head) + " |\n|" + "---|" * len(head) + "\n" + "".join("| " + " | ".join(map(str, r)) + " |\n" for r in rows)
+
+    def fixture(d, bad=False):
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "00_주제.md").write_text("# 시험\n약칭: zz\n목표: 10분\n", encoding="utf-8")
+        (d / "02_사실표.md").write_text(tbl(["번호", "사실", "원문 인용", "출처 URL", "기준일", "신뢰도"],
+            [[f"F{i:02d}", f"사실 {i}", '"x"', f"https://fred.example/{i}", "1981-10", "상"] for i in range(1, 13)]), encoding="utf-8")
+        A = []
+        for i in range(1, 62):
+            kind = "녹음" if i == 1 else "영상" if i <= 20 else "사진"
+            right = "AP" if (bad and i == 7) else "퍼블릭 도메인"
+            A.append([f"A{i:02d}", kind, f"자료 {i}", f"https://archive.example/{i}", right, i, 20 if kind != "사진" else "", f"a{i}"])
+        (d / "03_자료표.md").write_text(tbl(["번호", "종류", "설명", "출처 URL", "권리", "순위", "길이", "파일"], A), encoding="utf-8")
+        (d / "04_한국다리.md").write_text(tbl(["번호", "다리", "수치", "출처 URL", "기준일"],
+            [[f"K{i:02d}", f"다리 {i}", "1,863만 원", f"https://ecos.example/{i}", "2026-10"] for i in range(1, 11)])
+            + "\n## 보통 사람\n- 1981년 주택 구매자 편지 https://letters.example/1\n", encoding="utf-8")
+        plan = ([(10, "훅")] + [(10, "")] * 2 + [(10, "질문")] + [(10, "")] + [(10, "심기")] + [(10, "")] * 9 + [(6, "숨")] + [(10, "")] * 14
+                + [(6, "숨")] + [(10, "질문")] + [(10, "")] * 8 + [(6, "숨")] + [(10, "정점")] * 5 + [(10, "")] * 8 + [(6, "숨")]
+                + [(10, "질문")] + [(10, "")] * 3 + [(10, "답")] + [(10, "회수")])
+        rows, t = [], 0
+        for i, (du, mk) in enumerate(plan):
+            mat = "A01" if mk == "회수" else f"A{i + 1:02d}"
+            if bad and i < 3:
+                mat = f"A{50 + i}"                                        # 앞 비트에 약한 자료 → 15초 안 센 자료 ✗
+            rows.append([f"{int(t // 60)}:{int(t % 60):02d}", du, "장", f"비트 {i}", mat, "F01", "✓" if i % 3 == 0 else "", mk])
+            t += du
+        (d / "05_개요.md").write_text("## 장별 시간\n\n" + tbl(["시각", "길이", "장", "비트", "자료", "사실", "나", "표시"], rows), encoding="utf-8")
+        kinds = ["초근접", "전경", "근접 · 몰아치기", "삽입", "중간 · 붙들기", "분할", "롱테이크", "매치컷", "세트", "화면가득"]
+        cams = ["push", "pull", "pan", "tilt", "away", "still"]
+        trs = ["컷", "녹아들기", "매치컷"]
+        S = [[f"b{i}", "0:00", kinds[i % 10], cams[i % 6], trs[i % 3], "gr_char 인물" if (bad and i == 3) else f"A{i + 1:02d}",
+              "효과", "70년대 은행", [0, -10, 3][i % 3], ""] for i in range(32)]
+        (d / "06_샷표.md").write_text(tbl(["비트", "시각", "샷", "카메라", "전환", "그림", "소리", "장소 소리", "음량", "메모"], S), encoding="utf-8")
+
+    mod = types.ModuleType("shorts.motion.eps._zz_script")
+    mod.S = [("1981년 금리 18.63%", "", {"k": "a", "ids": "F01", "mat": "A01"}), ("그때 우리 집은", "", {"k": "b", "mat": "A02"}),
+             ("지금 우리로 치면 이자 1,863만 원", "", {"k": "c", "ids": "K01", "mat": "A03"})]
+    sys.modules[mod.__name__] = mod
+    old = pc.DOCS
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            pc.DOCS = Path(tmp)
+            fixture(Path(tmp) / "good")
+            r = pc.run("good", quiet=True)
+            assert not r["fails"], r["fails"]
+            assert all(len(r[st]) >= 4 for st in pc.STAGES), {st: len(r[st]) for st in pc.STAGES}
+            fixture(Path(tmp) / "bad", bad=True)
+            mod.S = mod.S + [("2026년 금리는 4%", "", {"k": "d"}), ("이제 따라가 보겠습니다", "", {"k": "e", "mat": "A99"})]
+            f = " / ".join(pc.run("bad", quiet=True)["fails"])
+            for need in ("자료 권리", "15초 안", "사실 번호", "자료 번호(mat=)", "mat 이 자료표", "강의 예고", "만화 인물"):
+                assert need in f, (need, f)
+            assert pc.main(["bad", "shots"]) == 1 and pc.main(["없는편"]) == 1
+    finally:
+        pc.DOCS = old
+        sys.modules.pop(mod.__name__, None)
+
+    # 역할 파일 · 워크플로 · 스킬이 서로 맞음
+    root = Path(__file__).resolve().parents[1]
+    roles = {}
+    for f in sorted((root / ".claude" / "agents").glob("*.md")):
+        m = _re.match(r"---\n(.*?)\n---\n(.+)", f.read_text(encoding="utf-8"), _re.S)
+        assert m, f.name
+        fm = dict(ln.split(":", 1) for ln in m.group(1).splitlines() if ":" in ln)
+        fm = {k.strip(): v.strip() for k, v in fm.items()}
+        assert fm.get("name") == f.stem and fm.get("model") in ("opus", "sonnet", "haiku") and fm.get("tools") and fm.get("description"), (f.name, fm)
+        assert "캐릭터" not in m.group(2) or "금지" in m.group(2), f.name
+        roles[f.stem] = fm["model"]
+    assert len(roles) == 13, sorted(roles)
+    wf = (root / ".claude" / "workflows" / "econ-plan.js").read_text(encoding="utf-8")
+    assert wf.startswith("export const meta = {") and "name: 'econ-plan'" in wf
+    assert "Date.now" not in wf and "Math.random" not in wf
+    used = set(_re.findall(r"'([a-z]+(?:-[a-z]+)+)'", wf)) - {"econ-plan"}
+    assert used and used <= set(roles), used - set(roles)
+    for st in ("research", "outline", "script", "shots"):
+        assert f"plan_check ${{KEY}} {st}" in wf, st
+    team = (root / "docs" / "제작팀.md").read_text(encoding="utf-8")
+    assert all(f"`{r}`" in team for r in roles), [r for r in roles if f"`{r}`" not in team]
+    for head in ("| 번호 | 사실 | 원문 인용 | 출처 URL | 기준일 | 신뢰도 |", "| 시각 | 길이 | 장 | 비트 | 자료 | 사실 | 나 | 표시 |",
+                 "| 비트 | 시각 | 샷 | 카메라 | 전환 | 그림 | 소리 | 장소 소리 | 음량 | 메모 |"):
+        assert head in team, head
+    sk = (root / ".claude" / "skills" / "new-episode" / "SKILL.md").read_text(encoding="utf-8")
+    assert sk.startswith("---\nname: new-episode\n") and "econ-plan" in sk and "topic-scout" in sk
+    assert "new-episode" in (root / "CLAUDE.md").read_text(encoding="utf-8")
+    print(f"✓ 제작팀 (관문 4단계 · 역할 {len(roles)} · opus {sum(v == 'opus' for v in roles.values())} · 워크플로·스킬 맞음) OK")
+
+
 if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
-           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_repro, test_parts]
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_repro, test_parts, test_plan_check]
     failed = 0
     for fn in fns:
         try:

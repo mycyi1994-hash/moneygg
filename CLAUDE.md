@@ -63,25 +63,22 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
 | 흡인력 | 가장 센 진짜 자료 ≤ 15초 (2:50) · 썸네일 글 ≤ 2줄, 168px 에서 읽힘 (4줄) · 제목 검색어 ≥ 1 (0) · 설명란 챕터 (없음) · 쇼츠 3편 (0) | 썸네일 축소 사본, 설명란 |
 | 공통 | 멈춤 0 · 겹침 0 · 풍성함 3.5+ · 비트마다 0.35·0.85 시트 전부 눈으로 | `paper.check` · `shorts.motion.qa` |
 
-### 4.2 제작 순서
-1. **제목·썸네일 먼저** (대본보다 먼저): 시청자 몫이 드러나는 제목 후보 3개 + 썸네일 시안 2~3장 → 이것이 영상의 약속. 4.6 규칙.
-2. 조사 도우미 → `scratchpad/<키>/research.md`: 사실표(F01…, 원문 인용·URL·신뢰도) + 자료표(사진 URL·라이선스, 옛 영상 구간 시각).
-   이때 같이 확보: **움직이는 옛 영상**(화면 가득 20%+ 분량), **쓸 수 있는 실제 녹음**(대통령 연설·청문회 = 정부 기록), **기록이 남은 보통 사람 1명**(편지·증언·인터뷰),
-   소품에 적힌 실제 글(각목·편지 원문 등 — 볼커 편은 각목 글을 못 구해 읽지 못함).
-   받은 그림은 편의 자료표(공용 `assets.images` = 다시 받으면 같은 것 · 에피소드 `sources` = 원래 주소 · 손으로 자른 것)에 적고, 조사가 끝나면
-   `python -m shorts.motion.manifest <편> --backup --write` (주소로 다시 받을 수 없는 그림 → `asset-cache-<키>` 브랜치, 지문 목록 → `docs/자료목록/<편>.json`, 커밋).
-   web/assets 는 git 에 없어서 이걸 안 하면 컨테이너가 사라질 때 같이 사라짐(2026-12-19: only-AI 3편의 법원 쪽 그림·잘라 둔 청문회 영상이 이렇게 사라짐).
-3. 대본 `eps/_<약칭>_script.py` (비트 = 자막·메모·hook/chap/ask) → `paper.script_check`
-   (30초 안 약속 낱말·60초 안 질문·질문 공백·추락 35~55%·30초당 용어 3·숫자 6 이하·썸네일 글자 크기) + 4.1 대본 합격선.
-   길이 9~15분 ≈ 3,400~4,500음절(필재 1.05 + breathe 0.6/0.85/1.4). 대본에 **장별 시간 배분표**를 먼저 적고 씀(시청자 몫 25%+).
-4. **세트·샷 설계표**: 장마다 그릴 장소(세트) 1~2개 · 비트마다 샷 종류(초근접·근접·중간·전경·삽입·분할·롱테이크·매치 컷)·카메라 움직임·전환·
-   소품·진짜 자료·소리(그 물건의 소리·장소 소리)를 한 줄씩. 같은 종류 연속 금지. 정점 1곳과 숨 쉬는 곳을 표에 표시.
-5. Typecast 합성은 **대본 확정 후 1번**(`narrate`, 500자 덩어리 + 받아쓰기 대조) → 캐시를 `voice-cache-<키>` 브랜치로 백업.
-6. 화면 `eps/_<약칭>_vis*.py` + 편 전용 조각 `web/scenes/paper_<약칭>.js`(frame.html 에 script 추가) → **비트 끝 0.6초 전 화면 시트**를 전부 눈으로.
-7. 30초 파일럿(콜드 오픈) 최종 품질 → 전체 `paper.check`(겹침·끝 닿음·빈 화면·멈춤·풍성함) 통과 → 렌더(`workers: 3`, 10분 ≈ 20분) → `python -m shorts.motion.qa <mp4>`.
-8. **완성 mp4 검수**: 비트마다 0.35·0.85 두 장씩 시트로 전부 보기 + 4.1 합격선 수치. 못 맞춘 것은 전달할 때 먼저 말함.
-9. 전달: 영상·썸네일(편 모듈 `THUMBS`, 1280×720, 숫자는 대본에서 꺼냄)·설명란 txt(첫 두 줄 검색어 + 챕터) → 드라이브 + 채팅.
-10. 쇼츠 3편(본편의 가장 센 장면 3개, 본편 연결) · 고정 댓글(올린 뒤 바뀐 뉴스) · 올린 뒤 48시간 수치를 `docs/성과기록.csv` 에 적음.
+### 4.2 제작 순서 = 제작팀 (`docs/제작팀.md`, 2026-12-19)
+새 편은 **스킬 `new-episode`** 로 시작한다(PD = 메인 세션은 직접 조사·대본을 쓰지 않고 역할에게 맡기고 관문으로 통과·반려).
+만드는 역할과 검수하는 역할을 나누고(검수원에게는 결과물 파일만), 단계마다 숫자 관문 `python -m shorts.motion.plan_check <키> <단계>`.
+1. **주제** — `topic-scout` 후보 3 → 사용자가 하나 고름(사용자가 정하는 유일한 것) → `docs/편/<키>/00_주제.md`(약칭·목표 줄).
+2. **기획 = 저장된 워크플로 `econ-plan`** (`.claude/workflows/econ-plan.js`, args `{key, short}`):
+   약속 `packager`(제목 3·썸네일·첫 30초, 대본보다 먼저, 4.6) → 조사 동시에 `fact-researcher` 02_사실표 · `archive-hunter` 03_자료표(옛 영상 20%+·녹음·순위) ·
+   `korea-bridge` 04_한국다리(+보통 사람) [관문 research] → `story-architect` 05_개요(시청자 경험 순서, 정점·숨·다리) [outline] →
+   `writer` `eps/_<약칭>_script.py`(숫자는 사실 번호 `ids`, 비트마다 자료 `mat`) [script + `paper --check`] →
+   `director` 06_샷표 + `eps/_<약칭>_sound.py`(악보·음량·장소 소리) [shots] → 검수 동시에 `first-viewer` · `fact-checker` · `rights-checker` →
+   '반드시' 만 맡은 역할이 고침 → 마지막 관문. 관문 ✗ 은 같은 역할에게 ✗ 목록만 주고 반려(최대 2바퀴).
+   끝나면 PD 가 `plan_check <키> all`·`paper <키> --check` 를 직접 다시 돌려 확인하고 문서 커밋, `manifest <키> --fetch` → `--backup --write`
+   (web/assets 는 git 에 없음 — 2026-12-19 only-AI 3편의 손으로 만든 그림이 컨테이너와 함께 사라짐).
+3. **제작(PD + 엔진)** — 목소리(대본 확정 후 1번, `voice-cache-<키>` 백업) → 화면 `eps/_<약칭>_vis.py`(샷표를 옮김, `docs/부품목록.md`) →
+   `paper <키> --shots` 로 샷표 대조 → 30초 파일럿 → 전체 검사(성적표 4.1 ✗ 0) → 렌더(`workers: 3`) → `qa <mp4>`.
+4. **화면 검수** — 비트마다 0.35·0.85 시트 → `screen-inspector` → 결함은 `--redo` 로만. 못 맞춘 것은 전달할 때 먼저 말함.
+5. **전달·쇼츠** — `shorts-editor` 09_쇼츠(쇼츠 3편·설명란) · 썸네일(편 모듈 `THUMBS`) → 드라이브 + 채팅 → 고정 댓글 · 48시간 수치 `docs/성과기록.csv`.
 
 ### 4.3 대본 규칙
 - 0초에 던진 **질문 하나**를 끝까지 끌고 가 마지막에 답. 곁가지 주제 금지(버핏 편의 S&P 500, 볼커 편의 베오그라드 우회 같은 것).
@@ -211,6 +208,7 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
 - `shorts/motion/eps/` — 편 모듈(`EPISODE`·`THUMBS` 자동 등록), 데이터 `eps/data/*.csv`. **공용 도우미만 서로 가져다 씀**(편끼리 의존 0, `kinds.eps_deps`):
   `_kit.py`(I·kin·film·chapter·cues_ok·fill_boxes) · `_items.py`(V·num·text·card·date·icon·credit·full·tv·win·pic·lower·quote·word·label·prt·src·vspace·vcredit) ·
   `_nx.py`(어두운 판: space·net·flow·cine·dicon·dpath·const·qmark…) · `_mint_back.py`. 옛 이름 `_oa`·`_oa_nx` 는 다시 내보내기만 함(새 편은 쓰지 않음).
+- 제작팀: `.claude/agents/*.md`(역할 13: 주제 스카우트·패키저·사실·자료·한국 다리·스토리·작가·연출가·첫 시청자·사실 검증·권리·화면 검수·쇼츠) · `.claude/workflows/econ-plan.js`(기획 1~6단계) · `.claude/skills/new-episode`(PD 손순서) · `shorts/motion/plan_check.py`(기획 관문: research·outline·script·shots·all, 문서 형식 = `docs/제작팀.md` 3절 표 머리글) · 편 기획 문서 `docs/편/<키>/`.
 - `shorts/motion/kinds.py` — 부품 목록: `python -m shorts.motion.kinds` (부품 수·실수 겹침·편끼리 의존·안 쓰는 부품), `--write` = `docs/부품목록.md`(연출가 메뉴).
   부품 이름은 브라우저가 등록할 때 파일까지 장부에 적음 → 다른 파일이 같은 이름을 모르고 덮어쓰면 오류. 일부러 덮어쓸 땐 그 파일 맨 위에 `X.override('이름')`.
 - `shorts/motion/web/` — `frame.html`(스크립트 목록) · `kits/paper.js`(M.PAPER: 판·색·글자·boil) · `scenes/paper.js`(카메라·전환·자막) ·
