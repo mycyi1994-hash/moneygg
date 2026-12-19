@@ -802,6 +802,46 @@ def test_real_tools():
     print("✓ 진짜 자료 도구 (자동 입체 · 이름 있는 카메라 · 화면 속으로 · 사람 없는 세트) OK")
 
 
+def test_score_music():
+    """5단계 (2026-12-19): 악보를 데이터로 · 비트 lvl 음량 곡선 · 음량 폭을 살리는 마지막 맞춤."""
+    import numpy as np
+
+    from shorts.media import score as S
+    from shorts.motion.render import level_env, master_af
+    assert S.note("C4") == 60 and S.note("Bb3") == 58 and S.note("F#5") == 78
+    bass, voic = S.chord("Am7")
+    assert bass % 12 == 9 and {m % 12 for m in voic} == {0, 4, 7} and all(55 <= m <= 66 for m in voic)
+    assert S.chord("C/G")[0] % 12 == 7
+    sec = {"bpm": 96, "prog": [["Dm7", "G7", "Cmaj7", "A7b9"]], "drums": "soul",
+           "parts": {"k": {"inst": "rhodes", "play": "offbeat"}, "b": {"inst": "finger_bass", "play": "walk"},
+                     "l": {"inst": "flute", "theme": [[0, "D5", 1], [1, "F5", 1]], "every": "A"}}}
+    T, prog = S.compose(sec, 8, 3)
+    assert 9 in T and min(b for b, *_ in T[9]) >= 8, "드럼은 3마디부터 (처음 2마디는 들어오는 길)"
+    assert prog[0][0] == S.INSTR["rhodes"] and all(0 < v < 128 for ch in T.values() for *_, v in ch)
+    assert not S.check({"sections": {"a": sec}, "alias": {"setup": "a"}})
+    errs = S.check({"sections": {"a": {**sec, "parts": {"x": {"inst": "kazoo", "play": "pad"}}}, "b": {**sec, "drums": "polka"}}, "alias": {"hook": "zz"}})
+    assert len(errs) == 3 and any("kazoo" in e for e in errs) and any("polka" in e for e in errs), errs
+    e = 20 * np.log10(level_env([[1, 3, -12.0], [3, 5, 0.0]], 600, 100))
+    assert abs(e[50]) < 1e-6 and abs(e[250] + 12) < 1e-4 and abs(e[400]) < 1e-4
+    assert -12 < e[110] < -1 and e[307] > -0.5, "내려갈 땐 천천히, 6dB 넘게 올라갈 땐 바로 (정적 → 쾅)"
+    assert master_af("없는.wav").startswith("loudnorm"), "옛 편: 기본 맞춤 그대로"
+    from shorts.motion import paper
+    src = open(paper.__file__, encoding="utf-8").read()
+    assert '"linear" if ep.get("bar")' in src and '"levels"' in src and '"score"' in src
+    from shutil import which
+    if which("fluidsynth"):                                       # 실제 악기 소리로 짧게 연주해 봄
+        try:
+            from shorts.media.vkmusic import soundfont
+            soundfont()
+        except RuntimeError:
+            return
+        bed, fx, amb = S.compose_score(8.0, [{"t": 0, "kind": "setup"}, {"t": 5, "kind": "stop"}], [],
+                                       score={"sections": {"a": sec}, "alias": {"setup": "a"}})
+        rms = lambda x: float(np.sqrt(np.mean(x ** 2)))   # noqa: E731
+        assert bed.shape == fx.shape == amb.shape and rms(bed[:, :4 * 44100]) > 20 * rms(bed[:, int(5.6 * 44100):int(7.5 * 44100)])
+    print("✓ 악보 음악 · 음량 곡선 · 마지막 맞춤")
+
+
 def test_parts():
     """부품 정리 (2026-12-19): 부품 이름이 실수로 겹치지 않음(일부러 덮어쓰기는 X.override) · 편끼리 의존 0 · 공용 도우미 · 옛 이름 호환."""
     from shorts.motion import kinds
@@ -820,7 +860,7 @@ if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
-           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_parts]
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_parts]
     failed = 0
     for fn in fns:
         try:

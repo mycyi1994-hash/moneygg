@@ -1019,7 +1019,10 @@ def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
             "geo": ep.get("geo"), "style": ep.get("style", "collage"), "sfx": _sfx(out, ep.get("style"), ep.get("look")), "plan": _plan(out),
             "flags": ep.get("flags", []), **({"size": ep["size"]} if ep.get("size") else {}),
             "footage": ep.get("footage_meta", {}), "bgm": ep.get("bgm", True), "mascot": ep.get("mascot", True), "look": ep.get("look"),
-            **({"mix": ep["mix"]} if ep.get("mix") else {}), **({"vary": True} if ep.get("music_vary") else {})}
+            **({"mix": ep["mix"]} if ep.get("mix") else {}), **({"vary": True} if ep.get("music_vary") else {}),
+            **({"score": ep["score"]} if ep.get("score") else {}),
+            **({"levels": lv} if (lv := [[b["t0"], b["t1"], float(b["lvl"])] for b in out if b.get("lvl")]) else {}),
+            **({"master": m} if (m := ep.get("master") or ("linear" if ep.get("bar") else None)) else {})}
     clips = [{"t": 0.0, "path": take["path"]}] if take else []
     for b in out:                                                  # 실제 기록 소리(닉슨 테이프 등) = 목소리 트랙에 끼움 → 음악이 그 밑으로 비켜 주고 크기도 내레이션과 같게
         tp = b.get("tape")
@@ -1449,6 +1452,11 @@ def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, tim
     ensure_images([Path(p).name for p in ep.get("images", {}).values()], strict=not preview)
     from . import depth
     depth.ensure(ep)                                               # 사진 자동 입체(auto): 앞 겹 그림을 미리 만들어 둠
+    if ep.get("mood") == "score":                                   # 악보 음악: 틀린 악기·무늬·화음 이름은 목소리·렌더 전에 멈춤
+        from ..media.score import check as score_check
+        errs = score_check(ep.get("score") or {}) or ([] if (ep.get("score") or {}).get("sections") else ["mood 'score' 인데 에피소드 score={'sections': …} 가 없음"])
+        if errs:
+            raise RuntimeError("악보 오류:\n" + "\n".join(errs))
     if ep.get("geo"):
         ensure_geo(Path(ep["geo"]).stem)
     if ep.get("flags"):

@@ -197,14 +197,12 @@ def render(scene: str, data: dict, out_path: Path, fps: int = 30, mood: str = "e
                     meta = {**meta, "mix": data["mix"]}
                 if data.get("vary"):
                     meta = {**meta, "vary": True}
+                meta = {**meta, **{k: data[k] for k in ("score", "levels") if data.get(k)}}
                 wav = _compose_music(meta, duration, out_path, mood, seed, voice)
             tmp = out_path.with_suffix(".tmp.mp4")
             audio_in = ["-i", str(wav)] if wav else ["-f", "lavfi", "-i",
                                                       "anullsrc=r=44100:cl=stereo"]
-            # 음량 맞춤 뒤 리미터: 0초 타격음이 loudnorm 초반에 0dB 를 넘는 걸 막음 (약 -1.5dBFS)
-            audio_opts = (["-af", "loudnorm=I=-14:TP=-1.0:LRA=11,aresample=44100,"
-                                  "alimiter=limit=0.84:attack=1:release=60:level=false:latency=true"] if wav else []) + \
-                ["-c:a", "aac", "-b:a", "192k"]
+            audio_opts = (["-af", master_af(wav, data.get("master"))] if wav else []) + ["-c:a", "aac", "-b:a", "192k"]
             cmd = ["ffmpeg", "-y", "-loglevel", "error",
                    "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", str(fps), "-i", "-",
                    *audio_in, "-map", "0:v", "-map", "1:a", "-shortest",
@@ -254,6 +252,38 @@ def render(scene: str, data: dict, out_path: Path, fps: int = 30, mood: str = "e
         finally:
             browser.close()
             httpd.shutdown()
+
+
+def master_af(wav, mode: str | None = None) -> str:
+    """마지막 음량 맞춤 필터.
+    기본(옛 편 그대로): 한 번에 맞추는 loudnorm — 조용한 곳은 키우고 큰 곳은 눌러 음량 폭(LRA)이 납작해짐 (볼커 편 3.7 LU).
+    'linear'(지폐 판 롱폼 기본, 2026-12-19): 섞은 소리 전체 LUFS 를 재서 한 번에 같은 만큼만 키우고/줄이고 봉우리만 리미터로 →
+    설계한 조용한 곳·큰 곳 차이가 그대로 남음 (4.1 연출 '음량 폭 ≥ 8 LU')."""
+    lim = "alimiter=limit={:.2f}:attack={}:release={}:level=false:latency=true"
+    if mode == "linear":
+        L = measure_lufs(wav)
+        if L is not None and L > -70:
+            return f"volume={-14.0 - L:.2f}dB,aresample=44100," + lim.format(0.79, 3, 120)
+    # 음량 맞춤 뒤 리미터: 0초 타격음이 loudnorm 초반에 0dB 를 넘는 걸 막음 (약 -1.5dBFS)
+    return "loudnorm=I=-14:TP=-1.0:LRA=11,aresample=44100," + lim.format(0.84, 1, 60)
+
+
+def level_env(levels, n: int, sr: int, ramp: float = 1.2, hit: float = 0.06):
+    """비트 lvl(dB) → 소리 높낮이 곡선 (n,). 비트 밖은 0dB. 내려갈 땐 ramp 초에 걸쳐 천천히, 6dB 넘게 올라갈 땐 hit 초 만에 (정적 → 쾅)."""
+    import numpy as np
+    db = np.zeros(n, dtype=np.float32)
+    for t0, t1, v in levels:
+        db[max(0, int(t0 * sr)): min(n, int(t1 * sr))] = v
+    out = db.copy()
+    edges = np.flatnonzero(np.diff(db)) + 1
+    for e in edges:
+        a, b = float(db[e - 1]), float(db[e])
+        L = max(1, int((hit if b - a > 6 else ramp) * sr))
+        m = min(L, n - e)
+        stop = np.flatnonzero(np.diff(db[e:e + m]))           # 다음 경계 전까지만
+        m = int(stop[0]) + 1 if len(stop) else m
+        out[e:e + m] = a + (b - a) * (np.arange(m, dtype=np.float32) + 1) / L
+    return (10 ** (out / 20)).astype(np.float32)
 
 
 def measure_lufs(path) -> float | None:
@@ -336,7 +366,7 @@ def _compose_music(meta: dict, duration: float, out_path: Path, mood: str, seed:
         from ..media.mystery import compose_mystery, hit_times
         audio = compose_mystery(duration, meta.get("plan"), meta.get("sfx", []), seed=seed)
         protect = hit_times(meta.get("plan"), meta.get("sfx", []))
-    elif mood in ("calm", "noir", "ai", "mint", "docfilm", "mintnoir", "goldrush", "seventies"):  # 롱폼: calm 편안한 · noir 실화 다큐 · ai 현대 AI 채널 (모두 아주 작게) — 효과음·환경음은 따로 또렷하게
+    elif mood in ("calm", "noir", "ai", "mint", "docfilm", "mintnoir", "goldrush", "seventies", "score"):  # 롱폼: calm 편안한 · noir 실화 다큐 · ai 현대 AI 채널 (모두 아주 작게) — 효과음·환경음은 따로 또렷하게
         from ..media.mystery import hit_times
         import numpy as np
         if mood == "calm":
@@ -353,12 +383,22 @@ def _compose_music(meta: dict, duration: float, out_path: Path, mood: str, seed:
             from ..media.goldmusic import compose_goldrush as compose
         elif mood == "seventies":                                   # 경제 롱폼 3편 대통령 대 중앙은행: 실제 악기 소리(사운드폰트) 70년대 소울·펑크·디스코 (2026-12-08)
             from ..media.vkmusic import compose_seventies as compose
+        elif mood == "score":                                       # 악보를 데이터로 (에피소드 score={…}) → 사운드폰트 연주 (2026-12-19, 편마다 새 음악을 모듈 없이)
+            from functools import partial
+
+            from ..media.score import compose_score
+            compose = partial(compose_score, score=meta.get("score"))
         else:
             from ..media.noir import compose_noir as compose
         res = compose(duration, meta.get("plan"), meta.get("sfx", []), seed=seed, music=bool(meta.get("bgm", True)),
                       **({"vary": True} if mood == "noir" and meta.get("vary") else {}))   # 누아르 '변주' 판 (구간마다 조·진행·노래가 바뀜)
         bed, fx = res[0], res[1]
         amb = res[2] if len(res) > 2 else None                       # 지폐 판: 장소 소리(녹음)는 따로 받아 따로 크기를 맞춤
+        if meta.get("levels"):                                       # 비트 lvl: 음악·효과음·장소 소리의 높낮이 설계 (목소리는 그대로, 전체 크기 맞춤은 _mix_voice 가)
+            from ..media.bgm import SR
+            ev = level_env(meta["levels"], bed.shape[1], SR)
+            bed, fx = bed * ev[None, :], fx * ev[None, : fx.shape[1]] if fx is not None else fx
+            amb = amb * ev[None, : amb.shape[1]] if amb is not None else None
         if voice:
             mx = meta.get("mix") or {}                                   # 음악 크기: 말하는 동안 폰 대역에서 목소리보다 phone_db 작게 · 전체로 min_lu 작게
             audio = _mix_voice(bed, voice, protect=hit_times(meta.get("plan"), meta.get("sfx", [])),

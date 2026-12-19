@@ -146,6 +146,14 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
   종이·사무 효과음은 절반 이하. 쓸 수 있는 실제 녹음은 카드 글 대신 소리로.
 - 음악 엔진: 2편 `shorts/media/goldmusic.py`(mood `goldrush`: 1848 `w_open·w_drive·w_dark·elegy` / 2026 `s_open·s_drive·s_crash` / `answer·outro` / `stop` 정적,
   장소 소리 합성 river·camp·harbor·server, 말풍선 g_pop·g_think) · 3편 `shorts/media/vkmusic.py`(mood `seventies`, 사운드폰트 연주).
+- **4편부터 음악 = 악보를 데이터로** (mood `score`, `shorts/media/score.py`): 새 파이썬 모듈을 짜지 않고 에피소드 `score={"alias": {mus 이름: 구간}, "default", "fx": "cc0"|"seventies",
+  "sections": {구간: {bpm, swing, tape, gain, prog: [[화음 4개], …], parts: {이름: {inst, play | theme, oct, vel, from, every: "A"|"B", pan}}, drums}}}` 에 적음 →
+  MIDI → 사운드폰트 연주(캐시 output/cache/score). 악기 `score.INSTR`(rhodes·cello·muted_trumpet·kalimba…), 반주 `BASS`·`KEYS`, 드럼 `DRUMS`(soul·funk·disco·march·ride·halftime·heart…),
+  화음 기호 'Am7' 'F#m7b5' 'E7#9' 'C/G'. 처음 2마디는 드럼 없이 들어오고 4마디마다 필. 틀린 이름은 `score.check` 가 연주 전에 문장으로 알려 줌.
+  편마다 새 조·악기·리듬 조합으로(재탕 금지 — 구간 하나를 옛 편과 같은 진행·같은 악기로 두지 않음).
+- **음량 흐름 = 비트 `lvl`(dB)**: 그 비트 동안 음악·효과음·장소 소리를 올리고 내림(목소리는 그대로). 내려갈 땐 1.2초에 걸쳐, 6dB 넘게 올라가면 0.06초 만에(정적 → 쾅).
+  정점 앞 −8~−12, 정점 +3~+4 처럼 표에 적음. 마지막 음량 맞춤: `bar: "4.1"` 편은 자동 'linear'(전체를 같은 만큼만 키우고 봉우리만 리미터 → 설계한 폭이 남음),
+  옛 편은 그대로 loudnorm(폭이 납작해짐, 볼커 편 3.7 LU). 에피소드 `master` 로 바꿀 수 있음. 시험(합성 곡): loudnorm 5.7 LU → linear 10.9 LU.
 - BGM 크기 = 에피소드 `mix` {phone_db 16, min_lu 15, fx_lu 11} (목소리 대비, render._mix_voice), 장소 소리는 목소리 −19LU(`amb_lu`). 최종 −14 LUFS·−1 dBTP(자동).
   2026-12-11 볼커 편 "초반 배경음악이 커서 목소리가 안 들릴 지경": {9, 8} 은 음악이 목소리보다 6~9dB 작을 뿐이었음(평균 10.6 LU 는 이걸 가림).
   **2초 구간으로** 목소리 대비 음악 여유 15dB 안팎(12dB 미만 구간 10% 이하)을 확인. 소리만 고칠 땐 영상은 그대로 두고 소리만 다시 섞어 끼움(-c:v copy).
@@ -206,7 +214,7 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
   `scenes/paper_vk.js`(볼커 편: vk_tv·vk_flap·vk_gauge·녹음테이프) · `scenes/paper_set.js`(사람 없는 세트 gr_set · 세트 속 화면 gr_screen).
 - `shorts/motion/depth.py` — 사진 자동 입체(앞 겹 분할·카메라 이름 → gr_depth 키프레임). `paper._auto_depth`·`paper._camera` 가 build 때 펼침.
 - `shorts/motion/assets.py` — 그림·옛 영상 구간 프레임(`ensure_footage`, `web/assets/film/<구간>@30`, 시작점 바꾸면 폴더 지우고 다시)·글꼴·지도. 편 자료표는 에피소드 `assets`.
-- `shorts/tts/` — typecast(한국어, 기본 필재 tc_68257f68bc6e3c161ab5078d)·eleven(영어)·edge(임시)·srt. `shorts/media/` — 음악·효과음(sfxlib = CC0 녹음 `sfx_cc0/`).
+- `shorts/tts/` — typecast(한국어, 기본 필재 tc_68257f68bc6e3c161ab5078d)·eleven(영어)·edge(임시)·srt. `shorts/media/` — 음악·효과음(sfxlib = CC0 녹음 `sfx_cc0/`, score = 악보 데이터 작곡기, 마지막 음량 맞춤 = render.master_af·level_env).
 - `shorts/drive.py` — 드라이브 큰 파일 업로드. `config/` — 쇼츠 말투(style_guide·examples)·구조·속도. `docs/성과기록.csv` — 올린 편의 48시간 수치.
 
 ## 7. 자주 겪은 문제 → 해결
