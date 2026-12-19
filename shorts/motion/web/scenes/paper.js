@@ -29,7 +29,9 @@ M.scenes.paper = (() => {
     bufA = M.canvas(P.w, P.h); bufB = M.canvas(P.w, P.h); bufC = M.canvas(P.w, P.h);
     X.S.B = B;                                                        // 같은 그룹의 앞 비트 그림(items)을 이어 그릴 때 씀
     const loads = Object.entries(d.images || {}).map(([k, src]) => new Promise((res) => {
-      const im = new Image(); im.onload = () => { X.imgs[k] = im; res(); }; im.onerror = () => res(); im.src = src;
+      const im = new Image(); im.onload = () => { X.imgs[k] = im; res(); };
+      im.onerror = () => { console.error(`그림을 못 불러옴: ${k} (${src})`); res(); };   // 예전엔 조용히 빈칸 → 검사기가 멈춤 (2026-12-19)
+      im.src = src;
     }));
     if (d.geo) loads.push(fetch(d.geo).then((r) => r.json()).then((j) => { X.geo = j; }).catch(() => {}));
     if (d.flags && d.flags.length) loads.push(M.preloadFlags(d.flags, '4x3'));
@@ -43,7 +45,8 @@ M.scenes.paper = (() => {
       const load = (i) => {
         if (i < 0 || i >= f.n || arr[i]) return;
         const im = new Image();
-        window.__pendingLoads.push(new Promise((res) => { im.onload = () => { ok[i] = true; res(); }; im.onerror = () => res(); }));
+        window.__pendingLoads.push(new Promise((res) => { im.onload = () => { ok[i] = true; res(); };
+          im.onerror = () => { console.error(`옛 영상 프레임을 못 불러옴: ${k} ${i + 1}번`); res(); }; }));
         im.src = `${f.dir}/${String(i + 1).padStart(4, '0')}.jpg`; arr[i] = im;
       };
       X.clips[k] = { fps: f.fps || 15, n: f.n, frames: arr,
@@ -90,6 +93,7 @@ M.scenes.paper = (() => {
     const set = X.setOf ? X.setOf(b) : null;                         // 지폐 판 '장면 종류' (scenes/paper_mint_sets.js): 금고·책상·지도·전광판…
     if (X.L.mint) X.mintTheme(X.themeOf ? X.themeOf(b) : (b.vis.theme || 'green'));   // 지폐 판: 이 장면의 지폐 색 (녹색·청회색·적갈색·보라·금색·바탕별 잉크)
     const c = buf.getContext('2d');
+    if (buf === bufA) M.GLYC = buf;                                  // 검사기 글자 기록은 지금 비트를 그리는 버퍼에서만 (lib.js)
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, P.w, P.h);
     X.MR.length = 0;                                                  // 이 장면에 그린 사진 상자 (지폐 판 글자 띠 자동)
     c.save(); c.translate(-P.x, -P.y);

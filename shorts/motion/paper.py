@@ -160,12 +160,13 @@ def timeline(beats: list[dict], take: dict, outro: float = 1.8, jcut: float | No
     out = []
     for k, b in enumerate(beats):
         t0, t1 = starts[k], starts[k + 1] if k + 1 < len(beats) else end
-        wt = None
+        wt, sp = None, None
         if spans[k]:
             wt = [round(w["start"] - t0, 3) for w in spans[k]]
+            sp = [round(spans[k][0]["start"] - t0, 3), round(spans[k][-1]["end"] - t0, 3)]   # 이 비트에서 말이 시작·끝나는 시각 (검사기: 숨 쉬는 곳)
             if [_kn(w) for w in _plain(b["cap"]).split()] != [_kn(w["text"]) for w in spans[k]]:
                 wt = None                                       # 자막과 말이 다르면 쪽만 시간 비례
-        out.append({"dur": round(t1 - t0, 3), "wt": wt})
+        out.append({"dur": round(t1 - t0, 3), "wt": wt, "sp": sp})
     return out
 
 
@@ -692,6 +693,8 @@ def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
             b["vis"]["at"] = {n: round(min(a, max(0.15, dur - tail)), 3) for n, a in b["vis"]["at"].items()}
         _check_cues(b["vis"].get("items"), b["vis"]["at"], f"비트 {i + 1} '{b['cap'][:16]}'")
         b.update(t0=round(t, 3), t1=round(t + dur, 3), caps=caps, capT=capT, hook_at=_at(b, b.get("hook_cue")))
+        if timing and timing[i].get("sp"):
+            b["say_span"] = timing[i]["sp"]
         # 카메라 키프레임 · 흔들림 · 개미 한마디 → 초 단위로 (cue 이름이면 그 낱말을 말하는 순간)
         b["cam"] = [{"t": round(_at(b, c[0]), 3), "x": c[1], "y": c[2], "z": c[3], **({"d": c[4]} if len(c) > 4 else {})}
                     for c in b.get("cam") or []]
@@ -1041,12 +1044,19 @@ def check(data: dict, strict: bool = True, ep: dict | None = None) -> dict:
     9점 행동강령 (2026-10-21, 실사 다큐 기본 · 에피소드 nine=False 면 끔): 옛 영상 6편·구간 2번·진짜 자료 50%·글자 화면 10%·
     같은 화면 8초·음악 3가지·멈춤 0곳도 렌더 전에 막음."""
     from .assets import FOOTAGE
-    from .qa import NINE, PROBE9, moving9, nine, print_nine, print_report, report, scan_data, score, static_sizes
+    from . import bar41
+    from .qa import NINE, PROBE9, hard_errors, moving9, nine, print_nine, print_report, report, scan_full, score, static_sizes
     nine_on = bool(ep) and ep.get("nine", ep.get("style") == "cine")
     small = static_sizes(data)
     for w in small[:30]:
         print(f"   △ 작은 글자·그림: {w}")
-    samples = scan_data("paper", data)
+    full = scan_full("paper", data)                                # 2026-12-19: 한 번 그리며 화면 표본·겹침 상자·모든 글자·브라우저 오류를 같이 받음
+    hard = hard_errors(full)
+    for e in hard[:30]:
+        print(f"   ⛔ {e}")
+    if hard and strict:
+        raise RuntimeError(f"그리기 오류 {len(hard)}건 — 이대로 렌더하면 그 자리가 빈 화면이 됩니다 (위 목록: 부품 이름·그림 파일을 고친 뒤 다시)")
+    samples = full["samples"] or []
     rep = report(samples, data, skip_end=1.2, still=PROBE9["still"] if nine_on else None)
     rep["small"] = small
     rep["score"] = score(rep["summary"], data)
@@ -1083,27 +1093,51 @@ def check(data: dict, strict: bool = True, ep: dict | None = None) -> dict:
         retention.report(rep["r85"])
     n85 = len(rep["r85"]["problems"]) if r85_on else 0
     if ep and ep.get("look") == "mint":                              # 지폐 판: 손그림 선·글자·숫자·사진이 서로 겹치는 곳 (2026-11-13 사용자 "이런게 너무 많다")
-        from .qa import scan_overlaps, summarize_overlaps
-        ov = summarize_overlaps(scan_overlaps("paper", data))
+        from .qa import overlaps_from, summarize_overlaps
+        ov = summarize_overlaps(overlaps_from(full, data))
         rep["overlaps"] = ov
         print(f"   겹침 검사: {len(ov)}곳" + ("" if not ov else " ✗"))
         for f in ov[:40]:
             print(f"   ✗ {f['kind']:10s} {f['t']:7.2f}초  비트 {f['beat'] + 1}  '{f['a']}' ↔ {f['b']}")
         bad = list(bad) + ov
-    if strict and (bad or (nine_on and rep["nine"]["problems"]) or n85):
+    gate = bar41.on(ep)                                               # 4.1 합격선 (4편부터 bar="4.1" 이면 막음, 그 전 편은 보여 주기만)
+    gi = bar41.glyph_issues(full, data) + bar41.empty_boxes(full, data) + bar41.late_slots(full, data)
+    rep["glyphs"] = gi
+    print(f"   글자 검사(모든 글자 자동): {len(gi)}곳" + ("" if not gi else " ✗") + ("" if gate else " — 이 편은 보여 주기만 (bar='4.1' 이면 막음)"))
+    bar41.print_issues(gi)
+    n41 = 0
+    if gate or (ep and ep.get("look") == "mint"):
+        card = bar41.scorecard(data, ep, full, overlaps=len(rep.get("overlaps") or []) + len(gi),
+                               stills=sum(1 for p in rep["problems"] if p["kind"] == "멈춤"), rich=sc["score"])
+        rep["bar41"] = card
+        bar41.print_card(card)
+        n41 = len(card["fails"]) if gate else 0
+    if gate:
+        bad = list(bad) + gi
+    if strict and (bad or (nine_on and rep["nine"]["problems"]) or n85 or n41):
         n9 = len(rep["nine"]["problems"]) if nine_on else 0
-        raise RuntimeError(f"화면 검사 실패: 화면 문제 {len(bad)}곳 · 9점 기준 {n9}건 · 8.5 대본 기준 {n85}건 (위 목록을 고친 뒤 다시 만드세요)")
+        raise RuntimeError(f"화면 검사 실패: 화면 문제 {len(bad)}곳 · 9점 기준 {n9}건 · 8.5 대본 기준 {n85}건 · 4.1 합격선 {n41}건 (위 목록을 고친 뒤 다시 만드세요)")
     return rep
 
 
 def script_check(ep: dict, strict: bool = True) -> dict:
     """8.5 행동강령: 목소리를 만들기 전(크레딧 쓰기 전)에 대본·썸네일을 검사. 길이는 음절 수로 어림 (retention.estimate)."""
     from . import retention
-    res = retention.check(retention.estimate(ep), ep)
+    est = retention.estimate(ep)
+    res = retention.check(est, ep)
     print(f"🧪 8.5 대본 검사 (목소리 전, 길이 어림): {ep.get('key')}")
     retention.report(res)
-    if strict and res["problems"]:
-        raise RuntimeError(f"8.5 대본 검사 실패 {len(res['problems'])}건 → 대본·썸네일을 고친 뒤 다시 (목소리는 아직 만들지 않았음)")
+    from . import bar41
+    n41 = 0
+    if bar41.on(ep) or ep.get("look") == "mint":                     # 4.1 합격선 중 대본·제목·썸네일 줄 (목소리 전 어림 길이로)
+        card = bar41.scorecard(est, ep)
+        card["rows"] = [r for r in card["rows"] if r[0] in ("대본", "흡인력") or r[1] in ("원문 카드", "정점 길이")]
+        card["fails"] = [r for r in card["rows"] if r[4] is False and r[1] not in ("설명란 챕터", "가장 센 진짜 자료")]
+        bar41.print_card(card)
+        res["bar41"] = card
+        n41 = len(card["fails"]) if bar41.on(ep) else 0
+    if strict and (res["problems"] or n41):
+        raise RuntimeError(f"대본 검사 실패: 8.5 기준 {len(res['problems'])}건 · 4.1 합격선 {n41}건 → 대본·썸네일을 고친 뒤 다시 (목소리는 아직 만들지 않았음)")
     return res
 
 

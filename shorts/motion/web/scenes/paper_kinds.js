@@ -747,6 +747,7 @@
     const info = { age, t, dark, bg: bj.vis.bg, kind, dur, at: (name) => bj.t0 + when(bj, name) - T0 };
     const body = (kd) => {
       ctx.save(); if (s !== 1) ctx.scale(s, s);
+      const r0 = M.RECA ? M.RECA.length : 0;                         // 검사기: 이 부품이 남긴 겹침 상자에 부품 번호(_i)를 붙임
       if ((M.RECA || X.L.mint) && ctx.globalAlpha > 0.3 && REC_MEDIA[it.type]) {     // 겹침 검사·지폐 판 글자 띠: 사진·영상·서류 상자
         let w = it.w || 0, h = it.h || 0;
         if (it.type === 'nxh1_doc') { const im = X.imgs && X.imgs[it.img]; h = im && im.width ? w * im.height / im.width : w * 0.4; }
@@ -754,7 +755,16 @@
         if (w && h && M.RECA) M.RECA.push({ k: 'm', t: it.type, b: [q[0][0], q[0][1], q[1][0], q[1][1]].map(Math.round) });
         if (w && h && X.L.mint && it.type !== 'bf_tank') X.MR.push([q[0][0], q[0][1], q[1][0], q[1][1]]);
       }
-      (D[it.type] || (() => {}))(ctx, it, kd, age, info); ctx.restore();
+      const fn = D[it.type];
+      if (!fn) {                                                     // 없는 부품 종류: 예전엔 아무것도 안 그리고 넘어감 → 화면이 빈 채 완성본까지 감 (2026-12-19 검사기)
+        if (!X.MISS.has(it.type)) { X.MISS.add(it.type); console.error('없는 부품 종류: ' + it.type); }
+      } else if (M.DRAWN) {                                          // 검사기: 지금 그리는 부품 (글자 기록에 부품 번호를 붙임)
+        const pc = M.CUR; M.CUR = { id: it._i, type: it.type };
+        M.DRAWN.push({ id: it._i, ty: it.type, a: Math.round(ctx.globalAlpha * 100) / 100 });
+        try { fn(ctx, it, kd, age, info); } finally { M.CUR = pc; }
+      } else fn(ctx, it, kd, age, info);
+      if (M.RECA && it._i != null) for (let j = r0; j < M.RECA.length; j++) if (M.RECA[j].id == null) M.RECA[j].id = it._i;
+      ctx.restore();
     };
     ctx.save();
     if (it.alpha != null) ctx.globalAlpha *= it.alpha;
@@ -808,5 +818,7 @@
   X.drawItem = drawItem;
   X.korean = korean;
   X.D = D;                 // 에피소드 파일이 조각 종류를 더할 때: X.D.<키>_<이름> = (ctx, it, k, age, info) => {…}
+  X.MISS = new Set();      // 그리려다 못 찾은 부품 종류 (console.error 로 한 번씩 알림 → 검사기가 멈춤)
+  window.__kinds = () => Object.keys(D);   // 검사기: 그리기 전에 대본의 부품 종류가 모두 있는지 (qa.missing_kinds)
   X.SELF = SELF;           // 스스로 움직이는(등장 효과 없이 k 를 받는) 종류면 X.SELF.<이름> = 기본 길이(초)
 })();

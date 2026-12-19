@@ -627,11 +627,74 @@ def test_drive_args():
     print("✓ 드라이브 인자 (--folder · --in · --names) OK")
 
 
+def test_checker41():
+    """검사기 고침 (2026-12-19, 볼커 편 피드백): 인용 속 '?' 는 질문 아님 · 날짜(기간 빼고) · 시청자 몫 · 모든 글자 자동 검사 · 4.1 표."""
+    from shorts.motion import bar41, retention
+
+    def B(t0, t1, cap, **kw):
+        return {"t0": t0, "t1": t1, "caps": [[0, cap]], "vis": {"items": kw.pop("items", [])}, **kw}
+    beats = [B(0, 10, "1981년 10월, 금리는 18.6%였습니다."), B(10, 20, "닉슨은 \u201c갈 데까지 간 건가?\u201d 하고 물었습니다."),
+             B(20, 30, "10년 뒤, 90일 동안 이어졌습니다."), B(30, 40, "지금 우리로 치면 내 대출은 어떻게 될까요?"), B(40, 400, "그리고 긴 이야기.")]
+    data = {"beats": beats, "total": 400}
+    assert retention.viewer_asks(data) == [30], retention.viewer_asks(data)          # 인용 속 '?' 는 빼고
+    tagged = {"beats": [dict(b) for b in beats], "total": 400}
+    tagged["beats"][4]["ask"] = "Q2"
+    assert retention.viewer_asks(tagged) == [40]                                     # ask 표시가 있으면 그것만
+    ds = retention.date_stats(data)
+    assert ds["n"] == 1 and ds["starts"] == 1, ds                                    # '10년 뒤'·'90일 동안'은 날짜 아님
+    me = retention.viewer_share(data)
+    assert me["sec"] == 10 and me["gap"] == 360 and not me["tagged"], me            # 구간 안은 공백 아님 → 40~400
+    # 모든 글자 기록으로: 작은 손글씨 · 글자끼리 겹침 · 띠에 먹힘 · 엉뚱한 한글 · 인물 잘림 · 빈 상자 · 줄이 늦게
+    its = [{"type": "gr_page", "s": "1억"}, {"type": "mint_mtag", "s": "약 3.7배"}, {"type": "vk_flap", "s": "4.00%", "from": "3.75%"},
+           {"type": "gr_char", "who": "burns"}, {"type": "gr_board", "rows": ["기준금리", "집 대출", "19%", "18.6%"]}]
+    d2 = {"beats": [{"t0": 0, "t1": 10, "caps": [[0, "x"]], "vis": {"trans": "cut", "items": its}}], "total": 10}
+    def G(i, s, b, px=50, f="Pretendard"):
+        return {"id": f"0.{i}", "s": s, "b": b, "px": px, "a": 1, "f": f}
+    recs = []
+    for k in range(8):
+        t = k * 0.5
+        gl = [G(0, "1억 원을", [100, 100, 300, 130], px=30, f="NanumPen"), G(1, "약 3.7배", [1360, 300, 1640, 400]),
+              G(2, "18.6%", [1300, 380, 1500, 440])] + ([G(2, "억", [900, 400, 980, 500], px=120)] if k == 5 else [])   # 넘김 중 한 장만 스침
+        if t >= 2.0:
+            gl += [G(4, s, [600, 100 * j, 800, 100 * j + 40]) for j, s in enumerate(["기준금리", "집 대출", "19%", "18.6%"][: 2 + (t >= 3.0) + (t >= 3.5)])]
+        ra = [{"k": "x", "id": "9.9", "t": "vk_bg", "b": [1280, 350, 1700, 460]}, {"k": "m", "t": "gr_char", "id": "0.3", "b": [1700, 400, 2000, 880]}]
+        recs.append({"t": t, "gl": gl, "ra": ra, "dr": [{"id": "0.4", "ty": "gr_board", "a": 1}] + [{"id": f"0.{i}", "a": 1} for i in range(4)]})
+    scan = {"recs": recs, "samples": [], "panel": (1920, 880)}
+    kinds = {f["kind"] for f in bar41.glyph_issues(scan, d2)}
+    assert kinds >= {"작은 글자", "글자끼리 겹침", "띠·장식에 먹힘", "엉뚱한 글자", "인물이 화면 끝에서 잘림"}, kinds
+    small = [f for f in bar41.glyph_issues(scan, d2) if f["kind"] == "작은 글자"]
+    assert small and "손글씨" in small[0]["b"]
+    eb = bar41.empty_boxes(scan, d2)
+    assert [f["kind"] for f in eb] == ["빈 상자"] and eb[0]["t1"] - eb[0]["t0"] >= 2.0, eb
+    recs2 = [{**r, "dr": [{"id": "0.4", "a": 1}], "gl": [g for g in r["gl"] if g["id"] == "0.4"] or [G(4, "기준금리", [600, 0, 800, 40])]} for r in recs]
+    eb2 = bar41.empty_boxes({**scan, "recs": recs2}, d2)
+    assert [f["kind"] for f in eb2] == ["줄이 늦게 채워짐"], eb2
+    # 4.1 표: 원문 카드 · 정점 · 챕터 · 제목 검색어
+    # 다른 부품끼리의 빈 칸: 이름표 '기준금리'는 0초, 값 '19%'는 2초 뒤 바로 위 · 글을 적는 판(surf)이 먼저, 그 위 글은 2초 뒤
+    its3 = [{"type": "text", "s": "기준금리"}, {"type": "text", "s": "19%"}, {"type": "gr_prop", "kind": "lumber"}, {"type": "mint_scrawl", "s": "To: Mr. Paul Volcker"}]
+    d4 = {"beats": [{"t0": 0, "t1": 6, "caps": [[0, "x"]], "vis": {"trans": "cut", "items": its3}}], "total": 6}
+    recs4 = [{"t": k * 0.5, "dr": [], "gl": [G(0, "기준금리", [330, 660, 500, 710])] + ([G(1, "19%", [250, 425, 560, 540], px=132), G(3, "To: Mr. Paul Volcker", [730, 544, 1218, 611])] if k >= 4 else []),
+              "ra": [{"k": "m", "t": "gr_prop", "surf": 1, "id": "0.2", "b": [700, 500, 1250, 640]}]} for k in range(12)]
+    ls = bar41.late_slots({"recs": recs4, "panel": (1920, 880)}, d4)
+    assert sorted(f["kind"] for f in ls) == ["빈 칸(값이 늦게)", "빈 판(글이 늦게)"], ls
+    assert bar41.chapters("0:00 시작\n1:20 금리\n10:05 끝") == [(0, "시작"), (80, "금리"), (605, "끝")]
+    d3 = {"beats": [B(0, 50, "a", k="p1", items=[{"type": "gr_dual"}, {"type": "gr_dual", "cont": True}]), B(50, 100, "b", k="p2")],
+          "total": 100, "plan": [{"t": 49.0, "kind": "stop"}]}
+    assert bar41.cards(d3) == 1
+    pk = bar41.peak(d3, {"peak": ["p1", "p2"]})
+    assert pk["len"] == 100 and pk["stop"], pk
+    card = bar41.scorecard(d3, {"yt_title": "볼커가 말한 금리", "keywords": ["볼커"], "desc": "0:00 a\n0:30 b\n1:00 c", "peak": ["p1", "p2"]})
+    rows = {r[1]: r[4] for r in card["rows"]}
+    assert rows["제목 검색어"] and rows["설명란 챕터"] and rows["정점 길이"] and rows["원문 카드"], rows
+    assert bar41.on({"bar": "4.1"}) and not bar41.on({"look": "mint"})
+    print("✓ 검사기 4.1 (인용 속 '?' · 날짜 · 시청자 몫 · 글자 자동 검사 · 빈 상자 · 성적표) OK")
+
+
 if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
-           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args]
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41]
     failed = 0
     for fn in fns:
         try:

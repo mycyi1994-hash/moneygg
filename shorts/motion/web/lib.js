@@ -762,13 +762,44 @@ window.__frame = (t, fmt) => {
 
 // 화면 검사(shorts/motion/qa.py): t 초를 그리고 (x,y,w,h) 구역을 W×H 흑백으로 줄여 base64 로 돌려줌.
 // M.PROBE = 필름 결·스톱모션 떨림처럼 늘 바뀌는 장식은 빼고 그림 → '진짜 움직임'만 잴 수 있음
+// 글자 자동 기록 (검사기 2026-12-19): 부품이 무엇이든 장면 버퍼(M.GLYC)에 찍히는 글자를 모두 상자·실제 크기(px)로 남김
+// → 부품마다 RECA 를 달지 않아도 작은 글자·글자끼리 겹침·화면 밖·빈 상자를 잼. 렌더할 땐 M.GLY 가 비어 있어 그대로 그림만 그림.
+// 2026-12-19 검사기: 조각 좌표 사각형 → 실제 화면 상자 (돌림·뒤집기까지 네 모서리로) 를 겹침 기록(RECA)에 남김
+M.recLocal = (ctx, x0, y0, x1, y1, extra) => {
+  if (!M.RECA || ctx.globalAlpha <= 0.3) return;
+  const m = ctx.getTransform(), q = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
+  const xs = q.map(v => v[0]), ys = q.map(v => v[1]);
+  M.RECA.push({ k: 'm', ...(extra || {}), b: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(Math.round) });
+};
+(() => {
+  const P = CanvasRenderingContext2D.prototype, F = P.fillText, S = P.strokeText;
+  const fpx = (font) => { const m = /(\d+(?:\.\d+)?)px/.exec(font || ''); return m ? +m[1] : 10; };
+  const rec = (ctx, s, x, y, mw) => {
+    if (!M.GLY || ctx.canvas !== M.GLYC || ctx.globalAlpha < 0.25) return;
+    const str = String(s); if (!str.trim()) return;
+    const m = ctx.measureText(str), T = ctx.getTransform();
+    let L = -m.actualBoundingBoxLeft, R = m.actualBoundingBoxRight;
+    if (mw != null && m.width > mw && m.width > 0) { const k = mw / m.width; L *= k; R *= k; }   // maxWidth 로 눌린 글자
+    const A = m.actualBoundingBoxAscent, D = m.actualBoundingBoxDescent;
+    const q = [[x + L, y - A], [x + R, y - A], [x + L, y + D], [x + R, y + D]].map(([px, py]) => [T.a * px + T.c * py + T.e, T.b * px + T.d * py + T.f]);
+    const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]), c = M.CUR || {};
+    M.GLY.push({ s: str.slice(0, 40), b: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(Math.round),
+      px: Math.round(fpx(ctx.font) * Math.hypot(T.c, T.d) * 10) / 10, a: Math.round(ctx.globalAlpha * 100) / 100,
+      f: String(ctx.font).replace(/^.*?\d+(?:\.\d+)?px\s*/, '').slice(0, 24), id: c.id, ty: c.type });
+  };
+  P.fillText = function (s, x, y, mw) { rec(this, s, x, y, mw); return mw === undefined ? F.call(this, s, x, y) : F.call(this, s, x, y, mw); };
+  P.strokeText = function (s, x, y, mw) { rec(this, s, x, y, mw); return mw === undefined ? S.call(this, s, x, y) : S.call(this, s, x, y, mw); };
+})();
+
 window.__probe = (t, x, y, w, h, W, H) => {
   M.PROBE = true;
   const ctx = M.ctx;
   M.REC = [];                                                       // 화면 끝에 닿는 글자 상자 (kits/paper.js text) → window.__tb
   M.RECA = window.__all ? [] : null;                                // 겹침 검사: 글자·획·숫자·사진 상자 전부 → window.__ra
+  M.GLY = window.__gly ? [] : null; M.DRAWN = window.__gly ? [] : null;   // 모든 글자 · 이 순간 그린 부품 (window.__gl · __dr)
   ctx.save(); M.scene.frame(ctx, t); ctx.restore();
   window.__tb = M.REC; M.REC = null; window.__ra = M.RECA; M.RECA = null;
+  window.__gl = M.GLY; window.__dr = M.DRAWN; M.GLY = null; M.DRAWN = null;
   if (!window.__pc) window.__pc = document.createElement('canvas');
   const pc = window.__pc; if (pc.width !== W || pc.height !== H) { pc.width = W; pc.height = H; }
   const g = pc.getContext('2d', { willReadFrequently: true });

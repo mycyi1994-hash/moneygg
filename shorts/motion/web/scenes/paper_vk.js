@@ -87,7 +87,7 @@
       blob(ctx, () => { ctx.arc(0, -120, 74, 0, Math.PI * 2); }, '#f4f1e8', 4);
       ctx.fillStyle = '#c8202a'; ctx.font = `900 64px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('WIN', 0, -116);
     } else if (kind === 'lumber') {                                   // 2×4 각목 (주택업자들이 연준에 보낸 것)
-      ctx.rotate(0.5); blob(ctx, () => { ctx.rect(-26, -330, 52, 330); }, '#d9b27a', 5);
+      ctx.rotate(0.5); blob(ctx, () => { ctx.rect(-26, -330, 52, 330); }, '#d9b27a', 5); if (noHand && M.recLocal) M.recLocal(ctx, -26, -330, 26, 0, { t: 'gr_prop', surf: 1 });   // 글을 적는 판 → 빈 판 검사
       ctx.strokeStyle = 'rgba(120,80,40,0.5)'; ctx.lineWidth = 3; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-18 + i * 9, -320); ctx.lineTo(-14 + i * 9, -10); ctx.stroke(); }
     } else if (kind === 'key') {                                      // 집·차 열쇠
       blob(ctx, () => { ctx.arc(0, -150, 46, 0, Math.PI * 2); }, '#d8b84a', 5);
@@ -109,7 +109,7 @@
       ctx.fillStyle = '#3e5a3a'; ctx.font = `800 44px ${HAHM}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', 0, -158);
     } else if (kind === 'sign') {                                     // 시위 손팻말 (빈 판 + 굵은 줄)
       blob(ctx, () => { ctx.rect(-10, -300, 20, 300); }, '#b98a52', 4);
-      blob(ctx, () => { ctx.rect(-150, -460, 300, 180); }, '#f4efe2', 6);
+      blob(ctx, () => { ctx.rect(-150, -460, 300, 180); }, '#f4efe2', 6); if (noHand && M.recLocal) M.recLocal(ctx, -150, -460, 150, -280, { t: 'gr_prop', surf: 1 });
       ctx.fillStyle = '#b2232f'; ctx.font = `900 64px ${BHS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('금리!', 0, -370);
     } else if (kind === 'cigar' || kind === 'pipe') { X.grMouth(ctx, kind, -40, -120); }
     if (!noHand) blob(ctx, () => { ctx.ellipse(0, 0, 32, 36, 0, 0, Math.PI * 2); }, (X.grP && X.grP._skin) || '#efc8a2', 5);
@@ -259,7 +259,7 @@
 
   // ============================================================ vk_flap — 플랩 숫자판
   // {s: '19.1%' (최종), from: '10.9%' (시작, 생략 = 빈칸), go(넘기 시작: cue|초, 생략 = 나타날 때), dur(넘어가는 시간), cw(칸 너비 90), ch, label(위 작은 글), color}
-  const FLAP = ' 0123456789.%$-+,원년월억조배';
+  const FLAP = ' 0123456789.%$-+,';   // 숫자·기호만 돌림 (2026-12-19: 한글이 있으면 넘기는 중 '억'·'뱃' 반쪽이 스침) — 목록에 없는 글자는 다 넘긴 뒤에만 나옴
   RAW('vk_flap', (ctx, it, k, age, info) => {
     const S = String(it.s), F = String(it.from == null ? '' : it.from).padStart(S.length, ' '), n = S.length;
     const cw = it.cw || 92, chh = it.ch || cw * 1.45, gap = cw * 0.1, W = n * cw + (n - 1) * gap;
@@ -459,6 +459,13 @@
       ctx.save(); if (side < 0) { ctx.translate(1920, 0); ctx.scale(-1, 1); }
       cols.forEach((c, i) => { ctx.strokeStyle = c; ctx.lineWidth = 34; ctx.lineCap = 'butt'; ctx.beginPath(); const o = i * 40;   // 2026-12-08: 오른쪽 위 모서리에만 (전엔 오른쪽 글자를 가로질렀음)
         ctx.moveTo(1650 + o, -140); ctx.lineTo(1650 + o, 40); ctx.quadraticCurveTo(1650 + o, 250 + o, 1900 + o, 250 + o); ctx.lineTo(2100, 250 + o); ctx.stroke(); });
+      if (M.RECA) {                                                    // 띠 자리를 '글자 금지 구역'(x)으로 남김 → 검사기가 띠에 먹힌 글자를 찾음 (2026-12-19, 3:50 '49 / 50')
+        const n = cols.length - 1, q = (o, u) => { const v = 1 - u; return [v * v * 1650 + 2 * v * u * 1650 + u * u * 1900 + o, v * v * 40 + 2 * v * u * (250 + o) + u * u * (250 + o)]; };
+        recBox(ctx, 1633, -140, 1667 + n * 40, 40, 'vk_bg', { k: 'x' });
+        for (let j = 0; j < 6; j++) { const P = [q(0, j / 6), q(0, (j + 1) / 6), q(n * 40, j / 6), q(n * 40, (j + 1) / 6)];
+          recBox(ctx, Math.min(...P.map(p => p[0])) - 17, Math.min(...P.map(p => p[1])) - 17, Math.max(...P.map(p => p[0])) + 17, Math.max(...P.map(p => p[1])) + 17, 'vk_bg', { k: 'x' }); }
+        recBox(ctx, 1900, 233, 2100, 267 + n * 40, 'vk_bg', { k: 'x' });
+      }
       ctx.restore();
       ctx.globalAlpha = 0.1; ctx.fillStyle = '#8a5a2a'; for (let y = -100; y < 1000; y += 22) for (let x = -120 + (y / 22 % 2) * 11; x < 2060; x += 22) { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); }
       ctx.globalAlpha = 1;

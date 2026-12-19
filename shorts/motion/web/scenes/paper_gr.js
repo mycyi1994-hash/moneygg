@@ -73,6 +73,7 @@
     ctx.lineWidth = 64; ctx.strokeStyle = OUT; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(ex, ey, hx, hy); ctx.stroke();
     ctx.lineWidth = 52; ctx.strokeStyle = p.coat; ctx.stroke();
     blob(ctx, () => { ctx.ellipse(hx, hy, 32, 36, 0, 0, Math.PI * 2); }, p.skin, 5);
+    if (M.recLocal) M.recLocal(ctx, hx - 40, hy - (hold ? 340 : 70), hx + (hold ? 140 : 40), hy + 42, { t: 'gr_hand' });   // 든 손·물건 (몸 상자 밖으로 나옴 → 화면 끝 잘림 검사, 2026-12-19 6:23 번스)
     if (hold) X.grProp(ctx, hold, hx, hy, e);
     else if (e > 0.4) { line(ctx, [[hx - 18, hy - 30], [hx - 26, hy - 58]], 5); line(ctx, [[hx + 2, hy - 34], [hx + 2, hy - 64]], 5); line(ctx, [[hx + 20, hy - 30], [hx + 28, hy - 56]], 5); }
   }
@@ -287,7 +288,8 @@
     head(ctx, p, it.flip ? -look : look, o, blink, mood);
     ctx.restore();
     ctx.restore();
-    if (M.RECA) { const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b); M.RECA.push({ k: 'm', t: 'gr_char', b: [m.e - 230 * sc, m.f - 400 * sc, m.e + 230 * sc, m.f + 430 * sc].map(Math.round) }); }
+    if (M.RECA) { const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b), dx = (mx / sc0) * m.a;   // 걷기(move)만큼 옮김 (2026-12-19: 전엔 처음 자리에 남아 걸어 나간 인물을 못 봄)
+      M.RECA.push({ k: 'm', t: 'gr_char', b: [m.e + dx - 230 * sc, m.f - 400 * sc, m.e + dx + 230 * sc, m.f + 430 * sc].map(Math.round) }); }
     // 말풍선 (조각 좌표 기준, 캐릭터 크기와 무관하게 글자 크기 유지)
     const BL = [...(it.say ? [it.say] : []), ...(it.bubbles || [])];   // 말(인용 = 말풍선) · 생각(구름)
     BL.forEach((sy, bi) => {

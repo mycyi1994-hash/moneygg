@@ -110,6 +110,75 @@ def estimate(ep: dict) -> dict:
     return data
 
 
+# ---- 2026-12-19 검사기 고침 (볼커 편: 검사기는 질문 공백 3.0분이라 했지만 실제 시청자 질문 공백은 5분 55초 — 닉슨 대사 속 '?'를 셈)
+_QUOTE = re.compile(r"[“\"「『‘][^”\"」』’]*[”\"」』’]")         # 작은따옴표(')는 '71년 같은 줄임에도 써서 뺌
+_DATE = re.compile(r"(?<![\d.,])(?:(?:1[5-9]|20)\d{2}\s*년(?:\s*\d{1,2}\s*월)?(?:\s*\d{1,2}\s*일)?|[1-9]0\s*년대|'\d{2}\s*년|\d{1,2}\s*월(?:\s*\d{1,2}\s*일)?)"
+                   r"|(?:지난|오는|이번 달|이달)\s*\d{1,2}\s*일")   # 날짜 = 연도·월·일·연대 ('10년 뒤'·'90일 동안' 같은 기간은 뺌)
+KOREA = ("한국", "우리나라", "국내", "서울", "원화", "환율", "코스피", "한국은행", "한은", "만 원", "억 원", "조 원", "전세", "아파트값")
+VIEWER = ("여러분", "내 월급", "내 대출", "내 돈", "내 통장", "우리 집", "우리 돈", "우리로 치면", "지금 우리", "당신의")
+
+
+def beat_texts(data: dict) -> list[tuple[dict, str, list[tuple[float, str]]]]:
+    """비트마다 (비트, 자막 전체, [(쪽 시각, 쪽 글)])."""
+    out = []
+    for b in data["beats"]:
+        pg = [(round(b["t0"] + (c[0] or 0), 2), _plain(c[1])) for c in b["caps"]]
+        out.append((b, " ".join(s for _, s in pg), pg))
+    return out
+
+
+def viewer_asks(data: dict) -> list[float]:
+    """시청자에게 묻는 질문 시각. 비트에 ask='Q…' 가 하나라도 있으면 그 비트만 질문으로 셈 (인용·대사 속 '?' 는 질문이 아님 —
+    볼커 편 닉슨 '갈 데까지 간 건가?'). ask 표시가 없는 편은 따옴표 밖 '?' 만."""
+    bt = beat_texts(data)
+    tagged = any(b.get("ask") for b, _, _ in bt)
+    out = []
+    for b, text, pg in bt:
+        if tagged and not b.get("ask"):
+            continue
+        if not tagged and "?" not in _QUOTE.sub("", text):
+            continue
+        out.append(next((t for t, s in pg if "?" in s), pg[0][0] if pg else b["t0"]))
+    return out
+
+
+def date_stats(data: dict, win: float = 30.0) -> dict:
+    """날짜(1971년·10월 6일·70년대) 개수 · 30초당 평균 · 가장 빽빽한 30초 · 날짜로 시작하는 비트."""
+    hits = []
+    starts = 0
+    for b, text, pg in beat_texts(data):
+        for t, s in pg:
+            hits += [t] * len(_DATE.findall(s))
+        if _DATE.match(text.lstrip("…—- ")):
+            starts += 1
+    total = float(data["total"]) or 1.0
+    worst, at = 0, 0.0
+    for k in range(0, max(1, int(total - win) + 1), 5):
+        n = sum(1 for t in hits if k <= t < k + win)
+        if n > worst:
+            worst, at = n, float(k)
+    return {"n": len(hits), "per30": round(len(hits) / total * win, 2), "worst": worst, "worst_at": at, "starts": starts}
+
+
+def viewer_share(data: dict) -> dict:
+    """시청자 몫(내 돈·한국): 비트에 me=True 를 달면 그 비트들, 없으면 한국·'내 월급' 같은 낱말로 어림. 시간 비율 · 가장 긴 공백."""
+    bt = beat_texts(data)
+    tagged = any(b.get("me") for b, _, _ in bt)
+    spans = []
+    for b, text, _ in bt:
+        hit = b.get("me") if tagged else any(w in _QUOTE.sub("", text) for w in KOREA + VIEWER)
+        if hit:
+            spans.append((b["t0"], b["t1"]))
+    total = float(data["total"]) or 1.0
+    t = sum(b - a for a, b in spans)
+    g, a, b, prev = 0.0, 0.0, total, 0.0                             # 공백 = 시청자 몫 구간과 구간 사이 (구간 안은 공백 아님)
+    for s0, s1 in sorted(spans) + [(total, total)]:
+        if s0 - prev > g:
+            g, a, b = s0 - prev, prev, s0
+        prev = max(prev, s1)
+    return {"share": round(t / total, 3), "sec": round(t, 1), "gap": round(g), "gap_at": (round(a), round(b)), "tagged": tagged}
+
+
 def _count_nums(text: str) -> int:
     return sum(1 for m in _NUM.finditer(text) if not m.group(1))
 
@@ -172,7 +241,7 @@ def check(data: dict, ep: dict, rules: dict | None = None, thumbs: bool = True) 
         t = next((t for t, s, _ in pages if w in s), None)
         if t is None or t > R["promise"]:
             probs.append(f"약속 낱말 '{w}' 이(가) {R['promise']:.0f}초 안에 안 나옴 ({'없음' if t is None else _mmss(t)})")
-    asks = [t for t, s, _ in pages if "?" in s]
+    asks = viewer_asks(data)                                       # 인용·대사 속 '?' 는 빼고 (2026-12-19)
     st["asks"] = len(asks)
     if not asks or asks[0] > R["first_ask"]:
         probs.append(f"첫 질문이 {R['first_ask']:.0f}초 안에 없음 → '왜'형 질문으로 오늘 풀 궁금증을 걸 것")

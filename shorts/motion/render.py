@@ -66,7 +66,9 @@ def _open(p, scene: str, data: dict):
     page = browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
     errors: list[str] = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.on("console", lambda m: m.type == "error" and errors.append(m.text))
+    page.on("console", lambda m: m.type == "error" and not m.text.startswith("Failed to load resource") and errors.append(m.text))
+    page.on("response", lambda r: r.status >= 400 and not r.url.endswith("/favicon.ico")
+            and errors.append(f"파일을 못 찾음 ({r.status}): {r.url.split('/', 3)[-1]}"))   # 무엇이 없는지 주소까지 (2026-12-19 검사기)
     httpd = _serve()
     origin = f"http://127.0.0.1:{httpd.server_address[1]}"
     page.route(f"{origin}/**", _from_disk)                                   # 윈도우 보안 프로그램(AdGuard·V3 등)이 로컬 연결을 끊어도 되게 디스크에서 바로 줌
@@ -402,6 +404,27 @@ def _sub(x, keep: int = 3, sec: float = 3.0):
     return np.concatenate([x[i * B:(i + 1) * B] for i in range(0, nb, keep)], axis=0)
 
 
+MIX_STATS: dict | None = None
+
+
+def headroom(vo, mus, speech, sr: int, win: float = 2.0) -> dict | None:
+    """말하는 2초 구간(말이 절반 넘게)마다 목소리 RMS − 음악 RMS (dB). → {n, median, under12, worst:[가장 좁은 구간 시작 초 3개]}."""
+    import numpy as np
+    w = int(win * sr)
+    rows = []
+    for i in range(0, min(len(vo), len(mus)) - w + 1, w):
+        if speech[i:i + w].mean() < 0.5:
+            continue
+        v = np.sqrt(np.mean(np.square(vo[i:i + w], dtype=np.float64))) + 1e-9
+        m = np.sqrt(np.mean(np.square(mus[i:i + w], dtype=np.float64))) + 1e-9
+        rows.append((20 * np.log10(v / m), i / sr))
+    if not rows:
+        return None
+    d = sorted(r[0] for r in rows)
+    return {"n": len(rows), "median": round(float(d[len(d) // 2]), 1), "under12": round(sum(1 for x in d if x < 12) / len(d), 3),
+            "worst": [t for _, t in sorted(rows)[:3]]}
+
+
 def _mix_voice(music, clips: list[dict], protect=(), phone_db: float = 10.0, min_lu: float = 6.0,
                duck_db: float = 3.0, mid_duck_db: float = 4.0, fx=None, fx_lu: float = 8.0, amb=None, amb_lu: float = 19.0):
     """내레이션을 얹고 음악 크기를 '측정해서' 맞춤 (BS.1770 LUFS, pyloudnorm).
@@ -462,6 +485,11 @@ def _mix_voice(music, clips: list[dict], protect=(), phone_db: float = 10.0, min
     else:
         g = 0.5
     mix = shaped * g + vo
+    global MIX_STATS
+    MIX_STATS = headroom(vo, shaped.mean(axis=0) * g, env > 0.5, SR)   # 4.1: 2초 구간마다 목소리 대비 음악 여유 (2026-12-11 '초반 음악이 커서 목소리가 안 들림')
+    if MIX_STATS:
+        print(f"   음악 여유(말하는 2초 구간 {MIX_STATS['n']}개): 가운데 {MIX_STATS['median']:.1f}dB · 12dB 미만 {MIX_STATS['under12']:.0%}"
+              f" (기준 15dB 안팎, 12dB 미만 10% 이하){'' if MIX_STATS['under12'] <= 0.10 else ' ✗ — 가장 좁은 곳 ' + ', '.join(f'{int(t) // 60}:{int(t) % 60:02d}' for t in MIX_STATS['worst'])}")
     if fx is not None and np.any(fx):
         L_fx = loud(fx.T)
         g_fx = 10 ** ((L_voice - fx_lu - L_fx) / 20) if (L_voice is not None and np.isfinite(L_fx)) else 0.5

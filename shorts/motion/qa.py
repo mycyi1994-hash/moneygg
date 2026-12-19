@@ -29,6 +29,7 @@ RICH_FILL = (0.22, 0.62)  # 풍성한 화면: 이 범위로 차 있고, 큰 그�
 RICH_BIG = 0.18
 HALF_EMPTY = 0.035      # 왼쪽이나 오른쪽 반쪽 채움이 이보다 적으면 '반쪽 빔'
 DOMINANT = 0.45         # 가장 큰 덩어리가 이만큼 넘으면 '주인공 한 장' (꽉 차도 난잡이 아님)
+FLAT_SD = 1.5           # 빈 칸: 4px 칸(원래 16px)의 밝기 표준편차가 이보다 작으면 평평한 칸
 # 움직임 기준 (평균 밝기 차이). probe = 렌더 전 검사(필름 결·떨림 뺌, 0.5초 간격) · video = 렌더된 mp4(결 포함, 0.25초 간격)
 #   still  : 이보다 작으면 '멈춤' (카메라 숨쉬기만 있는 정도)   lively : 이 이상이면 '눈에 띄게 움직임'
 MOT = {"probe": {"still": 1.0, "lively": 1.5}, "video": {"still": 2.4, "lively": 3.0}}
@@ -82,7 +83,13 @@ def stats(gray, keep) -> dict:
         a = (sl[0].stop - sl[0].start) * (sl[1].stop - sl[1].start) / area
         if a > 0.004:
             boxes.append(a)
-    return {"fill": round(fill, 4), "big": round(max(boxes, default=0.0), 4), "n": len(boxes), "half": round(min(fl, fr), 4)}
+    # 빈 칸 (4.1 영상미, 2026-12-19): 원래 화면 16px(여기 4px) 칸 중 아무 무늬 없이 평평한 칸의 비율 — 볼커 편 평균 약 50%
+    H4, W4 = (g.shape[0] // 4) * 4, (g.shape[1] // 4) * 4
+    sd = g[:H4, :W4].reshape(H4 // 4, 4, W4 // 4, 4).std(axis=(1, 3))
+    kb = keep[:H4, :W4].reshape(H4 // 4, 4, W4 // 4, 4).all(axis=(1, 3))
+    flat = float(((sd < FLAT_SD) & kb).sum() / max(1, kb.sum()))
+    return {"fill": round(fill, 4), "big": round(max(boxes, default=0.0), 4), "n": len(boxes), "half": round(min(fl, fr), 4),
+            "flat": round(flat, 4)}
 
 
 def _scan_arrays(frames, dt: float, lay, sc, mode: str) -> list[dict]:
@@ -534,6 +541,15 @@ def edge_video(mp4, fps: float = 2.0, band: int = 24, y0: int = 60, h: int = 810
     return out
 
 
+def loudness_range(mp4) -> float | None:
+    """완성 영상의 음량 폭(LRA, EBU R128) — 4.1 연출 '조용한 곳과 큰 곳 차이 8 LU 이상'."""
+    import re
+    import subprocess
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(mp4), "-vn", "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True)
+    m = re.findall(r"LRA:\s*([\d.]+)\s*LU", r.stderr)
+    return float(m[-1]) if m else None
+
+
 if __name__ == "__main__":       # python -m shorts.motion.qa <영상.mp4> [--nine]  → 풍성함 표 + 문제 구간 (+ 9점: 움직임 90%·멈춤 0·끝 글자)
     import json
     import sys
@@ -544,6 +560,9 @@ if __name__ == "__main__":       # python -m shorts.motion.qa <영상.mp4> [--ni
     rep = report(scan_video(sys.argv[1], size=_size))
     print_report(rep)
     print(json.dumps(rep["summary"], ensure_ascii=False))
+    _lra = loudness_range(sys.argv[1])                               # 4.1 연출: 음량 폭 (볼커 편 3.7 LU)
+    if _lra is not None:
+        print(f"   {'✓' if _lra >= 8 else '✗'} [연출] 음량 폭 {_lra:.1f} LU (기준 ≥ 8 LU — 조용한 곳과 큰 곳의 차이, 정점 앞이 가장 조용하게)")
     if "--nine" in sys.argv:
         mv = rep["summary"].get("moving", 0)
         stills = [p for p in rep["problems"] if p["kind"] == "멈춤"]
@@ -591,6 +610,65 @@ def scan_overlaps(scene: str, data: dict, step: float = 0.5, t0: float = 0.0, t1
             browser.close()
             httpd.shutdown()
     return out
+
+
+def tag_items(data: dict) -> dict:
+    """검사용 사본: 모든 부품에 '비트.번호' 표(_i)를 붙임 → 브라우저가 글자마다 어느 부품 것인지 알려 줌 (그림은 그대로)."""
+    beats = []
+    for bi, b in enumerate(data["beats"]):
+        vis = dict(b.get("vis") or {})
+        if vis.get("items"):
+            vis["items"] = [{**it, "_i": f"{bi}.{k}"} for k, it in enumerate(vis["items"])]
+        beats.append({**b, "vis": vis})
+    return {**data, "beats": beats}
+
+
+def item_index(data: dict) -> dict:
+    """'비트.번호' → 부품 dict."""
+    return {f"{bi}.{k}": it for bi, b in enumerate(data["beats"]) for k, it in enumerate((b.get("vis") or {}).get("items") or [])}
+
+
+def scan_full(scene: str, data: dict, step: float = 0.5, t0: float = 0.0, t1: float | None = None) -> dict:
+    """렌더 전 검사 한 번에 (2026-12-19): step 초마다 그려 화면 표본(scan_data 와 같음)·겹침 상자(RECA)·모든 글자·그린 부품·브라우저 오류를 받음.
+    없는 부품 종류는 그리기 전에 먼저 찾음(missing). 반환 {samples, recs:[{t, ra, gl, dr}], errors, missing}."""
+    import numpy as np
+    from playwright.sync_api import sync_playwright
+
+    from .assets import ensure_fonts
+    from .render import _open, size_of
+    ensure_fonts()
+    lay = _layout(size_of(data))
+    x0, y0, pw, ph = lay["panel"]
+    sc = 480 / pw
+    W, H = 480, int(round(ph * sc))
+    t1 = data["total"] if t1 is None else t1
+    tagged = tag_items(data)
+    used = sorted({it["type"] for b in data["beats"] for it in ((b.get("vis") or {}).get("items") or []) if it.get("type")})
+    frames, boxes, recs, errors, missing = [], [], [], [], []
+    with sync_playwright() as p:
+        browser, page, httpd, _meta, errors = _open(p, scene, tagged)
+        try:
+            kinds = page.evaluate("() => window.__kinds ? window.__kinds() : null")
+            if kinds is not None:
+                missing = [k for k in used if k not in set(kinds)]
+            if not missing:
+                page.evaluate("() => { window.__all = true; window.__gly = true; }")
+                t = t0
+                while t < t1 - 1e-6:
+                    b64 = page.evaluate(PROBE_JS, [t, x0, y0, pw, ph, W, H])
+                    frames.append(np.frombuffer(base64.b64decode(b64), np.uint8).reshape(H, W))
+                    tb, ra, gl, dr = page.evaluate("() => [window.__tb || [], window.__ra || [], window.__gl || [], window.__dr || []]")
+                    boxes.append(tb)
+                    recs.append({"t": round(t, 3), "ra": ra, "gl": gl, "dr": dr})
+                    t += step
+        finally:
+            browser.close()
+            httpd.shutdown()
+    out = _scan_arrays(frames, step, lay, sc, "probe") if frames else []
+    for s, tb in zip(out, boxes):
+        s["t"] = round(s["t"] + t0, 3)
+        s["edge"] = _edge_boxes(tb, pw, ph)
+    return {"samples": out, "recs": recs, "errors": list(errors), "missing": missing, "panel": (pw, ph)}
 
 
 def _overlap_pairs(rec: list, ph: float, pw: float = 1920) -> list[tuple[str, str, str]]:
@@ -655,6 +733,33 @@ def _overlap_pairs(rec: list, ph: float, pw: float = 1920) -> list[tuple[str, st
                     res.append(("사진·서류 위 글자(띠 없음)", name, m.get("t", "")))
                     break
     return res
+
+
+def overlaps_from(full: dict, data: dict) -> list[dict]:
+    """scan_full 기록으로 scan_overlaps 와 같은 결과 (브라우저를 한 번 더 띄우지 않음)."""
+    pw, ph = full.get("panel") or (1920, 880)
+    beats = data["beats"]
+    trans_at = [(b["t0"], b["t0"] + 0.95) for b in beats if (b.get("vis") or {}).get("trans", "dissolve") != "cut"]
+    out = []
+    for rc in full.get("recs") or []:
+        t = rc["t"]
+        if any(a <= t < b for a, b in trans_at):
+            continue
+        bi = max([i for i, b in enumerate(beats) if b["t0"] <= t + 1e-6] or [0])
+        for k, a, b in _overlap_pairs(rc.get("ra") or [], ph, pw):
+            out.append({"t": round(t, 2), "beat": bi, "kind": k, "a": a, "b": b})
+    return out
+
+
+def hard_errors(full: dict) -> list[str]:
+    """그리기 전에 멈춰야 하는 오류: 없는 부품 종류 · 못 불러온 그림·옛 영상 프레임·파일 · 브라우저 스크립트 오류 (2026-12-19 — 전엔 경고만 찍고 빈 화면으로 렌더함)."""
+    out = [f"없는 부품 종류: {k} (이름이 틀렸거나 조각 스크립트가 frame.html 에 없음)" for k in full.get("missing") or []]
+    seen = set()
+    for e in full.get("errors") or []:
+        if e not in seen:
+            seen.add(e)
+            out.append(e)
+    return out
 
 
 def summarize_overlaps(found: list[dict], beats: list | None = None) -> list[dict]:
