@@ -687,6 +687,10 @@ def test_checker41():
     rows = {r[1]: r[4] for r in card["rows"]}
     assert rows["제목 검색어"] and rows["설명란 챕터"] and rows["정점 길이"] and rows["원문 카드"], rows
     assert bar41.on({"bar": "4.1"}) and not bar41.on({"look": "mint"})
+    d5 = {"beats": [B(0, 10, "a", items=[{"type": "gr_char", "who": "burns"}, {"type": "gr_people"}])], "total": 10, "mascot": False}
+    assert bar41.people(d5) == {"gr_char": 1, "gr_people": 1} and bar41.people({**d5, "beats": [], "mascot": True}) == {"마스코트": 1}
+    rows5 = {r[1]: r[4] for r in bar41.scorecard(d5, {})["rows"]}
+    assert rows5["만화 인물"] is False                                              # 인물은 새 편 금지 (2026-12-19)
     print("✓ 검사기 4.1 (인용 속 '?' · 날짜 · 시청자 몫 · 글자 자동 검사 · 빈 상자 · 성적표) OK")
 
 

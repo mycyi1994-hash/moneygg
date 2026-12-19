@@ -39,6 +39,7 @@ BAR = {
     "same_gap": 0.6,        # 말 끝 0.2~0.6초 뒤에 넘기는 컷 ≤ 60% (볼커 편: 거의 다 0.36초 — 기계적 넘김)
     "same_sfx": 0.4,        # 같은 넘김 소리 ≤ 넘김의 40% (볼커 편 111번)
 }
+PEOPLE = {"gr_char", "gr_people"}   # 만화 인물·군중 그림 — 새 편 금지 (2026-12-19 사용자 "인물은 아예 빼버려야지"), 사람은 진짜 사진·영상으로만
 HAND = re.compile(r"NanumPen|Gaegu", re.I)
 NO_TEXT_OK = {"gr_char", "gr_people", "gr_air", "vk_air", "gr_grade", "vk_grade", "vk_bg", "gr_depth", "mint_raw", "mint_rawoff",
               "mint_print", "mint_etch", "nx_draw", "nx_cine", "gr_flow", "gr_line", "gr_bars", "mint_map", "vk_tv", "vk_tape"}   # 글 없이도 되는 부품
@@ -317,6 +318,18 @@ def cards(data: dict) -> int:
     return sum(1 for b in data["beats"] for it in (b.get("vis") or {}).get("items") or [] if it.get("type") == "gr_dual" and not it.get("cont"))
 
 
+def people(data: dict) -> dict:
+    """만화 인물·군중 그림·마스코트 개수 (새 편 금지)."""
+    out = {}
+    for b in data["beats"]:
+        for it in (b.get("vis") or {}).get("items") or []:
+            if it.get("type") in PEOPLE and not it.get("cont"):
+                out[it["type"]] = out.get(it["type"], 0) + 1
+    if data.get("mascot", True):
+        out["마스코트"] = 1
+    return out
+
+
 def breaths(data: dict) -> dict:
     """내레이션이 물러나는 곳(비트 사이 말 없는 시간 4초+) 목록과 가장 긴 공백."""
     beats = data["beats"]
@@ -378,7 +391,7 @@ def thumb_lines(ep: dict) -> tuple[int, float] | None:
     return n, round(min(size for _, size in tt) * 168 / 1280, 1)
 
 
-SHOT_ROWS = ("몰아치기(한 문장에 그림 3개+)", "붙들기(한 그림에 문장 3개+)", "롱테이크(20초+ 한 장면)", "같은 넘김 소리")   # 목소리 전에도 잴 수 있는 연출 줄
+SHOT_ROWS = ("만화 인물", "몰아치기(한 문장에 그림 3개+)", "붙들기(한 그림에 문장 3개+)", "롱테이크(20초+ 한 장면)", "같은 넘김 소리")   # 목소리 전에도 잴 수 있는 연출 줄
 
 
 def _speech(data: dict) -> list[tuple[float, float]]:
@@ -476,6 +489,8 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
         row("영상미", "빈 칸·진짜 자료·옛 영상", "화면 검사 때 잼", "", None)
     nc = cards(data)
     row("영상미", "원문 카드", f"{nc}장", f"≤ {R['cards']}", nc <= R["cards"])
+    pp = people(data)
+    row("영상미", "만화 인물", "없음" if not pp else f"{sum(pp.values())}조각 ({', '.join(f'{k} {v}' for k, v in pp.items())})", "0 (사람은 진짜 자료로만)", not pp)
     me = retention.viewer_share(data)
     row("대본", "시청자 몫(내 돈·한국)", f"{me['share']:.0%}" + ("" if me["tagged"] else " (낱말로 어림 — 비트에 me=True)"), f"≥ {R['me']:.0%}",
         me["share"] >= R["me"])
