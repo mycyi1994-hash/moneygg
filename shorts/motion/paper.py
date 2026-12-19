@@ -559,6 +559,7 @@ def _continuity(out: list) -> None:
         g = b["vis"].get("group")
         same = bool(g) and a["vis"].get("group") == g
         cut = b["vis"].get("trans") == "cut"
+        hard = cut and not same and bool(b["vis"].get("hardcut"))    # 샷 시간표의 진짜 컷: 디졸브로 바꾸지 않고, 앞 그림도 끝까지 그대로
         if not (same or cut):                                     # 사이에 전환(디졸브·밀기·암전)이 있으면 그 전환이 앞 그림을 덮음
             continue
         if same:                                                  # 같은 그림판인데 판 설정이 빠진 비트: 바탕(칠판→검정)·카메라 다가가기(drift 0 → 기본 2.5%)가
@@ -589,6 +590,8 @@ def _continuity(out: list) -> None:
             if _is_cut(it):
                 linked = True
                 continue
+            if hard:
+                continue
             sw = None
             for jt in items_b:                                    # 다음 비트 첫 1.2초 안에 같은 자리에 다른 문서가 뜸 → 겹쳐 바꾸기
                 if jt.get("cont") or jt.get("xfade") or not _swap(it, jt):
@@ -607,7 +610,7 @@ def _continuity(out: list) -> None:
                 faded.append(it)
         for jt, gh in ghosts:
             items_b.insert(next(k for k, z in enumerate(items_b) if z is jt), gh)
-        if cut and not same:                                      # 그림판이 다른 'cut' 은 늘 0.5초 디졸브로: 카메라 드리프트가 그림판마다 새로 시작하고
+        if cut and not same and not hard:                         # 그림판이 다른 'cut' 은 늘 0.5초 디졸브로: 카메라 드리프트가 그림판마다 새로 시작하고
             b["vis"]["trans"] = "dissolve"                        # 이어받는 그림도 자리·크기가 조금씩 달라 한 프레임에 튐(오픈AI 10:41·15:27·25:27 확인)
             for it in faded:                                      # 디졸브가 앞 그림을 덮으니 먼저 지우지 않음 (지우면 경계에 빈 판)
                 it.pop("out", None)
@@ -637,7 +640,7 @@ def _mint_trans(beats: list[dict]) -> None:
     DARK = {"vault", "board", "photo", "color", "poster", "felt", "desk", "ledger"}
     for i, b in enumerate(beats):
         v = b["vis"]
-        if i and v.get("group") and beats[i - 1]["vis"].get("group") == v["group"]:
+        if i and (b.get("hold") or v.get("resume") or (v.get("group") and beats[i - 1]["vis"].get("group") == v["group"])):
             continue
         tr = v.get("trans", "dissolve")
         if i == 0 or tr != "dissolve" or v.get("trans_fixed"):
@@ -670,6 +673,199 @@ def _mint_trans(beats: list[dict]) -> None:
         prev = tr
 
 
+def _punch(b: dict) -> list[dict]:
+    """지폐 판: 큰 숫자(nxana_num 90px+)가 찍히는 순간의 '펀치' 목록 (비트 시작 기준 초)."""
+    return [{"t": round(_at(b, it.get("t")) + it.get("dt", 0) + 0.06, 3), "x": it.get("x", 960), "y": it.get("y", 440),
+             "a": 1.0 if (it.get("size") or 0) >= 110 else 0.7}
+            for it in b["vis"].get("items") or [] if it.get("type") == "nxana_num" and (it.get("size") or 0) >= 90 and not it.get("cont")]
+
+
+# ---------------------------------------------------------------- 샷 시간표 (2026-12-19 엔진 피드백: 단위가 '문장' — 문장 하나 = 그림 하나 = 넘김)
+_VIS_KEEP = ("kind", "bg", "dark", "drift", "set", "theme", "plate", "film", "glow", "atmos")   # 새 컷이 따로 정하지 않으면 이어받는 판 설정 (같은 세계, 다른 화각)
+_SPAN_TAGS = ("me", "peak", "react", "k", "ask", "autosfx")                                     # 문장 전체에 걸친 표시 → 그 문장의 컷마다
+_NOT_PIC = ("items", "at", "trans", "hardcut", "resume", "cam")                                 # 붙들기·돌아오기 때 이어받지 않는 것 (새 조각·cue·전환)
+
+
+def _inherit(vis: dict, pv: dict) -> dict:
+    """같은 그림을 이어 감(붙들기 hold · 돌아오기 resume): 앞 그림의 판 설정을 모두 받고, 이 비트가 적은 것만 덮어씀."""
+    return {**{k: v for k, v in pv.items() if k not in _NOT_PIC}, **vis}
+
+
+def _rebase(b: dict, d: float, look: str | None) -> None:
+    """그림 넘김 시점(pic): 비트 시작이 d 초 옮겨짐. 규칙 — cue 이름(낱말)에 묶인 것은 말을 따라가고(새 시작 기준으로 다시 셈),
+    숫자로 준 것(조각 t·카메라·흔들림·효과음 at)은 '그림 시작 기준'이라 그대로. 녹음(tape)·말 구간은 소리라 절대 시각 그대로."""
+    v = b["vis"]
+    v["at"] = {n: round(a - d, 3) for n, a in (v.get("at") or {}).items()}
+    q = b.pop("_q", None) or {}
+    for key in ("cam", "shakes"):
+        fl = q.get(key) or []
+        b[key] = [{**c, "t": round(c["t"] - d, 3)} if k < len(fl) and fl[k] else c for k, c in enumerate(b.get(key) or [])]
+    if q.get("hook"):
+        b["hook_at"] = round(max(0.0, b.get("hook_at", 0) - d), 3)
+    if b.get("quip") and q.get("quip"):
+        b["quip"] = {**b["quip"], "t": round(b["quip"]["t"] - d, 3)}
+    if b.get("say_span"):
+        b["say_span"] = [round(x - d, 3) for x in b["say_span"]]
+    if b.get("tape"):
+        b["tape"] = {**b["tape"], "at": round(float(b["tape"].get("at", 0.4)) - d, 3)}
+    if look == "mint":
+        b["punch"] = _punch(b)
+
+
+def _split_beat(b: dict, shots: list, look: str | None) -> list[dict]:
+    """한 문장(비트)을 낱말에 맞춘 컷들로 나눔 (몰아치기). shots = [{at: cue|초, dt, items, trans(기본 'cut' = 진짜 컷), group, resume, cam, …}].
+    첫 컷 = 비트 자신의 그림(vis·카메라·효과음·음악·녹음·장소 소리는 모두 여기), 뒤 컷은 저마다 새 그림.
+    흔들림·훅·한마디·말 구간은 그 시각이 든 컷으로 옮김."""
+    dur = b["t1"] - b["t0"]
+    at0 = b["vis"].get("at") or {}
+    segs = [(0.0, None)]
+    for s in sorted(shots, key=lambda s: _when(at0, s.get("at")) + (s.get("dt") or 0)):
+        o = max(_when(at0, s.get("at")) + (s.get("dt") or 0), segs[-1][0] + 0.5)      # 컷 하나는 0.5초 이상
+        if o > dur - 0.5 + 1e-6:
+            print(f"  ! 컷을 뺌 (문장 끝 0.5초 안이거나 앞 컷과 너무 가까움): '{b['cap'][:20]}' 컷 '{s.get('at')}'")
+            continue
+        segs.append((round(o, 3), s))
+    ends = [o for o, _ in segs[1:]] + [dur]
+    seg_of = lambda x: sum(1 for o, _ in segs[1:] if x >= o - 1e-6)                   # noqa: E731  비트 시작 기준 x 초가 든 컷
+    subs = []
+    for j, (o, s) in enumerate(segs):
+        if j == 0:
+            sb = dict(b, vis=dict(b["vis"]), shakes=[], punch=[p for p in b.get("punch") or [] if seg_of(p["t"]) == 0])
+        else:
+            vis = {k: v for k, v in s.items() if k not in ("at", "dt", "cam")}
+            vis.setdefault("trans", "cut")
+            if vis["trans"] == "cut":
+                vis["hardcut"] = True                                 # 진짜 컷 — 엔진이 0.5초 디졸브로 바꾸지 않음 (_continuity)
+            if vis.get("resume") is True:                            # 돌아오기 = 이 문장 첫 그림으로
+                subs[0]["vis"].setdefault("group", f"_pic{b['of']}")
+                vis["resume"] = subs[0]["vis"]["group"]
+            if not vis.get("resume"):
+                vis = {**{k: b["vis"][k] for k in _VIS_KEEP if k in b["vis"]}, **vis}
+            vis["at"] = {n: round(a - o, 3) for n, a in at0.items()}
+            sb = {"cap": b["cap"], "say": "", "vis": vis, "hook": False, "hook_at": 0.0, "shakes": [],
+                  "cam": [{"t": round(_when(vis["at"], c[0]), 3), "x": c[1], "y": c[2], "z": c[3], **({"d": c[4]} if len(c) > 4 else {})}
+                          for c in s.get("cam") or []],
+                  **{k: b[k] for k in _SPAN_TAGS if k in b}}
+            sb["punch"] = _punch(sb) if look == "mint" else []
+        sb.update(t0=round(b["t0"] + o, 3), t1=round(b["t0"] + ends[j], 3), of=b["of"])
+        subs.append(sb)
+    for x in b.get("shakes") or []:
+        j = seg_of(x["t"])
+        subs[j]["shakes"].append({**x, "t": round(x["t"] - segs[j][0], 3)})
+    if b.get("hook"):
+        j = seg_of(b.get("hook_at") or 0)
+        for k, sb in enumerate(subs):
+            sb["hook"] = k == j
+            sb["hook_at"] = round((b.get("hook_at") or 0) - segs[j][0], 3) if k == j else 0.0
+    if b.get("quip"):
+        j = seg_of(b["quip"]["t"])
+        subs[0].pop("quip", None)
+        subs[j]["quip"] = {**b["quip"], "t": round(b["quip"]["t"] - segs[j][0], 3)}
+    sp = b.get("say_span")
+    if sp:
+        for j, sb in enumerate(subs):
+            a, c = max(sp[0], segs[j][0]), min(sp[1], ends[j])
+            sb["say_span"] = [round(a - segs[j][0], 3), round(c - segs[j][0], 3)] if c > a else None
+    return subs
+
+
+def shotline(beats: list[dict], look: str | None = None) -> list[dict]:
+    """샷 시간표 (2026-12-19): 문장(목소리·자막)과 그림(샷)을 떼어 놓음. 대본 비트에 다음을 달면 됨 —
+    · shots=[{"at": cue|초, "items": [...], "trans": "cut"(기본, 진짜 컷)|…, "group", "resume", "cam", "dt"}…]: 한 문장 안에서 낱말에 맞춰 컷 (몰아치기)
+    · pic=초|cue: 그림 넘김을 말 시작보다 늦게(+초·cue 낱말: 소리가 먼저 다음 장면으로 = J 컷) 또는 일찍(−초: 그림이 먼저 = L 컷)
+    · hold=True: 앞 그림을 그대로 이어 받음 (판 설정·조각·카메라·흐름이 이어지고 새 조각만 더함) — 문장 세 개에 한 장면 (붙들기)
+    · vis·shot 의 resume="그림판"(또는 True = 이 문장 첫 그림): 삽입 컷 뒤 앞 그림판으로 돌아옴 (그 사이 시간이 흐른 채로, 카메라·조각 이어짐)
+    자막은 문장 시간표 그대로 두고 그림 비트에 다시 나눔 — 컷을 넘어 이어지는 쪽은 음수 시각(다시 튀어나오지 않음)에 표시 1(검사기·SRT 가 두 번 세지 않음)."""
+    out = [dict(b, vis=dict(b["vis"]), of=i, **({"shots": [dict(s) for s in b["shots"]]} if b.get("shots") else {}))
+           for i, b in enumerate(beats)]
+    track = []                                                    # 자막 전체 시간표 [절대 시작, 글, 절대 낱말 시각, 문장 번호]
+    for i, b in enumerate(out):
+        tts = b.get("capT") or [None] * len(b["caps"])
+        for c, tt in zip(b["caps"], tts):
+            track.append((round(b["t0"] + (c[0] or 0), 3), c[1], [round(b["t0"] + x, 3) for x in tt] if tt else None, i))
+    for i, b in enumerate(out):                                   # 컷으로 나누는 비트의 장소 소리: 길이를 미리 적어 둠 (원래대로 그림판 끝까지)
+        if b.get("amb") and b.get("shots"):
+            a = list(b["amb"]) if isinstance(b["amb"], (list, tuple)) else [b["amb"], 0.2]
+            if len(a) < 3:
+                g, j = b["vis"].get("group"), i
+                if g and not (i and out[i - 1]["vis"].get("group") == g):
+                    while j + 1 < len(out) and out[j + 1]["vis"].get("group") == g:
+                        j += 1
+                a = a[:2] + [round(out[j]["t1"] - b["t0"], 3)]
+            b["amb"] = tuple(a)
+    nat = [True] * len(out)                                       # 문장 시작 = 그림 시작 (자막을 옮기지 않는 경계)
+    for i in range(1, len(out)):                                  # 그림 넘김 시점
+        b = out[i]
+        if b.get("pic") in (None, 0) or b.get("hold"):
+            continue
+        a = out[i - 1]
+        p = _when(b["vis"].get("at") or {}, b["pic"]) + (b.get("pic_dt") or 0)
+        t0 = round(min(max(b["t0"] + p, a["t0"] + 0.6), b["t1"] - 0.6), 3)
+        if abs(t0 - b["t0"]) > 1e-6:
+            _rebase(b, t0 - b["t0"], look)
+            b["t0"] = a["t1"] = t0
+            nat[i] = False
+    for b in out:
+        b.pop("_q", None)
+    res = []
+    for i, b in enumerate(out):
+        shots = b.pop("shots", None)
+        subs = _split_beat(b, shots, look) if shots else [b]
+        res += [dict(sb, _nat=nat[i] and j == 0) for j, sb in enumerate(subs)]
+    for r, sb in enumerate(res):                                  # 붙들기 · 돌아오기: 앞 그림을 이어받음
+        if sb.get("hold") and r:
+            pv = res[r - 1]["vis"]
+            if not pv.get("group"):
+                pv["group"] = f"_hold{r - 1}"
+            sb["vis"] = dict(_inherit(sb["vis"], pv), group=pv["group"])
+        g = sb["vis"].get("resume")
+        if g:
+            pv = next((x["vis"] for x in reversed(res[:r]) if x["vis"].get("group") == g), None)
+            assert pv is not None, f"resume '{g}': 앞에 그런 그림판(group)이 없음 — '{sb['cap'][:20]}'"
+            sb["vis"] = dict(_inherit(sb["vis"], pv), group=g)
+    for sb in res[1:]:                                            # 진짜 컷 = 다 된 그림으로 넘어감: 컷 순간에 있는 조각은 나타나는 효과 없이
+        v = sb["vis"]                                             # (늦게 cue 로 오는 조각은 평소처럼 등장)
+        if v.get("hardcut") and not v.get("resume") and v.get("items"):
+            at = v.get("at") or {}
+            v["items"] = [dict(it, **({"in": "none"} if it.get("in") is None and _when(at, it.get("t")) + (it.get("dt") or 0) <= 0.05 else {}))
+                          for it in v["items"]]
+    first = {}                                                    # 문장마다 첫 그림 비트
+    for r, sb in enumerate(res):
+        first.setdefault(sb["of"], r)
+    caps = [[] for _ in res]
+    for t, s, tt, h in track:
+        r0 = first[h]
+        if res[r0]["_nat"] and t < res[r0]["t0"]:
+            r = r0                                                # 원래대로 (낱말이 비트 시작보다 앞 — 음수 시각 그대로)
+        else:
+            r = max([k for k, sb in enumerate(res) if sb["t0"] <= t + 1e-6] or [0])
+        caps[r].append((t, s, tt, False))
+    for r, sb in enumerate(res):
+        mine = sorted(caps[r], key=lambda x: x[0])
+        if r and not sb["_nat"] and not (mine and mine[0][0] <= sb["t0"] + 0.05):
+            prev = [x for x in track if x[0] < sb["t0"] - 1e-6]
+            if prev:                                              # 컷 직전부터 떠 있던 쪽이 그대로 이어짐 (다시 튀어나오지 않음)
+                t, s, tt, _h = max(prev, key=lambda x: x[0])
+                mine.insert(0, (t, s, tt, True))
+        t0 = sb["t0"]
+        sb["caps"] = [[round(t - t0, 3), s] + ([1] if carried else []) for t, s, tt, carried in mine]
+        sb["capT"] = [[round(x - t0, 3) for x in tt] if tt else None for t, s, tt, carried in mine]
+        sb["dur"] = round(sb["t1"] - t0, 3)
+        sb.pop("_nat")
+    return res
+
+
+def srt_pages(data: dict) -> list[dict]:
+    """자막 파일(SRT)용 쪽 목록 [{t0, t1, cap}]. 컷을 넘어 이어 붙인 쪽(표시 1)은 한 번만."""
+    beats = data["beats"]
+    if not any("of" in b for b in beats):                         # 샷 시간표를 안 쓴 편: 예전 그대로
+        return [{"t0": b["t0"] + (c[0] or 0), "t1": (b["caps"][k + 1][0] + b["t0"]) if k + 1 < len(b["caps"]) else b["t1"], "cap": c[1]}
+                for b in beats for k, c in enumerate(b["caps"])]
+    pg = sorted((b["t0"] + (c[0] or 0), c[1]) for b in beats for c in b["caps"] if not (len(c) > 2 and c[2]))
+    end = beats[-1]["t1"] if beats else 0.0
+    return [{"t0": t, "t1": pg[k + 1][0] if k + 1 < len(pg) else end, "cap": s} for k, (t, s) in enumerate(pg)]
+
+
 def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
     beats = ep["beats"]
     if ep.get("look") == "mint" and ep.get("auto_trans", True):
@@ -696,16 +892,22 @@ def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
         if timing and timing[i].get("sp"):
             b["say_span"] = timing[i]["sp"]
         # 카메라 키프레임 · 흔들림 · 개미 한마디 → 초 단위로 (cue 이름이면 그 낱말을 말하는 순간)
+        if b.get("pic"):
+            b["cam_raw"] = list(b.get("cam") or [])
         b["cam"] = [{"t": round(_at(b, c[0]), 3), "x": c[1], "y": c[2], "z": c[3], **({"d": c[4]} if len(c) > 4 else {})}
                     for c in b.get("cam") or []]
         shakes = [s if isinstance(s, (list, tuple)) else (s, 1.0) for s in b.get("shake") or []]
         if b.get("hook") and (i or b.get("hook_cue")):                 # 실사 다큐는 훅이 잦으므로(25초마다) 흔들림을 절반으로
             shakes.append((b.get("hook_cue") or 0.0, ep.get("hook_shake", 0.32 if ep.get("style") == "cine" else 0.7)))   # 편마다 세기 (hook_shake)
         b["shakes"] = [{"t": round(_at(b, c), 3), "a": a} for c, a in shakes]
+        if b.get("pic"):                                              # 그림 넘김 시점을 옮길 때: 낱말(cue)에 묶인 것만 말을 따라감 (shotline)
+            b["_q"] = {"cam": [isinstance(c[0], str) for c in b.get("cam_raw") or []], "shakes": [isinstance(c, str) for c, _ in shakes],
+                       "hook": isinstance(b.get("hook_cue"), str), "quip": bool(b.get("quip")) and isinstance(b["quip"][0], str)}
+            b.pop("cam_raw", None)
         if ep.get("look") == "mint":                                  # 지폐 판: 큰 숫자가 찍히는 순간 화면이 그쪽으로 살짝 '펀치' (2026-11-13 "효과가 너무 적다")
-            b["punch"] = [{"t": round(_at(b, it.get("t")) + it.get("dt", 0) + 0.06, 3), "x": it.get("x", 960), "y": it.get("y", 440),
-                           "a": 1.0 if (it.get("size") or 0) >= 110 else 0.7}
-                          for it in b["vis"].get("items") or [] if it.get("type") == "nxana_num" and (it.get("size") or 0) >= 90 and not it.get("cont")]
+            b["punch"] = _punch(b)
+        for s in b.get("shots") or []:                               # 한 문장 안의 다음 컷들도 cue 오타 검사
+            _check_cues(s.get("items"), b["vis"]["at"], f"비트 {i + 1} 컷 '{s.get('at')}'")
         if b.get("quip"):
             q = b["quip"]
             b["quip"] = {"t": round(_at(b, q[0]) + (q[2] if len(q) > 2 else 0), 3), "s": q[1]}
@@ -713,9 +915,16 @@ def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
             b.pop(k, None)
         t += dur
         out.append(b)
+    if any(b.get("shots") or b.get("pic") or b.get("hold") or b["vis"].get("resume") for b in out):   # 샷 시간표 (2026-12-19): 문장과 그림을 떼어 놓음
+        out = shotline(out, ep.get("look"))
     for i, b in enumerate(out):
-        p = out[i - 1] if i else None
-        b["gs"] = p["gs"] if p and b["vis"].get("group") and p["vis"].get("group") == b["vis"]["group"] else b["t0"]
+        p, g = (out[i - 1] if i else None), b["vis"].get("group")
+        if p and g and p["vis"].get("group") == g:
+            b["gs"] = p["gs"]
+        elif b["vis"].get("resume"):                                  # 삽입 컷 뒤 돌아온 그림판: 그 판의 시작을 이어 씀 (조각·카메라·흐름 그대로)
+            b["gs"] = next(x["gs"] for x in reversed(out[:i]) if x["vis"].get("group") == b["vis"]["resume"])
+        else:
+            b["gs"] = b["t0"]
     _continuity(out)
     total = round(t, 2)
     hooks = [b["t0"] + b.get("hook_at", 0) for b in out if b.get("hook")]
@@ -1131,7 +1340,7 @@ def script_check(ep: dict, strict: bool = True) -> dict:
     n41 = 0
     if bar41.on(ep) or ep.get("look") == "mint":                     # 4.1 합격선 중 대본·제목·썸네일 줄 (목소리 전 어림 길이로)
         card = bar41.scorecard(est, ep)
-        card["rows"] = [r for r in card["rows"] if r[0] in ("대본", "흡인력") or r[1] in ("원문 카드", "정점 길이")]
+        card["rows"] = [r for r in card["rows"] if r[0] in ("대본", "흡인력") or r[1] in ("원문 카드", "정점 길이") or r[1] in bar41.SHOT_ROWS]
         card["fails"] = [r for r in card["rows"] if r[4] is False and r[1] not in ("설명란 챕터", "가장 센 진짜 자료")]
         bar41.print_card(card)
         res["bar41"] = card
@@ -1139,6 +1348,14 @@ def script_check(ep: dict, strict: bool = True) -> dict:
     if strict and (res["problems"] or n41):
         raise RuntimeError(f"대본 검사 실패: 8.5 기준 {len(res['problems'])}건 · 4.1 합격선 {n41}건 → 대본·썸네일을 고친 뒤 다시 (목소리는 아직 만들지 않았음)")
     return res
+
+
+def shot_table(ep: dict) -> dict:
+    """샷 표만 (목소리·렌더 없이, 음절 수로 어림한 길이): 샷마다 시작·길이·넘김·소리·문장 수 + 완급 수치 (python -m shorts paper <편> --shots)."""
+    from . import bar41, retention
+    est = retention.estimate(ep)
+    bar41.print_shots(est, ep.get("look"))
+    return bar41.shot_stats(est, ep.get("look"))
 
 
 def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, times=None, qa: bool = True) -> dict:
@@ -1178,9 +1395,7 @@ def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, tim
     stem = ep["file"] + ("" if clips else "_novoice") + ("_edge" if take and take.get("provider") == "edge" else "")
     mp4 = _render("paper", data, out_dir / f"{stem}.mp4", mood=ep["mood"], voice=clips or None, crf=ep.get("crf", 17),
                   workers=ep.get("workers", 1))                   # 롱폼은 나눠 그리기 (4코어 기준 3갈래)
-    srt_beats = [{"t0": b["t0"] + (c[0] or 0), "t1": (b["caps"][k + 1][0] + b["t0"]) if k + 1 < len(b["caps"]) else b["t1"],
-                  "cap": c[1]} for b in data["beats"] for k, c in enumerate(b["caps"])]
-    (out_dir / f"{stem}.srt").write_text(srt({"beats": srt_beats}), encoding="utf-8")
+    (out_dir / f"{stem}.srt").write_text(srt({"beats": srt_pages(data)}), encoding="utf-8")
     txt = out_dir / f"{ep['yt_title'].rstrip('.')}.txt"
     txt.write_text(ep["desc"].strip() + "\n", encoding="utf-8")      # 설명칸에 그대로 붙일 내용만 (제목은 파일 이름)
     res.update(mp4=mp4, srt=str(out_dir / f"{stem}.srt"), txt=str(txt))

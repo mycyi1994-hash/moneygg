@@ -2,7 +2,7 @@
 """다시 조판한 인용 문서 (편지·보고서 문장을 미색 종이에 타자기 글씨로) + 형광펜 자리(0~1 비율) 출력.
 spec.json = [{"name", "head": "작은 머리글", "lines": ["…", …], "hl": {"key": "찾을 글(한 줄 안)"}, "w": 1600}]
 → <out>/<name>.jpg, <spec>.out.json = {name: {key: [u0, v0, u1, v1]}}"""
-import json, sys, random
+import json, sys, random, zlib
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 spec, outdir = sys.argv[1], sys.argv[2]
@@ -16,7 +16,7 @@ for d in json.load(open(spec)):
     W = max(d.get("w", 1400), int(max(_m.textlength(t, font=f) for t in d["lines"] + [""]) + pad * 2),
             int(_m.textlength(d.get("head", ""), font=fb) + pad * 2))
     H = pad * 2 + 90 + lh * len(d["lines"])
-    rnd = random.Random(hash(d["name"]) & 0xffff)
+    rnd = random.Random(zlib.crc32(d["name"].encode()) & 0xffff)   # hash() 는 실행마다 달라짐
     im = Image.new("RGB", (W, H), (236, 229, 212))
     px = im.load()
     for _ in range(W * H // 18):                                   # 종이 결

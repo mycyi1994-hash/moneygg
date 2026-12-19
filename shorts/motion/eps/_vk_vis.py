@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import math
+import zlib
 
 from pathlib import Path
 
@@ -882,7 +883,7 @@ for k in CAP:
         its.insert(1, plate(pool[_n[key] % len(pool)], a=0.22))
         _n[key] += 1
     kind = "now" if k in ERA_NOW else "smoke" if k in SMOKE else "lamp"
-    its.append(I("vk_air", 0, **CEN, kind=kind, n=60, seed=hash(k) % 97, z=5, depth=0.5, **N))
+    its.append(I("vk_air", 0, **CEN, kind=kind, n=60, seed=zlib.crc32(k.encode()) % 97, z=5, depth=0.5, **N))
     its.append(I("vk_grade", 0, **CEN, era="now" if k in ERA_NOW else "80" if k in ERA_80 else "70", z=9, depth=0, **N))
 
 # ================================================================ 샷 설계표 검사: 같은 종류가 잇달아 나오지 않음

@@ -33,6 +33,11 @@ BAR = {
     "thumb_lines": 2,       # 썸네일 글 ≤ 2줄
     "thumb_168": 9.0,       # 168px 로 줄였을 때 글자 높이 ≥ 9px (원래 1280 기준 약 69px)
     "chapters": 3,          # 설명란 챕터 ≥ 3개
+    "rush": 3,              # 몰아치기: 한 문장에 그림 3개+ 인 곳 ≥ 3곳 (4.5 완급)
+    "hold": 3,              # 붙들기: 한 그림이 문장 3개+ 를 붙드는 곳 ≥ 3곳
+    "long_take": 20.0,      # 롱테이크: 20초+ 컷 없는 장면 ≥ 1곳 (4.4)
+    "same_gap": 0.6,        # 말 끝 0.2~0.6초 뒤에 넘기는 컷 ≤ 60% (볼커 편: 거의 다 0.36초 — 기계적 넘김)
+    "same_sfx": 0.4,        # 같은 넘김 소리 ≤ 넘김의 40% (볼커 편 111번)
 }
 HAND = re.compile(r"NanumPen|Gaegu", re.I)
 NO_TEXT_OK = {"gr_char", "gr_people", "gr_air", "vk_air", "gr_grade", "vk_grade", "vk_bg", "gr_depth", "mint_raw", "mint_rawoff",
@@ -316,12 +321,10 @@ def breaths(data: dict) -> dict:
     """내레이션이 물러나는 곳(비트 사이 말 없는 시간 4초+) 목록과 가장 긴 공백."""
     beats = data["beats"]
     gaps = []
-    for b, n in zip(beats, beats[1:]):
-        if b.get("say_span") and n.get("say_span"):
-            a = b["t0"] + b["say_span"][1]
-            c = n["t0"] + n["say_span"][0]
-            if c - a >= BAR["breath"][0]:
-                gaps.append((round(a, 1), round(c - a, 1)))
+    spans = [(b["t0"] + b["say_span"][0], b["t0"] + b["say_span"][1]) for b in beats if b.get("say_span")]   # 말 구간 (절대 시각)
+    for (_, a), (c, _) in zip(spans, spans[1:]):
+        if c - a >= BAR["breath"][0]:
+            gaps.append((round(a, 1), round(c - a, 1)))
     total = float(data["total"])
     pts = [0.0] + [a for a, _ in gaps] + [total]
     return {"list": gaps, "gap": round(max(b - a for a, b in zip(pts, pts[1:]))), "known": any(b.get("say_span") for b in beats)}
@@ -335,7 +338,7 @@ def peak(data: dict, ep: dict) -> dict | None:
     if pk and not idx:
         keys = [b.get("k") for b in beats]
         if pk[0] in keys and pk[-1] in keys:
-            idx = list(range(keys.index(pk[0]), keys.index(pk[-1]) + 1))
+            idx = list(range(keys.index(pk[0]), len(keys) - keys[::-1].index(pk[-1])))   # 끝 키의 마지막 컷까지 (샷 시간표)
     if not idx:
         return None
     t0, t1 = beats[idx[0]]["t0"], beats[idx[-1]]["t1"]
@@ -373,6 +376,83 @@ def thumb_lines(ep: dict) -> tuple[int, float] | None:
         return None
     n = sum(len([x for x in re.split(r"\n|\|", s) if x.strip()]) or 1 for s, _ in tt)
     return n, round(min(size for _, size in tt) * 168 / 1280, 1)
+
+
+SHOT_ROWS = ("몰아치기(한 문장에 그림 3개+)", "붙들기(한 그림에 문장 3개+)", "롱테이크(20초+ 한 장면)", "같은 넘김 소리")   # 목소리 전에도 잴 수 있는 연출 줄
+
+
+def _speech(data: dict) -> list[tuple[float, float]]:
+    """말 구간 (절대 시각, 이어진 것은 합침)."""
+    sp = sorted((b["t0"] + b["say_span"][0], b["t0"] + b["say_span"][1]) for b in data["beats"] if b.get("say_span"))
+    out = []
+    for a, c in sp:
+        if out and a <= out[-1][1] + 0.05:
+            out[-1] = (out[-1][0], max(out[-1][1], c))
+        else:
+            out.append((a, c))
+    return out
+
+
+def shot_list(data: dict, look: str | None = None) -> list[dict]:
+    """그림 비트 → 샷 (그림이 실제로 바뀌는 곳마다 하나: 새 그림판이거나 다른 그림판으로 돌아옴. 붙들기·같은 그림판은 한 샷).
+    샷마다 시작·길이·넘김(trans, 화면에 보이는 것)·넘김 소리·문장 수·말 끝에서 컷까지(gap, 말 중간이면 None)."""
+    from .paper import TRANS_SFX, _MINT_TRANS
+    beats, total = data["beats"], float(data["total"])
+    look = look or data.get("look")
+    sfxmap = _MINT_TRANS if look == "mint" else TRANS_SFX
+    speech = _speech(data)
+    out = []
+    for r, b in enumerate(beats):
+        if r and b.get("gs") == beats[r - 1].get("gs"):
+            out[-1]["sent"].add(b.get("of", r))
+            continue
+        t = b["t0"]
+        tr = (b["vis"].get("trans") or "slide") if r and b.get("gs") == t else "cut"
+        inside = any(a + 0.05 < t < c - 0.05 for a, c in speech)
+        last = max([c for a, c in speech if c <= t + 0.05] or [None]) if speech and not inside else None
+        out.append({"t": t, "trans": tr if r else "-", "sfx": [e["type"] for e in sfxmap.get(tr, [])] if r else [],
+                    "sent": {b.get("of", r)}, "gap": None if inside or last is None else round(t - last, 2), "mid": inside,
+                    "label": b["vis"].get("shot") or b["vis"].get("label") or "", "r": r})
+    for k, s in enumerate(out):
+        s["len"] = round((out[k + 1]["t"] if k + 1 < len(out) else total) - s["t"], 2)
+        s["n_sent"] = len(s.pop("sent"))
+    return out
+
+
+def shot_stats(data: dict, look: str | None = None) -> dict:
+    """연출 수치: 컷 길이 분포 · 몰아치기(한 문장에 그림 3개+) · 붙들기(한 그림에 문장 3개+) · 롱테이크 · 말 끝→컷 간격 · 같은 넘김 소리."""
+    sh = shot_list(data, look)
+    lens = sorted(s["len"] for s in sh)
+    q = lambda p: lens[min(len(lens) - 1, int(p * len(lens)))] if lens else 0.0          # noqa: E731
+    per = {}                                                      # 문장마다 몇 그림에 걸쳤나
+    sent = retention.sentences(data)
+    starts = [s["t"] for s in sh] + [float(data["total"])]
+    for k, b in enumerate(sent):
+        n = sum(1 for j in range(len(sh)) if starts[j] < b["t1"] - 1e-6 and starts[j + 1] > b["t0"] + 1e-6)
+        per[k] = n
+    gaps = [s["gap"] for s in sh[1:] if s["gap"] is not None]
+    mech = sum(1 for g in gaps if 0.2 <= g <= 0.6)
+    snd = {}
+    for s in sh[1:]:
+        for x in set(s["sfx"]):
+            snd[x] = snd.get(x, 0) + 1
+    top = max(snd.items(), key=lambda kv: kv[1]) if snd else ("", 0)
+    return {"n": len(sh), "median": q(0.5), "p10": q(0.1), "p90": q(0.9), "max": lens[-1] if lens else 0.0,
+            "rush": sum(1 for n in per.values() if n >= 3), "hold": sum(1 for s in sh if s["n_sent"] >= 3),
+            "long": sum(1 for s in sh if s["len"] >= BAR["long_take"]), "cuts": len(sh) - 1,
+            "mid": sum(1 for s in sh[1:] if s["mid"]), "gap_mean": round(sum(gaps) / len(gaps), 2) if gaps else None,
+            "mech": round(mech / len(gaps), 2) if gaps else 0.0, "sfx_top": top[0], "sfx_n": top[1],
+            "sfx_share": round(top[1] / max(1, len(sh) - 1), 2), "shots": sh}
+
+
+def print_shots(data: dict, look: str | None = None) -> None:
+    """샷 표: 시작 · 길이 · 넘김 · 소리 · 문장 수 · 말 끝→컷 (말 중간 컷은 '말 중')."""
+    st = shot_stats(data, look)
+    print(f"샷 {st['n']}개 · 길이 가운데 {st['median']:.1f}초 (10% {st['p10']:.1f} · 90% {st['p90']:.1f} · 가장 긴 {st['max']:.1f}) · "
+          f"몰아치기 {st['rush']} · 붙들기 {st['hold']} · 롱테이크 {st['long']} · 말 중간 컷 {st['mid']}/{st['cuts']}")
+    for s in st["shots"]:
+        gap = "말 중" if s["mid"] else ("" if s["gap"] is None else f"+{s['gap']:.2f}")
+        print(f"  {_mmss(s['t'])} {s['len']:5.1f}초  {s['trans']:<9} {'·'.join(s['sfx']) or '-':<16} 문장 {s['n_sent']}  {gap:<6} {s['label']}")
 
 
 def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None = None, overlaps: int | None = None,
@@ -424,6 +504,14 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
         row("연출", "음량 폭", "완성 mp4 에서 잼 (python -m shorts.motion.qa <mp4>)", f"≥ {R['lra']:.0f} LU", None)
     amb = qa.ambient_share(data)
     row("연출", "장소 소리", f"{amb:.0%}", f"≥ {R['amb']:.0%}", amb >= R["amb"])
+    sh = shot_stats(data, ep.get("look"))                          # 샷 시간표 (2026-12-19): 완급 · 넘김
+    row("연출", "몰아치기(한 문장에 그림 3개+)", f"{sh['rush']}곳 (샷 {sh['n']}개, 길이 가운데 {sh['median']:.1f}초)", f"≥ {R['rush']}곳", sh["rush"] >= R["rush"])
+    row("연출", "붙들기(한 그림에 문장 3개+)", f"{sh['hold']}곳", f"≥ {R['hold']}곳", sh["hold"] >= R["hold"])
+    row("연출", "롱테이크(20초+ 한 장면)", f"{sh['long']}곳 (가장 긴 {sh['max']:.0f}초)", "1곳+", sh["long"] >= 1)
+    if sh["gap_mean"] is not None:
+        row("연출", "말 끝→컷 간격", f"0.2~0.6초에 {sh['mech']:.0%} (평균 {sh['gap_mean']:.2f}초, 말 중간 컷 {sh['mid']})", f"≤ {R['same_gap']:.0%}",
+            sh["mech"] <= R["same_gap"])
+    row("연출", "같은 넘김 소리", f"{sh['sfx_top'] or '없음'} {sh['sfx_n']}번 ({sh['sfx_share']:.0%})", f"≤ {R['same_sfx']:.0%}", sh["sfx_share"] <= R["same_sfx"])
     st = strongest(data, scan)
     row("흡인력", "가장 센 진짜 자료", "없음" if st is None else _mmss(st), f"≤ 0:{R['strong']:02.0f}", st is not None and st <= R["strong"])
     tl = thumb_lines(ep)

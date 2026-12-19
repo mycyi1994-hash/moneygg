@@ -265,6 +265,15 @@ def _cmd_paper(args) -> int:
                 continue
             bad += bool(script_check(EPISODES[n](), strict=False)["problems"])
         return 1 if bad else 0
+    if args.shots:                             # 샷 표만 (목소리·렌더 없이): 컷 길이·몰아치기·붙들기·롱테이크·넘김 소리
+        from .motion.paper import shot_table
+        for n in args.names:
+            if n in EPISODES:
+                print(f"🎞  샷 표: {n} (길이는 음절 수로 어림)")
+                shot_table(EPISODES[n]())
+            else:
+                print(f"❌ 없는 에피소드: {n}")
+        return 0
     if args.thumb:                             # 썸네일만 (<유튜브 제목>.jpg)
         from .motion.eps import load_thumbs
         from .motion.paper_thumb import SPECS, make_thumbs
@@ -388,6 +397,7 @@ def main(argv: list[str] | None = None) -> int:
     p_pa.add_argument("--thumb", action="store_true", help="썸네일 JPG 만 만들기 (<유튜브 제목>.jpg)")
     p_pa.add_argument("--no-qa", action="store_true", help="렌더 전 화면 검사(빈 화면·작은 그림) 건너뛰기")
     p_pa.add_argument("--check", action="store_true", help="8.5 대본·썸네일 검사만 (목소리·렌더 없이)")
+    p_pa.add_argument("--shots", action="store_true", help="샷 표만 (컷 길이·몰아치기·붙들기·롱테이크·넘김 소리, 목소리·렌더 없이)")
 
     p_m3 = sub.add_parser("m3d", help="3D 미제사건 쇼츠 (three.js 3D 장면 + Typecast 내레이션, 약 40초)")
     p_m3.add_argument("names", nargs="*", help="에피소드 이름 (cooper·gardner·celeste)")

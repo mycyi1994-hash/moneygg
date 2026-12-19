@@ -22,7 +22,7 @@ M.scenes.paper = (() => {
     if (d.look === 'noir') M.PAPER.noir();                          // 어둡고 신비로운 판: 미주일기 문법 + 늘 검정 판·미색 글
     if (d.look === 'mint') M.PAPER.mint();
     if (d.still) M.PAPER.L.noBoil = true;                            // 글자·그림 스톱모션 떨림 끔 (경제 롱폼 2편부터)                          // 지폐 판화 판 (경제 롱폼 고유): 위조방지 종이 · 판화 사진 · 펜촉 그림
-    B.forEach((b, i) => { const p = B[i - 1]; b.gs = p && b.vis.group && p.vis.group === b.vis.group ? p.gs : b.t0; });
+    B.forEach((b, i) => { const p = B[i - 1]; if (typeof b.gs !== 'number') b.gs = p && b.vis.group && p.vis.group === b.vis.group ? p.gs : b.t0; });   // 그림판 시작: 엔진이 정해 줌 (삽입 컷 뒤 돌아오기 resume 2026-12-19)
     B.forEach((b) => { b.ge = B.filter((x) => x.gs === b.gs).reduce((a, x) => Math.max(a, x.t1), b.t1); });
     B.forEach((b, i) => { const p = B[i - 1]; if (p && p.gs === b.gs && b.vis.plate === undefined && p.vis.plate) b.vis.plate = p.vis.plate; });   // 같은 장면이면 배경 영상 이어짐
     const X = M.PAPER, P = X.L.P;

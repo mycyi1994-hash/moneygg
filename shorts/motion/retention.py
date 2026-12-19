@@ -80,7 +80,26 @@ def pages_of(data: dict) -> list[tuple[float, str, dict]]:
     out = []
     for b in data["beats"]:
         for c in b["caps"]:
+            if len(c) > 2 and c[2]:                                 # 컷을 넘어 이어 붙인 쪽 (샷 시간표) — 한 번만 셈
+                continue
             out.append((round(b["t0"] + (c[0] or 0), 2), _plain(c[1]), b))
+    return out
+
+
+def sentences(data: dict) -> list[dict]:
+    """그림 비트 → 문장 비트: 샷 시간표로 나뉜 컷(같은 of)을 하나로 (t1 = 마지막 컷 끝, caps 는 이어 붙인 쪽 빼고 문장 시작 기준)."""
+    if not any("of" in b for b in data["beats"]):                  # 샷 시간표를 안 쓴 편: 그림 비트 = 문장 비트
+        return data["beats"]
+    out = []
+    for b in data["beats"]:
+        caps = [[round(b["t0"] + (c[0] or 0), 3), c[1]] for c in b["caps"] if not (len(c) > 2 and c[2])]
+        if out and "of" in b and out[-1].get("of") == b["of"]:
+            out[-1]["t1"] = b["t1"]
+            out[-1]["_abs"] += caps
+            continue
+        out.append({**b, "_abs": caps})
+    for s in out:
+        s["caps"] = [[round(t - s["t0"], 3), x] for t, x in s.pop("_abs")]
     return out
 
 
@@ -98,14 +117,23 @@ def estimate(ep: dict) -> dict:
     vid = ep.get("voice") or DEFAULT_VOICE                      # 같은 문장: 수호 1.0 = 7.4, 필재 1.1 = 6.8음절/초 → 속도 비례로
     sps = ep.get("sps", 6.2 * (7.4 / 6.8) * ep.get("tempo", TEMPOS[SUHO]) if vid == SUHO else 6.2)
     t = 0.0
+    sent = {}                                                   # 샷 시간표로 나뉜 컷: 문장 길이를 컷 길이 비율로 나눔
     for b in data["beats"]:
+        sent.setdefault(b.get("of", id(b)), []).append(b)
+    for b in data["beats"]:
+        grp = sent[b.get("of", id(b))]
+        whole = max(0.1, grp[-1]["t1"] - grp[0]["t0"])
         old = max(0.1, b["t1"] - b["t0"])
-        new = max(1.0, _syl(b["say"]) / sps + 0.35)
+        new = max(1.0, _syl(grp[0]["say"]) / sps + 0.35) * (old / whole if len(grp) > 1 else 1.0)
         k = new / old
-        b["caps"] = [[(c[0] or 0) * k, c[1]] for c in b["caps"]]
+        b["caps"] = [[(c[0] or 0) * k, c[1], *c[2:]] for c in b["caps"]]
         b["hook_at"] = b.get("hook_at", 0) * k
-        b["t0"], b["t1"] = round(t, 3), round(t + new, 3)
+        b["t0"], b["t1"], b["_old"] = round(t, 3), round(t + new, 3), b["t0"]
         t += new
+    moved = {b.pop("_old"): b["t0"] for b in data["beats"]}        # 그림판 시작(gs)도 새 시각으로 (샷 표·붙들기 셈)
+    for b in data["beats"]:
+        if "gs" in b:
+            b["gs"] = moved.get(b["gs"], b["t0"])
     data["total"] = data["end"] = round(t, 2)
     return data
 
@@ -121,7 +149,7 @@ VIEWER = ("여러분", "내 월급", "내 대출", "내 돈", "내 통장", "우
 def beat_texts(data: dict) -> list[tuple[dict, str, list[tuple[float, str]]]]:
     """비트마다 (비트, 자막 전체, [(쪽 시각, 쪽 글)])."""
     out = []
-    for b in data["beats"]:
+    for b in sentences(data):
         pg = [(round(b["t0"] + (c[0] or 0), 2), _plain(c[1])) for c in b["caps"]]
         out.append((b, " ".join(s for _, s in pg), pg))
     return out
@@ -250,7 +278,7 @@ def check(data: dict, ep: dict, rules: dict | None = None, thumbs: bool = True) 
 
     # ---- 이야기 구조 (주장 하나 · 추락 · 반전)
     story = ep.get("story") or {}
-    beats = data["beats"]
+    beats = sentences(data)                                         # ep['story'] 의 비트 번호 = 대본 문장 번호
     if not story.get("claim") or not story.get("words"):
         probs.append("ep['story'] 의 claim(주장 한 문장)·words(주제 낱말 1~3개) 없음 → 일화는 이 주장의 증거만 고를 것")
     for w in story.get("words") or []:

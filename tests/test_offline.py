@@ -690,11 +690,73 @@ def test_checker41():
     print("✓ 검사기 4.1 (인용 속 '?' · 날짜 · 시청자 몫 · 글자 자동 검사 · 빈 상자 · 성적표) OK")
 
 
+def test_shotline():
+    """샷 시간표 (2026-12-19): 한 문장 안 컷(shots)·돌아오기(resume) · 그림 넘김 시점(pic: J·L 컷) · 붙들기(hold).
+    자막은 원래와 같은 순간에 같은 글(문장 시작 0.15초 빼고), 흔들림·말 구간은 절대 시각 그대로, 샷 표가 몰아치기·말 중간 컷을 셈."""
+    import copy
+    from shorts.motion import bar41, retention
+    from shorts.motion.paper import build, pbeat, srt_pages
+
+    def I(t, s, **kw):
+        return {"type": "text", "t": t, "s": s, "x": 960, "y": 400, "size": 60, **kw}
+
+    def ep(on):
+        B = [pbeat(3, "첫 문장은 그냥 갑니다.", {"kind": "items", "group": "G", "items": [I(0, "판 G")]}, hook=True),
+             pbeat(3, "둘째 문장은 중간에 삽입 컷이 들어갔다가| 원래 그림으로 돌아옵니다.", {"kind": "items", "group": "G", "items": [I("a", "G 둘째")]},
+                   cue={"a": "둘째", "ins": "삽입", "back": "원래"}, shake=["ins"],
+                   **({"shots": [{"at": "ins", "items": [I(0, "삽입!")], "bg": "desk"}, {"at": "back", "resume": True}]} if on else {})),
+             pbeat(3, "셋째 문장은 소리가 먼저 넘어갑니다.", {"kind": "items", "items": [I(0, "셋째")]}, **({"pic": 0.8} if on else {})),
+             pbeat(3, "넷째 문장은 같은 그림을 붙듭니다.", {"kind": "items", "items": [I(0.2, "넷째", y=600)]}, **({"hold": True} if on else {})),
+             pbeat(3, "다섯째 문장은 그림이 먼저 옵니다.", {"kind": "items", "items": [I(0, "다섯째")]}, **({"pic": -0.7} if on else {}))]
+        return {"title": "샷 시험", "beats": B, "hook_gap": 1e9, "page": 18}
+
+    e0, e1 = ep(False), ep(True)
+    words, t = [], 0.3
+    for b in e0["beats"]:
+        for w in b["say"].split():
+            words.append({"start": round(t, 3), "end": round(t + 0.3, 3), "text": w})
+            t += 0.38
+        t += 0.9
+    take = {"words": words, "end": round(t, 3), "path": "x.wav"}
+    d0, _ = build(e0, take)
+    d1, _ = build(copy.deepcopy(e1), take)
+    B = d1["beats"]
+    assert len(B) == 7 and all(abs(a["t1"] - b["t0"]) < 1e-6 for a, b in zip(B, B[1:]))
+
+    def shown(d, t):
+        bb = d["beats"][max(k for k, b in enumerate(d["beats"]) if b["t0"] <= t + 1e-9)]
+        cur = None
+        for c in bb["caps"]:
+            if t - bb["t0"] >= c[0] - 1e-6:
+                cur = (c[1], round(bb["t0"] + c[0], 3))
+        return cur
+    starts = [b["t0"] for b in d0["beats"]]
+    for k in range(int(d0["total"] / 0.02)):
+        t = round(k * 0.02 + 0.005, 3)
+        if not any(s <= t < s + 0.15 for s in starts):
+            assert shown(d0, t) == shown(d1, t), (t, shown(d0, t), shown(d1, t))
+    pg = lambda d: sorted((round(b["t0"] + c[0], 3), c[1]) for b in d["beats"] for c in b["caps"] if len(c) < 3)   # noqa: E731
+    assert pg(d0) == pg(d1)                                                    # 이어 붙인 쪽 빼면 쪽은 한 번씩
+    assert [x["cap"] for x in srt_pages(d1)] == [c for _, c in pg(d0)]
+    sh = lambda d: sorted(round(b["t0"] + s["t"], 3) for b in d["beats"] for s in b["shakes"])   # noqa: E731
+    assert sh(d0) == sh(d1)
+    ins = [b for b in B if b["of"] == 1]
+    assert ins[1]["vis"]["hardcut"] and ins[1]["vis"]["items"][0]["in"] == "none" and ins[2]["gs"] == B[0]["gs"]   # 진짜 컷 · 다 된 그림 · 돌아오기
+    assert B[5]["gs"] == B[4]["gs"]                                            # 붙들기
+    assert abs(next(b for b in B if b["of"] == 2)["t0"] - (d0["beats"][2]["t0"] + 0.8)) < 1e-6   # J 컷
+    assert len(retention.sentences(d1)) == 5 and len(retention.pages_of(d1)) == len(retention.pages_of(d0))
+    st = bar41.shot_stats(d1)
+    assert st["n"] == 5 and st["rush"] == 1 and st["mid"] == 3, {k: v for k, v in st.items() if k != "shots"}
+    st0 = bar41.shot_stats(d0)
+    assert st0["rush"] == 0 and st0["mid"] == 0 and st0["mech"] == 0.0     # 샷 없는 편: 말 끝 0.9초 뒤 (0.2~0.6 아님)
+    print("✓ 샷 시간표 (한 문장 안 컷 · 돌아오기 · J·L 컷 · 붙들기 · 자막 따로 · 샷 표) OK")
+
+
 if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
-           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41]
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline]
     failed = 0
     for fn in fns:
         try:
