@@ -19,6 +19,9 @@ DOCS = ROOT / "docs" / "편"
 OK_RIGHTS = ("퍼블릭 도메인", "public domain", "no known restrictions", "이용 제한 없음", "미국 정부", "u.s. government", "us government",
              "cc0", "cc by 4.0", "cc by 3.0", "cc by 2.0", "cc by")
 BAD_RIGHTS = ("ap ", "associated press", "getty", "reuters", "로이터", "wide world", "cc by-sa", "cc-by-sa", "게티", "연합뉴스", "유튜브")
+# 길이: 볼커 편 실측 4.94음절/초(숨 포함). 시총 1위 편 첫 시험(2026-12-20)에서 목표 9분에 3,146음절(10.6분)을 써 패널이 10:20 에 나감
+SYL_PER_SEC = 4.94
+LEN_BAND = (0.8, 1.1)
 MARKS = ("훅", "질문", "다리", "정점", "숨", "회수", "반론", "심기", "답")
 SHOT_KINDS = ("초근접", "근접", "중간", "전경", "삽입", "분할", "롱테이크", "매치컷", "세트", "화면가득")
 
@@ -170,7 +173,8 @@ def outline(key: str) -> list[tuple]:
         return out
     total = max(r["_t"] + r["_d"] for r in R)
     mins = meta(key)["minutes"]
-    out.append(("길이 = 목표 ±25%", abs(total - mins * 60) <= mins * 15, f"{total / 60:.1f}분 / 목표 {mins:g}분"))
+    out.append(("길이 = 목표 −20%~+10%", LEN_BAND[0] * mins * 60 <= total <= LEN_BAND[1] * mins * 60,
+                f"{total / 60:.1f}분 / 목표 {mins:g}분"))
     A = {r["번호"]: r for r in _table(_d(key) / "03_자료표.md", "번호")}
     nomat = [r.get("시각") for r in R if not r["_a"]]
     out.append(("자료 없는 비트 0 (비트마다 A번호)", not nomat, f"{len(nomat)}곳 {nomat[:5]}" if nomat else "0"))
@@ -263,6 +267,10 @@ def script(key: str) -> list[tuple]:
     lo = {kw["loop"] for _, _, kw in S if kw.get("loop")}
     pa = {kw["pay"] for _, _, kw in S if kw.get("pay")}
     out.append(("대본에 고리 표시 loop=/pay= ≥ 3, 모두 풀림", len(lo) >= 3 and lo <= pa, f"{len(lo)}개 · 안 풀림 {sorted(lo - pa)[:4]}"))
+    syl = sum(len(re.findall(r"[가-힣0-9]", re.sub(r"[|*~_]", "", c))) for c, _, _ in S)
+    est, mins = syl / SYL_PER_SEC / 60, meta(key)["minutes"]
+    out.append((f"길이 어림 = 목표 −20%~+10% (음절 ÷ {SYL_PER_SEC:g}/초)", LEN_BAND[0] * mins <= est <= LEN_BAND[1] * mins,
+                f"{est:.1f}분 · {syl}음절 / 목표 {mins:g}분 = 최대 {int(LEN_BAND[1] * mins * 60 * SYL_PER_SEC)}음절"))
     from . import scriptcraft
     out += [(f"말맛: {n}", ok, v) for n, ok, v in scriptcraft.check(S, others=ending_others(meta(key)["short"]))]
     return out

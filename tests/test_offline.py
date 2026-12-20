@@ -961,6 +961,8 @@ def test_plan_check():
         with tempfile.TemporaryDirectory() as tmp:
             pc.DOCS = Path(tmp)
             fixture(Path(tmp) / "good")
+            syl = sum(len(_re.findall(r"[가-힣0-9]", c)) for c, _, _ in mod.S)
+            pc.SYL_PER_SEC = syl / 600                                    # 시험 대본(6문장)을 목표 10분 길이로 침
             r = pc.run("good", quiet=True)
             assert not r["fails"], r["fails"]
             assert not pc.run("good", ("thesis",), quiet=True)["fails"]
@@ -977,8 +979,10 @@ def test_plan_check():
             for need in ("'~죠' 끝", "판에 박힌 말"):
                 assert need in f, (need, f)
             assert pc.main(["bad", "shots"]) == 1 and pc.main(["없는편"]) == 1
+            mod.S, pc.SYL_PER_SEC = good_S, pc.SYL_PER_SEC / 2              # 같은 대본이 목표의 두 배 길이 → 길이 관문 ✗
+            assert "길이 어림" in " / ".join(pc.run("good", ("script",), quiet=True)["fails"])
     finally:
-        pc.DOCS = old
+        pc.DOCS, pc.SYL_PER_SEC = old, 4.94
         sys.modules.pop(mod.__name__, None)
 
     # 역할 파일 · 워크플로 · 스킬 · 문서가 서로 맞음
@@ -1003,6 +1007,8 @@ def test_plan_check():
             assert f"plan_check ${{KEY}} {st}" in wf, (name, st)
         # 다른 폴더에서 연 세션(args.root): 역할 파일을 직접 읽게 하는 감싸개, 모델은 역할 파일 머리말과 같게
         assert "function ag(" in wf and ("agentType: role" in wf or "agentType: '" in wf)
+        # 스스로 말한 통과를 믿지 않음(시총 1위 첫 시험에서 판정원이 ✗ 를 적고도 ok=true) — gate_ok 를 직접 조건으로 쓰지 않음
+        assert "const passed = " in wf and not _re.search(r"!\s*\w+(\.judged)?\.(gate_ok|ok)\b", wf), name
         rm = dict(_re.findall(r"'?([a-z-]+)'?: '(sonnet|opus)'", wf.split("function ag(")[0].split("const ROLE_MODEL = ")[1]))
         assert rm == {r: m for r, m in roles.items() if m != "opus"}, (name, rm)
     ep = (root / ".claude" / "workflows" / "econ-plan.js").read_text(encoding="utf-8")

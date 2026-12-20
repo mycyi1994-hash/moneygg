@@ -87,9 +87,11 @@ const gateCmd = {
 }
 const tail = (stage) => `\n\n끝나면 관문 명령을 직접 돌려라: \`${gateCmd[stage]}\`\n✗ 가 남으면 고치고 다시 돌린다(최대 3번). 마지막 결과의 ✗ 줄을 fails 에 그대로, ✗ 가 없으면 gate_ok=true.`
 
+// 스스로 말한 '통과'를 믿지 않음 — ✗ 줄이 남았거나 출력에 ✗ 가 있으면 못 넘은 것(script-room 과 같음)
+const passed = (r) => !!r && (r.gate_ok !== false && r.ok !== false) && !(r.fails || []).length && !/✗/.test(r.output || '')
 async function make(role, phaseName, prompt, stage) {
   let r = await ag(prompt + tail(stage), { agentType: role, phase: phaseName, label: role, schema: DONE })
-  for (let i = 0; r && !r.gate_ok && i < MAXR; i++) {
+  for (let i = 0; r && !passed(r) && i < MAXR; i++) {
     log(`${role}: 관문 ✗ ${r.fails.length}건 → 반려 ${i + 1}`)
     r = await ag(`${prompt}\n\n[반려 ${i + 1}] 관문에서 아래가 ✗ 였다. 이것부터 고쳐라:\n- ${r.fails.join('\n- ')}` + tail(stage),
       { agentType: role, phase: phaseName, label: `${role} 반려 ${i + 1}`, schema: DONE })
@@ -145,7 +147,7 @@ for (const role of ['packager', 'archive-hunter', 'writer', 'director', 'sound-d
   if (!mine.length) continue
   const r = await make(role, '고침', `편 키 ${KEY} (약칭 ${SHORT}). 권리 검수에서 나온 '반드시 고칠 것'만 고쳐라:\n` +
     mine.map(it => `- ${it.where}: ${it.problem} → ${it.fix}`).join('\n'), STAGE_OF[role])
-  fixed.push({ role, n: mine.length, ok: r && r.gate_ok })
+  fixed.push({ role, n: mine.length, ok: passed(r) })
 }
 const final = await ag(`저장소 루트에서 이 명령들을 그대로 돌리고 결과를 돌려줘라(고치지 말 것): ` +
   `\`python -m shorts.motion.plan_check ${KEY} all\` 그리고 \`python -m shorts paper ${KEY} --check\`. ✗ 줄을 fails 에, 마지막 20줄을 output 에.`,
@@ -154,11 +156,11 @@ const final = await ag(`저장소 루트에서 이 명령들을 그대로 돌리
 return {
   key: KEY,
   promise: promise && { titles: promise.titles, thumbs: promise.thumbs.map(t => t.lines.join(' / ')) },
-  research: research.map((r, i) => ({ role: RES[i][0], ok: !!(r && r.gate_ok), fails: r ? r.fails : ['실패'], asks: r && r.asks })),
+  research: research.map((r, i) => ({ role: RES[i][0], ok: passed(r), fails: r ? r.fails : ['실패'], asks: r && r.asks })),
   script_room: room,
-  shots: shots && { ok: shots.gate_ok, fails: shots.fails },
-  sound: sound && { ok: sound.gate_ok, fails: sound.fails },
+  shots: shots && { ok: passed(shots), fails: shots.fails },
+  sound: sound && { ok: passed(sound), fails: sound.fails },
   rights: { must: must.length, file: rights && rights.file },
   fixed,
-  final,
+  final: final && { ...final, ok: passed(final) },
 }

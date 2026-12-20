@@ -101,9 +101,12 @@ const GATES = {
 }
 const tail = (st) => `\n\n끝나면 관문 명령을 직접 돌려라: \`${GATES[st]}\`\n✗ 가 남으면 고치고 다시 돌린다(최대 3번). 마지막 결과의 ✗ 줄을 fails 에 그대로, ✗ 가 없으면 gate_ok=true.`
 
+// 스스로 말한 '통과'를 믿지 않음 — ✗ 줄이 하나라도 남았거나 출력에 ✗ 가 있으면 못 넘은 것
+// (2026-12-20 시총 1위 첫 시험: 판정원이 '끝까지 본 패널 1/3 ✗' 를 적고도 ok=true 를 돌려 고침 단계가 건너뛰어짐)
+const passed = (r) => !!r && (r.gate_ok !== false && r.ok !== false) && !(r.fails || []).length && !/✗/.test(r.output || '')
 async function make(role, ph, prompt, st, label) {
   let r = await ag(prompt + tail(st), { agentType: role, phase: ph, label: label || role, schema: DONE })
-  for (let i = 0; r && !r.gate_ok && i < MAXR; i++) {
+  for (let i = 0; r && !passed(r) && i < MAXR; i++) {
     log(`${label || role}: 관문 ✗ ${r.fails.length}건 → 반려 ${i + 1}`)
     r = await ag(`${prompt}\n\n[반려 ${i + 1}] 관문에서 아래가 ✗ 였다. 이것부터 고쳐라:\n- ${r.fails.join('\n- ')}` + tail(st),
       { agentType: role, phase: ph, label: `${label || role} 반려 ${i + 1}`, schema: DONE })
@@ -180,10 +183,10 @@ async function fullPanel(round) {
   return { rows, judged }
 }
 let pan = await fullPanel(1)
-for (let i = 0; pan.judged && !pan.judged.ok && i < MAXR; i++) {
+for (let i = 0; pan.judged && !passed(pan.judged) && i < MAXR; i++) {
   log(`패널 관문 ✗ ${pan.judged.fails.length}건 → 고침 ${i + 1}`)
   const fx = await ag(`편 키 ${KEY} (약칭 ${SHORT}). 3절(패널 결과로 고칠 곳)을 하라. 관문 ✗: ${pan.judged.fails.join(' / ')}\n` +
-    `패널 결과: ${JSON.stringify(pan.rows)}\n${D}/07_패널.md 도 읽어라. 작가에게 줄 반드시 고칠 곳만 돌려줘라.`,
+    `패널 결과: ${JSON.stringify(pan.rows)}\n${D}/07_패널.md 도 읽어라. \`${GATES.script}\` 도 돌려 ✗ 줄(길이 등)을 고칠 곳에 넣어라 — 길이가 넘으면 어느 비트를 빼거나 줄일지까지. 작가에게 줄 반드시 고칠 곳만 돌려줘라.`,
     { agentType: 'head-writer', phase: '패널', label: `수석 작가: 고칠 곳 ${i + 1}`, schema: FIXES })
   if (!fx || !fx.must.length) break
   script = await make('writer', '패널', `편 키 ${KEY} (약칭 ${SHORT}). ${SCRIPT} 에서 아래만 고쳐라(${D}/05c_원고.md 도 같이):\n` +
@@ -203,11 +206,11 @@ if (fc && fc.must.length) {
 
 return {
   key: KEY,
-  thesis: thesis && { ok: thesis.gate_ok, fails: thesis.fails },
+  thesis: thesis && { ok: passed(thesis), fails: thesis.fails },
   pitch: { score, winner, grafts: grafts.length },
-  outline: outline && { ok: outline.gate_ok, fails: outline.fails },
-  script: script && { ok: script.gate_ok, fails: script.fails, asks: script.asks },
-  panel: pan && { ok: pan.judged && pan.judged.ok, fails: pan.judged && pan.judged.fails, retells: pan.rows.map(r => `${r.who}: ${r.retell}`),
+  outline: outline && { ok: passed(outline), fails: outline.fails },
+  script: script && { ok: passed(script), fails: script.fails, asks: script.asks },
+  panel: pan && { ok: passed(pan.judged), fails: pan.judged && pan.judged.fails, retells: pan.rows.map(r => `${r.who}: ${r.retell}`),
     stayed: pan.rows.filter(r => r.stay_end).length },
   facts: fc ? { must: fc.must.length, file: fc.file } : null,
   read_for_user: `${D}/05c_원고.md`,
