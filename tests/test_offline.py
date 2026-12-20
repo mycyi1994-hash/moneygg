@@ -916,7 +916,8 @@ def test_plan_check():
         (d / "04_한국다리.md").write_text(tbl(["번호", "다리", "수치", "출처 URL", "기준일"],
             [[f"K{i:02d}", f"다리 {i}", "1,863만 원", f"https://ecos.example/{i}", "2026-10"] for i in range(1, 7)]), encoding="utf-8")
         bones = [[c, "샘 월튼: 가게를 지키고 싶다", "" if (bad and c == CH[1]) else "계약서", "다시 연다", "습관"] for c in CH]
-        (d / "05a_논지.md").write_text(("" if bad else "논지: 1등 가게를 뺏긴 기억이 세계 1위 가문의 설계도가 됐다\n")
+        (d / "05a_논지.md").write_text(("" if bad else "논지: 1등 가게를 뺏긴 기억이 세계 1위 가문의 설계도가 됐다\n"
+                                        "까닭: 임대 계약 한 줄에 가게를 잃은 뒤로 땅과 계약을 먼저 쥐는 것이 집안의 규칙이 됐다\n논지 낱말: 설계도\n")
             + tbl(["장", "원하는 사람", "막는 것", "결정", "대가"], bones), encoding="utf-8")
         plan = ([(10, "훅")] + [(10, "")] * 2 + [(10, "질문")] + [(10, "")] + [(10, "심기")] + [(10, "")] * 9 + [(6, "숨")] + [(10, "")] * 14
                 + [(6, "숨")] + [(10, "질문")] + [(10, "")] * 8 + [(6, "숨")] + [(10, "정점")] * 5 + [(10, "")] * 8 + [(6, "숨")]
@@ -973,7 +974,7 @@ def test_plan_check():
             mod.S = good_S + [("2026년 금리는 4%", "", {"k": "g"}), ("이제 따라가 보겠습니다", "", {"k": "h", "mat": "A99"})]
             f = " / ".join(pc.run("bad", quiet=True)["fails"])
             for need in ("자료 권리", "15초 안", "사실 번호", "자료 번호(mat=)", "mat 이 자료표", "강의 예고", "만화 인물",
-                         "논지 한 문장", "원하는 사람·막는 것·결정", "곁가지 장", "작은 고리", "논지와 같음", "1분 안에 나간"):
+                         "논지 한 문장", "까닭 한 문장", "논지 낱말", "원하는 사람·막는 것·결정", "곁가지 장", "작은 고리", "논지와 같음", "1분 안에 나간"):
                 assert need in f, (need, f)
             mod.S = good_S + [("그럼 그 돈은 어디로 갔을까요?", "", {"k": "g", "mat": "A07"}), ("놀랍게도 답은 바로 은행이었죠.", "", {"k": "h", "mat": "A08"}),
                               ("마지막 질문입니다.", "", {"k": "i", "mat": "A09"}), ("끝.", "", {"k": "j", "mat": "A10"})]
@@ -981,6 +982,11 @@ def test_plan_check():
             for need in ("'~죠' 끝", "판에 박힌 말"):
                 assert need in f, (need, f)
             assert pc.main(["bad", "shots"]) == 1 and pc.main(["없는편"]) == 1
+            # 같은 결론(논지 낱말)을 장마다 되풀이 → 논지 되풀이 ✗ (시총 1위 시험: '꼭대기' 6비트, 패널 '같은 말 다섯 번째')
+            mod.S = good_S[:4] + [(f"그 가게도 설계도가 됐습니다 {i}.", "", {"k": f"r{i}", "mat": "A07"}) for i in range(pc.CLAIM_MAX + 1)]
+            assert "논지 되풀이" in " / ".join(pc.run("good", ("script",), quiet=True)["fails"])
+            mod.S = good_S + [("그 계약이 설계도가 됐습니다.", "", {"k": "r", "mat": "A07"})]
+            assert "논지 되풀이" not in " / ".join(pc.run("good", ("script",), quiet=True)["fails"])
             mod.S, pc.SYL_PER_SEC = good_S, pc.SYL_PER_SEC / 2              # 같은 대본이 목표의 두 배 길이 → 길이 관문 ✗
             assert "길이 어림" in " / ".join(pc.run("good", ("script",), quiet=True)["fails"])
     finally:
@@ -1013,6 +1019,12 @@ def test_plan_check():
         assert "const passed = " in wf and not _re.search(r"!\s*\w+(\.judged)?\.(gate_ok|ok)\b", wf), name
         rm = dict(_re.findall(r"'?([a-z-]+)'?: '(sonnet|opus)'", wf.split("function ag(")[0].split("const ROLE_MODEL = ")[1]))
         assert rm == {r: m for r, m in roles.items() if m != "opus"}, (name, rm)
+    # 패널이 같은 까닭으로 나가면 줄 고침이 아니라 뼈대부터(05a → 개요 → 원고 전체) — 시총 1위 시험: 줄 고침 두 바퀴에도 1/3 그대로
+    sr = (root / ".claude" / "workflows" / "script-room.js").read_text(encoding="utf-8")
+    loop = sr.split("let pan = await fullPanel(1)")[1].split("phase('사실')")[0]
+    assert "enum: ['line', 'outline']" in sr and "const deep = fx.level === 'outline' || i >= 1" in loop, "고침 높이"
+    assert all(f"make('{r}', '패널'" in loop for r in ("head-writer", "story-architect", "writer", "line-editor")), "뼈대부터 다시 짓는 길"
+    assert "'thesis', `수석 작가: 뼈대" in loop and "'outline', `스토리 설계자: 다시" in loop and "hist.push(" in loop
     ep = (root / ".claude" / "workflows" / "econ-plan.js").read_text(encoding="utf-8")
     assert "workflow(ROOT ? { scriptPath:" in ep and ": 'script-room'" in ep and "root: ROOT" in ep
     team = (root / "docs" / "제작팀.md").read_text(encoding="utf-8")

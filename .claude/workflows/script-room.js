@@ -7,7 +7,7 @@ export const meta = {
     { title: '피치', detail: '작가 셋이 각도를 달리해 콜드 오픈·끝을 씀 → 패널 셋이 블라인드로 순위' },
     { title: '개요', detail: '수석 작가가 이긴 피치에 좋은 줄을 붙임 → 스토리 설계자 → outline 관문' },
     { title: '대본', detail: '작가: 원고(이어지는 말) → 비트 대본 → 말맛 편집자 → script 관문' },
-    { title: '패널', detail: '시청자 셋이 처음부터 읽음 → 판정원이 요지를 논지와 대조 → panel 관문, 못 넘으면 고침(최대 2바퀴)' },
+    { title: '패널', detail: '시청자 셋이 처음부터 읽음 → 판정원이 요지를 논지와 대조 → panel 관문, 못 넘으면 고침(최대 2바퀴 — 같은 까닭으로 나가면 뼈대부터)' },
     { title: '사실', detail: '사실 검증원 → 반드시 고칠 것만 작가가 고침' },
   ],
 }
@@ -88,10 +88,13 @@ const GATE = {
 const FIXES = {
   type: 'object',
   properties: {
+    level: { type: 'string', enum: ['line', 'outline'] },
+    why_level: { type: 'string' },
     must: { type: 'array', items: { type: 'object', properties: { beat: { type: 'string' }, problem: { type: 'string' }, fix: { type: 'string' } }, required: ['beat', 'problem', 'fix'] } },
+    outline_changes: { type: 'string' },
     summary: { type: 'string' },
   },
-  required: ['must', 'summary'],
+  required: ['level', 'must', 'summary'],
 }
 
 const GATES = {
@@ -182,18 +185,44 @@ async function fullPanel(round) {
     { phase: '패널', label: `판정원 ${round}`, schema: GATE, model: 'sonnet', effort: 'low' })
   return { rows, judged }
 }
+// 고침의 높이: 줄 고침(line)은 문장만 바꾼다. 시청자가 '같은 말 반복·왜가 없음·순서 헷갈림·나와 상관없음'으로 나가면
+// 뼈대(outline)부터 — 논지 카드(까닭·장 뼈대) → 개요 → 원고 전체. 줄 고침 한 바퀴로 안 되면 다음 바퀴는 반드시 뼈대부터.
+// (2026-12-20 시총 1위 시험: 줄 고침 두 바퀴에도 끝까지 본 패널 1/3 그대로, 세 바퀴 모두 같은 까닭)
+const leaveLine = (r) => `${r.who}: ${r.stay_end ? '끝까지' : `${r.leave_at || '?'} ${r.leave_beat || ''} 나감 — ${r.leave_why || ''}`}`
+const hist = []
 let pan = await fullPanel(1)
 for (let i = 0; pan.judged && !passed(pan.judged) && i < MAXR; i++) {
+  hist.push(pan.rows.map(leaveLine).join('\n'))
   log(`패널 관문 ✗ ${pan.judged.fails.length}건 → 고침 ${i + 1}`)
   const fx = await ag(`편 키 ${KEY} (약칭 ${SHORT}). 3절(패널 결과로 고칠 곳)을 하라. 관문 ✗: ${pan.judged.fails.join(' / ')}\n` +
-    `패널 결과: ${JSON.stringify(pan.rows)}\n${D}/07_패널.md 도 읽어라. \`${GATES.script}\` 도 돌려 ✗ 줄(길이 등)을 고칠 곳에 넣어라 — 길이가 넘으면 어느 비트를 빼거나 줄일지까지. 작가에게 줄 반드시 고칠 곳만 돌려줘라.`,
+    `패널 결과: ${JSON.stringify(pan.rows)}\n바퀴마다 나간 기록:\n${hist.map((h, j) => `[${j + 1}바퀴]\n${h}`).join('\n')}\n` +
+    `${D}/07_패널.md 도 읽어라. \`${GATES.script}\` 도 돌려 ✗ 줄(길이·논지 되풀이 등)을 고칠 곳에 넣어라 — 길이가 넘으면 어느 비트를 빼거나 줄일지까지.\n` +
+    `먼저 고침의 높이(level)를 정하라. 둘 이상이 같은 까닭(같은 결론 되풀이·'왜'가 없음·시대가 튐·나와 상관없음·약속과 다름)으로 나갔거나 ` +
+    `지난 바퀴와 같은 까닭이 또 나왔으면 level='outline' — 문장을 고쳐서는 안 고쳐진다(대본법 1.9). 이때 outline_changes 에 논지 카드(까닭·장 뼈대·논지 낱말)와 ` +
+    `개요에서 무엇을 바꿀지(뺄 장·합칠 장·장마다 새로 더할 까닭·지금 다리 자리)를 쓰고, 패널이 좋다고 꼽은 줄 중 살릴 것을 must 에 적어라. ` +
+    `한두 곳만 걸리면 level='line', 작가에게 줄 반드시 고칠 곳만 must 로.`,
     { agentType: 'head-writer', phase: '패널', label: `수석 작가: 고칠 곳 ${i + 1}`, schema: FIXES })
-  if (!fx || !fx.must.length) break
-  script = await make('writer', '패널', `편 키 ${KEY} (약칭 ${SHORT}). ${SCRIPT} 에서 아래만 고쳐라(${D}/05c_원고.md 도 같이):\n` +
-    fx.must.map(m => `- ${m.beat}: ${m.problem} → ${m.fix}`).join('\n'), 'script', `작가: 고침 ${i + 1}`)
-  await make('line-editor', '패널', `편 키 ${KEY} (약칭 ${SHORT}). ${SCRIPT} 에서 방금 고친 비트만 다듬어라: ${fx.must.map(m => m.beat).join(', ')}`, 'script', `말맛 편집자 ${i + 1}`)
+  if (!fx || (!fx.must.length && fx.level !== 'outline')) break
+  const deep = fx.level === 'outline' || i >= 1
+  if (deep) {
+    log(`고침 ${i + 1}: 뼈대부터 — ${fx.level === 'outline' ? (fx.why_level || '수석 작가 판단') : '줄 고침 한 바퀴로 안 됨'}`)
+    const plan = `${fx.outline_changes || fx.summary}\n살릴 줄·고칠 곳:\n` + fx.must.map(m => `- ${m.beat}: ${m.problem} → ${m.fix}`).join('\n')
+    await make('head-writer', '패널', `편 키 ${KEY} (약칭 ${SHORT}). 패널이 뼈대 문제로 나갔다. ${D}/05a_논지.md 를 고쳐라(논지·까닭·논지 낱말·장 뼈대). ` +
+      `주제 문장은 사용자 말 그대로 둔다. 바꿀 것:\n${plan}\n바꾼 까닭을 05a 맨 아래 '## 패널 뒤 고침 ${i + 1}' 에 적어라.`, 'thesis', `수석 작가: 뼈대 ${i + 1}`)
+    await make('story-architect', '패널', `편 키 ${KEY} (약칭 ${SHORT}). 고친 ${D}/05a_논지.md 에 맞춰 ${D}/05_개요.md 를 다시 짜라. ` +
+      `시청자들이 나간 기록:\n${hist[hist.length - 1]}\n장마다 새 까닭(대본법 1.9) — 같은 결론으로 장을 닫지 마라.`, 'outline', `스토리 설계자: 다시 ${i + 1}`)
+    script = await make('writer', '패널', `편 키 ${KEY} (약칭 ${SHORT}). 새 ${D}/05_개요.md 로 ${D}/05c_원고.md 와 ${SCRIPT} 를 처음부터 다시 써라. ` +
+      `지난 대본에서 패널이 좋다고 꼽은 줄은 개요에 맞으면 살려라:\n${pan.rows.flatMap(r => r.best_lines || []).map(x => '- ' + x).join('\n')}`,
+      'script', `작가: 다시 쓰기 ${i + 1}`)
+    await make('line-editor', '패널', `편 키 ${KEY} (약칭 ${SHORT}). ${SCRIPT} 를 다듬어라.`, 'script', `말맛 편집자 ${i + 1}`)
+  } else {
+    script = await make('writer', '패널', `편 키 ${KEY} (약칭 ${SHORT}). ${SCRIPT} 에서 아래만 고쳐라(${D}/05c_원고.md 도 같이):\n` +
+      fx.must.map(m => `- ${m.beat}: ${m.problem} → ${m.fix}`).join('\n'), 'script', `작가: 고침 ${i + 1}`)
+    await make('line-editor', '패널', `편 키 ${KEY} (약칭 ${SHORT}). ${SCRIPT} 에서 방금 고친 비트만 다듬어라: ${fx.must.map(m => m.beat).join(', ')}`, 'script', `말맛 편집자 ${i + 1}`)
+  }
   pan = await fullPanel(i + 2)
 }
+hist.push(pan.rows.map(leaveLine).join('\n'))
 
 // ---------------------------------------------------------------- 6 사실 검증 → 반드시만 고침
 phase('사실')
@@ -211,7 +240,7 @@ return {
   outline: outline && { ok: passed(outline), fails: outline.fails },
   script: script && { ok: passed(script), fails: script.fails, asks: script.asks },
   panel: pan && { ok: passed(pan.judged), fails: pan.judged && pan.judged.fails, retells: pan.rows.map(r => `${r.who}: ${r.retell}`),
-    stayed: pan.rows.filter(r => r.stay_end).length },
+    stayed: pan.rows.filter(r => r.stay_end).length, rounds: hist },
   facts: fc ? { must: fc.must.length, file: fc.file } : null,
   read_for_user: `${D}/05c_원고.md`,
 }

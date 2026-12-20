@@ -22,6 +22,7 @@ BAD_RIGHTS = ("ap ", "associated press", "getty", "reuters", "로이터", "wide 
 # 길이: 볼커 편 실측 4.94음절/초(숨 포함). 시총 1위 편 첫 시험(2026-12-20)에서 목표 9분에 3,146음절(10.6분)을 써 패널이 10:20 에 나감
 SYL_PER_SEC = 4.94
 LEN_BAND = (0.8, 1.1)
+CLAIM_MAX = 4          # 논지 낱말이 든 비트 수 상한 (시총 1위 시험: 6비트 → 패널 "같은 말 다섯 번째", 설교로 들림)
 MARKS = ("훅", "질문", "다리", "정점", "숨", "회수", "반론", "심기", "답")
 SHOT_KINDS = ("초근접", "근접", "중간", "전경", "삽입", "분할", "롱테이크", "매치컷", "세트", "화면가득")
 
@@ -83,8 +84,12 @@ def meta(key: str) -> dict:
     nt = n.read_text(encoding="utf-8") if n.exists() else ""
     m3 = re.search(r"논지\s*[:：]\s*(.+)", nt)
     m4 = re.search(r"주제 문장\s*[:：]\s*(.+)", t + "\n" + nt)
+    m5 = re.search(r"논지 낱말\s*[:：]\s*(.+)", nt)
+    m6 = re.search(r"까닭\s*[:：]\s*(.+)", nt)
     return {"short": m1.group(1) if m1 else None, "minutes": float(m2.group(1)) if m2 else 11.0,
-            "thesis": m3.group(1).strip() if m3 else "", "topic": m4.group(1).strip() if m4 else ""}
+            "thesis": m3.group(1).strip() if m3 else "", "topic": m4.group(1).strip() if m4 else "",
+            "claim_words": [w.strip() for w in re.split(r"[,·/]", m5.group(1)) if w.strip()] if m5 else [],
+            "why": m6.group(1).strip() if m6 else ""}
 
 
 # ---------------------------------------------------------------- 단계별 검사: (이름, ok, 값·이유)
@@ -155,6 +160,12 @@ def spine(key: str, R: list[dict]) -> list[tuple]:
     th = m["thesis"]
     out.append(("논지 한 문장 (05a_논지.md '논지:', 60음절 안)", bool(th) and len(re.findall(r"[가-힣0-9]", th)) <= 60, th[:40] or "없음"))
     out.append(("주제 문장 (사용자 말 그대로, '주제 문장:')", bool(m["topic"]), m["topic"][:40] or "없음"))
+    # 2026-12-20 시총 1위 시험: 논지가 '무엇'만 말하고 '왜'가 없어 장마다 같은 결론을 되풀이 → 패널 세 바퀴 모두 1/3 (대본법 1.9)
+    why = m["why"]
+    out.append(("까닭 한 문장 ('까닭:' — 논지가 왜 맞는지, 세상에서 무엇이 바뀌었나)",
+                len(re.findall(r"[가-힣0-9]", why)) >= 15 and why != th, why[:40] or "없음"))
+    out.append(("논지 낱말 ('논지 낱말:' — 대본에서 결론을 실어 나르는 말, 되풀이 검사용)", bool(m["claim_words"]),
+                " · ".join(m["claim_words"]) or "없음"))
     B = _table(_d(key) / "05a_논지.md", "원하는 사람")
     need = ("원하는 사람", "막는 것", "결정")
     empty = [r.get("장", "?") for r in B if any(r.get(c, "").strip() in ("", "-", "?") for c in need)]
@@ -271,6 +282,11 @@ def script(key: str) -> list[tuple]:
     est, mins = syl / SYL_PER_SEC / 60, meta(key)["minutes"]
     out.append((f"길이 어림 = 목표 −20%~+10% (음절 ÷ {SYL_PER_SEC:g}/초)", LEN_BAND[0] * mins <= est <= LEN_BAND[1] * mins,
                 f"{est:.1f}분 · {syl}음절 / 목표 {mins:g}분 = 최대 {int(LEN_BAND[1] * mins * 60 * SYL_PER_SEC)}음절"))
+    cw = meta(key)["claim_words"]
+    if cw:                                                                # 같은 결론은 세 번까지(열기·가운데·끝) + 한 번 여유
+        said = [kw.get("k", "?") for c, _, kw in S if any(w in re.sub(r"[|*~_]", "", c) for w in cw)]
+        out.append((f"논지 되풀이: '{'·'.join(cw)}' 가 든 비트 ≤ {CLAIM_MAX} (대본법 1.9 — 장마다 새 까닭)", len(said) <= CLAIM_MAX,
+                    f"{len(said)}비트 {said[:8]}"))
     from . import scriptcraft
     out += [(f"말맛: {n}", ok, v) for n, ok, v in scriptcraft.check(S, others=ending_others(meta(key)["short"]))]
     return out
