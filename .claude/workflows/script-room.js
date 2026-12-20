@@ -1,7 +1,7 @@
 export const meta = {
   name: 'script-room',
   description: '대본팀(작가실): 논지 → 각도 다른 피치 셋 → 시청자 패널 블라인드 순위 → 개요 → 원고·대본 → 말맛 손질 → 패널 완독·요지 대조 → 고침 → 사실 검증',
-  whenToUse: '조사(02~04)와 약속(01)이 끝난 편의 대본을 쓸 때, 또는 이미 있는 대본을 다시 쓸 때. args = {key: "편 키", short: "약칭"}',
+  whenToUse: '조사(02~04)와 약속(01)이 끝난 편의 대본을 쓸 때, 또는 이미 있는 대본을 다시 쓸 때. args = {key: "편 키", short: "약칭", root: "이 저장소가 아닌 폴더에서 연 세션이면 이 저장소의 절대 경로"}',
   phases: [
     { title: '논지', detail: '수석 작가: 주제 문장·논지·장 뼈대·고리 후보 → thesis 관문' },
     { title: '피치', detail: '작가 셋이 각도를 달리해 콜드 오픈·끝을 씀 → 패널 셋이 블라인드로 순위' },
@@ -10,6 +10,20 @@ export const meta = {
     { title: '패널', detail: '시청자 셋이 처음부터 읽음 → 판정원이 요지를 논지와 대조 → panel 관문, 못 넘으면 고침(최대 2바퀴)' },
     { title: '사실', detail: '사실 검증원 → 반드시 고칠 것만 작가가 고침' },
   ],
+}
+
+// 이 저장소가 아닌 폴더에서 연 세션이면 역할(.claude/agents)이 등록돼 있지 않다 → args.root 를 주면
+// 역할 파일을 직접 읽게 하고 모든 경로·명령을 그 폴더 기준으로 돌린다(모델은 역할 파일 머리말대로).
+const ROOT = (args && args.root) || ''
+const ROLE_MODEL = { analyst: 'sonnet', 'archive-hunter': 'sonnet', 'fact-checker': 'sonnet', 'fact-researcher': 'sonnet',
+  'korea-bridge': 'sonnet', 'rights-checker': 'sonnet', 'screen-inspector': 'sonnet', 'shorts-editor': 'sonnet', 'topic-scout': 'sonnet' }
+function ag(prompt, opts) {
+  if (!ROOT) return agent(prompt, opts)
+  const { agentType, ...rest } = opts || {}
+  const head = `[작업 폴더] ${ROOT} — Bash 는 늘 \`cd ${ROOT} && …\` 로 시작하고, 아래 상대 경로는 모두 ${ROOT}/ 기준이다. ` +
+    `규칙이 다르면 ${ROOT}/CLAUDE.md 가 이 세션의 CLAUDE.md 보다 우선한다.\n` +
+    (agentType ? `[역할] 먼저 ${ROOT}/.claude/agents/${agentType}.md 를 읽고, 머리말(---) 아래 지시를 너의 역할로 그대로 따른다.\n` : '')
+  return agent(head + '\n' + prompt, { ...rest, model: rest.model || ROLE_MODEL[agentType] })
 }
 
 const KEY = args && args.key
@@ -88,10 +102,10 @@ const GATES = {
 const tail = (st) => `\n\n끝나면 관문 명령을 직접 돌려라: \`${GATES[st]}\`\n✗ 가 남으면 고치고 다시 돌린다(최대 3번). 마지막 결과의 ✗ 줄을 fails 에 그대로, ✗ 가 없으면 gate_ok=true.`
 
 async function make(role, ph, prompt, st, label) {
-  let r = await agent(prompt + tail(st), { agentType: role, phase: ph, label: label || role, schema: DONE })
+  let r = await ag(prompt + tail(st), { agentType: role, phase: ph, label: label || role, schema: DONE })
   for (let i = 0; r && !r.gate_ok && i < MAXR; i++) {
     log(`${label || role}: 관문 ✗ ${r.fails.length}건 → 반려 ${i + 1}`)
-    r = await agent(`${prompt}\n\n[반려 ${i + 1}] 관문에서 아래가 ✗ 였다. 이것부터 고쳐라:\n- ${r.fails.join('\n- ')}` + tail(st),
+    r = await ag(`${prompt}\n\n[반려 ${i + 1}] 관문에서 아래가 ✗ 였다. 이것부터 고쳐라:\n- ${r.fails.join('\n- ')}` + tail(st),
       { agentType: role, phase: ph, label: `${label || role} 반려 ${i + 1}`, schema: DONE })
   }
   return r
@@ -116,14 +130,14 @@ const ANGLES = [
   ['사람', '사람형 — 무언가를 원하는 사람과 그것을 막는 것에서 시작한다.'],
 ]
 const pitches = (await parallel(ANGLES.map(([name, how]) => () =>
-  agent(`편 키 ${KEY} (약칭 ${SHORT}). A(피치)를 하라. 각도: ${how}\n${D}/05a_논지.md·02_사실표.md·03_자료표.md 만 보고 ${D}/05p_${name}.md 를 써라. 다른 피치 파일은 읽지 마라.`,
+  ag(`편 키 ${KEY} (약칭 ${SHORT}). A(피치)를 하라. 각도: ${how}\n${D}/05a_논지.md·02_사실표.md·03_자료표.md 만 보고 ${D}/05p_${name}.md 를 써라. 다른 피치 파일은 읽지 마라.`,
     { agentType: 'writer', phase: '피치', label: `작가: 피치 ${name}`, schema: DONE })))).map((r, i) => r && `${D}/05p_${ANGLES[i][0]}.md`).filter(Boolean)
 if (!pitches.length) throw new Error('피치가 하나도 나오지 않음')
 
 // 패널마다 피치 순서를 돌려서 보여 줌(앞에 놓인 피치가 유리하지 않게)
 const rot = (xs, k) => xs.slice(k % xs.length).concat(xs.slice(0, k % xs.length))
 const reads = (await parallel(PERSONAS.map(([id, who], i) => () =>
-  agent(`너는 시청자 '${id}'(${who})다. ${D}/01_약속.md(클릭한 까닭)를 먼저 읽고, 아래 피치들을 이 순서로 읽어라:\n${rot(pitches, i).join('\n')}\n` +
+  ag(`너는 시청자 '${id}'(${who})다. ${D}/01_약속.md(클릭한 까닭)를 먼저 읽고, 아래 피치들을 이 순서로 읽어라:\n${rot(pitches, i).join('\n')}\n` +
     `다른 파일(논지·개요·사실표)은 읽지 마라. 피치마다 15·30·60초에 계속 볼지, 한 줄 요지, 가장 좋은 줄, AI 같은 문장을 적고 끝까지 보고 싶은 순서로 순위를 매겨라.`,
     { agentType: 'audience-panel', phase: '피치', label: `패널 ${id}: 피치`, schema: PITCH_READ })))).filter(Boolean)
 const score = Object.fromEntries(pitches.map(f => [f, 0]))
@@ -153,11 +167,11 @@ await make('line-editor', '대본', `편 키 ${KEY} (약칭 ${SHORT}). ${SCRIPT}
 // ---------------------------------------------------------------- 5 패널 완독 → 판정 → 고침 (최대 2바퀴)
 async function fullPanel(round) {
   const rs = await parallel(PERSONAS.map(([id, who]) => () =>
-    agent(`너는 시청자 '${id}'(${who})다. ${D}/01_약속.md 를 먼저 읽고, 대본 ${SCRIPT} 의 자막(각 b(...) 의 첫 칸)만 처음부터 시간 순서대로 읽어라. ` +
+    ag(`너는 시청자 '${id}'(${who})다. ${D}/01_약속.md 를 먼저 읽고, 대본 ${SCRIPT} 의 자막(각 b(...) 의 첫 칸)만 처음부터 시간 순서대로 읽어라. ` +
       `메모 칸·머리말 docstring·다른 파일은 읽지 마라. 끝까지 볼지, 나갔을 시각과 비트, 한 줄 요지, 좋은 줄, 지루한 곳 3곳, AI 같은 문장을 적어라.`,
       { agentType: 'audience-panel', phase: '패널', label: `패널 ${id}: 완독 ${round}`, schema: FULL_READ })))
   const rows = rs.map((r, i) => r && { who: PERSONAS[i][0], ...r }).filter(Boolean)
-  const judged = await agent(
+  const judged = await ag(
     `판정원이다(대본팀 밖, 중립). ${D}/05a_논지.md 의 '논지:' 줄만 읽어라. 아래 시청자들의 한 줄 요지가 논지와 같은 말인지 판정하고(낱말이 아니라 뜻), ` +
     `${D}/07_패널.md 를 이 표로 써라(덮어씀):\n| 시청자 | 끝까지 | 나간 시각 | 한 줄 요지 | 논지 일치 | 가장 좋은 줄 | 가장 지루한 곳 |\n` +
     `끝까지·논지 일치 칸은 ✓ 또는 ✗. 시청자 결과:\n${JSON.stringify(rows)}\n` +
@@ -168,7 +182,7 @@ async function fullPanel(round) {
 let pan = await fullPanel(1)
 for (let i = 0; pan.judged && !pan.judged.ok && i < MAXR; i++) {
   log(`패널 관문 ✗ ${pan.judged.fails.length}건 → 고침 ${i + 1}`)
-  const fx = await agent(`편 키 ${KEY} (약칭 ${SHORT}). 3절(패널 결과로 고칠 곳)을 하라. 관문 ✗: ${pan.judged.fails.join(' / ')}\n` +
+  const fx = await ag(`편 키 ${KEY} (약칭 ${SHORT}). 3절(패널 결과로 고칠 곳)을 하라. 관문 ✗: ${pan.judged.fails.join(' / ')}\n` +
     `패널 결과: ${JSON.stringify(pan.rows)}\n${D}/07_패널.md 도 읽어라. 작가에게 줄 반드시 고칠 곳만 돌려줘라.`,
     { agentType: 'head-writer', phase: '패널', label: `수석 작가: 고칠 곳 ${i + 1}`, schema: FIXES })
   if (!fx || !fx.must.length) break
@@ -181,7 +195,7 @@ for (let i = 0; pan.judged && !pan.judged.ok && i < MAXR; i++) {
 // ---------------------------------------------------------------- 6 사실 검증 → 반드시만 고침
 phase('사실')
 const FC = { type: 'object', properties: { must: { type: 'array', items: { type: 'string' } }, file: { type: 'string' } }, required: ['must', 'file'] }
-const fc = await agent(`대본 ${SCRIPT}, ${D}/01_약속.md, ${D}/02_사실표.md, ${D}/04_한국다리.md 를 대조하라. ${D}/07_검수_사실.md 를 쓰고, '반드시' 줄을 must 로도 돌려줘라.`,
+const fc = await ag(`대본 ${SCRIPT}, ${D}/01_약속.md, ${D}/02_사실표.md, ${D}/04_한국다리.md 를 대조하라. ${D}/07_검수_사실.md 를 쓰고, '반드시' 줄을 must 로도 돌려줘라.`,
   { agentType: 'fact-checker', phase: '사실', label: '사실 검증원', schema: FC })
 if (fc && fc.must.length) {
   script = await make('writer', '사실', `편 키 ${KEY} (약칭 ${SHORT}). 사실 검증에서 나온 것만 고쳐라:\n- ${fc.must.join('\n- ')}`, 'script', '작가: 사실 고침')

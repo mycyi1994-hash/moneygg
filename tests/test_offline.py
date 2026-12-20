@@ -1001,7 +1001,12 @@ def test_plan_check():
         assert used and used <= set(roles), used - set(roles)
         for st in gates:
             assert f"plan_check ${{KEY}} {st}" in wf, (name, st)
-    assert "workflow('script-room'" in (root / ".claude" / "workflows" / "econ-plan.js").read_text(encoding="utf-8")
+        # 다른 폴더에서 연 세션(args.root): 역할 파일을 직접 읽게 하는 감싸개, 모델은 역할 파일 머리말과 같게
+        assert "function ag(" in wf and ("agentType: role" in wf or "agentType: '" in wf)
+        rm = dict(_re.findall(r"'?([a-z-]+)'?: '(sonnet|opus)'", wf.split("function ag(")[0].split("const ROLE_MODEL = ")[1]))
+        assert rm == {r: m for r, m in roles.items() if m != "opus"}, (name, rm)
+    ep = (root / ".claude" / "workflows" / "econ-plan.js").read_text(encoding="utf-8")
+    assert "workflow(ROOT ? { scriptPath:" in ep and ": 'script-room'" in ep and "root: ROOT" in ep
     team = (root / "docs" / "제작팀.md").read_text(encoding="utf-8")
     assert all(f"`{r}`" in team for r in roles), [r for r in roles if f"`{r}`" not in team]
     for head in ("| 번호 | 사실 | 원문 인용 | 출처 URL | 기준일 | 신뢰도 |", "| 시각 | 길이 | 장 | 비트 | 자료 | 사실 | 나 | 표시 |",
