@@ -375,6 +375,21 @@ def strongest(data: dict, scan: dict | None) -> float | None:
     return min(ts) if ts else None
 
 
+def planned_strongest(data: dict) -> float | None:
+    """화면 검사(scan) 전 어림 (2026-12-20 topcap — 귀로 확인한 녹음이 없는 편): 화면 계획(비트 vis)에 실제로 그릴 조각 가운데
+    '화면 가득'(패널의 절반 넘게)·또렷한(불투명도 0.5+) 옛 영상이 처음 나오는 시각. 비트 메모 글은 세지 않음(조각만) ·
+    조각 시각이 낱말(cue)이면 목소리 전엔 몰라 뺌. 화면 검사 기록이 생기면 strongest() 가 그 기록으로 다시 잼."""
+    _, _, pw, ph = qa._layout(data.get("size") or (1080, 1920))["panel"]
+    ts = []
+    for b in data["beats"]:
+        for it in (b.get("vis") or {}).get("items") or []:
+            t = it.get("t", 0)
+            if (_clip_item(it) and isinstance(t, (int, float)) and float(it.get("alpha", 1)) >= 0.5
+                    and float(it.get("w") or 0) * float(it.get("h") or 0) >= BAR["full_area"] * pw * ph):
+                ts.append(float(b["t0"]) + float(t))
+    return min(ts) if ts else None
+
+
 def chapters(desc: str) -> list[tuple[int, str]]:
     out = []
     for line in (desc or "").splitlines():
@@ -540,7 +555,10 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
             sh["mech"] <= R["same_gap"])
     row("연출", "같은 넘김 소리", f"{sh['sfx_top'] or '없음'} {sh['sfx_n']}번 ({sh['sfx_share']:.0%})", f"≤ {R['same_sfx']:.0%}", sh["sfx_share"] <= R["same_sfx"])
     st = strongest(data, scan)
-    row("흡인력", "가장 센 진짜 자료", "없음" if st is None else _mmss(st), f"≤ 0:{R['strong']:02.0f}", st is not None and st <= R["strong"])
+    plan = planned_strongest(data) if st is None and not scan else None      # 화면 검사 전: 화면 계획 속 화면 가득 옛 영상 (렌더 전 검사에서 다시 잼)
+    st = st if plan is None else plan
+    row("흡인력", "가장 센 진짜 자료", "없음" if st is None else _mmss(st) + (" (화면 계획: 화면 가득 옛 영상, 화면 검사에서 다시 잼)" if plan is not None else ""),
+        f"≤ 0:{R['strong']:02.0f}", st is not None and st <= R["strong"])
     tl = thumb_lines(ep)
     row("흡인력", "썸네일 글", "설정 없음" if not tl else f"{tl[0]}줄, 168px 에서 글자 {tl[1]:.0f}px", f"≤ {R['thumb_lines']}줄 · ≥ {R['thumb_168']:.0f}px",
         bool(tl) and tl[0] <= R["thumb_lines"] and tl[1] >= R["thumb_168"])

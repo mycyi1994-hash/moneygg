@@ -698,6 +698,18 @@ def test_checker41():
     assert bar41.people(d5) == {"gr_char": 1, "gr_people": 1} and bar41.people({**d5, "beats": [], "mascot": True}) == {"마스코트": 1}
     rows5 = {r[1]: r[4] for r in bar41.scorecard(d5, {})["rows"]}
     assert rows5["만화 인물"] is False                                              # 인물은 새 편 금지 (2026-12-19)
+    # 화면 검사 전 '가장 센 진짜 자료' (2026-12-20 topcap): 녹음이 없으면 화면 계획 속 화면 가득·또렷한 옛 영상 조각만 셈
+    fullit = {"type": "footage", "clip": "c1", "t": 2.0, "w": 1920, "h": 880}
+    d6 = {"size": [1920, 1080], "total": 30, "beats": [B(0, 10, "a", items=[{"type": "text", "s": "메모: 0초부터 영상 화면 가득"}]),
+                                                        B(10, 30, "b", items=[dict(fullit, w=600, h=400), dict(fullit, alpha=0.3), dict(fullit, t="c0"), fullit])]}
+    assert bar41.planned_strongest(d6) == 12.0                                        # 작은 창·옅은 깔개·낱말 시각은 빼고, 메모 글은 안 셈
+    assert bar41.planned_strongest({**d6, "beats": d6["beats"][:1]}) is None
+    rows6 = {r[1]: (r[2], r[4]) for r in bar41.scorecard(d6, {})["rows"]}
+    assert rows6["가장 센 진짜 자료"][1] and "화면 계획" in rows6["가장 센 진짜 자료"][0], rows6["가장 센 진짜 자료"]
+    late = {**d6, "beats": [B(0, 20, "a"), B(20, 30, "b", items=[fullit])]}
+    assert {r[1]: r[4] for r in bar41.scorecard(late, {})["rows"]}["가장 센 진짜 자료"] is False   # 22초 > 15초
+    tape = {**d6, "beats": [B(0, 10, "a", tape={"kind": "x", "at": 0.3}), d6["beats"][1]]}
+    assert bar41.strongest(tape, None) == 0.3 and "화면 계획" not in {r[1]: r[2] for r in bar41.scorecard(tape, {})["rows"]}["가장 센 진짜 자료"]
     print("✓ 검사기 4.1 (인용 속 '?' · 날짜 · 시청자 몫 · 글자 자동 검사 · 빈 상자 · 성적표) OK")
 
 
