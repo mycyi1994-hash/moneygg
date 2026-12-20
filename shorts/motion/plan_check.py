@@ -86,10 +86,15 @@ def meta(key: str) -> dict:
     m4 = re.search(r"주제 문장\s*[:：]\s*(.+)", t + "\n" + nt)
     m5 = re.search(r"논지 낱말\s*[:：]\s*(.+)", nt)
     m6 = re.search(r"까닭\s*[:：]\s*(.+)", nt)
+    m7 = re.search(r"질문 주어\s*[:：]\s*(.+)", nt)
+    m8 = re.search(r"질문 낱말\s*[:：]\s*(.+)", nt)
+    m9 = re.search(r"가장 센 사실\s*[:：]\s*(.+)", nt)
+    words = lambda mm: [w.strip() for w in re.split(r"[,·/]", mm.group(1)) if w.strip()] if mm else []
     return {"short": m1.group(1) if m1 else None, "minutes": float(m2.group(1)) if m2 else 11.0,
             "thesis": m3.group(1).strip() if m3 else "", "topic": m4.group(1).strip() if m4 else "",
             "claim_words": [w.strip() for w in re.split(r"[,·/]", m5.group(1)) if w.strip()] if m5 else [],
-            "why": m6.group(1).strip() if m6 else ""}
+            "why": m6.group(1).strip() if m6 else "", "subject": words(m7), "qwords": words(m8),
+            "hook_ids": re.findall(r"\b[FK]\d+[a-z]?\b", m9.group(1)) if m9 else []}
 
 
 # ---------------------------------------------------------------- 단계별 검사: (이름, ok, 값·이유)
@@ -234,6 +239,57 @@ def outline(key: str) -> list[tuple]:
     return out
 
 
+YEAR = re.compile(r"(?<!\d)(1[5-9]\d\d|20\d\d)년")
+BACK_YEARS = 5                                                          # 이보다 크게 뒤로 가면 '왔다 갔다'
+
+
+def one_line(S, subject: list[str], qwords: list[str], hook_ids: list[str] | None = None) -> list[tuple]:
+    """한 줄기 검사 (2026-12-20 사용자 '이야기가 중구난방' — 시총 1위 2판: 0초 질문 '왜 바뀌나' ≠ 끝 답 '돌아오나',
+    중간 다리가 삼성 26년·한국 돈 따위 질문 밖으로 4번 왕복). 장 표시(chap=)가 셋 이상인 대본에만.
+    ① 0초 질문(ask 첫 비트)의 '질문 낱말'이 마지막 장에서 답해짐 ② 콜드 오픈과 마지막 장 사이의 시청자 몫·다리(me=True) 비트는
+    '질문 주어'를 말함 ③ 그 사이 과거 비트(me 아님)의 해는 한 방향 — 지금까지 나온 가장 늦은 해보다 5년 넘게 뒤로 가지 않음."""
+    plain = [re.sub(r"[|*~_]", "", c) for c, _, _ in S]
+    kws = [kw for _, _, kw in S]
+    starts = [i for i, kw in enumerate(kws) if kw.get("chap")]
+    if len(starts) < 3:
+        return []
+    out = []
+    if not subject or not qwords or not hook_ids:
+        out.append(("05a_논지.md 에 '질문 주어:'·'질문 낱말:'·'가장 센 사실:' (한 줄기·훅 검사용)", False,
+                    "예) 질문 주어: 엔비디아 / 질문 낱말: 돌아올 · 돌아왔 / 가장 센 사실: F37"))
+        return out
+    t, early = 0.0, set()
+    for (c, _, kw), txt in zip(S, plain):
+        if t <= 15.0:
+            early |= {x.strip() for x in str(kw.get("ids", "")).split(",")}
+        t += float(kw.get("pre") or 0) + len(re.findall(r"[가-힣0-9]", txt)) / 6.2
+    miss = [h for h in hook_ids if h not in early]
+    out.append(("가장 센 사실이 첫 15초 안 (05a '가장 센 사실:' — 뉴스 전달 문장으로 열지 않음)", not miss,
+                f"{' · '.join(hook_ids)} {'15초 안' if not miss else '없음: ' + ' · '.join(miss)}"))
+    body0 = starts[1] if starts[0] == 0 else starts[0]
+    last = starts[-1]
+    ask = next((i for i, kw in enumerate(kws) if kw.get("ask")), None)
+    q_ok = ask is not None and any(w in plain[ask] for w in qwords)
+    a_ok = any(w in plain[i] for i in range(last, len(S)) for w in qwords)
+    out.append(("0초 질문 = 끝 답 ('질문 낱말'이 0초 질문과 마지막 장에 다 있음)", q_ok and a_ok,
+                f"0초 질문 {'✓' if q_ok else '없음'} · 끝 {'✓' if a_ok else '없음'} ({' · '.join(qwords)})"))
+    off = [kws[i].get("k", str(i)) for i in range(body0, last) if kws[i].get("me") and not any(w in plain[i] for w in subject)]
+    out.append(("중간 다리는 질문 주어 이야기 (me 비트에 '질문 주어')", not off, f"{len(off)}곳 {off[:5]}" if off else "다 있음"))
+    hi, back = 0, []
+    for i in range(body0, last):
+        if kws[i].get("me"):
+            continue
+        m = YEAR.search(plain[i])
+        if not m:
+            continue
+        y = int(m.group(1))
+        if hi and y < hi - BACK_YEARS:
+            back.append(f"{kws[i].get('k', i)}:{hi}→{y}")
+        hi = max(hi, y)
+    out.append((f"콜드 오픈 뒤 시간 한 방향 (과거 비트가 {BACK_YEARS}년 넘게 뒤로 가는 곳 0)", not back, str(back[:4]) if back else "-"))
+    return out
+
+
 def _script_mod(key: str):
     s = meta(key)["short"]
     if not s:
@@ -287,6 +343,8 @@ def script(key: str) -> list[tuple]:
         said = [kw.get("k", "?") for c, _, kw in S if any(w in re.sub(r"[|*~_]", "", c) for w in cw)]
         out.append((f"논지 되풀이: '{'·'.join(cw)}' 가 든 비트 ≤ {CLAIM_MAX} (대본법 1.9 — 장마다 새 까닭)", len(said) <= CLAIM_MAX,
                     f"{len(said)}비트 {said[:8]}"))
+    m = meta(key)
+    out += one_line(S, m["subject"], m["qwords"], m["hook_ids"])
     from . import scriptcraft
     out += [(f"말맛: {n}", ok, v) for n, ok, v in scriptcraft.check(S, others=ending_others(meta(key)["short"]))]
     return out

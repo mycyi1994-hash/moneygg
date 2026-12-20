@@ -1052,6 +1052,37 @@ def test_plan_check():
     print(f"✓ 제작팀 2판 (관문 6단계 · 역할 {len(roles)} · 대본팀 opus · 워크플로 둘·스킬·문서 맞음) OK")
 
 
+def test_one_line():
+    """2026-12-20 사용자 '훅 부족 초반부'·'이야기가 중구난방' (시총 1위 2판): 한 줄기·훅 검사가 2판 꼴은 막고 3판 꼴은 통과."""
+    from shorts.motion import plan_check as pc
+
+    def b(cap, k, **kw):
+        return (cap, "", {"k": k, **kw})
+
+    good = [b("세계 1위가 된 날 샀다면, 본전까지 25년 8개월이 걸렸습니다.", "o1", chap="open", ids="F37"),
+            b("그 자리에서 엔비디아가 4위까지 밀렸습니다.", "o2", ids="F70", me=True),
+            b("엔비디아는 1위로 돌아올까요?", "o3", ask="Q0", me=True),
+            b("1929년 가을, 1위는 AT&T입니다.", "k1", chap="crash", ids="F17"),
+            b("엔비디아가 내려온 날은 달랐습니다.", "k5", me=True),
+            b("1964년 IBM은 큰돈을 겁니다.", "d1", chap="bet", ids="F24"),
+            b("1960년대 후반부터 1위였습니다.", "d2", ids="F23"),
+            b("1987년 도쿄의 NTT입니다.", "g1", chap="bubble", ids="F27"),
+            b("2019년 아람코가 1위가 됩니다.", "l1", chap="oil", ids="F49"),
+            b("한때의 사정이면 1년 안에 돌아왔습니다.", "e2", chap="end")]
+    ok = pc.one_line(good, ["엔비디아"], ["돌아올", "돌아왔"], ["F37"])
+    assert len(ok) == 4 and all(x[1] for x in ok), ok
+    bad = list(good)
+    bad[0] = b("오늘 밤 뉴욕 장 마감, 엔비디아가 내려오고 애플이 올라섭니다.", "o1", chap="open", ids="F68")   # 뉴스 전달로 엶
+    bad[2] = b("왜 자꾸 주인이 바뀔까요?", "o3", ask="Q0", me=True)                                   # 질문 ≠ 끝 답
+    bad[4] = b("삼성전자는 26년째 한국 1위입니다.", "k5", me=True)                                   # 질문 밖 다리
+    bad[8] = b("1911년 스탠더드오일이 쪼개집니다.", "l1", chap="oil", ids="F05")                      # 뒤로 튐
+    f = " / ".join(n for n, okk, _ in pc.one_line(bad, ["엔비디아"], ["돌아올", "돌아왔"], ["F37"]) if not okk)
+    for need in ("첫 15초", "끝 답", "질문 주어", "한 방향"):
+        assert need in f, (need, f)
+    assert not pc.one_line(good[:3], ["엔비디아"], ["돌아올"], ["F37"])                               # 장 표시 셋 미만 → 건너뜀
+    assert "질문 주어:" in pc.one_line(good, [], [], [])[0][0]                                        # 05a 에 줄이 없으면 ✗
+
+
 def test_scriptcraft():
     """대본 말맛·구조 검사 (2026-12-19): 슬롭·연대기 나열을 잡고 좋은 대본은 통과 · 원고(마크다운) 읽기 · 끝 질문 꼴 비교 · 볼커 편 진단 고정."""
     from shorts.motion import scriptcraft as sc
@@ -1083,7 +1114,7 @@ if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
-           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_repro, test_parts, test_plan_check, test_scriptcraft]
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_repro, test_parts, test_plan_check, test_one_line, test_scriptcraft]
     failed = 0
     for fn in fns:
         try:
