@@ -336,7 +336,9 @@ def test_paper_long():
         else:
             assert 240 <= d["total"] <= 560, (key, d["total"])                 # 5~9분 (목소리 없이 글자 수로 잰 길이)
         hooks = [b["t0"] + b.get("hook_at", 0) for b in d["beats"] if b.get("hook")]
-        assert hooks[0] == 0 and all(b - a <= e["hook_gap"] for a, b in zip(hooks, hooks[1:] + [d["total"]])), (key, hooks)
+        lp = retention.loop_stats(d)                                           # 궁금증 고리를 단 편(제작팀 2판): 훅 간격 대신 고리 공백 ≤ 2분
+        assert hooks[0] == 0 and (lp["gap"] <= e.get("loop_gap", 120) if lp else
+                                  all(b - a <= e["hook_gap"] for a, b in zip(hooks, hooks[1:] + [d["total"]]))), (key, hooks, lp)
         open_end = e.get("series") in ("only-AI", "econ")                      # only-AI·경제 손그림 롱폼: 참여 유도 없이 열린 질문으로 끝
         tail = e["beats"][-5:] if open_end else e["beats"][-1:]                 # only-AI 롱폼: 질문 뒤 첫 장면 회수·다음 편 예고
         if open_end:                                                           # 참여 유도 없음: 끝은 열린 질문만

@@ -98,9 +98,19 @@ SHARED_EPS = {"_kit", "_items", "_nx", "_mint_back", "_cine", "__init__"}      #
 _FAM = {"an": "anthropic", "bf": "buffett", "gr": "gold", "gl": "gold", "nv": "nvidia", "oa": "openai", "vk": "volcker", "kr": "kreuger"}
 
 
+def _fam() -> dict:
+    """약칭 → 편 키. 옛 편은 _FAM, 제작팀 2판 편은 docs/편/<키>/00_주제.md 의 '약칭:' 줄(예: tc → topcap)."""
+    out = dict(_FAM)
+    for f in sorted((Path(__file__).resolve().parents[2] / "docs" / "편").glob("*/00_주제.md")):
+        m = re.search(r"약칭\s*[:：]\s*([a-z][a-z0-9]{1,5})", f.read_text(encoding="utf-8"))
+        if m:
+            out.setdefault(m.group(1), f.parent.name)
+    return out
+
+
 def _family(stem: str) -> str:
     head = stem.lstrip("_").split("_")[0]
-    return _FAM.get(head, head)
+    return _fam().get(head, head)
 
 
 def eps_deps() -> list[str]:

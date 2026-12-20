@@ -1014,7 +1014,22 @@ def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
     hooks = [b["t0"] + b.get("hook_at", 0) for b in out if b.get("hook")]
     gap = ep.get("hook_gap", 21)                                   # 훅 사이 최대 간격 (쇼츠 21초, 롱폼은 에피소드가 정함)
     bad = [(round(a, 1), round(b2, 1)) for a, b2 in zip(hooks, hooks[1:] + [total]) if b2 - a > gap]
-    assert hooks and hooks[0] == 0 and not bad, f"훅 간격이 {gap}초를 넘음: {bad}" 
+    if any(b.get("loop") for b in out):                            # 궁금증 고리를 단 편(대본법 1.5): 훅 간격 대신 '열린 고리 없는 구간 ≤ 2분'
+        op, cl = {}, {}
+        for b in out:
+            if b.get("loop"):
+                op.setdefault(b["loop"], b["t0"])
+            if b.get("pay"):
+                cl[b["pay"]] = max(cl.get(b["pay"], 0.0), b["t1"])
+        z, cur, bad = max(30.0, total - 30.0), 30.0, []
+        for s0, s1 in sorted((op[k], cl.get(k, total)) for k in op):
+            if min(s0, z) - cur > ep.get("loop_gap", 120):
+                bad.append((round(cur, 1), round(min(s0, z), 1)))
+            cur = max(cur, s1)
+        if z - cur > ep.get("loop_gap", 120):
+            bad.append((round(cur, 1), round(z, 1)))
+        gap = f"고리 {ep.get('loop_gap', 120)}"
+    assert hooks and hooks[0] == 0 and not bad, f"훅 간격이 {gap}초를 넘음: {bad}"
     data = {"title": ep["title"], "beats": out, "total": total, "end": total, "images": {**ep.get("images", {}), **masks},
             "geo": ep.get("geo"), "style": ep.get("style", "collage"), "sfx": _sfx(out, ep.get("style"), ep.get("look")), "plan": _plan(out),
             "flags": ep.get("flags", []), **({"size": ep["size"]} if ep.get("size") else {}),
