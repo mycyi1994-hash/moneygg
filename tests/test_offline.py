@@ -1059,3 +1059,13 @@ if __name__ == "__main__":
             print(f"✗ {fn.__name__} 오류: {type(e).__name__}: {e}")
     print(f"\n{'모두 통과 🎉' if failed == 0 else f'{failed}건 실패'}")
     sys.exit(1 if failed else 0)
+
+
+def test_estimate_split_sentence_lengths():
+    """2026-12-21: 컷으로 나뉜 문장(shots)의 어림 길이 — 첫 컷을 고쳐 쓴 뒤 다음 컷 비율을 잘못 재어 뒤 비트가 수백 초로 늘던 것."""
+    from shorts.motion.eps.housing import housing
+    from shorts.motion.retention import estimate
+    d = estimate(housing())
+    lens = [b["t1"] - b["t0"] for b in d["beats"]]
+    assert max(lens) < 60 and d["total"] < 15 * 60
+    assert all(a["t1"] == b["t0"] for a, b in zip(d["beats"], d["beats"][1:]))

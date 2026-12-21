@@ -120,10 +120,11 @@ def estimate(ep: dict) -> dict:
     sent = {}                                                   # 샷 시간표로 나뉜 컷: 문장 길이를 컷 길이 비율로 나눔
     for b in data["beats"]:
         sent.setdefault(b.get("of", id(b)), []).append(b)
+    orig = {id(b): (b["t0"], b["t1"]) for b in data["beats"]}    # 고쳐 쓰기 전 시각 (같은 문장의 다음 컷이 고친 첫 컷 시각으로 비율을 재던 것 — 2026-12-21)
     for b in data["beats"]:
         grp = sent[b.get("of", id(b))]
-        whole = max(0.1, grp[-1]["t1"] - grp[0]["t0"])
-        old = max(0.1, b["t1"] - b["t0"])
+        whole = max(0.1, orig[id(grp[-1])][1] - orig[id(grp[0])][0])
+        old = max(0.1, orig[id(b)][1] - orig[id(b)][0])
         new = max(1.0, _syl(grp[0]["say"]) / sps + 0.35) * (old / whole if len(grp) > 1 else 1.0)
         k = new / old
         b["caps"] = [[(c[0] or 0) * k, c[1], *c[2:]] for c in b["caps"]]

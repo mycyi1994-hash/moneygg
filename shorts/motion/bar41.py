@@ -540,7 +540,10 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
             sh["mech"] <= R["same_gap"])
     row("연출", "같은 넘김 소리", f"{sh['sfx_top'] or '없음'} {sh['sfx_n']}번 ({sh['sfx_share']:.0%})", f"≤ {R['same_sfx']:.0%}", sh["sfx_share"] <= R["same_sfx"])
     st = strongest(data, scan)
-    row("흡인력", "가장 센 진짜 자료", "없음" if st is None else _mmss(st), f"≤ 0:{R['strong']:02.0f}", st is not None and st <= R["strong"])
+    if st is None and scan is None:     # 목소리·렌더 전(대본 검사): 녹음(tape)이 없으면 화면 가득 옛 영상은 렌더 검사 기록으로만 잼 → 여기선 판정 안 함 (paper.script_check 도 미달로 안 셈)
+        row("흡인력", "가장 센 진짜 자료", "렌더에서 잼 (대본에 녹음 tape 없음 — 화면 가득 옛 영상은 검사 기록으로)", f"≤ 0:{R['strong']:02.0f}", None)
+    else:
+        row("흡인력", "가장 센 진짜 자료", "없음" if st is None else _mmss(st), f"≤ 0:{R['strong']:02.0f}", st is not None and st <= R["strong"])
     tl = thumb_lines(ep)
     row("흡인력", "썸네일 글", "설정 없음" if not tl else f"{tl[0]}줄, 168px 에서 글자 {tl[1]:.0f}px", f"≤ {R['thumb_lines']}줄 · ≥ {R['thumb_168']:.0f}px",
         bool(tl) and tl[0] <= R["thumb_lines"] and tl[1] >= R["thumb_168"])
