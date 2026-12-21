@@ -39,7 +39,8 @@ AMBIENT = {"crowd", "sizzle", "propeller", "wind", "sea", "mine", "street", "off
            "machine", "train", "river", "fire", "birds", "night", "market", "room", "press", "clock", "heartbeat",
            "bank", "typing", "exchange", "mill", "storm", "river", "camp", "harbor", "server",
            "gasline", "tvroom", "newsroom", "hall", "traffic",
-           "dock", "foundry", "switchboard", "trading", "serverroom"}
+           "dock", "foundry", "switchboard", "trading", "serverroom",
+           "typingpool", "pressconf", "openoffice", "classroom", "autoline"}
 # ↑ 환경음(깔리는 소리) 종류: river~server = goldmusic, gasline~traffic(+crowd) = vkmusic, dock~serverroom = mcmusic(시총 1위 편) 합성 장소 소리
 MEDIA = {"photo", "footage", "newsclip", "img", "still", "cine_page", "nx_cine", "mint_etch", "vk_tv",
          "mint_raw", "mint_rawoff", "mint_print", "mint_contact", "mint_loupe"}   # + 지폐 판 장면 종류(2026-11-14): 원래 사진·옛 영상·인화 사진·밀착 인화지·문서 초근접    # 진짜 자료(사진·옛 영상·옛 신문·문서 지면·옛 판화)
