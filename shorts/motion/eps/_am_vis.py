@@ -134,7 +134,7 @@ put("w_rung", "전경(로비 계단)", "now", [
     I("am_stairs", 0, x=960, y=600, n=5, sh=90, labels=STEPS, **N),
     ch("am_young", 230, 680, s=0.42, look=0.4, move=[[0, -200], [1.6, 0]]),
     txt("s", "매달 350만~500만 명 · 월급 기록", 960, 120, size=54, color=CY, plate=BOX),
-], {"cue": {"s": "350만에서"}, "amb": ("openoffice", 0.1)}, bg="lobby", group="stairs")
+], {"cue": {"s": "350만에서"}, "amb": ("openoffice", 0.1), "cam": [(1.6, 900, 470, 1.1, 9.0)]}, bg="lobby", group="stairs")
 
 put("w_19", "중간(빈 첫 칸)", "now", [
     I("am_stairs", 0, x=960, y=600, n=5, sh=90, labels=STEPS, gone=[["a", 0]], glow=[["b", 3]], rise=False, **N),
@@ -152,7 +152,7 @@ put("w_amzn", "실사(사무실)", "old", [
 ], {"cue": {"a": "1만", "b": "올해"}, "amb": ("typingpool", 0.1)})
 
 put("w_jassy", "초근접(원문)", "now", [
-    dual(0.2, "\u201cNot right now at least.\u201d", [0, 27], y=440, head="보도: 아마존 실적 발표 (2025)", size=76),
+    dual(0.2, "\u201cNot right now at least.\u201d", [0, 27], y=520, head="보도: 아마존 실적 발표 (2025)", size=76),
 ], {"sfx": [sfx("v_tape", 0.2, 0.25)]}, bg="desk")
 
 put("w_step", "전경(계단 다시)", "now", [
@@ -176,7 +176,7 @@ put("w_kdi", "실사(자동 기계)", "old", [
 ], {"cue": {"c": "임금이"}, "amb": ("autoline", 0.1)})
 
 put("w_bok", "근접(100명)", "now", [
-    I("am_dots", 0, x=960, y=470, n=100, cols=20, ps=56, gap=70, paint=[{"t": "r", "a": 0, "b": 27, "c": RED}],
+    I("am_dots", 0, x=960, y=470, n=100, cols=20, ps=46, gap=78, paint=[{"t": "r", "a": 0, "b": 27, "c": RED}],
       tags=[{"t": "r", "s": "27명 · 대체되거나 소득이 줄 수 있음", "y": -250, "c": RED}], **N),
     txt("o", "사무직 대다수가 부정적 영향", 960, 790, size=54, color=WARM, plate=BOX),
 ], {"cue": {"r": "27%가", "o": "사무직"}}, bg="night")
@@ -276,7 +276,7 @@ put("t_stan", "분할(대신 / 돕는)", "warm", [
     board=[{"t": 0.2, "s": "스탠퍼드 연구진 · 2025"}])
 
 put("t_bok24", "근접(100명 둘로)", "warm", [
-    I("am_dots", 0, x=960, y=470, n=100, cols=20, ps=56, gap=70,
+    I("am_dots", 0, x=960, y=470, n=100, cols=20, ps=46, gap=78,
       paint=[{"t": 0.3, "a": 0, "b": 24, "c": GREEN}, {"t": "r", "a": 73, "b": 100, "c": RED}],
       tags=[{"t": 0.5, "s": "24명 · AI 덕을 볼 수 있는 쪽", "y": -230, "c": GREEN}, {"t": "r", "s": "27명 · 대체 위험", "y": 250, "c": RED}], **N),
 ], {"cue": {"r": "27%와"}}, bg="class", board=[{"t": 0.1, "s": "한국은행 · 한국 근로자 100명"}])
@@ -285,7 +285,7 @@ put("t_use", "삽입(노트북)", "now", [
     I("am_laptop", 0, x=960, y=420, w=1150, h=560,
       bars=[{"s": "일에 AI를 쓰는 직장인", "v": 66.5, "val": "66.5%", "t": 0.2}, {"s": "핵심 업무까지", "v": 18, "val": "아직 얕음", "t": "c", "c": "#ffb38a"}], **N),
     txt("v", "다음 단계: 내 일에 맞게 쓰고 · 결과를 검증", 960, 820, size=48, color=WARM, plate=BOX),
-], {"cue": {"c": "핵심", "v": "검증하는"}, "amb": ("openoffice", 0.08)}, bg="desk")
+], {"cue": {"c": "핵심", "v": "검증하는"}, "amb": ("openoffice", 0.08), "cam": [(0.3, 900, 400, 1.12, 11.0)]}, bg="desk")
 
 put("t_firm", "전경(교실 한 책상)", "warm", [
     ch("am_vet", 760, 640, s=0.44, look=0.4, hold="paper", talk=[[1.0, 3.0]], arm=[[1.0, 2.5]]),
@@ -327,14 +327,14 @@ put("n_mit", "전경(새 층)", "dawn", [
 ], {"cue": {"e": "양쪽", "x": "다만"}}, bg="dawn", group="dawn2")
 
 put("n_autor", "원문 카드", "dawn", [
-    dual(0.2, "\u201cAs old work has been erased in the middle, new work has grown on either side.\u201d", [33, 46], y=440, head="데이비드 오터 · MIT (2024)", size=54),
+    dual(0.2, "\u201cAs old work has been erased in the middle, new work has grown on either side.\u201d", [33, 46], y=520, head="데이비드 오터 · MIT (2024)", size=54),
 ], {}, bg="dawn")
 
 put("n_nabo", "중간(시차)", "dawn", [
     tower(0, lit=lit((0, [8, 8, 8, 5, 4, 4, 5, 8, 8, 8])), fh=56, w=640, x=620, y=470),
     I("am_clock", 0, x=1400, y=380, r=200, sweep=["s", "e"], to=150, **N),
     txt(0.3, "늘어난 몫이 누구에게 갈지 = 사회가 정하는 규칙", 960, 100, size=44, color=LIGHT, plate=BOX, out="s"),
-    txt("s", "국회예산정책처 · 시차를 두고 나타날 수 있음", 1300, 720, size=44, color=WARM, plate=BOX),
+    txt("s", "국회예산정책처 · 시차를 두고 나타날 수 있음", 1380, 690, size=44, color=WARM, plate=BOX),
 ], {"cue": {"s": "국회예산정책처는", "e": "시차를"}, "amb": ("clock", 0.06)}, bg="dawn")
 
 # ================================================================ 끝 — 첫 빌딩의 한 책상
@@ -349,7 +349,7 @@ put("e_q", "초근접(질문)", "now", [
     I("am_clock", 0, x=700, y=420, r=250, sweep=[0, 0.01], to=220, rise=False, **N),
     photo("am_jec1955_p7", t="r", x=1420, y=380, w=560, h=720, zoom=[1.0, 1.04], fx=0.5, fy=0.45, grade="grayscale(1) contrast(1.15)", vig=0.2),
     txt("q", "지난주 AI가 줄여 준 시간, 어디에 쓰셨나요?", 960, 800, size=56, color=WARM, plate=BOX),
-], {"cue": {"r": "1955년", "q": "지난주에"}, "amb": ("clock", 0.06), "cam": [("r", 1100, 420, 1.06, 6.0), ("q", 980, 450, 1.1, 8.0)]},
+], {"cue": {"r": "1955년", "q": "지난주에"}, "amb": ("clock", 0.06), "cam": [("r", 1180, 400, 1.12, 6.0), ("q", 960, 470, 1.18, 7.0)]},
     bg="desk", group="end")
 
 # ================================================================ 사진·영상 없는 비트: 멈춤 막기 (손에 든 카메라 흔들림)
