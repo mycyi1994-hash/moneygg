@@ -115,6 +115,7 @@ put("o_q", "근접(질문)", "now", [
 
 # ================================================================ 1장 — 월급 몫 (2026 책상)
 put("w_bls", "삽입(봉투)", "now", [
+    film("am_mill_1953", z=2, out="p"),
     I("am_env", 0, x=960, y=470, share=[[0, 100], ["s", 61]], labels=[[0, "100달러"], ["s", "60달러 넘게"]], **N),
     txt("p", "1947년부터 · 일한 사람 몫", 960, 140, size=54, color=CY, plate=BOX),
     txt("s", "전쟁 뒤 60~66%", 960, 790, size=56, color=WARM, plate=BOX),
@@ -143,7 +144,7 @@ put("w_19", "중간(빈 첫 칸)", "now", [
 ], {"cue": {"a": "19%", "b": "경력자는"}, "sfx": [sfx("v_hit", "a", 0.4)]}, bg="lobby", group="stairs")
 
 put("w_amzn", "실사(사무실)", "old", [
-    film("am_office1", zoom=[1.04, 1.14]),
+    film("am_drafting_1949", zoom=[1.04, 1.14]),
     txt(0.3, "2025년 6월 · 사내 편지", 960, 130, size=54, color=LIGHT, plate=BOX),
     num("a", "1만 4천", 620, 700, size=130, plate=BOX),
     num("b", "+1만 6천", 1300, 700, size=130, color=RED, plate=BOX),
@@ -167,11 +168,11 @@ put("w_cea", "중간(10칸)", "now", [
     txt(0.3, "백악관 경제자문위원회 2024", 1500, 130, size=50, color=CY, plate=BOX),
 ], {"cue": {"d": "셋째와"}, "amb": ("openoffice", 0.08)}, bg="night", group="tower2")
 
-put("w_kdi", "삽입(저울)", "now", [
-    I("am_scale", 0, x=960, y=380, l="사람 임금 (낮음)", r="기계 값", tilt=[[0, 0], ["c", -0.8]], **N),
+put("w_kdi", "실사(자동 기계)", "old", [
+    film("am_spin_1953", zoom=[1.02, 1.12]),
     txt(0.2, "문제는 비용", 960, 120, size=64, color=WARM, plate=BOX),
-    txt("c", "단순 노무 = 바꿀 이유가 작음", 960, 790, size=54, color=LIGHT, plate=BOX),
-], {"cue": {"c": "임금이"}, "amb": ("autoline", 0.08)}, bg="desk")
+    txt("c", "KDI · 단순 노무는 기계로 바꿀 이유가 작음", 960, 760, size=54, color=LIGHT, plate=BOX),
+], {"cue": {"c": "임금이"}, "amb": ("autoline", 0.1)})
 
 put("w_bok", "근접(100명)", "now", [
     I("am_dots", 0, x=960, y=470, n=100, cols=20, ps=56, gap=70, paint=[{"t": "r", "a": 0, "b": 27, "c": RED}],
@@ -188,8 +189,8 @@ put("w_kr", "분할(한국 통계)", "now", [
 ], {"cue": {"a": "4명", "b": "81.5%가"}, "sfx": [sfx("m_coins", "b", 0.3)]}, bg="night")
 
 # ================================================================ 1장 — 반론: 1962 (진짜 지면)
-put("w_jfk", "실사(1962 지면)", "old", [
-    photo("am_ppp1962_p195", zoom=[1.0, 1.18], fx=0.74, fy=0.3, grade="grayscale(1) contrast(1.15)"),
+put("w_jfk", "실사(기계)", "old", [
+    film("am_punch_1956", zoom=[1.02, 1.1]),
     txt(0.3, "1962년 2월 14일 · 대통령 기자회견 기록", 960, 130, size=52, color=LIGHT, plate=BOX),
     num("n", "해마다 180만 명", 960, 640, size=110, plate=BOX),
 ], {"cue": {"n": "180만"}, "amb": ("pressconf", 0.12), "cam": [(0.0, 960, 440, 1.0), ("n", 960, 380, 1.12, 2.0)]})
@@ -201,6 +202,7 @@ put("w_answer", "원문 카드", "old", [
 ], {"cue": {"x": "대량"}, "amb": ("pressconf", 0.1)})
 
 put("w_pew", "전경(빌딩 가운데가 빔)", "now", [
+    film("am_detroit_1965", z=2, out="m"),
     tower(0, lit=lit((0, [8, 8, 8, 8, 8, 8, 8, 8, 8, 8]), ("m", [8, 8, 8, 6, 5, 5, 6, 8, 8, 8])), fh=62, w=760, x=760, y=470,
           hi=[{"f": [4, 5, 6], "t": "m", "c": CY, "s": "중간소득 61% → 51%", "side": "right"}]),
     txt(0.3, "미국 성인 · 1971 → 2023 (퓨 리서치)", 960, 110, size=50, color=LIGHT, plate=BOX),
@@ -220,11 +222,11 @@ put("w_fair", "근접(저울)", "now", [
 
 # ================================================================ 바닥 — 1955 (정점)
 put("b_1955", "실사(숨 → 표지)", "old", [
-    film("am_factory1", zoom=[1.02, 1.12]),
+    film("am_can_1956", zoom=[1.02, 1.12]),
     photo("am_jec1955_cover", t="r", zoom=[1.0, 1.1], fx=0.5, fy=0.3, grade="grayscale(1) contrast(1.15)"),
     txt("r", "1955년 11월 · 미국 의회 소위원회 보고서", 960, 130, size=52, color=LIGHT, plate=BOX),
     txt("p", "소위원장 라이트 패트먼", 960, 780, size=54, color=WARM, plate=BOX),
-], {"cue": {"r": "1955년", "p": "라이트"}, "amb": ("typingpool", 0.14)}, trans="dissolve")
+], {"cue": {"r": "1955년", "p": "라이트"}, "amb": ("autoline", 0.14)}, trans="dissolve")
 
 put("b_page", "초근접(7쪽 지면)", "old", [
     photo("am_jec1955_p7", zoom=[1.05, 1.2], fx=0.5, fy=0.45, grade="grayscale(1) contrast(1.2)"),
@@ -240,11 +242,12 @@ put("b_now", "매치 컷(쾅)", "now", [
 
 # ================================================================ 2장 — 그럼 어떻게 (훈련 교실, 오후 빛)
 put("t_cure", "원문 카드(처방)", "old", [
-    photo("am_jec1955_p7", zoom=[1.2, 1.24], fx=0.5, fy=0.6, grade="grayscale(1) contrast(1.1) brightness(0.4)"),
-    dual(0.2, "\u201c\u2026assist in his retraining, or his relocation if necessary.\u201d", [10, 33], y=380, head="1955 소위원회 보고서 VIII절", size=60),
-], {"amb": ("classroom", 0.08)}, trans="dissolve")
+    film("am_trade_1959", zoom=[1.02, 1.1]),
+    dual("c", "\u201c\u2026assist in his retraining, or his relocation if necessary.\u201d", [10, 33], y=200, head="1955 소위원회 보고서 VIII절", size=58),
+], {"cue": {"c": "산업과"}, "amb": ("classroom", 0.08)}, trans="dissolve")
 
 put("t_gs", "중간(교실 칠판)", "warm", [
+    film("am_jobcenter_1944", z=2, out="g"),
     ch("am_vet", 420, 620, s=0.44, look=0.3, mood="worry"),
     I("am_bands", 0, x=1180, y=520, w=640, vmax=100, names=["실직 안 함", "기술 때문에 실직"], cols=["#9fe0c0", "#ff8a7a"],
       vals=[[0, [0, 0]], ["g", [100, 90]]], lab=[{"t": "g", "s": "기준"}, {"t": "g", "s": "약 10%p 덜"}], **N),
@@ -295,11 +298,12 @@ put("t_firm", "전경(교실 한 책상)", "warm", [
 # ================================================================ 3장 — 앞으로 10년 (새벽 옥상)
 put("n_kdi", "중간(새벽 옥상)", "dawn", [
     tower(0, lit=lit((0, [8, 8, 8, 5, 4, 4, 5, 8, 8, 8])), fh=56, w=640, x=620, y=470),
+    ch("am_young", 210, 700, s=0.36, look=0.5, mood="worry", rise=False, move=[[0, -120], [2.0, 0]]),
     txt(0.3, "KDI · 2026년 7월", 1420, 130, size=50, color=LIGHT, plate=BOX),
     num("a", "1.4%", 1220, 400, size=140, color=LIGHT, plate=BOX),
     num("b", "→ 8.1%", 1480, 600, size=140, color=WARM, plate=BOX),
     txt("b", "AI로 바꾸는 게 돈이 되는 일자리 · 10년 뒤", 1400, 790, size=44, color=LIGHT, plate=BOX),
-], {"cue": {"a": "1.4%인데,", "b": "8.1%로"}}, bg="dawn", group="dawn", trans="dissolve")
+], {"cue": {"a": "1.4%인데,", "b": "8.1%로"}, "hero": True}, bg="dawn", group="dawn", trans="dissolve")
 
 put("n_256", "근접(압박 층)", "dawn", [
     tower(0, lit=lit((0, [8, 8, 8, 5, 4, 4, 5, 8, 8, 8]), ("a", [8, 8, 8, 4, 3, 3, 4, 7, 7, 8])), fh=56, w=640, x=620, y=470,
@@ -315,10 +319,11 @@ put("n_rev", "삽입(반대 숫자)", "dawn", [
 ], {"cue": {"s": "비싼", "g": "격차는"}}, bg="dawn")
 
 put("n_mit", "전경(새 층)", "dawn", [
-    tower(0, lit=lit((0, [8, 8, 8, 5, 4, 4, 5, 8, 8, 8])), fh=52, w=600, x=760, y=520,
+    tower(0, lit=lit((0, [8, 8, 8, 5, 4, 4, 5, 8, 8, 8])), fh=52, w=600, x=760, y=470,
           build=[{"t": "e", "side": "top", "n": 2, "s": "새 일 · 고임금 전문직"}, {"t": "e", "side": "annex", "s": "새 일 · 저임금 서비스"}]),
-    txt(0.3, "2018년 미국 일자리 약 60% = 1940년엔 없던 일", 960, 90, size=46, color=LIGHT, plate=BOX),
-], {"cue": {"e": "양쪽"}}, bg="dawn", group="dawn2")
+    film("am_operators_1950", z=2, out="x"),
+    txt(0.3, "2018년 미국 일자리 약 60% = 1940년엔 없던 일", 960, 90, size=46, color=LIGHT, plate=BOX, z=3),
+], {"cue": {"e": "양쪽", "x": "다만"}}, bg="dawn", group="dawn2")
 
 put("n_autor", "원문 카드", "dawn", [
     dual(0.2, "\u201cAs old work has been erased in the middle, new work has grown on either side.\u201d", [33, 46], y=440, head="데이비드 오터 · MIT (2024)", size=54),
@@ -343,7 +348,8 @@ put("e_q", "초근접(질문)", "now", [
     I("am_clock", 0, x=700, y=420, r=250, sweep=[0, 0.01], to=220, rise=False, **N),
     photo("am_jec1955_p7", t="r", x=1420, y=380, w=560, h=720, zoom=[1.0, 1.04], fx=0.5, fy=0.45, grade="grayscale(1) contrast(1.15)", vig=0.2),
     txt("q", "지난주 AI가 줄여 준 시간, 어디에 쓰셨나요?", 960, 800, size=56, color=WARM, plate=BOX),
-], {"cue": {"r": "1955년", "q": "지난주에"}, "amb": ("clock", 0.06)}, bg="desk", group="end")
+], {"cue": {"r": "1955년", "q": "지난주에"}, "amb": ("clock", 0.06), "cam": [("r", 1100, 420, 1.06, 6.0), ("q", 960, 440, 1.0, 4.0)]},
+    bg="desk", group="end")
 
 # ================================================================ 사진·영상 없는 비트: 멈춤 막기 (손에 든 카메라 흔들림)
 _PHOTO = ("mint_raw", "gr_depth")
@@ -356,8 +362,9 @@ for k, v in VIS.items():
     its = v["vis"]["items"]
     kind, beam = AIR[ERA[k]]
     its.append(I("gr_air", 0, **CEN, kind=kind, n=60, beam=beam, seed=sum(map(ord, k)) % 97, z=5, depth=0.5, **N))
-    if GRADE[ERA[k]]:
-        its.append(I("am_grade", 0, **CEN, era=GRADE[ERA[k]], z=9, depth=0, **N))
+    if GRADE[ERA[k]]:                                                   # 옛 영상이 먼저 나오는 비트: 시대 색은 영상이 걷힌 뒤부터 (흑백 영상을 물들이지 않음)
+        fo = next((it.get("out") for it in its if it.get("type") == "mint_raw" and it.get("clip") and it.get("out")), 0)
+        its.append(I("am_grade", fo, **CEN, era=GRADE[ERA[k]], z=9, depth=0, **N))
 
 # ================================================================ 같은 그룹: 뒤 비트가 오면 앞 비트 조각은 비킴
 # (paper_kinds V.items 는 그룹의 앞 비트 조각을 계속 그림 → 다시 그리는 판·인물은 바로 넘기고(slotCut), 글은 0.3초에 사라짐)
