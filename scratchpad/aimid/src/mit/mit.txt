@@ -1,0 +1,283 @@
+Does technology help or hurt employment? | MIT News | Massachusetts Institute of Technology
+Skip to content ↓
+Massachusetts Institute of Technology
+MIT Top
+Menu
+↓
+Education
+Research
+Innovation
+Admissions + Aid
+Campus Life
+News
+Alumni
+About MIT
+More
+↓
+Search MIT
+Search websites, locations, and people
+See More Results
+Suggestions or feedback?
+MIT News | Massachusetts Institute of Technology - On Campus and Around the world
+Subscribe
+to MIT News newsletter
+Browse
+Enter keywords to search for news articles:
+Submit
+Browse By
+Topics
+View All
+→
+Explore:
+Machine learning
+Sustainability
+Startups
+Black holes
+Classes and programs
+Departments
+View All
+→
+Explore:
+Aeronautics and Astronautics
+Brain and Cognitive Sciences
+Architecture
+Political Science
+Mechanical Engineering
+Centers, Labs, & Programs
+View All
+→
+Explore:
+Abdul Latif Jameel Poverty Action Lab (J-PAL)
+Picower Institute for Learning and Memory
+Media Lab
+Lincoln Laboratory
+Schools
+School of Architecture + Planning
+School of Engineering
+School of Humanities, Arts, and Social Sciences
+Sloan School of Management
+School of Science
+MIT Schwarzman College of Computing
+View all news coverage of MIT in the media
+→
+Listen to audio content from MIT News
+→
+Subscribe to MIT newsletter
+→
+Close
+Breadcrumb
+MIT News
+Does technology help or hurt employment?
+Does technology help or hurt employment?
+Combing through 35,000 job categories in U.S. census data, economists found a new way to quantify technology’s effects on job loss and creation.
+Peter Dizikes
+|
+MIT News
+Publication Date
+:
+April 1, 2024
+Press Inquiries
+Press Contact
+:
+Abby
+Abazorius
+Email:
+abbya@mit.edu
+Phone:
+617-253-2709
+MIT News Office
+Media Download
+↓
+Download Image
+Caption
+:
+Economists used new methods to examine how many U.S. jobs have been lost to machine automation, and how many have been created as technology leads to new tasks. On net, and particularly since 1980, technology has replaced more U.S. jobs than it has generated.
+Credits
+:
+Image: Jose-Luis Olivares, MIT; iStock
+*Terms of Use:
+Images for download on the MIT News office website are made available to non-commercial entities, press and the general public under a
+Creative Commons Attribution Non-Commercial No Derivatives license
+.
+You may not alter the images provided, other than to crop them to size. A credit line must be used when reproducing images; if one is not provided
+below, credit the images to "MIT."
+Close
+Caption
+:
+Economists used new methods to examine how many U.S. jobs have been lost to machine automation, and how many have been created as technology leads to new tasks. On net, and particularly since 1980, technology has replaced more U.S. jobs than it has generated.
+Credits
+:
+Image: Jose-Luis Olivares, MIT; iStock
+Previous image
+Next image
+This is part 2 of a two-part
+MIT News
+feature examining new job creation in the U.S. since 1940, based on new research from Ford Professor of Economics David Autor. Part 1 is available
+here
+.
+Ever since the Luddites were destroying machine looms, it has been obvious that new technologies can wipe out jobs. But technical innovations also create new jobs: Consider a computer programmer, or someone installing solar panels on a roof.
+Overall, does technology replace more jobs than it creates? What is the net balance between these two things? Until now, that has not been measured. But a new research project led by MIT economist David Autor has developed an answer, at least for U.S. history since 1940.
+The study uses new methods to examine how many jobs have been lost to machine automation, and how many have been generated through “augmentation,” in which technology creates new tasks. On net, the study finds, and particularly since 1980, technology has replaced more U.S. jobs than it has generated.
+“There does appear to be a faster rate of automation, and a slower rate of augmentation, in the last four decades, from 1980 to the present, than in the four decades prior,” says Autor, co-author of a newly published paper detailing the results.
+However, that finding is only one of the study’s advances. The researchers have also developed an entirely new method for studying the issue, based on an analysis of tens of thousands of U.S. census job categories in relation to a comprehensive look at the text of U.S. patents over the last century. That has allowed them, for the first time, to quantify the effects of technology over both job loss and job creation.
+Previously, scholars had largely just been able to quantify job losses produced by new technologies, not job gains.
+“I feel like a paleontologist who was looking for dinosaur bones that we thought must have existed, but had not been able to find until now,” Autor says. “I think this research breaks ground on things that we suspected were true, but we did not have direct proof of them before this study.”
+The paper, “
+New Frontiers: The Origins and Content of New Work, 1940-2018
+,” appears in the
+Quarterly Journal of Economics
+. The co-authors are Autor, the Ford Professor of Economics; Caroline Chin, a PhD student in economics at MIT; Anna Salomons, a professor in the School of Economics at Utrecht University; and Bryan Seegmiller SM ’20, PhD ’22, an assistant professor at the Kellogg School of Northwestern University.
+Automation versus augmentation
+The study finds that overall, about 60 percent of jobs in the U.S. represent new types of work, which have been created since 1940. A century ago, that computer programmer may have been working on a farm.
+To determine this, Autor and his colleagues combed through about 35,000 job categories listed in the U.S. Census Bureau reports, tracking how they emerge over time. They also used natural language processing tools to analyze the text of every U.S. patent filed since 1920. The research examined how words were “embedded” in the census and patent documents to unearth related passages of text. That allowed them to determine links between new technologies and their effects on employment.
+“You can think of automation as a machine that takes a job’s inputs and does it for the worker,” Autor explains. “We think of augmentation as a technology that increases the variety of things that people can do, the quality of things people can do, or their productivity.”
+From about 1940 through 1980, for instance, jobs like elevator operator and typesetter tended to get automated. But at the same time, more workers filled roles such as shipping and receiving clerks, buyers and department heads, and civil and aeronautical engineers, where technology created a need for more employees.
+From 1980 through 2018, the ranks of cabinetmakers and machinists, among others, have been thinned by automation, while, for instance, industrial engineers, and operations and systems researchers and analysts, have enjoyed growth.
+Ultimately, the research suggests that the negative effects of automation on employment were more than twice as great in the 1980-2018 period as in the 1940-1980 period. There was a more modest, and positive, change in the effect of augmentation on employment in 1980-2018, as compared to 1940-1980.
+“There’s no law these things have to be one-for-one balanced, although there’s been no period where we haven’t also created new work,” Autor observes.
+What will AI do?
+The research also uncovers many nuances in this process, though, since automation and augmentation often occur within the same industries. It is not just that technology decimates the ranks of farmers while creating air traffic controllers. Within the same large manufacturing firm, for example, there may be fewer machinists but more systems analysts.
+Relatedly, over the last 40 years, technological trends have exacerbated a gap in wages in the U.S., with highly educated professionals being more likely to work in new fields, which themselves are split between high-paying and lower-income jobs.
+“The new work is bifurcated,” Autor says. “As old work has been erased in the middle, new work has grown on either side.”
+As the research also shows, technology is not the only thing driving new work. Demographic shifts also lie behind growth in numerous sectors of the service industries. Intriguingly, the new research also suggests that large-scale consumer demand also drives technological innovation. Inventions are not just supplied by bright people thinking outside the box, but in response to clear societal needs.
+The 80 years of data also suggest that future pathways for innovation, and the employment implications, are hard to forecast. Consider the possible uses of AI in workplaces.
+“AI is really different,” Autor says. “It may substitute some high-skill expertise but may complement decision-making tasks. I think we’re in an era where we have this new tool and we don’t know what’s good for. New technologies have strengths and weaknesses and it takes a while to figure them out. GPS was invented for military purposes, and it took decades for it to be in smartphones.”
+He adds: “We’re hoping our research approach gives us the ability to say more about that going forward.”
+As Autor recognizes, there is room for the research team’s methods to be further refined. For now, he believes the research open up new ground for study.
+“The missing link was documenting and quantifying how much technology augments people’s jobs,” Autor says. “All the prior measures just showed automation and its effects on displacing workers. We were amazed we could identify, classify, and quantify augmentation. So that itself, to me, is pretty foundational.”
+Support for the research was provided, in part, by The Carnegie Corporation; Google; Instituut Gak; the MIT Work of the Future Task Force; Schmidt Futures; the Smith Richardson Foundation; and the Washington Center for Equitable Growth.
+Share
+this news article on:
+X
+Facebook
+LinkedIn
+Reddit
+Print
+Paper
+Paper: “New Frontiers: The Origins and Content of New Work, 1940-2018”
+Check for open access version(s) of the research mentioned in this article.
+Press Mentions
+WBUR
+Prof. David Autor is a guest of
+Meghna Chakrabarti on WBUR’s
+On Point
+, discussing his research on the potential impact of AI on the workforce. Autor says “AI is a tool that can enable more people with the right foundational training and judgment to do more valuable work.”
+Full story via WBUR
+→
+Financial Times
+Writing for the
+Financial Times
+, Jon Hilsenrath revisits lessons from the occupational shifts of the early 2000s when probing AI’s potential impact on the workplace. He references Prof. David Autor’s research, calling him “an optimist who sees a future for middle-income workers not in spite of AI, but because of it…creating work and pay gains for large numbers of less-skilled workers who missed out during the past few decades.”
+Full story via Financial Times
+→
+Fast Company
+Fast Company
+reporter Shalene Gupta spotlights new research by Prof. David Autor that finds “about 60% of jobs in 2018 did not exist 1940. Since 1940, the bulk of new jobs has shifted from middle-class production and clerical jobs to high-paid professional jobs and low-paid service jobs.” Additionally, the researchers uncovered evidence that “automation eroded twice as many jobs from 1980 to 2018 as it had from 1940 to 1980. While augmentation did add some jobs to the economy, it was not as many as the ones lost by automation.”
+Full story via Fast Company
+→
+Previous item
+Next item
+Related Links
+David Autor
+Department of Economics
+School of Humanities, Arts, and Social Sciences
+Related Topics
+Research
+Economics
+Labor and jobs
+Manufacturing
+Invention
+History of science
+Innovation and Entrepreneurship (I&E)
+Artificial intelligence
+School of Humanities Arts and Social Sciences
+Related Articles
+Most work is new work, long-term study of U.S. census data shows
+Report outlines route toward better jobs, wider prosperity
+The urban job escalator has stopped moving
+Trading places
+Polarized labor market leaving more employees in service jobs
+Previous item
+Next item
+More MIT News
+Quantum magnetic sensor enables navigation in GPS-denied environments
+Technology developed at Lincoln Laboratory, which relies on Earth’s magnetic fields and recently transferred to industry, could provide accurate navigation in GPS-denied conditions.
+Read full story
+→
+MIT AeroAstro alumni propel engineering leadership students into project management
+Each January during Independent Activities Period, Course 16 alumni return to a remote New Hampshire retreat to support a course that shaped their careers.
+Read full story
+→
+The upside of defects — and lessons from 50 years at MIT
+Professor Harry Tuller reflects on a career exploring how tiny imperfections shape materials, and how curiosity and experimentation lead to discovery.
+Read full story
+→
+Four MIT students named 2027 Marshall Scholars
+Michael Ewing, Deeksha Kumaresh, Annabel Tiong, and Manuel Tsoukatos will begin two years of graduate study in the UK next fall.
+Read full story
+→
+Concerto Biosciences is tapping into the power of microbial communities
+The alumni-founded startup’s phone-sized chip has analyzed 75 million distinct combinations of microbes to help develop treatments and other products.
+Read full story
+→
+Gene therapy developed by MIT neuroscientists shows promise for rare neurodevelopment disorder
+Findings pave way to clinical testing of a potential treatment for Phelan-McDermid syndrome, a rare condition that can cause intellectual disability and significant behavioral challenges.
+Read full story
+→
+More news on MIT News homepage
+→
+More about MIT News at Massachusetts Institute of Technology
+This website is managed by the MIT News Office, part of the
+Institute Office of Communications
+.
+News by Schools/College:
+School of Architecture and Planning
+School of Engineering
+School of Humanities, Arts, and Social Sciences
+MIT Sloan School of Management
+School of Science
+MIT Schwarzman College of Computing
+Resources:
+About the MIT News Office
+MIT News Press Center
+Terms of Use
+Press Inquiries
+Filming Guidelines
+RSS Feeds
+Tools:
+Subscribe to MIT Daily/Weekly
+Subscribe to press releases
+Submit campus news
+Guidelines for campus news contributors
+Guidelines on generative AI
+Massachusetts Institute of Technology
+MIT Top Level Links:
+Education
+Research
+Innovation
+Admissions + Aid
+Campus Life
+News
+Alumni
+About MIT
+Join us in building a better world.
+Massachusetts Institute of Technology
+77 Massachusetts Avenue, Cambridge, MA, USA
+Recommended Links:
+Visit
+Map
+(opens in new window)
+Events
+(opens in new window)
+People
+(opens in new window)
+Careers
+(opens in new window)
+Contact
+Privacy
+Accessibility
+Social Media Hub
+MIT on X
+MIT on Facebook
+MIT on YouTube
+MIT on Instagram
