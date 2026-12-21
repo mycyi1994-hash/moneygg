@@ -287,7 +287,7 @@ def check(data: dict, ep: dict, rules: dict | None = None, thumbs: bool = True) 
                 warns.append(f"사다리 번호 없는 질문 {len(nq)}곳 ({', '.join(nq[:5])}) → ask='Q…' 를 달거나 질문을 빼기")
 
     # ---- 썸네일·제목
-    if thumbs:
+    if thumbs and not ep.get("thumb_by_user"):           # 썸네일을 사용자가 직접 만드는 편은 검사하지 않음 (2026-12-21 AI 중산층 편)
         tt = thumb_texts(ep)
         w0, h0 = ep.get("size") or [1080, 1920]
         H = min(w0, h0) if w0 > h0 else h0

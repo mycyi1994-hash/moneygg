@@ -66,7 +66,7 @@ def aimid() -> dict:
             "mascot": False, "page": 30, "hook_gap": 60, "workers": 3, "outro": 6.0, "crf": 22, "tc_silence": 200,
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
             "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0},
-            "nine": False, "r85_rules": {"fall": (0.35, 0.6), "first_num": 12.0}, "promise": ["중산층"],
+            "nine": False, "thumb_by_user": True, "r85_rules": {"fall": (0.35, 0.6), "first_num": 12.0}, "promise": ["중산층"],
             "hero": HERO, "jargon": JARGON, "plain_en": PLAIN_EN,
             "story": {"claim": "AI는 소득 가운데 칸의 일과 가장 많이 겹쳐 신입 자리부터 비우고, 다시 배우기와 돕는 쪽 쓰임이 그 칸을 지킨다",
                       "words": ["가운데", "중산층"], "fall": keys.index("b_now"), "turn": keys.index("t_train")},
