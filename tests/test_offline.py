@@ -887,6 +887,33 @@ def test_repro():
     print("✓ 재현성 (자료 목록 · 어림 기록 · 부분 다시 그리기 시각)")
 
 
+def test_film_still():
+    """옛 영화 한 장면 → 그림 (2026-12-22 시총 1위 썸네일 D) · 168px 글자 크기는 그리는 화면 가로로 셈."""
+    import subprocess
+    import tempfile
+    from pathlib import Path
+
+    from shorts.motion import assets, bar41
+    with tempfile.TemporaryDirectory() as td:
+        mp4 = Path(td) / "t.mp4"
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=320x180:rate=10:duration=2",
+                        "-pix_fmt", "yuv420p", str(mp4)], check=True)
+        jpg = assets._film_jpg({"film": str(mp4), "at": 1.0, "w": 160})
+        from io import BytesIO
+
+        from PIL import Image
+        assert jpg[:2] == b"\xff\xd8" and Image.open(BytesIO(jpg)).size == (160, 90)
+    src = open(assets.__file__, encoding="utf-8").read()
+    assert '_film_jpg(spec) if "film" in spec' in src, "ensure_images 가 {'film': …} 표를 그림으로 바꿈"
+    from shorts.motion.paper import episodes
+    ep = episodes()["topcap"]()
+    assert "tc_wall_flags_1921.jpg" in assets.IMAGES and assets.IMAGES["tc_wall_flags_1921.jpg"]["film"] == "tc_nyc21"
+    n, px = bar41.thumb_lines(ep)
+    big = max(s for _, s in __import__("shorts.motion.retention", fromlist=["x"]).thumb_texts(ep))
+    assert n == 2 and px == round(112 * 168 / 1920, 1) and big == 200, (n, px, big)
+    print(f"✓ 옛 영화 한 장면 → 그림 · 썸네일 168px 글자 {px}px (1920 화면 기준) OK")
+
+
 def test_parts():
     """부품 정리 (2026-12-19): 부품 이름이 실수로 겹치지 않음(일부러 덮어쓰기는 X.override) · 편끼리 의존 0 · 공용 도우미 · 옛 이름 호환."""
     from shorts.motion import kinds
@@ -1114,7 +1141,7 @@ if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
-           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_repro, test_parts, test_plan_check, test_one_line, test_scriptcraft]
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_repro, test_film_still, test_parts, test_plan_check, test_one_line, test_scriptcraft]
     failed = 0
     for fn in fns:
         try:

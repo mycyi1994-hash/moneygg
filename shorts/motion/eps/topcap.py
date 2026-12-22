@@ -7,7 +7,7 @@
 → AI 걱정(정점: 1년 넘은 1위·5조 → 애플에 내준 뒤 젠슨 황 퇴임 → 12월 8일 넷째 줄) → 끝: 단서 넷을 엔비디아에 대 봄 → 어디를 보면 되나(남들이 AI 에 쓰는 돈 = 주문)
 → 오늘 순위판 · 애플 = 삼성전자 일곱 개쯤 + 예측 질문.
 지금은 대본(_tc_script.py)만 있고, 화면은 비트 메모를 띄우는 임시 판. 화면(_tc_vis.py)·자료(_tc_assets.py)·
-소리(mood 'score' 악보)·썸네일 확정은 연출·미술·소리·포장팀 몫.
+소리(mood 'score' 악보)는 연출·미술·소리팀 몫. 썸네일은 시안 D(25년 8개월)로 확정(2026-12-22).
 python -m shorts paper topcap --check  (대본·썸네일 검사만)
 """
 from __future__ import annotations
@@ -33,6 +33,10 @@ FILMS = {"tc_nyc21": "https://archive.org/download/fc-fc-942/fc-fc-942.mp4"}
 FILM_VF = {"tc_nyc21": "crop=iw:ih*0.84:0:0,deflicker=size=5,hqdn3d=1.5:1.5:3:3,unsharp=3:3:0.5:3:3:0"}   # 포드 필름 아래 시간 숫자 잘라 냄 · 무성 영화는 약하게
 FOOTAGE = {"tc_wall_flags": ("tc_nyc21", 114.0, 16.0, 1280)}
 CLIP_OF = {"A12": "tc_wall_flags"}
+# 썸네일 D 그림 = 같은 영화(A12)의 113.8초 한 장면(깃발 + 아래 거리의 사람들, 글자 카드 112초 뒤). 새 기계에서도 같은 장면을 뽑음(assets._film_jpg).
+THUMB_IMG = "tc_wall_flags_1921"
+IMAGES = {THUMB_IMG: f"assets/img/{THUMB_IMG}.jpg"}
+IMG_SRC = {f"{THUMB_IMG}.jpg": {"film": "tc_nyc21", "at": 113.8}}
 
 
 def _placeholder(note: str, y: int = 440) -> dict:
@@ -71,7 +75,7 @@ def topcap() -> dict:
     desc = "\n".join([*DESC_HEAD, "", *chapter_lines(), "", DESC_TAGS, "", *DESC_NUM, "", "[주요 출처]", *CREDITS_SRC,
                       "", "[자료]", *CREDITS_MEDIA])
     return {"key": "topcap", "series": "econ", "bar": "4.1", "length": (8, 15), "look": "mint", "still": True, "file": "ECON_topcap",
-            "yt_title": YT, "desc": desc, "title": ["", ""], "beats": beats, "images": {}, "size": [1920, 1080], "style": "collage",
+            "yt_title": YT, "desc": desc, "title": ["", ""], "beats": beats, "images": IMAGES, "size": [1920, 1080], "style": "collage",
             "mood": MOOD, "score": {}, "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
             "mascot": False, "page": 30, "hook_gap": 60, "workers": 3, "outro": 6.0, "crf": 22,
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
@@ -82,24 +86,25 @@ def topcap() -> dict:
             "peak": ["pk1", "pk3"],                         # 정적(pk1 pre = 개요 a0) → 1년 넘은 1위·5조 → 11월에도 애플(L7 풀이) → 정적 → 4위·45%(L6 풀이) (정점 ≥ 40초)
             "ladder": LADDER,
             "footage": sorted({it["clip"] for b in beats for it in b["vis"].get("items", []) if it.get("clip")}),
-            "assets": {"films": FILMS, "film_vf": FILM_VF, "footage": FOOTAGE, "images": {}}}
+            "assets": {"films": FILMS, "film_vf": FILM_VF, "footage": FOOTAGE, "images": IMG_SRC}}
 
 
 EPISODE = {"topcap": topcap}
 
 
 def _thumb(ep):
-    """썸네일 시안 C (01_약속 3판) — 1922 증권거래소 시세기 통제실 사진(A49) + "최고가보다" · "−45%". 숫자는 대본 오프닝 o2 비트(F70)에서 꺼냄."""
-    drop = next(c for c, _, kw in S if kw["k"] == "o2")
-    pct = re.findall(r"(\d+)% 넘게", drop)[0]
-    assert pct == "45"
+    """썸네일 시안 D (01_약속 3판, 2026-12-22 사용자가 고름) — 1921 월가 깃발 영상 한 장면(A12, 첫 장면과 같은 그림) + "1위 된 날 샀다면" · "25년 8개월".
+    숫자는 대본 첫 비트 o1(F35 · F37)에서 꺼냄. 짝 제목은 1 · 3 (제목 2 는 같은 숫자라 겹침 — 4.6)."""
+    hook = next(c for c, _, kw in S if kw["k"] == "o1")
+    y, m = re.findall(r"(\d+)년 (\d+)개월", hook)[0]
+    assert (y, m) == ("25", "8")
     N0 = {"in": "none"}
     return {"vignette": 0.0, "art": [], "over": [
         I("nxthumb_grad", 0, x=960, y=540, w=1920, h=1080, dir="v", stops=[[0, "#0d1410"], [1, "#030504"]], **N0),
-        I("nxthumb_photo", 0, img="luna_ticker_room_nyse_1922", x=560, y=540, w=1120, h=1080, fx=0.5, fy=0.45, zoom=1.1,
-          grade="grayscale(1) sepia(0.35) contrast(1.2) brightness(0.8)", fade={"r": 320}, **N0),
-        I("nxthumb_text", 0, s="최고가보다", x=1420, y=330, size=110, family="Hahmlet", weight=800, fill="#ffffff", maxW=900, **N0),
-        I("nxthumb_text", 0, s=f"−{pct}%", x=1420, y=600, size=230, family="Hahmlet", weight=800, fill="#ff5a4a", maxW=900, **N0),
+        I("nxthumb_photo", 0, img=THUMB_IMG, x=600, y=540, w=1200, h=1080, fx=0.42, fy=0.5, zoom=1.0,
+          grade="grayscale(1) sepia(0.35) contrast(1.2) brightness(0.85)", fade={"r": 300}, **N0),
+        I("nxthumb_text", 0, s="1위 된 날 샀다면", x=1440, y=360, size=112, family="Hahmlet", weight=800, fill="#ffffff", maxW=860, **N0),
+        I("nxthumb_text", 0, s=f"{y}년 {m}개월", x=1440, y=620, size=200, family="Hahmlet", weight=800, fill="#ffb341", maxW=860, **N0),
     ]}
 
 

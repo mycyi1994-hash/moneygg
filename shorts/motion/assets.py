@@ -545,6 +545,23 @@ def _pdf_jpg(spec: dict) -> bytes:
     return buf.getvalue()
 
 
+def _film_jpg(spec: dict) -> bytes:
+    """{"film": 영화 이름(FILMS) 또는 mp4 주소·경로, "at": 초, "w": 줄일 가로(없으면 원래 크기)} → 그 순간 한 장 JPG 바이트.
+    옛 기록 영화의 한 장면을 썸네일·정지 사진으로 쓸 때 (2026-12-22 시총 1위 썸네일 D = 1921 월가 깃발). 영화 이름이면 FILM_VF 복원 필터도 같이,
+    ensure_footage 가 받아 둔 _<영화>.mp4 가 있으면 그것을, 없으면 주소에서 그 순간만 읽음(영화 전체를 받지 않음)."""
+    import subprocess
+    import tempfile
+    film = spec["film"]
+    src = ASSET_DIR / "film" / f"_{film}.mp4"
+    src = str(src) if src.exists() else FILMS.get(film, film)
+    vf = ",".join(filter(None, [FILM_VF.get(film), f"scale={spec['w']}:-2" if spec.get("w") else None]))
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "f.jpg"
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-ss", str(spec["at"]), "-i", src, "-frames:v", "1",
+                        *(["-vf", vf] if vf else []), "-q:v", "1", str(out)], check=True, timeout=600)
+        return out.read_bytes()
+
+
 GUESSED: dict = {}                                                # 그림이 없어 크기를 어림한 파일 → 어림값 (paper.make 가 보고 멈춤)
 _RATIO: dict = {}
 
@@ -575,8 +592,9 @@ def ensure_images(names, strict: bool = True) -> list[str]:
         if dest.exists() or name not in IMAGES:
             continue
         dest.parent.mkdir(parents=True, exist_ok=True)
-        if isinstance(IMAGES[name], dict):                    # 의회도서관 원본 TIFF · 정부 문서 PDF 한 쪽 → 줄이고 잘라 JPG
-            dest.write_bytes(_pdf_jpg(IMAGES[name]) if "pdf" in IMAGES[name] else _master_jpg(IMAGES[name]))
+        if isinstance(IMAGES[name], dict):                    # 의회도서관 원본 TIFF · 정부 문서 PDF 한 쪽 · 옛 영화 한 장면 → JPG
+            spec = IMAGES[name]
+            dest.write_bytes(_pdf_jpg(spec) if "pdf" in spec else _film_jpg(spec) if "film" in spec else _master_jpg(spec))
             continue
         urls = IMAGES[name] if isinstance(IMAGES[name], list) else [IMAGES[name]]
         for url in urls:                                     # 줄인 그림이 없으면(원본이 더 작음) 원본으로

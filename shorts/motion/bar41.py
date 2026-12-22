@@ -400,12 +400,14 @@ def chapters(desc: str) -> list[tuple[int, str]]:
 
 
 def thumb_lines(ep: dict) -> tuple[int, float] | None:
-    """썸네일 글 줄 수 · 168px 로 줄였을 때 가장 작은 글자 높이."""
+    """썸네일 글 줄 수 · 168px 로 줄였을 때 가장 작은 글자 높이.
+    글자 크기는 그리는 화면 기준 → 가로 롱폼은 1920 으로 그려 1280 으로 줄이므로 168/1920 (예전엔 늘 168/1280 이라 1.5배 크게 셈, 2026-12-22)."""
     tt = retention.thumb_texts(ep)
     if not tt:
         return None
     n = sum(len([x for x in re.split(r"\n|\|", s) if x.strip()]) or 1 for s, _ in tt)
-    return n, round(min(size for _, size in tt) * 168 / 1280, 1)
+    w, h = (ep.get("size") or [1280, 720])[:2]
+    return n, round(min(size for _, size in tt) * 168 / (w if w > h else 1280), 1)
 
 
 SHOT_ROWS = ("만화 인물", "몰아치기(한 문장에 그림 3개+)", "붙들기(한 그림에 문장 3개+)", "롱테이크(20초+ 한 장면)", "같은 넘김 소리")   # 목소리 전에도 잴 수 있는 연출 줄
