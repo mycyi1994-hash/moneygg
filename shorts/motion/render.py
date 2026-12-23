@@ -371,7 +371,9 @@ def _compose_music(meta: dict, duration: float, out_path: Path, mood: str, seed:
             mx = meta.get("mix") or {}                                   # 음악 크기: 말하는 동안 폰 대역에서 목소리보다 phone_db 작게 · 전체로 min_lu 작게
             audio = _mix_voice(bed, voice, protect=hit_times(meta.get("plan"), meta.get("sfx", [])),
                                phone_db=mx.get("phone_db", 13.0 if mood == "noir" else 17.0), min_lu=mx.get("min_lu", 10.0 if mood == "noir" else 14.0),
-                               fx=fx, fx_lu=mx.get("fx_lu", 8.0), amb=amb, amb_lu=mx.get("amb_lu", 19.0))
+                               fx=fx, fx_lu=mx.get("fx_lu", 8.0), amb=amb, amb_lu=mx.get("amb_lu", 19.0),
+                               gap_lift=mx.get("gap_lift", 0.0),
+                               fx_free=[(e["t"], e["t"] + 5) for e in meta.get("sfx", []) if e.get("type") in (mx.get("fx_free") or ())])
         else:
             mix = bed * 0.35 + fx + (amb if amb is not None else 0)
             audio = (mix / (np.max(np.abs(mix)) + 1e-9) * 0.95).astype(np.float32)
@@ -413,7 +415,8 @@ def _sub(x, keep: int = 3, sec: float = 3.0):
 
 
 def _mix_voice(music, clips: list[dict], protect=(), phone_db: float = 10.0, min_lu: float = 6.0,
-               duck_db: float = 3.0, mid_duck_db: float = 4.0, fx=None, fx_lu: float = 8.0, amb=None, amb_lu: float = 19.0):
+               duck_db: float = 3.0, mid_duck_db: float = 4.0, fx=None, fx_lu: float = 8.0, amb=None, amb_lu: float = 19.0,
+               gap_lift: float = 0.0, fx_free=()):
     """내레이션을 얹고 음악 크기를 '측정해서' 맞춤 (BS.1770 LUFS, pyloudnorm).
 
     - 말하는 동안, 폰이 내는 대역(400Hz~6kHz)에서 음악이 목소리보다 phone_db 만큼 작게 (덕킹 포함).
@@ -471,9 +474,16 @@ def _mix_voice(music, clips: list[dict], protect=(), phone_db: float = 10.0, min
         g = min(g_phone, g_cap)
     else:
         g = 0.5
+    if gap_lift:                                                  # 1.6초 넘게 말이 없는 곳(숨 쉬는 곳·끝)에서만 음악을 gap_lift dB 올림
+        talk = maximum_filter1d((env > 0.05).astype(np.float32), int(1.6 * SR))
+        talk = -maximum_filter1d(-talk, int(1.6 * SR))             # 짧은 틈은 메우고 긴 틈만 남김
+        shaped = shaped * (10 ** (gap_lift * uniform_filter1d(1 - talk, int(0.5 * SR)) / 20)).astype(np.float32)
     mix = shaped * g + vo
     if fx is not None and np.any(fx):
-        L_fx = loud(fx.T)
+        ref = fx.copy() if fx_free else fx                        # 정점의 '쾅'은 평균 크기 계산에서 뺌 (넣으면 키운 만큼 전체가 도로 작아짐)
+        for a0, b0 in fx_free:
+            ref[:, max(0, int(a0 * SR)): int(b0 * SR)] = 0
+        L_fx = loud(ref.T)
         g_fx = 10 ** ((L_voice - fx_lu - L_fx) / 20) if (L_voice is not None and np.isfinite(L_fx)) else 0.5
         mix = mix + fx[:, :n] * g_fx
     if amb is not None and np.any(amb):                               # 장소 소리: 깔린 동안의 음량이 목소리보다 amb_lu 만큼 작게 (비트마다 준 크기 차이는 그대로)

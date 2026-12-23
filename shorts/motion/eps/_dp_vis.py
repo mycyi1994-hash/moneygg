@@ -228,7 +228,7 @@ put("w_fish", "중간(피셔)", "night", [
 put("w_fall", "초근접(줄자가 감김)", "blue", [
     ruler([[0, 1929.0], [0.05, 1929.8]], dur=3.0, span=2.4, marks=[mk(1929.81, "10월", 0.1, RED, lv=1, dark=True, size=70)], snap="c"),
     num("c", "폭락", 960, 440, size=330, color="#ffffff", z=3),
-], {"cue": {"c": "주식시장이"}, "sfx": [sfx("d_snap", "c", 1.0)]}, bg="dark", drift=0.02)
+], {"cue": {"c": "주식시장이"}, "sfx": [sfx("d_snap", "c", 2.8)]}, bg="dark", drift=0.02)
 
 put("w_quarter", "삽입(1935 해설)", "old", [
     I("dp_bg", 0, kind="dark", **CEN, z=-2, **N),

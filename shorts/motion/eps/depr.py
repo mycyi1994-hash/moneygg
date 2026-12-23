@@ -66,7 +66,7 @@ def depr() -> dict:
             "mood": "depr", "music_vary": True, "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
             "mascot": False, "page": 30, "hook_gap": 60, "workers": 3, "outro": 6.0, "crf": 22, "tc_silence": 200,
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
-            "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0},
+            "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0, "gap_lift": 7.0, "fx_free": ["d_snap"]},
             "nine": False, "thumb_by_user": True, # nums 8: 대출 구간(n_local~n_rate)에 30초 숫자 7~8개 — 허락받은 대본이라 그대로 두고 사용자에게 알림 (2026-12-23)
             "r85_rules": {"fall": (0.35, 0.6), "first_num": 12.0, "nums": 8}, "promise": ["집"],
             "hero": HERO, "jargon": JARGON, "plain_en": PLAIN_EN,

@@ -229,7 +229,7 @@ def fx_sound(kind: str, rng):
             s = 0.6 + rng.exponential(0.55)
             if s < 3.6:
                 _at(x, _hammer(rng, rng.uniform(0.3, 0.9)) + _lp(rng.standard_normal(int(0.22 * SR)), 900) * np.exp(-np.arange(int(0.22 * SR)) / SR * 20) * 0.7, s)
-        return x
+        return np.tanh(x * 1.6)                                             # 봉우리만 눌러 꽉 찬 '쾅'으로
     return None
 
 
