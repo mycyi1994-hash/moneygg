@@ -331,7 +331,7 @@
       ctx.restore();
       if (wide > W) size *= W / wide;
     }
-    const lh = size * 2.85;
+    const lh = size * (ls.some((ln) => ln.ko) ? 2.85 : 1.55);   // 해석이 없으면(자막이 맡음) 빈 줄·화살표 없이
     const H = ls.length * lh + (it.head ? size * 1.6 : 0) + size * 1.4;
     ctx.save();
     if (it.paper !== false) {                                        // 종이 한 장 (오래된 신문지 색)
@@ -364,11 +364,11 @@
       ctx.fillStyle = '#2a2420'; ctx.fillText(shown, x0, y);
       // 한글 해석
       const kk = seg(a, (ln.typ || 0.6) + 0.2, (ln.typ || 0.6) + 0.6);
-      if (kk > 0) {
+      if (kk > 0 && ln.ko) {
         ctx.save(); ctx.globalAlpha *= kk; ctx.font = `700 ${Math.round(size * 0.92)}px "Hahmlet", "Myeongjo", serif`; ctx.fillStyle = ln.kc || '#9a3a1a';
         ctx.fillText('→ ' + ln.ko, x0 + 8, y + size * 1.22 + (1 - eo(kk)) * 14); ctx.restore();
       }
-      if (M.RECA) { const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b); M.RECA.push({ k: 't', t: 'gr_dual', s: 'dual', plate: 1, b: [m.e + x0 * sc, m.f + (y - size * 0.6) * sc, m.e + (x0 + W) * sc, m.f + (y + size * 1.8) * sc].map(Math.round) }); }
+      if (M.RECA) { const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b); M.RECA.push({ k: 't', t: 'gr_dual', s: 'dual', plate: 1, b: [m.e + x0 * sc, m.f + (y - size * 0.6) * sc, m.e + (x0 + W) * sc, m.f + (y + size * (ln.ko ? 1.8 : 0.7)) * sc].map(Math.round) }); }
       y += lh;
     });
     ctx.restore();
