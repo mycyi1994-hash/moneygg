@@ -21,7 +21,6 @@ FILM_VF = {f: _SOFT for f in FILMS}
 FOOTAGE = {
     "dp_carpenter_1935": ("BetterHo1935", 72.8, 7.0, 1280),         # 목조 주택 공사 (삽질·골조·지붕널)
     "dp_carpenter_b": ("BetterHo1935", 57.2, 6.6, 1280),             # 공사장 흙 파기 (b_jobs 앞)
-    "dp_newyork_1937": ("ABetterNewYorkCity1937", 41.5, 6.0, 1280),  # 뉴욕 (1937년 시 영화)
     "dp_brick_1935": ("BetterHo1935", 81.2, 14.0, 1280),             # 벽돌공·지붕 일꾼
     "dp_graph_a": ("BetterHo1935", 14.10, 9.6, 1280),                # 막대그래프 1929 (해설 14.55초와 소리 맞춤)
     "dp_graph_b": ("BetterHo1935", 23.78, 11.0, 1280),               # 막대그래프 1931~ (해설 24.98초와 소리 맞춤)

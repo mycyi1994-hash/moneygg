@@ -342,7 +342,7 @@
     }
     let y = -H / 2 + size * 1.1;
     if (it.head) {
-      ctx.font = `600 ${Math.round(size * 0.6)}px "Pretendard", sans-serif`; ctx.fillStyle = '#7a6a52'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.font = `600 ${Math.max(36, Math.round(size * 0.6))}px "Pretendard", sans-serif`; ctx.fillStyle = '#7a6a52'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(it.head, x0, y); y += size * 1.6;
     }
     ls.forEach((ln, i) => {

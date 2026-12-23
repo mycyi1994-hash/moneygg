@@ -224,7 +224,8 @@
       ctx.restore();
     }
     ctx.lineWidth = 5; ctx.strokeStyle = '#26323a'; ctx.strokeRect(-W / 2, -up * fh, W, up * fh);
-    if (it.lab) T(ctx, it.lab, 0, 44, it.ls || 48, it.lc || INK, { tag: 'dp_apt', plate: 'rgba(255,255,255,0.86)' });
+    if (it.mark != null) { const q = eo(seg(age, at(info, it.mark), at(info, it.mark) + 0.5)); ctx.save(); ctx.globalAlpha *= 0.5 * q; ctx.fillStyle = '#c84414'; ctx.fillRect(-W / 2, -up * fh, W, up * fh); ctx.restore(); }
+    if (it.lab && (it.labt == null || age >= at(info, it.labt))) T(ctx, it.lab, 0, 44, it.ls || 48, it.lc || INK, { tag: 'dp_apt', plate: 'rgba(255,255,255,0.86)' });
     recM(ctx, -W / 2, -H, W / 2, 0, 'dp_apt');
   }, 0.1);
 

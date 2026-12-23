@@ -304,7 +304,7 @@ def fix_peak(path, max_tp: float = -1.0) -> float | None:
     lim = 10 ** ((max_tp - 1.2) / 20)                     # AAC 가 다시 1dB 안팎 올리므로 여유를 둠
     tmp = path.with_suffix(".tp.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-c:v", "copy",
-                    "-af", f"alimiter=limit={lim:.3f}:attack=1:release=60:level=false:latency=true",
+                    "-af", f"aresample=176400,alimiter=limit={lim:.3f}:attack=1:release=60:level=false:latency=true,aresample=44100",
                     "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(tmp)], check=True)
     tmp.replace(path)
     tp2 = measure_tp(path)

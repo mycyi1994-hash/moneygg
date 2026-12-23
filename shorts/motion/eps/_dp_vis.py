@@ -104,7 +104,7 @@ put("o_film", "전경(1935 영화)", "old", [
 ], {"amb": ("dp_site", 0.12)})
 
 put("o_mean", "삽입(그래프)", "now", [
-    piece("dp_apt", "kr", x=560, y=735, vals=[[0, 1.0], ["kr", 1.0], ["d", 0.53]], h=590, w=340, lab="2018년 → 지금"),
+    piece("dp_apt", "kr", x=560, y=735, vals=[[0, 0.35], ["kr", 1.0, 2.6], ["d", 0.53]], h=590, w=340, lab="2018년 → 지금"),
     piece("dp_apt", "imf", x=1360, y=735, vals=[[0, 1.0], ["imf", 1.0, 0.1], ["f", 0.60]], h=590, w=340, lab="외환위기 전후"),
     num("d", "-47%", 560, 330, size=150, color="#fff", plate="rgba(190,60,20,0.92)"),
     num("f", "-40%", 1360, 330, size=130, color="#fff", plate="rgba(50,66,78,0.9)"),
@@ -123,8 +123,7 @@ put("o_q", "근접(인물)", "now", [
 
 # ================================================================ 1장 — 줄자를 거꾸로
 put("b_crash", "전경(줄자)", "blue", [
-    ruler([[0, 1929.8], ["z", 1929.8], ["b", 1928.9]], marks=[mk(1929.81, "주식시장 폭락", 0.2, RED, lv=2, size=64, dark=True)], span=3),
-    film("dp_newyork_1937", z=2, out="z"),
+    ruler([[0, 1929.2], [0.1, 1930.1, 4], ["b", 1928.9]], marks=[mk(1929.81, "주식시장 폭락", 0.2, RED, lv=2, size=64, dark=True)], span=3),
     num(0.1, "1929년 10월", 960, 740, size=110, color=LIGHT, z=3),
 ], {"cue": {"z": "여기서부터", "b": "거슬러"}, "sfx": [sfx("d_zip", "b", 0.4)]}, bg="blue", group="rule")
 
@@ -136,9 +135,9 @@ put("b_auto", "중간(공장 앞)", "old", [
 
 put("b_jobs", "근접(기둥 둘)", "blue", [
     ruler([[0, 1929.3], [0.2, 1927.6], ["d", 1927.3, 6]], y=140, span=5, marks=[mk(1927.5, "건설 일자리 꼭대기", "d", YEL, up=False, lv=1, align="mid")]),
-    piece("dp_bars", "d", x=960, y=745, items=[{"s": "1927년", "v": 1761, "lab": "176만", "c": YEL, "c2": "#f0b92e"}, {"s": "1929년", "v": 1497, "lab": "150만", "c": ORG, "c2": "#e6741c", "t": "e"}], h=300, bw=300, gap=520, stack=10),
+    piece("dp_bars", "d", x=960, y=745, items=[{"s": "1927년", "v": 1761, "lab": "176만", "c": YEL, "c2": "#f0b92e"}, {"s": "1929년", "v": 1497, "lab": "150만", "c": ORG, "c2": "#e6741c", "t": "e"}], h=300, bw=300, gap=520, stack=20),
     film("dp_carpenter_b", z=2, out="d", zoom=[1.0, 1.25], kb=6),
-    txt(0.4, "1927년, 건설 일자리가 가장 많던 해", 960, 420, size=62, color=YEL, plate=NAVY, z=3, out="d"),
+    txt(0.4, "건설 일자리가 가장 많던 해", 960, 420, size=62, color=YEL, plate=NAVY, z=3, out="d"),
     num("m", "-26만 개", 960, 600, size=100, color="#fff", plate="rgba(190,60,20,0.92)"),
 ], {"cue": {"d": "그", "e": "늘었는데,", "m": "26만"}, "sfx": [sfx("d_zip", 0.1, 0.35), sfx("place", "d", 0.4)]}, bg="blue", group="rule")
 
@@ -150,41 +149,44 @@ put("b_1925", "전경(집 줄)", "blue", [
 ], {"cue": {"n": "93만", "e": "75만"}, "sfx": [sfx("d_zip", 0.1, 0.35), sfx("d_hammer", "n", 0.35)]}, bg="blue", group="rule")
 
 put("b_coral", "롱테이크(분양 그림)", "old", [
-    photo("dp_coral_sketch", fy=0.35, zoom=[1.0, 1.2], kb=11, grade="sepia(0.4) contrast(1.05)", vig=0.3),
+    photo("dp_coral_sketch", fy=0.12, zoom=[1.22, 1.36], kb=11, grade="sepia(0.4) contrast(1.05)", vig=0.3),
     film("dp_lots_1919", z=1, out="c"),
+    txt(0.2, "1919년 영화 속 장면", 960, 110, size=46, plate=NAVY, z=3, out="c"),
     num("n", "555만 달러", 960, 380, size=180, z=3, plate=NAVY),
     txt("h", "24시간", 960, 590, size=76, color=YEL, plate=NAVY, z=3),
 ], {"cue": {"c": "코럴게이블스에서는", "h": "24시간", "n": "555만"}, "amb": ("crowd", 0.10)})
 
 put("b_miami", "중간(허리케인)", "old", [
-    photo("dp_miami_1926", w=2040, h=960, zoom=[1.0, 1.1], fx=0.5, fy=0.6),
-    txt(0.2, "마이애미, 1926년 9월", 960, 110, size=52, plate=NAVY, z=3),
+    photo("dp_miami_1926", w=2040, h=1180, zoom=[1.05, 1.14], fx=0.5, fy=0.6),
+    txt(0.2, "마이애미, 1926년 9월", 960, 110, size=52, plate=NAVY, z=3, out="n"),
+    txt("n", "1927년, 인구에 비해 새로 지은 집", 960, 110, size=52, plate=NAVY, z=3),
     num("n", "평균의 절반", 960, 310, size=120, z=3, plate=NAVY),
 ], {"cue": {"n": "절반이었습니다."}, "amb": ("storm", 0.14)})
 
 put("b_farm", "근접(농가)", "blue", [
-    piece("dp_sacks", 0, x=960, y=560, vals=[[0, 1], ["d", 2]], max=2, ps=250),
-    txt("w", "같은 빚을 갚으려면", 960, 150, size=60, plate=NAVY),
-    num("d", "밀 두 배", 960, 280, size=110, color=YEL),
-    film("dp_farm_1923", z=2, out="w"),
+    piece("dp_sacks", "d", x=960, y=560, vals=[[0, 0], ["d", 2]], max=2, ps=250),
+    txt("w", "같은 빚을 갚으려면", 960, 150, size=60, plate=NAVY, z=3),
+    num("d", "밀 두 배", 960, 280, size=110, color=YEL, plate=NAVY, z=3),
+    film("dp_farm_1923", z=2, out="d"),
     num("p", "2달러 → 1달러", 960, 420, size=130, z=3, out="w", plate=NAVY),
 ], {"cue": {"p": "밀값이", "w": "빚내서", "d": "갚으려면,"}, "amb": ("wind", 0.12), "sfx": [sfx("d_thud", "d", 0.45)]}, bg="blue")
 
 put("b_ans", "전경(줄자 전체)", "blue", [
-    ruler([[0, 1921.8], ["h", 1925.6]], span=9.6, w=1700, y=430, dur=2.4, marks=[
-        mk(1921.0, "농촌 · 조선소", 0.4, RED, lv=1, dark=True),
+    ruler([[0, 1920.6], [0.2, 1923.0, 8], ["h", 1925.7, 7]], span=9.6, w=1700, y=430, dur=2.4, marks=[
+        mk(1921.0, "농촌", 0.4, RED, lv=1, dark=True, size=60),
+        mk(1921.0, "조선소", "c", RED, up=False, lv=1, dark=True, size=60),
         mk(1925.5, "집", "f", YEL, lv=3, size=76),
         mk(1927.5, "건설 일자리", "f", LIGHT, lv=1, align="mid"),
         mk(1929.3, "자동차", "f", LIGHT, lv=2, align="left"),
         mk(1929.81, "주식 폭락", "s", RED, up=False, lv=1, dark=True, align="left")],
-        link={"a": 1925.5, "b": 1929.7, "t": "y", "s": "4년", "dy": 130, "size": 90}),
-    txt(0.2, "호황 전에 이미 무너진 곳", 960, 690, size=64, color=LIGHT, out="h"),
-], {"cue": {"h": "호황", "f": "가장", "s": "주식", "y": "4년"}, "sfx": [sfx("d_zip", "h", 0.35), sfx("d_hammer", "f", 0.35), sfx("m_sub", "y", 0.4)]}, bg="blue")
+        link={"a": 1925.5, "b": 1929.7, "t": "y", "s": "4년", "dy": 60, "size": 90}),
+    txt(0.2, "호황 전에 이미 무너진 곳", 960, 690, size=64, color=LIGHT, out="c"),
+], {"cue": {"h": "찾아온", "c": "조선소도", "f": "가장", "s": "주식", "y": "4년"}, "sfx": [sfx("d_zip", "h", 0.35), sfx("d_hammer", "f", 0.35), sfx("m_sub", "y", 0.4)]}, bg="blue")
 
 # ================================================================ 2장 — 왜 집부터
 put("w_over", "롱테이크(주택가 하늘)", "old", [
     film("dp_oak_air", zoom=[1.0, 1.1]),
-    txt("a", "1  집을 너무 많이 지었다", 960, 230, size=60, plate=NAVY, z=3),
+    txt("a", "1  일부 지역에 너무 많이 지었다", 960, 230, size=60, plate=NAVY, z=3),
     txt("r", "2  1925년부터 집세가 내렸다", 960, 370, size=60, plate=NAVY, z=3),
     txt("m", "3  돈이 주식시장으로 몰렸다", 960, 510, size=60, plate=NAVY, z=3),
 ], {"cue": {"a": "집을", "r": "집세가", "m": "주식시장으로"}, "amb": ("propeller", 0.10)})
@@ -208,11 +210,12 @@ put("w_four", "삽입(원문 카드)", "night", [
 ], {"amb": ("hall", 0.12), "sfx": [sfx("rustle", 0.1, 0.3)]})
 
 put("w_stop", "전경(멈춘 공장)", "old", [
-    dual(0.2, "As buying stops, factories will shut down", [0, 41], y=360, head="뱁슨, 1929년 9월 4일", size=62, out="q"),
+    txt(0.3, "물건 파는 사람 · 투기하는 사람", 960, 270, size=72, plate=NAVY, out="q"),
+    txt("c", "회계 보는 사람 말을 듣지 않으면", 960, 440, size=72, color=YEL, plate=NAVY, out="q"),
     film("dp_gate_1940", t="q", z=2),
     txt("f", "공장이 문을 닫고", 960, 330, size=80, color=YEL, plate=NAVY, z=3),
     txt("j", "일자리를 잃는다", 960, 500, size=80, color="#fff", plate="rgba(190,60,20,0.92)", z=3),
-], {"cue": {"q": '"사는', "f": "공장이", "j": "일자리를"}, "amb": ("wind", 0.12)}, bg="hall")
+], {"cue": {"c": "회계", "q": '"사는', "f": "공장이", "j": "일자리를"}, "amb": ("wind", 0.12)}, bg="hall", drift=0.14)
 
 put("w_next", "초근접(눈)", "night", [
     photo("dp_babson_1918", w=2040, h=1180, fy=0.17, zoom=[1.0, 1.14], kb=11, vig=0.55),
@@ -259,26 +262,27 @@ put("w_kr", "삽입(지금 서류)", "day", [
 ], {"cue": {"s": "갑자기"}, "sfx": [sfx("m_stamp", "s", 0.5)]}, bg="home")
 
 put("w_so", "전경(줄자)", "blue", [
-    ruler(1927.6, span=6, y=400, marks=[mk(1925.5, "집", 0.2, YEL, lv=2, size=76), mk(1929.81, "주식", 0.5, RED, lv=2, size=76, dark=True, align="left")]),
+    ruler([[0, 1927.0], [0.1, 1928.2, 9]], span=6, y=400, marks=[mk(1925.5, "집", 0.2, YEL, lv=2, size=76), mk(1929.81, "주식", 0.5, RED, lv=2, size=76, dark=True, align="left")]),
     txt("o", "먼저 꺾였다  ○", 960, 640, size=64, color=YEL),
     txt("x", "대공황의 원인이다  ?", 960, 750, size=60, color=BLUE),
 ], {"cue": {"x": "대공황이", "o": "먼저"}, "sfx": [sfx("d_zip", 0.05, 0.3)]}, bg="blue")
 
 # ================================================================ 3장 — 맞은 때, 빗나간 때
 put("t_08", "중간(줄자와 집)", "blue", [
-    ruler([[0, 2008.8], [0.2, 2006.8]], y=330, span=5, marks=[
+    ruler([[0, 2008.8], [0.2, 2007.2], [2.0, 2006.6, 11]], y=330, span=5, marks=[
         mk(2005.5, "새집 판매 꼭대기", "a", YEL, lv=1), mk(2007.92, "경기 침체 시작", "b", RED, lv=1, dark=True)],
         link={"a": 2005.5, "b": 2007.82, "t": "b", "s": "2년 5개월", "dy": 70, "size": 70}),
-    txt(0.3, "2008년 금융위기 때 미국", 960, 720, size=64, out="j"),
+    txt(0.3, "2008년 금융위기 때 미국", 960, 720, size=64, out="b"),
     num("j", "집 짓는 일자리 -39만", 960, 720, size=92, color=ORG),
 ], {"cue": {"a": "2005년", "b": "2년", "j": "39만"}, "sfx": [sfx("d_zip", 0.05, 0.35), sfx("m_sub", "j", 0.35)]}, bg="blue")
 
 put("t_miss", "전경(가게 줄)", "now", [
-    piece("dp_store", 0, x=960, y=790, n=4, sw=430, h=470, signs=["식당", "호텔", "카페", "주점"], shut=[[0, [0, 0, 0, 0]], ["c", [1, 0, 1, 0.0]]]),
+    piece("dp_row", 0, x=960, y=700, n=6, vals=[[0, 2], ["g", 6, 2.6]], hs=190, gx=270, out="v"),
+    piece("dp_store", "v", x=960, y=790, n=4, sw=430, h=470, signs=["식당", "호텔", "카페", "주점"], shut=[[0, [0, 0, 0, 0]], ["c", [1, 0, 1, 0.0]]]),
     txt(0.2, "2001년 침체: 집 짓는 돈은 늘었다", 960, 130, size=60, color=INK, plate=WHITE, out="v"),
     txt("v", "2020년 4월: 식당·호텔 일자리", 960, 110, size=56, color=INK, plate=WHITE),
     num("h", "절반 가까이 사라짐", 960, 235, size=84, color="#fff", plate="rgba(190,60,20,0.92)"),
-], {"cue": {"v": "2020년", "c": "식당과", "h": "절반"}, "amb": ("street", 0.12), "sfx": [sfx("d_shutter", "c", 0.5)]}, bg="street")
+], {"cue": {"g": "2001년", "v": "2020년", "c": "식당과", "h": "절반"}, "amb": ("street", 0.12), "sfx": [sfx("d_shutter", "c", 0.5)]}, bg="street")
 
 # ================================================================ 4장 — 한국
 put("k_97", "롱테이크(공사장)", "now", [
@@ -309,7 +313,8 @@ put("k_jobs", "중간(노동자)", "now", [
 
 put("k_good", "전경(컨테이너)", "now", [
     piece("dp_bars", "x", x=960, y=700, items=[{"s": "작년 11월 수출", "v": 1, "c": "#3f7f9f", "c2": "#c9553d", "lab": ""}, {"s": "올해 11월 수출", "v": 2, "c": "#3f7f9f", "c2": "#d99a34", "lab": "두 배", "lc": INK, "t": "d"}], h=440, bw=420, gap=260, stack=6, ink=INK),
-    txt("a", "경제 전체: 역대 가장 큼", 960, 130, size=66, color=INK, plate=WHITE, out="x"),
+    txt(0.3, "한국 경제 전체 크기", 960, 230, size=66, color=INK, plate=WHITE, out="w"),
+    num("a", "역대 가장 큼", 960, 440, size=170, color=INK, plate="rgba(255,210,63,0.95)", out="w"),
     piece("dp_bars", "w", x=960, y=700, items=[{"s": "1997년 말 외환", "v": 1, "lab": "", "c": "#5b6670"}, {"s": "지금 외환", "v": 22, "lab": "22배", "c": YEL, "lc": INK, "t": "f"}], h=300, bw=300, gap=300, vmax=22, ink=INK, out="x"),
 ], {"cue": {"a": "경제", "w": "나라가", "f": "1997년", "x": "11월", "d": "두"}, "amb": ("harbor", 0.12), "sfx": [sfx("d_thud", "x", 0.4), sfx("d_thud", "d", 0.4)]}, bg="site")
 
@@ -323,15 +328,17 @@ put("k_ten", "근접(사람 줄)", "now", [
 # ================================================================ 5장 — 앞으로, 확인할 것
 put("n_ok", "중간(두 아파트)", "now", [
     piece("dp_apt", 0, x=600, y=735, vals=[[0, 0.84]], h=540, w=340, lab="1992년 -16%"),
-    piece("dp_apt", "w", x=1320, y=735, vals=[[0, 0.53]], h=540, w=340, lab="지금 -47%"),
+    piece("dp_apt", 0.2, x=1320, y=735, vals=[[0, 0.53]], h=540, w=340, lab="지금 -47%"),
     txt(0.3, "꼭 큰 위기가 오는 건 아니다", 960, 90, size=62, color=INK, plate="rgba(255,210,63,0.95)"),
 ], {"cue": {"w": "지금보다"}, "amb": ("dp_site", 0.12)}, bg="site")
 
 put("n_local", "전경(집 네 채)", "now", [
-    piece("dp_row", 0, x=960, y=600, n=4, vals=[[0, 4]], hs=250, gx=400),
+    *[piece("dp_apt", 0.05 + i * 0.12, x=390 + i * 380, y=735, vals=[[0, 1.0]], h=400, w=250, floors=14, lab="지방" if i else "수도권", labt="l", mark="l" if i else None) for i in range(4)],
+    txt("y", "내년 건설: 조금 나아질 전망", 960, 110, size=60, color=INK, plate=WHITE, out="n"),
+    txt("j", "지방: 늦어질 수 있음", 960, 235, size=60, color="#fff", plate="rgba(190,60,20,0.92)", out="n"),
     num("n", "안 팔린 새집 6만 7천 채", 960, 130, size=88, color=INK, plate=WHITE),
-    txt("l", "넷 중 셋이 지방", 760, 260, size=66, color="#fff", plate="rgba(190,60,20,0.92)"),
-], {"cue": {"n": "안", "l": "넷"}, "amb": ("wind", 0.10)}, bg="site")
+    txt("l", "넷 중 셋이 지방", 960, 255, size=66, color="#fff", plate="rgba(190,60,20,0.92)"),
+], {"cue": {"y": "내년에", "j": "지방은", "n": "안", "l": "넷"}, "amb": ("wind", 0.10)}, bg="site")
 
 put("n_loan", "삽입(대출 계약서)", "day", [
     piece("dp_paper", 0, y=400, title="내 대출에서 볼 두 날짜", rows=[["만기", "언제 다 갚는 날인가"], ["금리 재산정일", "언제 이자가 바뀌나"]], w=1240,
@@ -349,7 +356,7 @@ put("n_back", "초근접(편지 다시)", "old", [
 ], {"sfx": [sfx("rustle", 0.02, 0.35)]})
 
 put("n_emp", "중간(두 숫자)", "now", [
-    piece("dp_cal", 0, x=520, y=390, n=31, y0=2024, m0=5, done=True, cols=8, tw=100, th=100),
+    piece("dp_cal", 0, x=560, y=390, n=31, y0=2024, m0=5, done=True, cols=8, tw=92, th=100),
     txt("b", "건설업 31개월째 ↓", 1370, 220, size=62, color="#fff", plate="rgba(190,60,20,0.92)"),
     txt("a", "전체 취업자", 1370, 420, size=58, color=INK, plate=WHITE),
     num("n", "+9만 명", 1370, 570, size=130, color=INK, plate="rgba(255,210,63,0.95)"),
@@ -358,7 +365,7 @@ put("n_emp", "중간(두 숫자)", "now", [
 put("n_lag", "전경(사람 줄 어두워짐)", "now", [
     piece("dp_people", 0, x=960, y=330, n=10, ps=150, gx=160, step=0.05, dark=[{"t": "s", "i": [0]}, {"t": "o", "i": [1, 2, 3]}]),
     txt("o", "건설 → 다른 업종", 960, 640, size=66, color=INK, plate=WHITE, out="l"),
-    txt("l", "2008년: 침체 시작 → 전체 일자리 감소", 960, 640, size=60, color=INK, plate="rgba(255,210,63,0.95)"),
+    txt("l", "2007년 12월 침체 시작 → 2008년 전체 일자리 감소", 960, 640, size=54, color=INK, plate="rgba(255,210,63,0.95)"),
     txt("z", "늦게 움직이는 숫자", 960, 765, size=56, color=INK, plate=WHITE),
 ], {"cue": {"s": "내리", "o": "다른", "l": "2008년", "z": "늦게"}, "amb": ("dp_site", 0.10)}, bg="site")
 
