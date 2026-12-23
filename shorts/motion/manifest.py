@@ -139,10 +139,17 @@ def _fetch_branch(br: str) -> str | None:
     return None
 
 
+def cut_films(ep: dict) -> list[Path]:
+    """손으로 잘라 만든 영화 조각(주소로 받으면 전체가 와서 구간 초가 안 맞는 것) — 에피소드 assets['cut_films'] 에 이름을 적음."""
+    return [ASSET_DIR / "film" / f"_{f}.mp4" for f in (ep.get("assets") or {}).get("cut_films") or []]
+
+
 def backup(key: str, every: bool = False, push: bool = True) -> int:
     """주소로 다시 받을 수 없는 그림(every=True 면 전부)을 asset-cache-<편> 브랜치에 더해 올림. 반환: 새로 올린 파일 수."""
     st = status(key)
     files = [ASSET_DIR / "img" / n for n, r in st["images"].items() if r["have"] and (every or not (r["src"] or {}).get("url"))]
+    films = [p for p in cut_films(_ep(key)) if p.exists()]
+    files += films
     if not files:
         print("   올릴 그림 없음 (모두 주소로 다시 받을 수 있음)")
         return 0
@@ -163,7 +170,7 @@ def backup(key: str, every: bool = False, push: bool = True) -> int:
     if parent and _git("rev-parse", f"{parent}^{{tree}}") == tree:
         print(f"   {br}: 바뀐 것 없음")
         return 0
-    msg = f"{key} 자료 백업: 그림 {len(files)}장 (주소로 다시 받을 수 없는 것{' + 주소 있는 것' if every else ''})"
+    msg = f"{key} 자료 백업: 그림 {len(files) - len(films)}장{f' + 자른 영화 {len(films)}개' if films else ''} (주소로 다시 받을 수 없는 것{' + 주소 있는 것' if every else ''})"
     commit = _git("commit-tree", tree, *(["-p", parent] if parent else []), "-m", msg)
     _git("update-ref", f"refs/heads/{br}", commit)
     if push:
@@ -203,7 +210,7 @@ def fetch(key: str, ep: dict | None = None, strict: bool = True) -> list[str]:
     from .assets import ensure_footage, ensure_geo, ensure_images
     ep = ep or _ep(key)
     st = status(key, ep)
-    if any(not r["have"] for r in st["images"].values()):
+    if any(not r["have"] for r in st["images"].values()) or any(not p.exists() for p in cut_films(ep)):
         restore(key, quiet=not strict)
     st = status(key, ep)
     gone = [n for n, r in st["images"].items() if not r["have"] and r["src"]]

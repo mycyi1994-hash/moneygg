@@ -9,6 +9,7 @@ from __future__ import annotations
 from ..paper import pbeat
 from ._kit import I
 from ._items import V
+from ._hp_assets import CREDIT_OF, FILM_VF, FILMS, FOOTAGE, IMAGES as _DL
 from ._hp_script import CREDITS_SRC, DESC_HEAD, LADDER, S, THUMB_AVG, YT
 
 try:                                                    # 연출팀이 만들 화면 (없으면 임시 화면)
@@ -19,8 +20,23 @@ except ModuleNotFoundError:
 
 HERO = ["20대", "떠난 사람", "산 사람", "산 사람들", "사려는 사람", "사려는 쪽", "찾는 사람", "사는 사람", "네 식구", "살던 사람", "가진 사람", "안 받는 사람", "연구진", "빌린 분"]   # 인물 편이 아님: 원하는 사람 = 통계에 잡힌 사람들 (05a 장 뼈대)
 JARGON = ["기준금리", "대출금리", "주민등록 인구", "똘똘한 한 채", "가구 수", "주택담보대출", "대출 한도", "핵심지"]
+IMAGES = {k.rsplit(".", 1)[0]: f"assets/img/{k}" for k in _DL}
 KEYWORDS = ["서울 집값", "인구 감소", "집값", "아파트값", "부동산", "내 집 마련"]
 STALE: list = []
+
+
+def _clips(node, out: set | None = None) -> set:
+    """화면 어디에 있든(조각·컷·세트 속 화면) 쓰인 옛 영상 구간 이름."""
+    out = set() if out is None else out
+    if isinstance(node, dict):
+        if isinstance(node.get("clip"), str) and node["clip"] in FOOTAGE:
+            out.add(node["clip"])
+        for v in node.values():
+            _clips(v, out)
+    elif isinstance(node, (list, tuple)):
+        for v in node:
+            _clips(v, out)
+    return out
 
 
 def _placeholder(note: str, y: int = 440) -> dict:
@@ -88,7 +104,7 @@ def housing() -> dict:
     pin_edges(beats)
     ep = {"key": "housing", "series": "econ", "bar": "4.1", "length": (8, 10), "look": "mint", "still": True,
             "file": "ECON_04_population_housing", "yt_title": YT,
-            "desc": "", "title": ["", ""], "beats": beats, "images": {}, "geo": "assets/geo/world.json", "size": [1920, 1080], "style": "collage",
+            "desc": "", "title": ["", ""], "beats": beats, "images": IMAGES, "geo": "assets/geo/world.json", "size": [1920, 1080], "style": "collage",
             "mood": "score", "score": {}, "music_vary": True, "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
             "mascot": False, "page": 30, "hook_gap": 60, "hook_shake": 0.2, "workers": 3, "outro": 6.0, "crf": 22, "tc_silence": 200,
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
@@ -98,7 +114,9 @@ def housing() -> dict:
                       "words": ["서울", "인구"], "fall": keys.index("c4_jan"), "turn": keys.index("c5_gangnam")},
             "peak": ["c4_jan", "c4_8y"],
             "ladder": LADDER,
-            "footage": [], "assets": {}, "sources": {}}
+            "footage": sorted(_clips(beats)) or sorted(FOOTAGE),    # 화면이 아직 없으면 등록한 구간 전부 (프레임 미리 뽑기)
+            "assets": {"films": FILMS, "footage": FOOTAGE, "images": {}, "film_vf": FILM_VF, "cut_films": ["kr55assist_market", "kr55assist_build"]},
+            "sources": _DL}
     head = DESC_HEAD[:2]
     ep["desc"] = "\n".join([*head, "", *_chapters({**ep, "desc": ""}), *DESC_HEAD[2:], "", "[주요 출처]", *CREDITS_SRC, "",
                             "#서울집값 #인구감소 #아파트값"])

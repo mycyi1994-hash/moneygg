@@ -1,0 +1,440 @@
+{
+ "key": "housing",
+ "made": "2026-12-23",
+ "note": "web/assets 는 git 에 없음 → python -m shorts.motion.manifest <편> --fetch 로 되살림. src.url = 다시 받으면 같은 그림, src.orig = 원래 주소(잘라 낸 그림이라 다시 받으면 다름 → 백업 브랜치), src 없음 = 손으로 만든 것(백업 브랜치에만 있음)",
+ "images": {
+  "hp_apgujeong_hy.jpg": {
+   "sha": "6cc5e30b3d0be0aa",
+   "bytes": 1021154,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Apgujeong_20181213_101214.jpg?width=1920"
+   }
+  },
+  "hp_cm_aptrows.jpg": {
+   "sha": "9ce5db0a2a167b9b",
+   "bytes": 863159,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Seoul_Apartment_Buildings_(1509272335).jpg?width=1920"
+   }
+  },
+  "hp_cm_bok_2007.jpg": {
+   "sha": "4d9b3479a40271b4",
+   "bytes": 492998,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Bank_of_Korea_20070103.jpg?width=1920"
+   }
+  },
+  "hp_cm_bok_museum.jpg": {
+   "sha": "dbb3364cc5b31a27",
+   "bytes": 822720,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Bank_of_Korea_Museum_20240219.jpg?width=1920"
+   }
+  },
+  "hp_cm_hangang_night.jpg": {
+   "sha": "18146d31fd5e1a09",
+   "bytes": 387704,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Hangang_20171020_224204.jpg?width=1920"
+   }
+  },
+  "hp_cm_lwt_seongsu.jpg": {
+   "sha": "36c069bbfa6c44ac",
+   "bytes": 759419,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Seongsu_Bridge_and_Lotte_World_Tower.jpg?width=1920"
+   }
+  },
+  "hp_cm_sanggye.jpg": {
+   "sha": "0d9f2dabcaa38f7c",
+   "bytes": 604032,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Cityscape_of_Sanggye_3%2C_4%2C_5_Dong.jpg?width=1920"
+   }
+  },
+  "hp_cm_seoul2012.jpg": {
+   "sha": "be107e3f4be56b20",
+   "bytes": 1002155,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/September_Asia_Backstrike_City_Seoul_Corea_-_Master_Asia_Photography_2012_-_panoramio_(6).jpg?width=1920"
+   }
+  },
+  "hp_dangsan_night.jpg": {
+   "sha": "cf4c31aa05c7dbc3",
+   "bytes": 186681,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Dangsan_Railway_Bridge_Night_View.jpg?width=1280"
+   }
+  },
+  "hp_iss37.jpg": {
+   "sha": "f7ab097885a5e12e",
+   "bytes": 238982,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss037e005370/iss037e005370~large.jpg"
+   }
+  },
+  "hp_iss38.jpg": {
+   "sha": "db34e6e0379a255d",
+   "bytes": 425940,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss038e038300/iss038e038300~large.jpg"
+   }
+  },
+  "hp_iss62.jpg": {
+   "sha": "02ed29a14f067758",
+   "bytes": 282970,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss062e082060/iss062e082060~large.jpg"
+   }
+  },
+  "hp_iss64.jpg": {
+   "sha": "590d10a22cf6bbbc",
+   "bytes": 607534,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss064e023844/iss064e023844~large.jpg"
+   }
+  },
+  "hp_iss66.jpg": {
+   "sha": "3ccba7fe8b9d19b5",
+   "bytes": 673904,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss066e158841/iss066e158841~large.jpg"
+   }
+  },
+  "hp_iss_seoul_day.jpg": {
+   "sha": "658ac8ea0a6a84da",
+   "bytes": 439025,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss072e757318/iss072e757318~large.jpg"
+   }
+  },
+  "hp_iss_seoul_night.jpg": {
+   "sha": "806d11b959e03c22",
+   "bytes": 462257,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss073e0003716/iss073e0003716~large.jpg"
+   }
+  },
+  "hp_seoulstn2025.jpg": {
+   "sha": "077a4ba75ac1ab21",
+   "bytes": 670814,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/20250429_%EC%84%9C%EC%9A%B8%EC%97%AD.jpg?width=1280"
+   }
+  },
+  "hp_yokjido_empty.jpg": {
+   "sha": "a88d2ac214c2ccd1",
+   "bytes": 869546,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Abandoned_homes_in_Yokjido_Island_in_2025.jpg?width=1920"
+   }
+  }
+ },
+ "footage": {
+  "hp_45_boarding": {
+   "film": "kr45rail",
+   "url": "https://archive.org/download/gov.archives.arc.19239/gov.archives.arc.18132_512kb.mp4",
+   "start": 296.3,
+   "dur": 20.7,
+   "fps": 30,
+   "n": 622
+  },
+  "hp_45_boxcar_line": {
+   "film": "kr45rail",
+   "url": "https://archive.org/download/gov.archives.arc.19239/gov.archives.arc.18132_512kb.mp4",
+   "start": 268.0,
+   "dur": 27.0,
+   "fps": 30,
+   "n": 810
+  },
+  "hp_45_square": {
+   "film": "kr45rail",
+   "url": "https://archive.org/download/gov.archives.arc.19239/gov.archives.arc.18132_512kb.mp4",
+   "start": 40.55,
+   "dur": 33.45,
+   "fps": 30,
+   "n": 1004
+  },
+  "hp_45_steam": {
+   "film": "kr45rail",
+   "url": "https://archive.org/download/gov.archives.arc.19239/gov.archives.arc.18132_512kb.mp4",
+   "start": 411.0,
+   "dur": 20.0,
+   "fps": 30,
+   "n": 600
+  },
+  "hp_45_street": {
+   "film": "kr45rail",
+   "url": "https://archive.org/download/gov.archives.arc.19239/gov.archives.arc.18132_512kb.mp4",
+   "start": 201.0,
+   "dur": 19.5,
+   "fps": 30,
+   "n": 585
+  },
+  "hp_46_carts": {
+   "film": "kr46rations",
+   "url": "https://archive.org/download/111-adc-6102/111-adc-6102.mp4",
+   "start": 6.45,
+   "dur": 23.55,
+   "fps": 30,
+   "n": 707
+  },
+  "hp_47_coats": {
+   "film": "kr47indep",
+   "url": "https://archive.org/download/111-adc-6919/111-adc-6919.mp4",
+   "start": 48.45,
+   "dur": 5.55,
+   "fps": 30,
+   "n": 167
+  },
+  "hp_47_crowd": {
+   "film": "kr47indep",
+   "url": "https://archive.org/download/111-adc-6919/111-adc-6919.mp4",
+   "start": 57.0,
+   "dur": 10.0,
+   "fps": 30,
+   "n": 301
+  },
+  "hp_50_alley": {
+   "film": "kr50flour",
+   "url": "https://archive.org/download/111-adc-8528/111-adc-8528.mp4",
+   "start": 372.0,
+   "dur": 8.0,
+   "fps": 30,
+   "n": 241
+  },
+  "hp_50_carts": {
+   "film": "kr50flour",
+   "url": "https://archive.org/download/111-adc-8528/111-adc-8528.mp4",
+   "start": 22.25,
+   "dur": 9.75,
+   "fps": 30,
+   "n": 293
+  },
+  "hp_50_field": {
+   "film": "kr50flour",
+   "url": "https://archive.org/download/111-adc-8528/111-adc-8528.mp4",
+   "start": 104.6,
+   "dur": 3.4,
+   "fps": 30,
+   "n": 103
+  },
+  "hp_50_pull": {
+   "film": "kr50flour",
+   "url": "https://archive.org/download/111-adc-8528/111-adc-8528.mp4",
+   "start": 114.2,
+   "dur": 12.8,
+   "fps": 30,
+   "n": 385
+  },
+  "hp_50_queue": {
+   "film": "kr50flour",
+   "url": "https://archive.org/download/111-adc-8528/111-adc-8528.mp4",
+   "start": 256.25,
+   "dur": 10.75,
+   "fps": 30,
+   "n": 323
+  },
+  "hp_50_sacks": {
+   "film": "kr50flour",
+   "url": "https://archive.org/download/111-adc-8528/111-adc-8528.mp4",
+   "start": 39.35,
+   "dur": 4.65,
+   "fps": 30,
+   "n": 140
+  },
+  "hp_50_square": {
+   "film": "kr50flour",
+   "url": "https://archive.org/download/111-adc-8528/111-adc-8528.mp4",
+   "start": 9.95,
+   "dur": 4.05,
+   "fps": 30,
+   "n": 122
+  },
+  "hp_50_straw": {
+   "film": "kr50straw",
+   "url": "https://archive.org/download/111-adc-8836/111-adc-8836.mp4",
+   "start": 14.3,
+   "dur": 15.7,
+   "fps": 30,
+   "n": 472
+  },
+  "hp_52_firewood": {
+   "film": "kr52dust",
+   "url": "https://archive.org/download/111-lc-29484/111-lc-29484.mp4",
+   "start": 112.2,
+   "dur": 4.8,
+   "fps": 30,
+   "n": 145
+  },
+  "hp_52_market": {
+   "film": "kr52dust",
+   "url": "https://archive.org/download/111-lc-29484/111-lc-29484.mp4",
+   "start": 76.5,
+   "dur": 4.5,
+   "fps": 30,
+   "n": 136
+  },
+  "hp_52_shop": {
+   "film": "kr52dust",
+   "url": "https://archive.org/download/111-lc-29484/111-lc-29484.mp4",
+   "start": 24.35,
+   "dur": 11.65,
+   "fps": 30,
+   "n": 350
+  },
+  "hp_55_bridge": {
+   "film": "kr55assist_build",
+   "url": "https://archive.org/download/gov.archives.arc.2569541/gov.archives.arc.2569541.mpeg",
+   "start": 182.0,
+   "dur": 4.0,
+   "fps": 30,
+   "n": 121
+  },
+  "hp_55_dobong_sign": {
+   "film": "kr55assist_market",
+   "url": "https://archive.org/download/gov.archives.arc.2569541/gov.archives.arc.2569541.mpeg",
+   "start": 91.0,
+   "dur": 2.0,
+   "fps": 30,
+   "n": 60
+  },
+  "hp_55_frame": {
+   "film": "kr55assist_build",
+   "url": "https://archive.org/download/gov.archives.arc.2569541/gov.archives.arc.2569541.mpeg",
+   "start": 93.0,
+   "dur": 4.0,
+   "fps": 30,
+   "n": 120
+  },
+  "hp_55_gate": {
+   "film": "kr55assist_build",
+   "url": "https://archive.org/download/gov.archives.arc.2569541/gov.archives.arc.2569541.mpeg",
+   "start": 156.0,
+   "dur": 2.0,
+   "fps": 30,
+   "n": 60
+  },
+  "hp_55_market": {
+   "film": "kr55assist_market",
+   "url": "https://archive.org/download/gov.archives.arc.2569541/gov.archives.arc.2569541.mpeg",
+   "start": 61.2,
+   "dur": 8.8,
+   "fps": 30,
+   "n": 264
+  },
+  "hp_55_rebar": {
+   "film": "kr55assist_build",
+   "url": "https://archive.org/download/gov.archives.arc.2569541/gov.archives.arc.2569541.mpeg",
+   "start": 32.4,
+   "dur": 9.6,
+   "fps": 30,
+   "n": 288
+  },
+  "hp_55_shanty": {
+   "film": "kr55assist_market",
+   "url": "https://archive.org/download/gov.archives.arc.2569541/gov.archives.arc.2569541.mpeg",
+   "start": 4.0,
+   "dur": 10.0,
+   "fps": 30,
+   "n": 300
+  },
+  "hp_55_site": {
+   "film": "kr55assist_build",
+   "url": "https://archive.org/download/gov.archives.arc.2569541/gov.archives.arc.2569541.mpeg",
+   "start": 12.35,
+   "dur": 18.65,
+   "fps": 30,
+   "n": 559
+  },
+  "hp_55_stalls": {
+   "film": "kr55assist_market",
+   "url": "https://archive.org/download/gov.archives.arc.2569541/gov.archives.arc.2569541.mpeg",
+   "start": 46.0,
+   "dur": 14.0,
+   "fps": 30,
+   "n": 421
+  },
+  "hp_55_street": {
+   "film": "kr55assist_market",
+   "url": "https://archive.org/download/gov.archives.arc.2569541/gov.archives.arc.2569541.mpeg",
+   "start": 79.25,
+   "dur": 10.75,
+   "fps": 30,
+   "n": 323
+  },
+  "hp_55_tile_press": {
+   "film": "kr55assist_build",
+   "url": "https://archive.org/download/gov.archives.arc.2569541/gov.archives.arc.2569541.mpeg",
+   "start": 76.0,
+   "dur": 11.0,
+   "fps": 30,
+   "n": 331
+  },
+  "hp_55_tile_stack": {
+   "film": "kr55assist_build",
+   "url": "https://archive.org/download/gov.archives.arc.2569541/gov.archives.arc.2569541.mpeg",
+   "start": 101.0,
+   "dur": 7.0,
+   "fps": 30,
+   "n": 210
+  },
+  "hp_55_tileyard": {
+   "film": "kr55assist_build",
+   "url": "https://archive.org/download/gov.archives.arc.2569541/gov.archives.arc.2569541.mpeg",
+   "start": 43.0,
+   "dur": 26.7,
+   "fps": 30,
+   "n": 802
+  },
+  "hp_60_laundry": {
+   "film": "kr60anniv",
+   "url": "https://archive.org/download/111-lc-43750/111-lc-43750.mp4",
+   "start": 259.0,
+   "dur": 9.0,
+   "fps": 30,
+   "n": 271
+  },
+  "hp_60_road": {
+   "film": "kr60anniv",
+   "url": "https://archive.org/download/111-lc-43750/111-lc-43750.mp4",
+   "start": 220.45,
+   "dur": 7.55,
+   "fps": 30,
+   "n": 228
+  },
+  "hp_60_roofs": {
+   "film": "kr60anniv",
+   "url": "https://archive.org/download/111-lc-43750/111-lc-43750.mp4",
+   "start": 269.15,
+   "dur": 12.85,
+   "fps": 30,
+   "n": 387
+  },
+  "hp_60_rows": {
+   "film": "kr60anniv",
+   "url": "https://archive.org/download/111-lc-43750/111-lc-43750.mp4",
+   "start": 229.0,
+   "dur": 17.0,
+   "fps": 30,
+   "n": 511
+  },
+  "hp_60_yard": {
+   "film": "kr60anniv",
+   "url": "https://archive.org/download/111-lc-43750/111-lc-43750.mp4",
+   "start": 248.0,
+   "dur": 10.0,
+   "fps": 30,
+   "n": 302
+  },
+  "hp_bm_korea": {
+   "film": "hp_nasa_blackmarble",
+   "url": "https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~orig.mp4",
+   "start": 32.4,
+   "dur": 4.6,
+   "fps": 30,
+   "n": 139
+  }
+ },
+ "geo": "assets/geo/world.json"
+}
