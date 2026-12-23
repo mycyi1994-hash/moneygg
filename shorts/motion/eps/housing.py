@@ -1,4 +1,4 @@
-"""경제 롱폼 4편 '인구는 줄어드는데 집값은 왜 오를까?' 3판 6차 고침(사실 검증 반영) — 값에서 시작 (housing, 약칭 hp, 2026-12-23, 약 7분).
+"""경제 롱폼 4편 '인구는 줄어드는데 집값은 왜 오를까?' 대본 4판 3차 고침 — 2025년을 앞으로 당겨 '왜'를 먼저 푼다 (housing, 약칭 hp, 2026-12-23, 약 7분 30초).
 
 뼈대만 있는 판: 대본 = _hp_script.py · 화면은 연출팀 샷표(06_샷표) → _hp_vis.py 가 들어오면 VIS 에서 비트 이름(k)으로 찾음.
 그 전까지는 비트 메모를 띄운 임시 화면. 기획 문서 = docs/편/housing/.
@@ -15,10 +15,10 @@ try:                                                    # 연출팀이 만들 �
     from ._hp_vis import AMB, HOOKS, MUSN, VIS          # type: ignore
 except ModuleNotFoundError:
     VIS, HOOKS, AMB = {}, set(), {}
-    MUSN = {"c4_jan": "stop"}                           # 정점 앞 정적 (처음의 저녁 단지에 창 둘, 말 없이 4초)
+    MUSN = {"c4_jan": "stop"}                           # 정점 앞 정적 (창 스물다섯이 다 꺼진 판, 말 없이 4초)
 
-HERO = ["20대", "떠난 사람", "산 사람", "사려는 사람", "찾는 사람", "살고 싶은 사람", "못 사는 사람", "네 식구", "두 사람", "집을 산 사람", "한국은행 연구진"]   # 인물 편이 아님: 원하는 사람 = 통계에 잡힌 사람들 (05a 장 뼈대)
-JARGON = ["기준금리", "대출금리", "주민등록 인구", "똘똘한 한 채", "가구 수"]
+HERO = ["20대", "떠난 사람", "산 사람", "산 사람들", "사려는 사람", "사려는 쪽", "찾는 사람", "사는 사람", "네 식구", "살던 사람", "가진 사람", "안 받는 사람", "연구진", "빌린 분"]   # 인물 편이 아님: 원하는 사람 = 통계에 잡힌 사람들 (05a 장 뼈대)
+JARGON = ["기준금리", "대출금리", "주민등록 인구", "똘똘한 한 채", "가구 수", "주택담보대출", "대출 한도", "핵심지"]
 KEYWORDS = ["서울 집값", "인구 감소", "집값", "아파트값", "부동산", "내 집 마련"]
 STALE: list = []
 
@@ -41,7 +41,7 @@ def _draft(note: str, kw: dict) -> tuple[dict, dict]:
     return vis, meta
 
 
-CHAP_NAME = {"open": "2022년 1월, 서울 아파트값이 그때까지 가장 높았던 달", "end": "답: 처음의 그 말은 절반만 맞았다, 내 동네에서 확인할 숫자"}
+CHAP_NAME = {"open": "2022년 1월, 서울 아파트값이 그때까지 가장 높았던 달", "end": "답: 오르는 동네는 그해 집값을 낼 수 있던 사람에 따라 달라진 것으로 보인다, 그리고 내 동네 집값에서 확인할 숫자"}
 
 
 def _chapters(ep: dict) -> list[str]:
@@ -94,9 +94,9 @@ def housing() -> dict:
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
             "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0},
             "nine": False, "promise": ["서울", "집값"], "hero": HERO, "jargon": JARGON, "keywords": KEYWORDS, "plain_en": [],
-            "story": {"claim": "인구가 줄어도 찾는 사람이 몇 동네로 몰린 게 서울 집값이 오른 주된 배경이지만, 꼭대기에 산 사람은 그 서울에서도 3년 9개월, 8년을 기다렸다",
-                      "words": ["서울", "인구"], "fall": keys.index("c4_money"), "turn": keys.index("c5_gangnam")},
-            "peak": ["c4_jan", "c4_home"],
+            "story": {"claim": "인구가 줄어도 서울에서 집을 찾는 사람은 남았고, 그 가운데 그때 돈을 치를 수 있던 사람들이 몰린 동네의 값이 뛰었다",
+                      "words": ["서울", "인구"], "fall": keys.index("c4_jan"), "turn": keys.index("c5_gangnam")},
+            "peak": ["c4_jan", "c4_8y"],
             "ladder": LADDER,
             "footage": [], "assets": {}, "sources": {}}
     head = DESC_HEAD[:2]
