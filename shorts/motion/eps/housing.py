@@ -1,4 +1,4 @@
-"""경제 롱폼 4편 '인구는 줄어드는데 집값은 왜 오를까?' 2판 — 한국·서울 중심 (housing, 약칭 hp, 2026-12-23, 목표 약 9분 20초).
+"""경제 롱폼 4편 '인구는 줄어드는데 집값은 왜 오를까?' 3판 6차 고침(사실 검증 반영) — 값에서 시작 (housing, 약칭 hp, 2026-12-23, 약 7분).
 
 뼈대만 있는 판: 대본 = _hp_script.py · 화면은 연출팀 샷표(06_샷표) → _hp_vis.py 가 들어오면 VIS 에서 비트 이름(k)으로 찾음.
 그 전까지는 비트 메모를 띄운 임시 화면. 기획 문서 = docs/편/housing/.
@@ -15,10 +15,10 @@ try:                                                    # 연출팀이 만들 �
     from ._hp_vis import AMB, HOOKS, MUSN, VIS          # type: ignore
 except ModuleNotFoundError:
     VIS, HOOKS, AMB = {}, set(), {}
-    MUSN = {"c4_jan": "stop"}                           # 정점 앞 정적 (개요: 처음의 저녁 단지에 창 하나, 말 없이 6초)
+    MUSN = {"c4_jan": "stop"}                           # 정점 앞 정적 (처음의 저녁 단지에 창 둘, 말 없이 4초)
 
-HERO = ["20대", "떠난 사람", "떠난 쪽", "나간 사람", "들어온 사람", "산 사람", "살고 싶은 사람", "살려는 사람", "집을 가진 사람"]   # 인물 편이 아님: 원하는 사람 = 통계에 잡힌 사람들 (05a 장 뼈대)
-JARGON = ["주택보급률", "기준금리", "국내인구이동통계", "주민등록 인구", "똘똘한 한 채"]
+HERO = ["20대", "떠난 사람", "산 사람", "사려는 사람", "찾는 사람", "살고 싶은 사람", "못 사는 사람", "네 식구", "두 사람", "집을 산 사람", "한국은행 연구진"]   # 인물 편이 아님: 원하는 사람 = 통계에 잡힌 사람들 (05a 장 뼈대)
+JARGON = ["기준금리", "대출금리", "주민등록 인구", "똘똘한 한 채", "가구 수"]
 KEYWORDS = ["서울 집값", "인구 감소", "집값", "아파트값", "부동산", "내 집 마련"]
 STALE: list = []
 
@@ -41,7 +41,7 @@ def _draft(note: str, kw: dict) -> tuple[dict, dict]:
     return vis, meta
 
 
-CHAP_NAME = {"open": "2022년 1월, 서울 아파트값이 가장 높았던 달", "end": "답: 살려는 사람은 남았고, 산 값은 3년 9개월 뒤에 돌아왔다"}
+CHAP_NAME = {"open": "2022년 1월, 서울 아파트값이 그때까지 가장 높았던 달", "end": "답: 처음의 그 말은 절반만 맞았다, 내 동네에서 확인할 숫자"}
 
 
 def _chapters(ep: dict) -> list[str]:
@@ -94,9 +94,9 @@ def housing() -> dict:
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
             "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0},
             "nine": False, "promise": ["서울", "집값"], "hero": HERO, "jargon": JARGON, "keywords": KEYWORDS, "plain_en": [],
-            "story": {"claim": "서울은 인구가 줄어도 살려는 사람이 남아 값이 올랐지만, 2022년 꼭대기에 사면 산 값이 돌아오는 데 3년 9개월이 걸렸다",
-                      "words": ["서울", "인구"], "fall": keys.index("c3_local"), "turn": keys.index("c5_gangnam")},
-            "peak": ["c4_jan", "c4_back"],
+            "story": {"claim": "인구가 줄어도 찾는 사람이 몇 동네로 몰린 게 서울 집값이 오른 주된 배경이지만, 꼭대기에 산 사람은 그 서울에서도 3년 9개월, 8년을 기다렸다",
+                      "words": ["서울", "인구"], "fall": keys.index("c4_money"), "turn": keys.index("c5_gangnam")},
+            "peak": ["c4_jan", "c4_home"],
             "ladder": LADDER,
             "footage": [], "assets": {}, "sources": {}}
     head = DESC_HEAD[:2]
@@ -109,12 +109,12 @@ EPISODE = {"housing": housing}
 
 
 def _thumb(ep):
-    """썸네일 시안 A (01_약속 추천, 제목 T1 과 짝): 해 질 녘 서울 단지 + 글 2줄 '2025년 12월 평균' / '15억 810만' (F32 KB부동산, 보도).
-    사진은 아직 없음 → 지금은 글자만 얹은 판. '무엇의 평균'인지는 사진이 말해 줘야 하므로 사진이 들어온 뒤 168px 로 다시 볼 것."""
+    """썸네일 시안 A (01_약속 추천, 제목 T1 과 짝): 해 질 녘 서울 단지 + 글 2줄 '2025년 12월 서울 아파트 평균' / '15억 810만' (F32 KB부동산, 보도 — 본편 c2_pay 에서도 말함).
+    사진은 아직 없음 → 지금은 글자만 얹은 판이라 무엇의 평균인지도 글('서울 아파트')로 말함. 아파트 단지 사진이 들어오면 '아파트'를 빼도 되는지 168px 로 다시 볼 것."""
     N0 = {"in": "none"}
     return {"vignette": 0.0, "art": [], "over": [
         I("nxthumb_grad", 0, x=960, y=540, w=1920, h=1080, dir="v", stops=[[0, "#10141a"], [1, "#050608"]], **N0),
-        I("nxthumb_text", 0, s="2025년 12월 평균", x=960, y=330, size=110, family="Hahmlet", weight=800, fill="#ffffff", maxW=1500, **N0),
+        I("nxthumb_text", 0, s="2025년 12월 서울 아파트 평균", x=960, y=330, size=110, family="Hahmlet", weight=800, fill="#ffffff", maxW=1500, **N0),
         I("nxthumb_text", 0, s=THUMB_AVG, x=960, y=640, size=210, family="Hahmlet", weight=800, fill="#ffb341", maxW=1600, **N0),
     ]}
 
