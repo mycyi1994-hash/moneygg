@@ -135,7 +135,7 @@ put("b_auto", "중간(공장 앞)", "old", [
 ], {"cue": {"n": "62만"}, "amb": ("traffic", 0.16)})
 
 put("b_jobs", "근접(기둥 둘)", "blue", [
-    ruler([[0, 1929.3], [0.2, 1927.6], ["d", 1928.1, 6]], y=140, span=5, marks=[mk(1927.5, "건설 일자리 꼭대기", "d", YEL, up=False, lv=1, align="mid")]),
+    ruler([[0, 1929.3], [0.2, 1927.6], ["d", 1927.3, 6]], y=140, span=5, marks=[mk(1927.5, "건설 일자리 꼭대기", "d", YEL, up=False, lv=1, align="mid")]),
     piece("dp_bars", "d", x=960, y=745, items=[{"s": "1927년", "v": 1761, "lab": "176만", "c": YEL, "c2": "#f0b92e"}, {"s": "1929년", "v": 1497, "lab": "150만", "c": ORG, "c2": "#e6741c", "t": "e"}], h=300, bw=300, gap=520, stack=10),
     film("dp_carpenter_b", z=2, out="d", zoom=[1.0, 1.25], kb=6),
     txt(0.4, "1927년, 건설 일자리가 가장 많던 해", 960, 420, size=62, color=YEL, plate=NAVY, z=3, out="d"),

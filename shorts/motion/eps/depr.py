@@ -10,7 +10,7 @@ from ._kit import I
 from ._oa import V
 from ._dp_script import S, YT, say
 
-HERO = ["뱁슨", "피셔"]
+HERO = ["뱁슨", "피셔", "편지"]            # 편지 = 1932년 이름 없는 편지를 쓴 사람 (이 편의 보통 사람, o_q → w_page·w_letter → n_back)
 JARGON = ["연준", "침체", "만기"]
 PLAIN_EN: list = []
 
@@ -47,6 +47,8 @@ def depr() -> dict:
         meta = {k: kw[k] for k in ("hook", "chap", "ask", "pre", "tape") if kw.get(k)}
         if key in HOOKS:
             meta["hook"] = True
+        if key == "k_jobs":                                       # 안전모 쓴 건설 노동자가 화면에서 걸어 나옴
+            meta["hero"] = True
         if key in MUSN:
             meta["mus"] = MUSN[key]
         meta.update(v.get("kw") or {})
@@ -65,10 +67,11 @@ def depr() -> dict:
             "mascot": False, "page": 30, "hook_gap": 60, "workers": 3, "outro": 6.0, "crf": 22, "tc_silence": 200,
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
             "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0},
-            "nine": False, "thumb_by_user": True, "r85_rules": {"fall": (0.35, 0.6), "first_num": 12.0}, "promise": ["집"],
+            "nine": False, "thumb_by_user": True, # nums 8: 대출 구간(n_local~n_rate)에 30초 숫자 7~8개 — 허락받은 대본이라 그대로 두고 사용자에게 알림 (2026-12-23)
+            "r85_rules": {"fall": (0.35, 0.6), "first_num": 12.0, "nums": 8}, "promise": ["집"],
             "hero": HERO, "jargon": JARGON, "plain_en": PLAIN_EN,
             "story": {"claim": "1920년대 호황 속에서 먼저 꺾인 큰 산업은 집 짓기였고, 지금 한국도 집 짓기는 줄었지만 전체는 아직 아니다",
-                      "words": ["집", "먼저"], "fall": keys.index("w_fall"), "turn": keys.index("w_so")},
+                      "words": ["집", "먼저"], "fall": keys.index("w_fall"), "turn": keys.index("k_92")},
             "next": "", "footage": sorted({it["clip"] for b in beats for it in b["vis"].get("items", []) if it.get("clip")}),
             "assets": {"films": FILMS, "footage": FOOTAGE, "images": dict(_DL), "film_vf": FILM_VF}}
 
