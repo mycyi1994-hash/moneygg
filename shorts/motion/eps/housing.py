@@ -1,4 +1,4 @@
-"""경제 롱폼 4편 '인구는 줄어드는데 집값은 왜 오를까?' (housing, 약칭 hp, 2026-12-21, 목표 약 8분 40초).
+"""경제 롱폼 4편 '인구는 줄어드는데 집값은 왜 오를까?' 2판 — 한국·서울 중심 (housing, 약칭 hp, 2026-12-23, 목표 약 9분 20초).
 
 뼈대만 있는 판: 대본 = _hp_script.py · 화면은 연출팀 샷표(06_샷표) → _hp_vis.py 가 들어오면 VIS 에서 비트 이름(k)으로 찾음.
 그 전까지는 비트 메모를 띄운 임시 화면. 기획 문서 = docs/편/housing/.
@@ -9,17 +9,17 @@ from __future__ import annotations
 from ..paper import pbeat
 from ._kit import I
 from ._items import V
-from ._hp_script import CREDITS_SRC, DESC_HEAD, LADDER, S, YT
+from ._hp_script import CREDITS_SRC, DESC_HEAD, LADDER, S, THUMB_AVG, YT
 
 try:                                                    # 연출팀이 만들 화면 (없으면 임시 화면)
     from ._hp_vis import AMB, HOOKS, MUSN, VIS          # type: ignore
 except ModuleNotFoundError:
     VIS, HOOKS, AMB = {}, set(), {}
-    MUSN = {"c4_bus": "stop"}                           # 정점 앞 정적 (개요: 버스 정류장 숨 → 0.63 에서 쾅)
+    MUSN = {"c4_jan": "stop"}                           # 정점 앞 정적 (개요: 처음의 저녁 단지에 창 하나, 말 없이 6초)
 
-HERO = ["맨큐", "웨일", "사람들", "혼자"]                   # 인물 편이 아님: 원하는 사람 = 예측한 두 사람 · 모이는 사람들 · 혼자 사는 사람
-JARGON = ["합계출산율", "주택보급률", "공시지가", "장래가구추계", "인구주택총조사"]
-KEYWORDS = ["인구 감소", "집값", "부동산", "아파트값", "서울 집값", "저출산", "일본 부동산"]
+HERO = ["20대", "떠난 사람", "떠난 쪽", "나간 사람", "들어온 사람", "산 사람", "살고 싶은 사람", "살려는 사람", "집을 가진 사람"]   # 인물 편이 아님: 원하는 사람 = 통계에 잡힌 사람들 (05a 장 뼈대)
+JARGON = ["주택보급률", "기준금리", "국내인구이동통계", "주민등록 인구", "똘똘한 한 채"]
+KEYWORDS = ["서울 집값", "인구 감소", "집값", "아파트값", "부동산", "내 집 마련"]
 STALE: list = []
 
 
@@ -41,7 +41,7 @@ def _draft(note: str, kw: dict) -> tuple[dict, dict]:
     return vis, meta
 
 
-CHAP_NAME = {"open": "일본 빈집 900만 호, 도쿄 새 아파트 1억 엔", "end": "답: 집값이 따라간 것"}
+CHAP_NAME = {"open": "2022년 1월, 서울 아파트값이 가장 높았던 달", "end": "답: 살려는 사람은 남았고, 산 값은 3년 9개월 뒤에 돌아왔다"}
 
 
 def _chapters(ep: dict) -> list[str]:
@@ -93,15 +93,15 @@ def housing() -> dict:
             "mascot": False, "page": 30, "hook_gap": 60, "hook_shake": 0.2, "workers": 3, "outro": 6.0, "crf": 22, "tc_silence": 200,
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
             "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0},
-            "nine": False, "promise": ["집값", "아파트"], "hero": HERO, "jargon": JARGON, "keywords": KEYWORDS, "plain_en": [],
-            "story": {"claim": "집값은 아이 수보다 사람이 들어오고 가구가 느는 쪽에서 더 뚜렷하게 움직여, 합계출산율이 가장 낮은 서울과 도쿄로 사람이 몰리고 값이 오른다",
-                      "words": ["집값", "아이"], "fall": keys.index("c2_akiya"), "turn": keys.index("c4_seoul")},
-            "peak": ["c4_tokyo", "c4_price"],
+            "nine": False, "promise": ["서울", "집값"], "hero": HERO, "jargon": JARGON, "keywords": KEYWORDS, "plain_en": [],
+            "story": {"claim": "서울은 인구가 줄어도 살려는 사람이 남아 값이 올랐지만, 2022년 꼭대기에 사면 산 값이 돌아오는 데 3년 9개월이 걸렸다",
+                      "words": ["서울", "인구"], "fall": keys.index("c3_local"), "turn": keys.index("c5_gangnam")},
+            "peak": ["c4_jan", "c4_back"],
             "ladder": LADDER,
             "footage": [], "assets": {}, "sources": {}}
     head = DESC_HEAD[:2]
     ep["desc"] = "\n".join([*head, "", *_chapters({**ep, "desc": ""}), *DESC_HEAD[2:], "", "[주요 출처]", *CREDITS_SRC, "",
-                            "#집값 #인구감소 #일본부동산"])
+                            "#서울집값 #인구감소 #아파트값"])
     return ep
 
 
@@ -109,15 +109,13 @@ EPISODE = {"housing": housing}
 
 
 def _thumb(ep):
-    """썸네일 시안 B (01_약속): 빈 교실 + 창밖 서울 단지, 글 2줄 '2025 서울 아파트' / '+8.98%'. 숫자는 대본에서 꺼냄."""
-    import re
-    rate = re.findall(r"(\d+\.\d+)%", " ".join(c for c, _, _ in S if "서울 아파트값" in c))[0]
-    assert rate == "8.98"
+    """썸네일 시안 A (01_약속 추천, 제목 T1 과 짝): 해 질 녘 서울 단지 + 글 2줄 '2025년 12월 평균' / '15억 810만' (F32 KB부동산, 보도).
+    사진은 아직 없음 → 지금은 글자만 얹은 판. '무엇의 평균'인지는 사진이 말해 줘야 하므로 사진이 들어온 뒤 168px 로 다시 볼 것."""
     N0 = {"in": "none"}
     return {"vignette": 0.0, "art": [], "over": [
         I("nxthumb_grad", 0, x=960, y=540, w=1920, h=1080, dir="v", stops=[[0, "#10141a"], [1, "#050608"]], **N0),
-        I("nxthumb_text", 0, s="2025 서울 아파트", x=1300, y=330, size=110, family="Hahmlet", weight=800, fill="#ffffff", maxW=1100, **N0),
-        I("nxthumb_text", 0, s=f"+{rate}%", x=1300, y=640, size=240, family="Hahmlet", weight=800, fill="#ffb341", maxW=1100, **N0),
+        I("nxthumb_text", 0, s="2025년 12월 평균", x=960, y=330, size=110, family="Hahmlet", weight=800, fill="#ffffff", maxW=1500, **N0),
+        I("nxthumb_text", 0, s=THUMB_AVG, x=960, y=640, size=210, family="Hahmlet", weight=800, fill="#ffb341", maxW=1600, **N0),
     ]}
 
 
