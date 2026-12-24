@@ -847,6 +847,39 @@ def test_score_music():
     print("✓ 악보 음악 · 음량 곡선 · 마지막 맞춤")
 
 
+def test_score_studio():
+    """악기마다 따로 연주해 섞는 구간(studio, housing 편 2026-12-24): 겹친 같은 음이 꺼지지 않음 · 오류는 연주 전에 문장으로 · 편 악보가 말 시각과 맞음."""
+    import numpy as np
+
+    from shorts.media import score as S
+    out = S.untangle([(0.0, 2.2, 60, 70), (2.0, 4.0, 60, 70), (2.0, 4.0, 64, 70), (2.005, 3.0, 64, 50)])
+    same = [e for e in out if e[2] == 60]
+    assert len(same) == 2 and same[0][1] < same[1][0] and same[1][1] == 4.0, "앞 음은 다음 같은 음 바로 앞에서 끊음"
+    assert len([e for e in out if e[2] == 64]) == 1, "같은 순간에 두 번 = 하나로"
+    sec = {"bpm": 120, "prog": [["Fm9", "Fm9", "Fm9", "Fm9"]], "parts": {"p": {"inst": "pad_warm", "bus": "pad", "db": -10, "notes": [[0, "C4", 4.3, 70], [4, "C4", 4.3, 70], [8, "C4", 4, 70]]}},
+           "studio": {"bars": 4, "hits": [[0, "kick", 80]], "kick_db": -12, "top_db": -12}}
+    assert not S.check({"sections": {"a": sec}})
+    part = sec["parts"]["p"]
+    for bad, word in (({"parts": {"p": {**part, "inst": "kazoo"}}}, "kazoo"), ({"parts": {"p": {**part, "bus": "hall"}}}, "hall"), ({"parts": {"p": {**part, "notes": [[99, "C4", 1, 70]]}}}, "99"),
+                      ({"studio": {**sec["studio"], "hits": [[0, "gong", 80]]}}, "gong"), ({"studio": {**sec["studio"], "loop": [2, 9]}}, "loop")):
+        errs = S.check({"sections": {"a": {**sec, **bad}}})
+        assert len(errs) == 1 and word in errs[0], errs
+    from shorts.motion.eps._hp_sound import SCORE, marks
+    assert S.check(SCORE) == [] and all(abs(a - b) < 1.0 for _, a, b in marks()), "housing 악보가 말 시각에서 1초 넘게 어긋남"
+    from shutil import which
+    if which("fluidsynth"):
+        try:
+            from shorts.media.vkmusic import soundfont
+            soundfont()
+        except RuntimeError:
+            return
+        pr: dict = {}
+        x = S.render_studio(sec, 6.0, 1, probe=pr)
+        rms = lambda a, b: float(np.sqrt(np.mean(pr["p"][:, int(a * 44100):int(b * 44100)] ** 2)))   # noqa: E731
+        assert x.shape[0] == 2 and rms(2.8, 4.0) > 0.4 * rms(0.8, 2.0), "겹쳐 적은 같은 음이 뒤 음을 꺼 버림 (깔림이 통째로 빠짐)"
+    print("✓ 악기마다 따로 연주 (겹친 음 · 악보 오류 · housing 시각)")
+
+
 def test_repro():
     """6단계 (2026-12-19): 자료 목록 · 그림 크기 어림은 기록 · 부분 다시 그리기 시각."""
     from shorts.motion import assets, manifest
@@ -1046,7 +1079,7 @@ if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
-           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_repro, test_parts, test_plan_check, test_scriptcraft]
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_score_studio, test_repro, test_parts, test_plan_check, test_scriptcraft]
     failed = 0
     for fn in fns:
         try:

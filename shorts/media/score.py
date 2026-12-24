@@ -18,6 +18,14 @@
         ...}}
 악기 이름 INSTR · 반주 무늬 BASS·KEYS · 드럼 DRUMS. 화음 = 'Am7' 'D9' 'Gmaj7' 'F#m7b5' 'E7#9' 'C/G' 같은 기호.
 처음 2마디는 들어오는 길(드럼 없이), 4마디 끝마다 드럼 필. 같은 구간·마디 수·씨앗이면 output/cache/score 에 기억.
+
+구간에 "studio" 표가 있으면 (2026-12-24, housing 편부터) 정해진 무늬 대신 음 하나하나를 적고, 악기마다 따로 연주해 섞음(render_studio):
+        "night": {"bpm": 107, "swing": 0, "gain": 1.0, "prog": [[…]],                  # prog 는 화음 이름표 (연주는 parts 가 함)
+                  "parts": {"lead": {"inst": "vibes", "notes": [[박, 음, 길이, 세기], …], "bus": "bell", "db": -9, "pan": 58}},   # db = 구간 안에서 그 악기의 크기
+                  "studio": {"bars": 16, "loop": [13, 16], "hits": [[박, 북 이름, 세기], …], "kick_db": -9, "top_db": -11, …}}
+  bus(다루는 법) = STUDIO_BUS · 북 이름 = STUDIO_KIT(TR-808 소리) + kick(합성)·lub·dub(심장).
+  studio 칸: lead 첫 박까지의 초 · glide 저음이 미끄러지는 초 · boom [[박, 세기]] 정적 뒤 '쿵' · open=True 영상 맨 앞 구간(엔진의 1초 페이드를 되돌림) ·
+             cut 초(구간 끝보다 이만큼 먼저 소리를 끊음 — 다음이 정적일 때) · loop [a, b] 구간이 악보보다 길면 되풀이할 마디.
 """
 
 from __future__ import annotations
@@ -232,6 +240,8 @@ def _midi(T: dict, prog_ch: dict, bpm: float, path: Path) -> None:
 
 def render_section(sec: dict, dur: float, seed: int):
     """구간 하나를 실제 악기 소리로 → (2, n) float32. 같은 악보는 output/cache/score 에 기억."""
+    if sec.get("studio"):
+        return render_studio(sec, dur, seed)
     import numpy as np
 
     from .vkmusic import _fluid, _read, soundfont
@@ -251,13 +261,316 @@ def render_section(sec: dict, dur: float, seed: int):
     return x * (0.1 / rms)
 
 
+# ============================================================ studio: 악기마다 따로 연주해 섞기 (2026-12-24, housing 편)
+STUDIO_VERSION = 1                                                 # 연주·섞기를 고치면 올림 (캐시 무효)
+STUDIO_KIT = {"clap": 39, "rim": 37, "hat": 42, "ohat": 46, "shaker": 70, "conga": 63, "congalo": 64}        # GM 드럼 묶음 25 (TR-808)
+_TOPS = {"clap": -2.0, "rim": 0.0, "hat": 0.0, "ohat": -3.0, "shaker": 0.0, "conga": 0.0, "congalo": 0.0}
+STUDIO_BUS = {
+    "bell": "종소리 선율 — 420Hz 아래를 덜고 점8분 에코가 좌우로 튐",
+    "glint": "짧게 반짝이는 소리 — bell 보다 에코가 작음",
+    "keys": "건반·뜯는 소리 — 500~2400Hz 를 덜어 목소리 자리를 비움, 킥에 눌림",
+    "pad": "길게 까는 소리 — 420Hz 아래와 3.4kHz 위만 남김, 킥에 눌림",
+    "bow": "활로 긋는 낮은 줄 — 살짝 어긋난 두 대, 천천히 부풀고 2kHz 위를 덜어 냄",
+    "air": "900Hz 위의 옅은 공기",
+    "bass": "합성 저음 — 둥근 사인", "pluck": "합성 저음 — 짧게", "glide": "합성 저음 — 음 사이를 미끄러짐", "low": "합성 저음 한 줄 — 길게 부풀며 미끄러짐",
+}
+_LOW = ("bass", "pluck", "glide", "low")
+
+
+def check_studio(sec: dict) -> None:
+    """studio 구간의 오류를 연주 전에 (없는 악기·bus·북 이름·화음, 악보 밖 음)."""
+    P, parts = sec["studio"], sec.get("parts") or {}
+    end = float(P.get("bars", 0)) * 4
+    assert end > 0, "studio 에 bars(마디 수)가 있어야 함"
+    for c in (c for ph in sec["prog"] for c in ph):
+        chord(c)
+    if P.get("loop"):
+        a, z = P["loop"]
+        assert 0 <= a < z <= P["bars"], f"loop {P['loop']} 이 악보({P['bars']}마디) 밖"
+    for k in ("kick_db", "top_db"):
+        assert isinstance(P.get(k), (int, float)), f"studio 에 {k} 가 있어야 함"
+    for name, p in parts.items():
+        assert p.get("inst") in INSTR, f"악기 '{p.get('inst')}' 없음 (있는 것: {', '.join(INSTR)})"
+        assert p.get("bus") in STUDIO_BUS, f"'{name}' 의 bus '{p.get('bus')}' 없음 (있는 것: {', '.join(STUDIO_BUS)})"
+        for e in p.get("notes") or []:
+            assert len(e) == 4 and 0 <= e[0] < end and e[2] > 0 and 0 < e[3] < 128, f"'{name}' 의 음 {e} — [박, 음, 길이, 세기 1~127], 박은 0~{end:g}"
+            assert 20 <= note(e[1]) <= 115, f"'{name}' 의 음 {e} 이 너무 낮거나 높음"
+    for h in P.get("hits") or []:
+        assert h[1] in STUDIO_KIT or h[1] in ("kick", "lub", "dub"), f"북 '{h[1]}' 없음 (있는 것: kick, lub, dub, {', '.join(STUDIO_KIT)})"
+        assert 0 <= h[0] < end, f"북 {h} 이 악보({P['bars']}마디) 밖"
+
+
+def untangle(notes: list, gap: float = 0.012) -> list:
+    """[(시작 초, 끝 초, 음, 세기)] — 같은 음이 겹치면 앞 음을 다음 음 바로 앞에서 끊음.
+    MIDI 는 '그 음을 끄라'만 알아서, 겹친 채 두면 앞 음의 끄기가 새로 켠 음까지 끔 (housing 1차: 깔림이 1.6~3.8초씩 꺼지던 까닭)."""
+    out, nxt = [], {}
+    for a, z, m, v in sorted(notes, key=lambda e: (e[0], e[2]), reverse=True):
+        if m in nxt:
+            if nxt[m] - a < 2 * gap:                               # 같은 순간에 두 번 = 하나로
+                continue
+            z = min(z, nxt[m] - gap)
+        nxt[m] = a
+        out.append((a, z, m, v))
+    return out[::-1]
+
+
+def _hz(m) -> float:
+    return 440.0 * 2 ** ((m - 69) / 12)
+
+
+def render_studio(sec: dict, dur: float, seed: int, probe: dict | None = None):
+    """'studio' 표가 있는 구간 → (2, n) float32. 악기 = 사운드폰트를 악기마다 따로 연주, 저음·킥·심장 = 둥근 사인 합성.
+    악기마다 크기(db)를 재서 맞추고, bus 대로 다듬고, 목소리 자리를 조금 비운 뒤 -19 LUFS 로.
+    probe = {} 를 주면 악기별 소리(다듬은 뒤, 마지막 크기까지)를 담아 줌 — 어느 악기가 목소리를 덮는지 잴 때 (기억해 둔 것을 쓰지 않음)."""
+    import subprocess
+    import zlib
+    from concurrent.futures import ThreadPoolExecutor
+
+    import mido
+    import numpy as np
+    import pyloudnorm as pyln
+    from scipy.io import wavfile
+    from scipy.ndimage import uniform_filter1d
+    from scipy.signal import butter, lfilter, sosfilt, sosfiltfilt
+
+    from .vkmusic import _read, soundfont
+    key = hashlib.sha1(json.dumps([STUDIO_VERSION, sec, round(dur, 3), seed, str(soundfont())], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    CACHE.mkdir(parents=True, exist_ok=True)
+    wav = CACHE / f"studio_{key}.wav"
+    if wav.exists() and probe is None:
+        return _read(wav)
+    P, rng = sec["studio"], np.random.default_rng(seed)
+    bpm, swing, lead = float(sec["bpm"]), float(sec.get("swing", 0)), float(P.get("lead", 0.26))
+    beat, T = 60 / bpm, dur + 1.3
+    N = int(T * SR)
+    f = lambda kind, hz, order=2: butter(order, hz, kind, fs=SR, output="sos")   # noqa: E731
+
+    def when(b):                                                   # 박 → 초 (흔들림: 16분 뒷박을 늦춤)
+        return lead + (b + (swing * 0.25 if abs((b * 4) % 2 - 1) < 1e-6 else 0.0)) * beat
+
+    def spread(ev):                                                # 구간이 악보보다 길면 loop 마디를 되풀이
+        end, out = P["bars"] * 4, list(ev)
+        if P.get("loop"):
+            a, z = (x * 4 for x in P["loop"])
+            k = 0
+            while when(end + k * (z - a)) < T:
+                out += [(e[0] - a + end + k * (z - a), *e[1:]) for e in ev if a <= e[0] < z]
+                k += 1
+        return [e for e in out if when(e[0]) < dur - 0.05]         # 꼬리(다음 구간과 겹치는 1.2초)에는 새 소리를 시작하지 않음
+
+    def play(name, notes, prog, pan=64, ch=0, reverb=(0.6, 0.35), cents=0.0, late=0.0):   # 악기 하나를 사운드폰트로
+        rng = np.random.default_rng([seed, zlib.crc32(name.encode())])   # 사람 손의 흔들림: 악기마다 따로 → 한 악기를 고쳐도 다른 악기는 그대로
+        sec_ = []
+        for b, m, d, v in notes:
+            t0 = max(0.0, when(b) + late + (0.0 if ch == 9 else float(rng.normal(0, 0.004))))
+            sec_.append((t0, t0 + max(0.05, d * beat), m, int(np.clip(v + rng.integers(-4, 5), 8, 124))))
+        ev = []
+        for t0, t1, m, v in untangle(sec_):
+            ev += [(int(t0 * 1000), 1, m, v), (max(int(t0 * 1000) + 1, int(t1 * 1000)), 0, m, 0)]
+        mid = mido.MidiFile(ticks_per_beat=500)                    # 한 박 0.5초 = 500틱 → 1틱 1ms
+        tr = mido.MidiTrack()
+        mid.tracks.append(tr)
+        tr += [mido.MetaMessage("set_tempo", tempo=500000, time=0), mido.Message("program_change", channel=ch, program=prog, time=0),
+               mido.Message("control_change", channel=ch, control=10, value=pan, time=0), mido.Message("pitchwheel", channel=ch, pitch=int(cents / 200 * 8191), time=0)]
+        last = 0
+        for t, on, m, v in sorted(ev, key=lambda e: (e[0], e[1])):
+            tr.append(mido.Message("note_on" if on else "note_off", channel=ch, note=m, velocity=v, time=t - last))
+            last = t
+        with tempfile.TemporaryDirectory() as td:
+            mid.save(str(Path(td) / "s.mid"))
+            subprocess.run(["fluidsynth", "-ni", "-q", "-g", "0.5", "-r", str(SR), "-O", "float", "-T", "wav", "-F", str(Path(td) / "s.wav"),
+                            "-o", f"synth.reverb.room-size={reverb[0]}", "-o", f"synth.reverb.level={reverb[1]}", "-o", "synth.chorus.active=0", "-o", "synth.dynamic-sample-loading=1",
+                            str(soundfont()), str(Path(td) / "s.mid")], check=True, capture_output=True)
+            x = _read(Path(td) / "s.wav")
+        out = np.zeros((2, N), np.float32)
+        m = min(N, x.shape[1])
+        out[:, :m] = x[:, :m]
+        return out
+
+    def level(x, db):                                              # 소리가 있는 50ms 칸의 위쪽 30% 를 기준 크기로
+        e = np.sqrt(np.maximum(uniform_filter1d(np.mean(np.atleast_2d(x) ** 2, axis=0), int(0.05 * SR))[:: int(0.02 * SR)], 0))
+        top = np.sort(e[e > e.max() * 0.03])[::-1] if e.max() > 0 else e
+        ref = float(np.sqrt(np.mean(top[: max(1, int(len(top) * 0.3))] ** 2))) + 1e-9
+        return x * (0.1 * 10 ** (db / 20) / ref)
+
+    def duck(times, depth, rel=0.13):                              # 킥이 칠 때 눌렸다가 돌아옴
+        g = np.ones(N, np.float32)
+        for t0, v in times:
+            a = int(t0 * SR)
+            m = min(N - a, int(0.6 * SR))
+            if m > 0:
+                g[a:a + m] = np.minimum(g[a:a + m], 1 - depth * (v / 92) * np.exp(-np.arange(m) / SR / rel))
+        return uniform_filter1d(g, int(0.006 * SR))
+
+    def mono(notes, glide, atk, rel, harm, bite):                  # 둥근 저음: 사인 + 옅은 배음, 음 사이를 미끄러짐
+        ev = sorted(notes)
+        fr, am, br = np.zeros(N), np.zeros(N), np.zeros(N)
+        fr[:] = _hz(ev[0][1])
+        for b, m, d, v in ev:
+            a, z = int(when(b) * SR), min(N, int((when(b) + d * beat) * SR))
+            if a >= N:
+                continue
+            fr[a:] = _hz(m)
+            k = np.arange(z - a) / SR
+            am[a:z] = (v / 100) ** 1.3 * (0.82 + 0.18 * np.exp(-k / 0.18))
+            if atk > 0.05:                                         # 저음 한 줄: 음마다 부풀었다 가라앉음
+                am[a:z] *= 0.72 + 0.28 * np.sin(np.pi * np.clip(k / (d * beat), 0, 1))
+            br[a:z] = np.exp(-k / bite)
+        w = int(max(0.004, glide) * SR)
+        fr = np.exp(uniform_filter1d(np.log(fr), w, origin=-(w // 2) if w > 2 else 0))
+        up, dn = np.exp(-1 / (atk * SR)), np.exp(-1 / (rel * SR))
+        e_up, e_dn = lfilter([1 - up], [1, -up], am), lfilter([1 - dn], [1, -dn], am)
+        am = np.where(am > 0, e_up, np.minimum(e_dn, e_up + e_dn))
+        am = sosfiltfilt(f("low", 60, 1), am).clip(0)
+        br = sosfiltfilt(f("low", 60, 1), br).clip(0)
+        ph = 2 * np.pi * np.cumsum(fr) / SR
+        x = np.sin(ph) + sum(h * (0.45 + 0.55 * br) * np.sin(k * ph) for k, h in harm)
+        return np.tanh(x * am * 1.1)
+
+    def thump(ev, f0, f1, drop, dec, click, skin=0.0):             # 부드러운 킥 / 심장. skin = 폰에서도 들리는 짧은 가죽 소리(330·470Hz)
+        out = np.zeros(N)
+        for t0, v in ev:
+            a = int(t0 * SR)
+            k = np.arange(int(0.55 * SR)) / SR
+            ph = 2 * np.pi * np.cumsum(f1 + (f0 - f1) * np.exp(-k / drop)) / SR
+            s = np.sin(ph) * np.exp(-k / dec) * np.minimum(1, k / 0.002) + 0.16 * np.sin(2 * ph) * np.exp(-k / (dec * 0.5))
+            if skin:
+                s += skin * np.minimum(1, k / 0.004) * (np.sin(2 * np.pi * 330 * k) * np.exp(-k / 0.045) + 0.6 * np.sin(2 * np.pi * 470 * k + 0.7) * np.exp(-k / 0.03))
+            if click:
+                s[: int(0.02 * SR)] += click * sosfilt(f("low", 2600), rng.standard_normal(int(0.02 * SR))) * np.exp(-k[: int(0.02 * SR)] / 0.004)
+            m = min(N - a, len(s))
+            if m > 0:
+                out[a:a + m] += s[:m] * (v / 92) ** 1.2 * np.clip((0.55 - k[:m]) / 0.05, 0, 1)
+        return out
+
+    hits = spread([(float(b), k, int(v)) for b, k, v in P.get("hits") or []])
+    evs = {name: spread([(float(b), note(m), float(d), int(v)) for b, m, d, v in p.get("notes") or []]) for name, p in sec["parts"].items()}
+    jobs: dict = {}                                                # 사운드폰트 연주는 악기마다 2초쯤 걸림 → 한꺼번에
+    for name, p in sec["parts"].items():
+        if evs[name] and p["bus"] not in _LOW:
+            prog, pan = INSTR[p["inst"]], int(p.get("pan", 64))
+            if p["bus"] == "bow":                                  # 두 대가 조금 어긋나게 (독주 샘플 하나의 '기계 티'를 줄임)
+                jobs[name] = (name, evs[name], prog, pan - 26, 0, (0.85, 0.6), -6)
+                jobs[name + "+"] = (name + "+", evs[name], prog, pan + 26, 0, (0.85, 0.6), 7, 0.035)
+            else:
+                jobs[name] = (name, evs[name], prog, pan, 0, (0.78, 0.5) if p["bus"] == "bell" else (0.6, 0.3))
+    for nm in STUDIO_KIT:                                          # 북도 악기별로 따로 (크기를 맞추려고)
+        one = [(b, STUDIO_KIT[k], 0.2, v) for b, k, v in hits if k == nm]
+        if one:
+            jobs["북:" + nm] = ("북:" + nm, one, 25, 64, 9, (0.35, 0.18))
+    with ThreadPoolExecutor(4) as pool:
+        stem = dict(zip(jobs, pool.map(lambda a: play(*a), jobs.values())))
+    kicks = [(when(b), v) for b, k, v in hits if k == "kick"]
+    lub, dub = ([(when(b), v) for b, k, v in hits if k == nm] for nm in ("lub", "dub"))
+    mix = np.zeros((2, N))
+
+    def add(name, x):
+        nonlocal mix
+        mix += x
+        if probe is not None:
+            probe[name] = probe.get(name, 0) + np.broadcast_to(x, (2, N))
+    for name, p in sec["parts"].items():
+        ev = evs[name]
+        if not ev:
+            continue
+        bus, db = p["bus"], float(p.get("db", -12))
+        if bus in _LOW:
+            cfg = {"bass": (0.03, 0.007, 0.05, ((2, 0.55), (3, 0.24), (4, 0.09)), 0.22), "pluck": (0.012, 0.004, 0.035, ((2, 0.6), (3, 0.32), (4, 0.15), (5, 0.06)), 0.09),
+                   "glide": (P.get("glide", 0.07), 0.01, 0.07, ((2, 0.6), (3, 0.26), (4, 0.1)), 0.3), "low": (P.get("glide", 0.5), 0.09, 0.35, ((2, 0.75), (3, 0.45), (4, 0.2), (5, 0.1)), 2.5)}[bus]
+            x = level(sosfilt(f("low", 340 if bus == "low" else 620), mono(ev, *cfg)), db) * duck(kicks, 0.55)
+            add(name, x[None])
+            continue
+        x = stem[name]
+        if bus == "bow":
+            x = x + stem[name + "+"]
+            g = np.zeros(N)
+            for b, _, d, _ in ev:                                  # 음마다 0.35초에 걸쳐 부풂
+                a, z = int(when(b) * SR), min(N, int((when(b) + d * beat + 0.8) * SR))
+                if a < N:
+                    g[a:z] = np.maximum(g[a:z] * 0.6, np.clip(0.25 + 0.75 * np.arange(z - a) / SR / 0.35, 0, 1))
+            x = sosfilt(f("low", 2000, 1), sosfilt(f("high", 120), x * uniform_filter1d(g, int(0.05 * SR))))
+            add(name, level(x - 0.4 * sosfiltfilt(f("band", (1000, 2600), 1), x), db))
+            continue
+        if bus in ("bell", "glint"):
+            x = level(sosfilt(f("high", 420), x), db)
+            d8, wet = int(0.75 * beat * SR), 0.36 if bus == "bell" else 0.22   # 점8분 에코가 좌우로 튐
+            tap, cur = np.zeros_like(x), x.mean(axis=0)
+            for k in range(1, 5):
+                cur = sosfilt(f("low", 5200 - 700 * k), cur) * (0.62 if k > 1 else 1.0)
+                if d8 * k < N:
+                    side = (0.95, 0.35) if k % 2 else (0.35, 0.95)
+                    for c in range(2):
+                        tap[c, d8 * k:] += cur[: N - d8 * k] * side[c]
+            x = x + tap * wet
+        elif bus == "keys":
+            x = sosfilt(f("high", 150), x)
+            x = level(x - 0.45 * sosfiltfilt(f("band", (500, 2400), 1), x), db) * duck(kicks, 0.35)
+        elif bus == "pad":                                         # 목소리 자리를 비움: 아래(~420Hz)와 위(3.4kHz~)만 남김
+            x = sosfilt(f("low", 420), x) + 0.5 * sosfilt(f("high", 3400), x)
+            x = level(sosfilt(f("high", 110), x), db) * duck(kicks, 0.6, 0.17)
+        elif bus == "air":
+            x = level(sosfilt(f("high", 900), x), db)
+        add(name, x)
+    if kicks:
+        add("kick", level(thump(kicks, 118, 47, 0.026, 0.15, 0.10), P["kick_db"])[None])
+    if lub:                                                        # 심장: 더 낮고 느리게
+        x = thump(lub, 82, 43, 0.05, 0.17, 0.03, P.get("skin", 0.0)) + thump(dub, 96, 52, 0.04, 0.12, 0.02, 0.7 * P.get("skin", 0.0))
+        add("heart", level(sosfilt(f("low", 700 if P.get("skin") else 420), x), P["kick_db"])[None])
+    for b, v in P.get("boom") or []:                               # 정적 뒤 첫 박: 길게 내려앉는 '쿵'
+        a, k = int(when(b) * SR), np.arange(int(3.2 * SR)) / SR
+        s = np.sin(2 * np.pi * np.cumsum(36 + 46 * np.exp(-k / 0.09)) / SR) * np.exp(-k / 0.75)
+        s += 0.35 * np.sin(2 * np.pi * np.cumsum(87 + 40 * np.exp(-k / 0.07)) / SR) * np.exp(-k / 0.5)
+        s *= np.minimum(1, k / 0.003) * np.clip((3.2 - k) / 0.6, 0, 1) * 0.42 * v / 100
+        body = sum(g * np.sin(2 * np.pi * np.cumsum(hz * (1 + 0.12 * np.exp(-k / 0.02))) / SR + i) * np.exp(-k / t)       # 큰 북 가죽·닫히는 문의 몸통 (210~760Hz, 0.2초 안에 사라짐)
+                   for i, (hz, g, t) in enumerate(((214, 1.0, 0.08), (331, 0.9, 0.066), (472, 0.75, 0.052), (618, 0.5, 0.04), (762, 0.35, 0.03))))
+        nz = sosfilt(f("band", (240, 1100)), rng.standard_normal(len(k))) * np.exp(-k / 0.028)
+        body = (body + nz * (1.1 / (np.abs(nz).max() + 1e-9))) * np.minimum(1, k / 0.002) * np.clip((0.24 - k) / 0.06, 0, 1)
+        s += float(P.get("body", 0.0)) * v / 100 * body
+        x = np.zeros(N)
+        x[a:a + len(s)] = s[: max(0, N - a)]
+        add("boom", x[None])
+    for nm in STUDIO_KIT:
+        if "북:" + nm not in stem:
+            continue
+        d = stem["북:" + nm]
+        if nm in ("shaker", "hat"):
+            d = sosfilt(f("high", 4200 if nm == "shaker" else 5000), d)
+            d = np.stack([d[0] * (0.85 if nm == "hat" else 1.1), d[1] * (1.1 if nm == "hat" else 0.85)])
+        elif nm == "ohat":
+            d = sosfilt(f("high", 4500), d)
+        elif nm == "clap":
+            d = sosfilt(f("high", 900), d)
+        add("북:" + nm, level(d, P["top_db"] + _TOPS[nm]) * np.mean([v for _, k, v in hits if k == nm]) / 60)    # 세기 평균을 크기에 남김 (level 이 지우지 않게)
+    mix = sosfilt(f("high", 28), mix)
+    mix = mix - 0.18 * sosfiltfilt(f("band", (550, 2600), 1), mix)  # 마지막으로 목소리 자리를 조금 더
+    t = np.arange(N) / SR
+    if P.get("open"):                                              # 엔진이 영상 첫 1초를 서서히 올림 → 첫 소리가 묻히지 않게 미리 키움
+        mix = mix * (1 / np.clip(t, 0.33, 1.0))
+    if P.get("cut") is not None:                                   # 정적 앞: 다음 구간으로 꼬리를 넘기지 않음
+        mix = mix * np.clip((dur - float(P["cut"]) - t) / 0.7, 0, 1)
+    L = pyln.Meter(SR).integrated_loudness(mix[:, int(lead * SR): int(dur * SR)].T)
+    g = min(10 ** ((-19.0 - L) / 20), 1.05 / (np.percentile(np.abs(mix), 99.98) + 1e-9))
+    mix = mix * g
+    if probe is not None:
+        probe.update({k: (x * g).astype(np.float32) for k, x in probe.items()})
+    a, pk = np.abs(mix), 0.8                                       # 봉우리만 부드럽게 (0.8 위)
+    mix = np.where(a > pk, np.sign(mix) * (pk + (0.97 - pk) * np.tanh((a - pk) / (0.97 - pk))), mix).astype(np.float32)
+    tmp = wav.with_suffix(f".{seed}.tmp.wav")
+    wavfile.write(str(tmp), SR, mix.T)
+    tmp.replace(wav)
+    return mix
+
+
 def check(score: dict) -> list[str]:
     """악보 오류를 미리 (없는 악기·무늬·화음 기호) — 연주 전에 문장으로."""
     errs = []
     for name, sec in (score.get("sections") or {}).items():
         try:
             assert sec.get("bpm") and sec.get("prog"), "bpm·prog 가 있어야 함"
-            compose(sec, 4, 1)
+            if sec.get("studio"):
+                check_studio(sec)
+            else:
+                compose(sec, 4, 1)
         except AssertionError as e:
             errs.append(f"악보 구간 '{name}': {e}")
     for k, v in (score.get("alias") or {}).items():
