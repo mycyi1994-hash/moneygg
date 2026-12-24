@@ -6,13 +6,18 @@
 from __future__ import annotations
 
 import importlib
+import os
 
 PARTS = {"a": ("o_buy", "c2_pay"), "b": ("c6_cap", "c4_8y"), "c": ("c5_gangnam", "e_ask")}
 VIS: dict = {}
 HOOKS: set = set()
 MISSING: list = []
+_ONLY = os.environ.get("HP_ONLY", "")                                # 만드는 중: HP_ONLY=a 면 그 토막만 불러옴 (다른 토막이 고쳐지는 중이어도 안 멈춤)
 
 for _p in PARTS:
+    if _ONLY and _p not in _ONLY:
+        MISSING.append(_p)
+        continue
     try:
         _m = importlib.import_module(f"{__package__}._hp_vis_{_p}")
     except ModuleNotFoundError as e:
