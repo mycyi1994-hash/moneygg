@@ -1,7 +1,8 @@
 """인구는 줄어드는데 집값은 왜 오를까 편(housing) 자료 표.
 권리 = docs/편/housing/07_검수_권리.md 에서 '써도 됨'·'조건부'인 것만. 번호(A..)와 구간 = docs/편/housing/03_자료표.md.
 
-IMAGES = {파일: 원래 주소} · FILMS = {영화: 주소} (받은 파일 = web/assets/film/_<영화>.mp4) · FOOTAGE = {구간: (영화, 시작초, 길이, 가로)}
+IMAGES = {파일: 원래 주소} · FILMS = {영화: 주소} (받은 파일 = web/assets/film/_<영화>.mp4) · FOOTAGE = {구간: (영화, 시작초, 길이, 가로)}_GLC = '영상: Global Lives Project, "Seunghwan Seo - Seoul, Korea" (2013), CC BY 3.0, archive.org (일부 잘라냄·번호판 흐림 처리)'
+
 CREDIT_OF = {그림 파일 또는 영화: 설명란 한 줄} · CREDITS = 그 줄 전부(겹침 없이). 설명란에는 화면에 실제로 쓴 것만 골라 적을 것.
 
 - 자료표 구간은 1초 시트로 정한 것이라 시작·끝 1초 안에 슬레이트·흰 화면·앞뒤 장면이 묻어 있는 곳이 있었음 → 그만큼만 안쪽으로 줄임
@@ -14,6 +15,7 @@ CREDIT_OF = {그림 파일 또는 영화: 설명란 한 줄} · CREDITS = 그 �
 _WM = "https://commons.wikimedia.org/wiki/Special:FilePath/{}?width={}"
 _NASA = "https://images-assets.nasa.gov/image/{0}/{0}~large.jpg"
 _IA = "https://archive.org/download/"
+_GL = _IA + "globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-{0}/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-{0}.mov"
 
 IMAGES = {
     # NASA 우주정거장 밤 사진 (미국 정부 저작물)
@@ -53,10 +55,38 @@ FILMS = {
     "kr60anniv": _IA + "111-lc-43750/111-lc-43750.mp4",          # 1960-05 한국 (도시·누구 집인지 모름)
     # 자료표의 _hp_nasa_bm_korea.mp4 는 이 원본 32.4~37.0초를 잘라 낸 것 → 주소로 다시 만들 수 있게 원본 + 아래 FILM_VF 로 같은 그림을 냄
     "hp_nasa_blackmarble": "https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~orig.mp4",
+    # 요즘 서울 (2013 Global Lives · 2009 지하철) — 원본(.mov, 편당 25GB)에서 잘라 만든 조각. 주소로 받으면 전체가 옴 → 백업 브랜치에서 되살림 (CUT_FILMS).
+    # 각 줄 주석 = 원본 안의 시작초. a_apt_enter·a_realtor 는 상호·전화번호가 주인공이라 넣지 않음.
+    "gl_a_corridor": _GL.format("173000-175959"),  # 497.5초
+    "gl_a_towers": _GL.format("163000-165959"),  # 1752.6초
+    "gl_a_mailbox": _GL.format("173000-175959"),  # 592.3초
+    "gl_a_wall_road": _GL.format("163000-165959"),  # 1612초
+    "gl_a_apt_road": _GL.format("173000-175959"),  # 283초
+    "gl_a_blvd": _GL.format("173000-175959"),  # 38초
+    "gl_a_alley_walk": _GL.format("173000-175959"),  # 1442.2초
+    "gl_b_river_apt": _GL.format("183000-185959"),  # 1241.0초
+    "gl_b_apt_road": _GL.format("183000-185959"),  # 1544.0초
+    "gl_b_hill_alley": _GL.format("183000-185959"),  # 475.0초
+    "gl_b_river_view": _GL.format("183000-185959"),  # 1220.4초
+    "gl_b_jam_ridge": _GL.format("180000-182959"),  # 973.0초
+    "gl_b_gate_alley": _GL.format("183000-185959"),  # 101.5초
+    "gl_b_stone_stairs": _GL.format("183000-185959"),  # 157.0초
+    "gl_b_tower_dusk": _GL.format("183000-185959"),  # 1366.0초
+    "gl_b_villa_walk": _GL.format("183000-185959"),  # 320.0초
+    "gl_b_doorway": _GL.format("183000-185959"),  # 249.0초
+    "gl_c_night_lights1": _GL.format("223000-225959"),  # 949.5초
+    "gl_c_night_taillights1": _GL.format("223000-225959"),  # 279초
+    "gl_c_night_corridor1": _GL.format("223000-225959"),  # 503.5초
+    "gl_c_night_mailbox1": _GL.format("223000-225959"),  # 377.8초
+    "gl_c_night_signal1": _GL.format("223000-225959"),  # 342초
+    "gl_c_night_avenue1": _GL.format("223000-225959"),  # 303.5초
+    "gl_c_subway_arrive1": _IA + "sights-and-sounds-of-seoul-07-16-2009/Sights%20and%20Sounds%20of%20Seoul%2007-16-2009.MOV",  # 15초
+    "gl_c_night_wide1": _GL.format("223000-225959"),  # 1031.5초
 }
 
 FILM_LEN = {"kr45rail": 480.25, "kr46rations": 350.38, "kr47indep": 496.83, "kr50flour": 571.90, "kr50straw": 520.02, "kr52dust": 175.07,
-            "kr55assist_market": 93.46, "kr55assist_build": 193.56, "kr60anniv": 556.92, "hp_nasa_blackmarble": 83.25}   # 받은 파일의 길이(초)
+            "kr55assist_market": 93.46, "kr55assist_build": 193.56, "kr60anniv": 556.92, "hp_nasa_blackmarble": 83.25,   # 받은 파일의 길이(초)
+            "gl_a_corridor": 8.01, "gl_a_towers": 4.34, "gl_a_mailbox": 6.3, "gl_a_wall_road": 10.01, "gl_a_apt_road": 5.51, "gl_a_blvd": 5.84, "gl_a_alley_walk": 8.01, "gl_b_river_apt": 7.42, "gl_b_apt_road": 7.63, "gl_b_hill_alley": 8.51, "gl_b_river_view": 3.96, "gl_b_jam_ridge": 6.51, "gl_b_gate_alley": 10.01, "gl_b_stone_stairs": 7.51, "gl_b_tower_dusk": 9.93, "gl_b_villa_walk": 5.63, "gl_b_doorway": 4.0, "gl_c_night_lights1": 5.0, "gl_c_night_taillights1": 4.5, "gl_c_night_corridor1": 5.51, "gl_c_night_mailbox1": 4.21, "gl_c_night_signal1": 4.5, "gl_c_night_avenue1": 6.01, "gl_c_subway_arrive1": 8.0, "gl_c_night_wide1": 6.01}
 
 _RESTORE = "hqdn3d=2:2:3:3,unsharp=5:5:0.5"
 _SAR = "scale=iw*sar:ih,setsar=1,"                               # 720x480 화소 비율(10:11) 바로잡기
@@ -119,6 +149,32 @@ FOOTAGE = {
     "hp_60_roofs": ("kr60anniv", 269.15, 12.85, 1440),     # A85 표 269~282: 지붕이 멀리까지 이어짐
     # NASA 밤의 지구 (2017 공개) — 위성 자료로 만든 지도이지 촬영이 아님
     "hp_bm_korea": ("hp_nasa_blackmarble", 32.4, 4.6, 1600),  # A79 밤의 한반도 지도가 다가감
+    # 요즘 서울 — 1초 시트를 보고 얼굴·상호·번호가 큰 곳, 심하게 흔들리는 첫머리를 뺀 구간. 화면 글은 촬영 해(2013 · 지하철은 2009)
+    "hp_a_corridor": ("gl_a_corridor", 0, 8.0, 1920),
+    "hp_a_towers": ("gl_a_towers", 0, 4.3, 1920),
+    "hp_a_mailbox": ("gl_a_mailbox", 0, 6.2, 1920),
+    "hp_a_wall_road": ("gl_a_wall_road", 0, 10.0, 1920),
+    "hp_a_apt_road": ("gl_a_apt_road", 0, 5.5, 1920),
+    "hp_a_blvd": ("gl_a_blvd", 0, 5.8, 1920),
+    "hp_a_alley_walk": ("gl_a_alley_walk", 0, 8.0, 1920),
+    "hp_b_river_apt": ("gl_b_river_apt", 0, 7.4, 1920),
+    "hp_b_apt_road": ("gl_b_apt_road", 0, 7.6, 1920),
+    "hp_b_hill_alley": ("gl_b_hill_alley", 0, 8.5, 1920),
+    "hp_b_river_view": ("gl_b_river_view", 2.15, 1.75, 1920),
+    "hp_b_jam_ridge": ("gl_b_jam_ridge", 0, 6.5, 1920),
+    "hp_b_gate_alley": ("gl_b_gate_alley", 0, 10.0, 1920),
+    "hp_b_stone_stairs": ("gl_b_stone_stairs", 0, 4.8, 1920),
+    "hp_b_tower_dusk": ("gl_b_tower_dusk", 0, 9.9, 1920),
+    "hp_b_villa_walk": ("gl_b_villa_walk", 0, 5.6, 1920),
+    "hp_b_doorway": ("gl_b_doorway", 2.0, 2.0, 1920),
+    "hp_c_night_lights1": ("gl_c_night_lights1", 0.4, 4.6, 1920),
+    "hp_c_night_taillights1": ("gl_c_night_taillights1", 0.7, 3.8, 1920),
+    "hp_c_night_corridor1": ("gl_c_night_corridor1", 0, 5.5, 1920),
+    "hp_c_night_mailbox1": ("gl_c_night_mailbox1", 0.35, 2.35, 1920),
+    "hp_c_night_signal1": ("gl_c_night_signal1", 0.5, 4.0, 1920),
+    "hp_c_night_avenue1": ("gl_c_night_avenue1", 0, 6.0, 1920),
+    "hp_c_subway_arrive1": ("gl_c_subway_arrive1", 0, 8.0, 1920),
+    "hp_c_night_wide1": ("gl_c_night_wide1", 0, 6.0, 1920),
 }
 
 _BY4, _BY3, _BY2 = (f"CC BY {v} (creativecommons.org/licenses/by/{v}/)" for v in ("4.0", "3.0", "2.0"))
@@ -126,6 +182,7 @@ _FILE = "commons.wikimedia.org/wiki/File:"
 _CUT = " (잘라내기·색 보정)"
 _ARMY = "영상: U.S. Army Signal Corps, "
 _BIG = '영상: U.S. Army, The Big Picture "Armed Forces Assistance to Korea", NARA, archive.org/details/gov.archives.arc.2569541 (CC0)'
+_GLC = '영상: Global Lives Project, "Seunghwan Seo - Seoul, Korea" (2013), CC BY 3.0, archive.org (일부 잘라냄·번호판 흐림 처리)'
 
 CREDIT_OF = {
     "hp_iss37.jpg": "사진: NASA (ISS037-E-5370)",
@@ -156,7 +213,14 @@ CREDIT_OF = {
     "kr55assist_market": _BIG, "kr55assist_build": _BIG,
     "kr60anniv": _ARMY + "1960년 한국, NARA 111-LC-43750, archive.org/details/111-lc-43750",
     "hp_nasa_blackmarble": '밤의 한반도 지도: NASA Goddard Space Flight Center, "Earth at Night" (Black Marble, Suomi NPP VIIRS), 2017',
+    **{f"gl_{n}": _GLC for n in ("a_corridor", "a_towers", "a_mailbox", "a_wall_road", "a_apt_road", "a_blvd", "a_alley_walk",
+                                "b_river_apt", "b_apt_road", "b_hill_alley", "b_river_view", "b_jam_ridge", "b_gate_alley",
+                                "b_stone_stairs", "b_tower_dusk", "b_villa_walk", "b_doorway", "c_night_lights1", "c_night_taillights1",
+                                "c_night_corridor1", "c_night_mailbox1", "c_night_signal1", "c_night_avenue1", "c_night_wide1")},
+    "gl_c_subway_arrive1": '영상: Peter Rimar, "Sights & Sounds of Seoul" (2009), 퍼블릭 도메인(Public Domain Mark), archive.org/details/sights-and-sounds-of-seoul-07-16-2009',
 }
+# 손으로 잘라 만든 조각 (주소로 받으면 전체가 와서 구간 초가 안 맞음) → manifest 백업·되살리기 대상
+CUT_FILMS = ["kr55assist_market", "kr55assist_build", *(f for f in FILMS if f.startswith("gl_"))]
 CREDITS = list(dict.fromkeys(CREDIT_OF.values()))
 
 

@@ -1,6 +1,6 @@
 {
  "key": "housing",
- "made": "2026-12-23",
+ "made": "2026-12-24",
  "note": "web/assets 는 git 에 없음 → python -m shorts.motion.manifest <편> --fetch 로 되살림. src.url = 다시 받으면 같은 그림, src.orig = 원래 주소(잘라 낸 그림이라 다시 받으면 다름 → 백업 브랜치), src 없음 = 손으로 만든 것(백업 브랜치에만 있음)",
  "images": {
   "hp_apgujeong_hy.jpg": {
@@ -427,6 +427,142 @@
    "fps": 30,
    "n": 302
   },
+  "hp_a_alley_walk": {
+   "film": "gl_a_alley_walk",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-173000-175959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-173000-175959.mov",
+   "start": 0,
+   "dur": 8.0,
+   "fps": 30,
+   "n": 240
+  },
+  "hp_a_apt_road": {
+   "film": "gl_a_apt_road",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-173000-175959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-173000-175959.mov",
+   "start": 0,
+   "dur": 5.5,
+   "fps": 30,
+   "n": 165
+  },
+  "hp_a_blvd": {
+   "film": "gl_a_blvd",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-173000-175959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-173000-175959.mov",
+   "start": 0,
+   "dur": 5.8,
+   "fps": 30,
+   "n": 175
+  },
+  "hp_a_corridor": {
+   "film": "gl_a_corridor",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-173000-175959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-173000-175959.mov",
+   "start": 0,
+   "dur": 8.0,
+   "fps": 30,
+   "n": 240
+  },
+  "hp_a_mailbox": {
+   "film": "gl_a_mailbox",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-173000-175959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-173000-175959.mov",
+   "start": 0,
+   "dur": 6.2,
+   "fps": 30,
+   "n": 186
+  },
+  "hp_a_towers": {
+   "film": "gl_a_towers",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-163000-165959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-163000-165959.mov",
+   "start": 0,
+   "dur": 4.3,
+   "fps": 30,
+   "n": 130
+  },
+  "hp_a_wall_road": {
+   "film": "gl_a_wall_road",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-163000-165959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-163000-165959.mov",
+   "start": 0,
+   "dur": 10.0,
+   "fps": 30,
+   "n": 300
+  },
+  "hp_b_apt_road": {
+   "film": "gl_b_apt_road",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959.mov",
+   "start": 0,
+   "dur": 7.6,
+   "fps": 30,
+   "n": 229
+  },
+  "hp_b_doorway": {
+   "film": "gl_b_doorway",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959.mov",
+   "start": 2.0,
+   "dur": 2.0,
+   "fps": 30,
+   "n": 60
+  },
+  "hp_b_gate_alley": {
+   "film": "gl_b_gate_alley",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959.mov",
+   "start": 0,
+   "dur": 10.0,
+   "fps": 30,
+   "n": 300
+  },
+  "hp_b_hill_alley": {
+   "film": "gl_b_hill_alley",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959.mov",
+   "start": 0,
+   "dur": 8.5,
+   "fps": 30,
+   "n": 255
+  },
+  "hp_b_jam_ridge": {
+   "film": "gl_b_jam_ridge",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-180000-182959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-180000-182959.mov",
+   "start": 0,
+   "dur": 6.5,
+   "fps": 30,
+   "n": 195
+  },
+  "hp_b_river_apt": {
+   "film": "gl_b_river_apt",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959.mov",
+   "start": 0,
+   "dur": 7.4,
+   "fps": 30,
+   "n": 223
+  },
+  "hp_b_river_view": {
+   "film": "gl_b_river_view",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959.mov",
+   "start": 2.15,
+   "dur": 1.75,
+   "fps": 30,
+   "n": 52
+  },
+  "hp_b_stone_stairs": {
+   "film": "gl_b_stone_stairs",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959.mov",
+   "start": 0,
+   "dur": 4.8,
+   "fps": 30,
+   "n": 145
+  },
+  "hp_b_tower_dusk": {
+   "film": "gl_b_tower_dusk",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959.mov",
+   "start": 0,
+   "dur": 9.9,
+   "fps": 30,
+   "n": 298
+  },
+  "hp_b_villa_walk": {
+   "film": "gl_b_villa_walk",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-183000-185959.mov",
+   "start": 0,
+   "dur": 5.6,
+   "fps": 30,
+   "n": 169
+  },
   "hp_bm_korea": {
    "film": "hp_nasa_blackmarble",
    "url": "https://images-assets.nasa.gov/video/GSFC_20170412_Lights_m12573_EarthAtNight/GSFC_20170412_Lights_m12573_EarthAtNight~orig.mp4",
@@ -434,6 +570,70 @@
    "dur": 4.6,
    "fps": 30,
    "n": 139
+  },
+  "hp_c_night_avenue1": {
+   "film": "gl_c_night_avenue1",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959.mov",
+   "start": 0,
+   "dur": 6.0,
+   "fps": 30,
+   "n": 180
+  },
+  "hp_c_night_corridor1": {
+   "film": "gl_c_night_corridor1",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959.mov",
+   "start": 0,
+   "dur": 5.5,
+   "fps": 30,
+   "n": 165
+  },
+  "hp_c_night_lights1": {
+   "film": "gl_c_night_lights1",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959.mov",
+   "start": 0.4,
+   "dur": 4.6,
+   "fps": 30,
+   "n": 137
+  },
+  "hp_c_night_mailbox1": {
+   "film": "gl_c_night_mailbox1",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959.mov",
+   "start": 0.35,
+   "dur": 2.35,
+   "fps": 30,
+   "n": 71
+  },
+  "hp_c_night_signal1": {
+   "film": "gl_c_night_signal1",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959.mov",
+   "start": 0.5,
+   "dur": 4.0,
+   "fps": 30,
+   "n": 120
+  },
+  "hp_c_night_taillights1": {
+   "film": "gl_c_night_taillights1",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959.mov",
+   "start": 0.7,
+   "dur": 3.8,
+   "fps": 30,
+   "n": 114
+  },
+  "hp_c_night_wide1": {
+   "film": "gl_c_night_wide1",
+   "url": "https://archive.org/download/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-223000-225959.mov",
+   "start": 0,
+   "dur": 6.0,
+   "fps": 30,
+   "n": 180
+  },
+  "hp_c_subway_arrive1": {
+   "film": "gl_c_subway_arrive1",
+   "url": "https://archive.org/download/sights-and-sounds-of-seoul-07-16-2009/Sights%20and%20Sounds%20of%20Seoul%2007-16-2009.MOV",
+   "start": 0,
+   "dur": 8.0,
+   "fps": 30,
+   "n": 240
   }
  },
  "geo": "assets/geo/world.json"

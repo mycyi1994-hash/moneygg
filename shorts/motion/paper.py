@@ -185,7 +185,7 @@ def _plan(beats: list[dict]) -> list[dict]:
     for b in beats:
         items = ([(b["mus"], b.get("mus_cue"))] if b.get("mus") else []) + list(b.get("mus_extra") or [])
         for k, cue in items:
-            t = round(b["t0"] + _at(b, cue), 3)
+            t = round(b["t0"] + _at(b, cue) - (0 if isinstance(cue, str) else b.get("pic_d", 0)), 3)   # 그림만 늦게/일찍 넘겨도(pic) 음악은 말 시작에 맞춤
             if k == "stop":
                 plan += [{"t": t, "kind": "stop"}, {"t": round(t + 0.45, 3), "kind": "tension"}]
             else:
@@ -448,7 +448,7 @@ def _sfx(beats: list[dict], style: str | None = None, look: str | None = None) -
             d = a[2] if len(a) > 2 else g_end - t0
             s.append({"t": round(t0, 3), "type": a[0], "dur": round(max(1.0, d + 0.4), 2), "gain": a[1] if len(a) > 1 else 0.2})
         if i and b.get("gs", t0) == t0:
-            for e in (_MINT_TRANS if mint else TRANS_SFX).get(b["vis"].get("trans", "slide"), []):
+            for e in [] if b["vis"].get("trans_sfx") is False else (_MINT_TRANS if mint else TRANS_SFX).get(b["vis"].get("trans", "slide"), []):   # trans_sfx=False: 넘김 소리 끔 (숨 쉬는 곳)
                 s.append({**{k: v for k, v in e.items() if k != "at"}, "t": round(t0 + e["at"], 3)})
         if i and b.get("hook") and b.get("mus") not in ("drop", "stop") and not any(m[0] == "drop" for m in b.get("mus_extra") or []):
             th = t0 + b.get("hook_at", 0)
@@ -885,6 +885,7 @@ def shotline(beats: list[dict], look: str | None = None) -> list[dict]:
         t0 = round(min(max(b["t0"] + p, a["t0"] + 0.6), b["t1"] - 0.6), 3)
         if abs(t0 - b["t0"]) > 1e-6:
             _rebase(b, t0 - b["t0"], look)
+            b["pic_d"] = round(t0 - b["t0"], 3)
             b["t0"] = a["t1"] = t0
             nat[i] = False
     for b in out:

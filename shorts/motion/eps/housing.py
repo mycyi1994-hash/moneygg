@@ -1,22 +1,21 @@
-"""경제 롱폼 4편 '인구는 줄어드는데 집값은 왜 오를까?' 대본 4판 3차 고침 — 2025년을 앞으로 당겨 '왜'를 먼저 푼다 (housing, 약칭 hp, 2026-12-23, 약 7분 30초).
+"""경제 롱폼 4편 '인구는 줄어드는데 집값은 왜 오를까?' (housing, 약칭 hp, 2026-12-24, 실제 목소리 6분 44초).
 
-뼈대만 있는 판: 대본 = _hp_script.py · 화면은 연출팀 샷표(06_샷표) → _hp_vis.py 가 들어오면 VIS 에서 비트 이름(k)으로 찾음.
-그 전까지는 비트 메모를 띄운 임시 화면. 기획 문서 = docs/편/housing/.
-python -m shorts paper housing --check   (대본·썸네일 검사, 목소리·렌더 없이)
+대본 = _hp_script.py · 화면 = _hp_vis.py(비트 이름 k 로 찾음, 없는 비트는 메모를 띄운 임시 화면) · 음악·음량·장소 소리 = _hp_sound.py ·
+썸네일 = _hp_thumb.py · 자료 = _hp_assets.py. 기획 문서 = docs/편/housing/.
+python -m shorts paper housing --check          (대본·썸네일 검사, 목소리·렌더 없이)
+python -m shorts.motion.sheet housing --beats o_buy   (고른 비트만 그려 보기, 저장된 목소리 시각)
 """
 from __future__ import annotations
 
 from ..paper import pbeat
 from ._kit import I
 from ._items import V
-from ._hp_assets import CREDIT_OF, FILM_VF, FILMS, FOOTAGE, IMAGES as _DL
-from ._hp_script import CREDITS_SRC, DESC_HEAD, LADDER, S, THUMB_AVG, YT
+from ._hp_assets import CREDIT_OF, CUT_FILMS, FILM_VF, FILMS, FOOTAGE, IMAGES as _DL
+from ._hp_script import CREDITS_SRC, DESC_HEAD, LADDER, S, YT
 
-try:                                                    # 연출팀이 만들 화면 (없으면 임시 화면)
-    from ._hp_vis import AMB, HOOKS, MUSN, VIS          # type: ignore
-except ModuleNotFoundError:
-    VIS, HOOKS, AMB = {}, set(), {}
-    MUSN = {"c4_jan": "stop"}                           # 정점 앞 정적 (창 스물다섯이 다 꺼진 판, 말 없이 4초)
+from ._hp_sound import AMB, LVL, MUS, SCORE
+from ._hp_thumb import thumb
+from ._hp_vis import HOOKS, VIS
 
 HERO = ["20대", "떠난 사람", "산 사람", "산 사람들", "사려는 사람", "사려는 쪽", "찾는 사람", "사는 사람", "네 식구", "살던 사람", "가진 사람", "안 받는 사람", "연구진", "빌린 분"]   # 인물 편이 아님: 원하는 사람 = 통계에 잡힌 사람들 (05a 장 뼈대)
 JARGON = ["기준금리", "대출금리", "주민등록 인구", "똘똘한 한 채", "가구 수", "주택담보대출", "대출 한도", "핵심지"]
@@ -92,8 +91,10 @@ def housing() -> dict:
         meta = script_meta(kw)
         if key in HOOKS:
             meta["hook"] = True
-        if key in MUSN:
-            meta["mus"] = MUSN[key]
+        if key in MUS:
+            meta["mus"] = MUS[key]
+        if LVL.get(key):
+            meta["lvl"] = LVL[key]
         meta.update(v.get("kw") or {})
         fill_boxes(v["vis"])
         if key in AMB and "amb" not in meta:
@@ -105,7 +106,7 @@ def housing() -> dict:
     ep = {"key": "housing", "series": "econ", "bar": "4.1", "length": (8, 10), "look": "mint", "still": True,
             "file": "ECON_04_population_housing", "yt_title": YT,
             "desc": "", "title": ["", ""], "beats": beats, "images": IMAGES, "geo": "assets/geo/world.json", "size": [1920, 1080], "style": "collage",
-            "mood": "score", "score": {}, "music_vary": True, "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
+            "mood": "score", "score": SCORE, "music_vary": True, "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
             "mascot": False, "page": 30, "hook_gap": 60, "hook_shake": 0.2, "workers": 3, "outro": 6.0, "crf": 22, "tc_silence": 200,
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
             "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0},
@@ -115,7 +116,7 @@ def housing() -> dict:
             "peak": ["c4_jan", "c4_8y"],
             "ladder": LADDER,
             "footage": sorted(_clips(beats)) or sorted(FOOTAGE),    # 화면이 아직 없으면 등록한 구간 전부 (프레임 미리 뽑기)
-            "assets": {"films": FILMS, "footage": FOOTAGE, "images": {}, "film_vf": FILM_VF, "cut_films": ["kr55assist_market", "kr55assist_build"]},
+            "assets": {"films": FILMS, "footage": FOOTAGE, "images": {}, "film_vf": FILM_VF, "cut_films": CUT_FILMS},
             "sources": _DL}
     head = DESC_HEAD[:2]
     ep["desc"] = "\n".join([*head, "", *_chapters({**ep, "desc": ""}), *DESC_HEAD[2:], "", "[주요 출처]", *CREDITS_SRC, "",
@@ -126,15 +127,4 @@ def housing() -> dict:
 EPISODE = {"housing": housing}
 
 
-def _thumb(ep):
-    """썸네일 시안 A (01_약속 추천, 제목 T1 과 짝): 해 질 녘 서울 단지 + 글 2줄 '2025년 12월 서울 아파트 평균' / '15억 810만' (F32 KB부동산, 보도 — 본편 c2_pay 에서도 말함).
-    사진은 아직 없음 → 지금은 글자만 얹은 판이라 무엇의 평균인지도 글('서울 아파트')로 말함. 아파트 단지 사진이 들어오면 '아파트'를 빼도 되는지 168px 로 다시 볼 것."""
-    N0 = {"in": "none"}
-    return {"vignette": 0.0, "art": [], "over": [
-        I("nxthumb_grad", 0, x=960, y=540, w=1920, h=1080, dir="v", stops=[[0, "#10141a"], [1, "#050608"]], **N0),
-        I("nxthumb_text", 0, s="2025년 12월 서울 아파트 평균", x=960, y=330, size=110, family="Hahmlet", weight=800, fill="#ffffff", maxW=1500, **N0),
-        I("nxthumb_text", 0, s=THUMB_AVG, x=960, y=640, size=210, family="Hahmlet", weight=800, fill="#ffb341", maxW=1600, **N0),
-    ]}
-
-
-THUMBS = {"housing": _thumb}
+THUMBS = {"housing": thumb}

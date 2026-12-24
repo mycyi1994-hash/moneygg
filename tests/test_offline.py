@@ -552,10 +552,11 @@ def test_mint_look():
            {"k": "t", "s": "다른 글", "plate": False, "b": [600, 300, 800, 360]}, {"k": "p", "p": [[600, 200], [800, 200]]}]
     kinds = [k for k, a, _b in _overlap_pairs(rec, 880)]
     assert kinds == ["선이 글자를 지남"], kinds                               # 선이 지나는 글자만 걸림
-    assert _overlap_pairs([{"k": "t", "s": "a", "b": [0, 0, 100, 40]}, {"k": "n", "s": "b", "b": [50, 10, 160, 60]}], 880)[0][0] == "숫자와 글자 겹침"
+    assert _overlap_pairs([{"k": "t", "s": "a", "b": [300, 300, 400, 340]}, {"k": "n", "s": "b", "b": [350, 310, 460, 360]}], 880)[0][0] == "숫자와 글자 겹침"
     mine, rest = convert([{"t": 0, "type": "thud", "gain": 0.5}, {"t": 0.1, "type": "slap"}, {"t": 1, "type": "whoosh", "gain": 0.2},
                           {"t": 2, "type": "street", "gain": 0.2}, {"t": 3, "type": "m_stamp"}, {"t": 3.2, "type": "m_sub"}])
-    assert [e["type"] for e in mine] == ["m_knock", "m_flip", "m_stamp"] and [e["type"] for e in rest] == ["street"], (mine, rest)
+    assert [e["type"] for e in mine if e["type"] != "m_amb"] == ["m_knock", "m_flip", "m_stamp"], (mine, rest)
+    assert [e.get("name", e["type"]) for e in mine + rest if e["type"] in ("m_amb", "street")] == ["street"], (mine, rest)   # 장소 소리: 실제 녹음(m_amb)이 있으면 그것, 없으면 합성
     assert all(names(k) for k in ("flip", "coin", "coins", "type", "slide", "place", "knock", "bell", "rustle")) and "m_stamp" in KINDS
     w, h = 520, 420
     sp = tank(960, 520, w, h)[1]                                                # 꼭지는 통 오른쪽 옆 (아래 이름표를 가로지르지 않음)
