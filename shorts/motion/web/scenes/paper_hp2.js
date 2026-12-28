@@ -2,6 +2,7 @@
 // 부르는 쪽은 파이썬 도우미 shorts/motion/eps/_hp_parts2.py (pane · glass · backdrop · sheet · grid) — 파라미터 뜻도 거기에.
 //
 //   hp_pane   유리창 (x=960, y=440, 2040×1180). 겹 = 렌즈로 흐린 거리(코드로 그린 하늘·건물·창·간판·가로등·젖은 길) → 흐르는 차 불빛·바뀌는 신호등 → 유리(가게 안 불빛 비침·빛줄기·먼지·지문·물방울) → 문틀.
+//             조용한 판(calm·day)은 먼 풍경이 한쪽으로 한결같이 흐르고(초당 28px·44px) 창턱 위로 차 불빛 두 줄이 엇갈려 지나감 = 막대·숫자만 있는 장면이 완성본에서 '멈춤'으로 안 잡힘 (2026-12-28). it.flow = 그 빠르기 배수.
 //             진짜 영상을 하나도 안 부름 = '진짜 자료'로 세지 않음(검사 상자 없음). day = 우리 사진을 아주 세게 흐린 낮 바탕(문틀 없음).
 //   hp_sheet  테이프로 붙인 종이 한 장(딱지·손글씨·쪽지·떨어지기) 또는 grid = 종이 여러 장 + '계약' 도장.
 //   시각 자리에는 초(그림 시작 기준) · cue 이름 · 'cue+0.3'/'cue-0.2' 를 다 씀. 조각이 나온 순간(0초)이거나 그 전이면 움직임 없이 다 된 그림.
@@ -246,7 +247,7 @@
   }
   const step = (t, per, ph, on) => { const q = ((t + ph) % per + per) % per; return q < on; };
   function traffic(o, m, seed, T, calm, amount, soft) {
-    const F = 1500, sg = seed % 2 ? -1 : 1, v0 = calm ? 0.5 : 1, tt = T * v0 + 40 + seed * 7.3, R0 = m.R * (calm ? 1.55 : 1) * (soft || 1), I0 = calm ? 0.5 : 1, day = !!m.day, r = M.rng(4100 + seed * 19);
+    const F = 1500, sg = seed % 2 ? -1 : 1, v0 = calm ? 0.65 : 1, tt = T * v0 + 40 + seed * 7.3, R0 = m.R * (calm ? 1.55 : 1) * (soft || 1), I0 = calm ? 0.5 : 1, day = !!m.day, r = M.rng(4100 + seed * 19);
     const at = (x, h, z) => [sg * (m.vx + F * x / z), m.hz + F * (1.55 - h) / z], cyc = 17, go = ((T * (calm ? 0.6 : 1) + 6 + (seed * 5.3) % 11) % cyc);   // 신호: 0~8 초록 · 8~10 노랑 · 10~17 빨강
     o.globalCompositeOperation = 'source-over';
     const cars = [];
@@ -266,6 +267,19 @@
     const sig = go < 8 ? 'green' : go < 9.6 ? 'yel' : 'red', sh = { green: 0.5, yel: 0, red: -0.5 }[sig], fl = 1 - 0.65 * Math.exp(-Math.min(go, Math.abs(go - 8), Math.abs(go - 9.6)) * 14);
     [[-3.4, 5.6, 44, 1.5], [-10, 5.6, 48, 1.1]].forEach(([x, h, z, I]) => { const [lx, ly] = at(x + sh, h, z); light(o, lx, ly, R0, sig, I * I0 * (day ? 0.9 : 1.2), fl); });
     { const [lx, ly] = at(2.6, 2.75, 15), w = go < 8 ? 'red' : 'green'; light(o, lx, ly + (w === 'red' ? -12 : 12), R0 * 0.96, w, 1.2 * I0, w === 'green' && go > 13 ? (step(T, 1, 0, 0.55) ? 1 : 0.1) : 1); }
+    o.globalCompositeOperation = 'source-over'; o.globalAlpha = 1;
+  }
+  // 조용한 바탕(calm·day)이 한쪽으로 한결같이 흐름: 빠르기 v(px/초)로 곧게 가다 끝(±A)에서 둥글게 돌아섬 (사인으로 흔들면 양 끝에서 멎어 '멈춤'으로 잡힘). 시작부터 제 빠르기
+  function flow(T, A, v, dir) { const K = 0.97, H = 2.3 * A / v, th = Math.PI * T / H - 1.36; return dir * A * Math.asin(K * Math.sin(th)) / Math.asin(K); }
+  // 앞길을 가로지르는 차(조용한 창): 앞불빛·꼬리등 한 쌍씩 두 줄이 서로 반대로, 같은 빠르기로 지나감. 창턱 바로 위 낮은 자리라 막대의 글과 겹치지 않음
+  function crossing(o, m, seed, T, soft, amount) {
+    const r = M.rng(5200 + seed * 23), R0 = m.R * 1.55 * soft; o.globalCompositeOperation = 'screen';
+    [[172, 1, 128, 0.86], [224, -1, 164, 1.08]].forEach(([y, dir, v, k]) => {
+      const n = Math.round(6 * amount), L = 2 * PW + 700; for (let i = 0; i < n; i++) {
+        const u = ((((i + r() * 0.55) / n * L + T * v) % L) + L) % L - L / 2, x = dir * u, len = (118 + r() * 60) * k, c = r() < 0.6 ? 'white' : 'soft', dy = (r() - 0.5) * 14;
+        light(o, x + dir * len / 2, y + dy, R0 * k, c, 0.7, 0.8, soft); light(o, x - dir * len / 2, y + dy - 5, R0 * k * 0.94, 'red', 0.77, 0.8, soft);
+      }
+    });
     o.globalCompositeOperation = 'source-over'; o.globalAlpha = 1;
   }
   // 비 온 뒤 유리의 물방울: 방울마다 창밖을 거꾸로 담음 (또렷 — 유리는 초점이 맞는 자리)
@@ -299,9 +313,9 @@
   RAW('hp_pane', (ctx, it, k, age, info) => {
     const { T } = timer(it, age, info), sd = it.seed || 0, calm = !!it.calm, ga = ctx.globalAlpha, base = ctx.getTransform().inverse(), sway = Math.sin(T * 0.42 + sd) * (calm ? 5 : 9);
     if (it.day) {                                                    // 흐린 낮 사진만 (유리·문틀 없음)
-      const p = dayPlate(it.day, calm, it.soft), dim = it.dim == null ? 0 : it.dim, z = 1.10 + 0.012 * Math.sin(T * 0.13 + sd), pan = -Math.cos(T * 0.11 + sd) * 130; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      const p = dayPlate(it.day, calm, it.soft), dim = it.dim == null ? 0 : it.dim, z = 1.34, pan = flow(T, 410, 44 * (it.flow == null ? 1 : it.flow), -1); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(p, -PW * z + pan, -PH * z, PW * 2 * z, PH * 2 * z); const v = it.level == null ? (calm ? 0.74 : 0.92) : it.level; if (v < 1) { ctx.fillStyle = `rgba(9,13,21,${1 - v})`; ctx.fillRect(-FW / 2, -FH / 2, FW, FH); }
-      [[-1500, 118, 0.30], [600, 96, 0.22]].forEach(([x0, v1, a]) => {     // 구름 그림자가 동네 위를 천천히 지나감 (멈춘 사진으로 안 보이게)
+      [[-1500, 165, 0.40], [600, 134, 0.30]].forEach(([x0, v1, a]) => {     // 구름 그림자가 동네 위를 천천히 지나감 (멈춘 사진으로 안 보이게)
         const x = (((x0 + sd * 400 + T * v1) % 4200) + 4200) % 4200 - 2100; ctx.save(); ctx.transform(1, 0, -0.3, 1, 0, 0); ctx.globalAlpha = ga * a; ctx.drawImage(cloud(), x - 700, -FH / 2, 1400, FH); ctx.restore(); });
       ctx.globalAlpha = ga * 0.6; ctx.drawImage(vigTex(), -FW / 2, -FH / 2, FW, FH); ctx.globalAlpha = ga; X.HPG = { t: X.S.t, dim }; return;
     }
@@ -312,7 +326,10 @@
       ctx.save(); ctx.translate(-(it.x || 0), -(it.y || 0)); let q = null; X.layer(ctx, f, () => { ctx.translate(it.x || 0, it.y || 0); q = base.multiply(ctx.getTransform()); }); ctx.restore();
       o.save(); o.setTransform(...HALF); o.transform(q.a, q.b, q.c, q.d, q.e, q.f); fn(); o.restore();
     };
-    far(it.far == null ? 0.42 : it.far, () => { o.imageSmoothingEnabled = true; o.translate(sway, 0); o.drawImage(plate, -PW, -PH, PW * 2, PH * 2); traffic(o, m, sd, T, calm, it.traffic, it.soft); });
+    far(it.far == null ? 0.42 : it.far, () => {
+      o.imageSmoothingEnabled = true;
+      if (calm) { o.translate(flow(T, 320, 28 * (it.flow == null ? 1 : it.flow), sd % 2 ? 1 : -1), -20); o.scale(1.26, 1.26); } else o.translate(sway, 0);   // 23초(가장 긴 막대 그림판)까지 한 방향
+      o.drawImage(plate, -PW, -PH, PW * 2, PH * 2); traffic(o, m, sd, T, calm, it.traffic, it.soft); if (calm) crossing(o, m, sd, T, it.soft || 1, it.traffic == null ? 1 : it.traffic); });
     o.save(); o.setTransform(...HALF);
     if (calm) { o.fillStyle = 'rgba(5,8,14,0.34)'; o.fillRect(-FW / 2, -FH / 2, FW, FH); }
     o.globalCompositeOperation = 'screen';
@@ -439,9 +456,15 @@
   function measure(ctx, s, size, o) { ctx.save(); ctx.font = o.css ? `${o.weight || 400} ${size}px ${o.css}` : `${o.weight || 800} ${size}px "Pretendard", sans-serif`; const w = ctx.measureText(s).width; ctx.restore(); return w; }
   const txt = (ctx, s, x, y, o) => X.text(ctx, s, x, y, { font: 'sans', paper: true, color: INK, ...o });
 
+  // 빨간 펜 손글씨 한 줄 (가운데 x): 글자 하나씩 통째로 적힘 (글자를 반쪽씩 드러내지 않음). q = 0~1
+  function handText(ctx, s, x, y, size, q, o) {
+    const z = size * Math.min(1, (o.maxW || 1e9) / measure(ctx, s, size, { css: PEN })), w = measure(ctx, s, z, { css: PEN }), n = Math.min(s.length, Math.ceil(q * s.length - 1e-6)); if (n <= 0) return;
+    txt(ctx, s.slice(0, n), x - w / 2, y, { css: PEN, weight: 400, size: z, color: RED, stroke: RED, sw: o.sw, align: 'left' });
+  }
+
   // ================================================================ hp_sheet
   // 쪽지가 앉는 자리 [가로, 세로] (±1 = 종이 끝, 바깥으로 벗어난 만큼) — 붙는 순서대로 좌우를 번갈아, 여섯이 한쪽에 몰리지 않게
-  const RINGS = [[1, -0.52], [-1, 0.34], [1, 0.42], [-1, -0.62], [0.42, 1], [-0.42, 1], [1, 0.98], [-1, 0.98], [0, 1], [0.8, -1], [-0.8, -1], [0, -1]];
+  const RINGS = [[1, -0.52], [-1, 0.34], [1, 0.42], [-1, -0.62], [0.42, 1], [-0.42, 1], [1, 0.98], [-1, 0.98], [0, 1], [1.47, -0.05], [-1.47, -0.1], [0, -1]];
   function notes(ctx, it, tm, hw, hh, dim, keep) {                     // keep = 이 종이 글자 상자들(가운데 기준) — 쪽지는 여기서 40px 밖으로 밀려남
     const ev = (it.notes || []).map(([c, n]) => [tm.at(c), n, c]); if (!ev.length) return;
     const top = it.most || 6, N = Math.min(top, Math.max(...ev.map((e) => e[1]))), nw = it.nw || 140, r = M.rng(77 + (it.seed || 0)), x0 = it.x || 0, y0 = it.y || 0;
@@ -537,7 +560,7 @@
       const x0 = -w / 2 + IN, y0 = -h / 2 + IN, ww = w - IN * 2, hh = h - IN * 2; if (it.val == null && h < 150) return;   // 얇은 띠종이엔 테두리 없음
       if (it.val != null) { g.fillStyle = band; g.globalAlpha = 0.17; if (it.row) g.fillRect(x0, y0, split - x0, hh); else g.fillRect(x0, y0, ww, HT); g.globalAlpha = 1; }
       g.strokeStyle = band; g.lineWidth = 4.5; g.strokeRect(x0, y0, ww, hh); g.lineWidth = 1.4; g.strokeRect(x0 + 6.5, y0 + 6.5, ww - 13, hh - 13);
-      if (SUB) { g.lineWidth = 2.4; g.globalAlpha = 0.8; g.beginPath(); g.moveTo(x0 + 44, split - ts * 0.08); g.lineTo(x0 + ww - 44, split - ts * 0.08); g.stroke(); g.globalAlpha = 1; }
+      if (SUB && !it.rise) { g.lineWidth = 2.4; g.globalAlpha = 0.8; g.beginPath(); g.moveTo(x0 + 44, split - ts * 0.08); g.lineTo(x0 + ww - 44, split - ts * 0.08); g.stroke(); g.globalAlpha = 1; }
       if (it.val != null) { g.lineWidth = 3; g.beginPath(); if (it.row) { g.moveTo(split, y0 + 6); g.lineTo(split, y0 + hh - 6); } else { g.moveTo(x0 + 6, split); g.lineTo(x0 + ww - 6, split); } g.stroke(); }
     };
     // ---- 자리: 옮기기 · 커지기 · 붙기 · 떨어지기 · 기울기
@@ -567,21 +590,26 @@
     shadow(ctx, w, h, lift); const body = paperTex(w, h, { seed: sd, dim, base: it.base, key: `${it.row ? 'r' : ''}${it.val == null ? (SUB ? 2 : 0) : 1}|${Math.round(split)}|${band}`, draw: print }); blit(ctx, body);
     // ---- 인쇄한 글
     ctx.save(); ctx.globalAlpha *= 1 - (1 - ql) * qk;
+    // rise = 손글씨 자리를 비워 두지 않음: 처음엔 글이 rise 배로 크게 한가운데에 있다가, 손글씨가 써지기 0.45초 전부터 제자리로 올라감
+    const RC = it.rise ? (fx[0] || pen[0] || [])[0] : null, RK = it.rise ? 1 - ease.inOutCubic(seg(tm.since(RC) + 0.45, 0, 0.5)) : 0, ry0 = -h / 2 + IN, rh = SUB ? HT + ss * 1.75 : 0, rs = 1 + ((it.rise || 1) - 1) * RK, rd = SUB ? (0 - (ry0 + rh / 2)) * RK : 0;
+    const rbox = (q) => { if (!it.rise || !SUB) return q; const c = ry0 + rh / 2, k = it.rise; return [Math.min(q[0], q[0] * k), Math.min(q[1], (q[1] - c) * k), Math.max(q[2], q[2] * k), Math.max(q[3], (q[3] - c) * k)]; };   // 쪽지는 두 자리 모두를 피함
+    if (SUB && it.rise) { ctx.save(); ctx.translate(0, ry0 + rh / 2 + rd); ctx.scale(rs, rs); ctx.translate(0, -(ry0 + rh / 2)); ctx.save(); ctx.strokeStyle = band; ctx.globalAlpha *= 0.8; ctx.lineWidth = 2.4 / rs; ctx.beginPath(); ctx.moveTo((-w / 2 + IN + 44) / rs, split - ts * 0.08); ctx.lineTo((w / 2 - IN - 44) / rs, split - ts * 0.08); ctx.stroke(); ctx.restore(); }
     const tcx = it.row ? (-w / 2 + IN + split) / 2 : 0, tcy = it.row ? 0 : it.val == null && !SUB ? (it.ty || 0) : -h / 2 + IN + HT / 2 + (SUB ? ts * 0.03 : 0), tmw = (it.row ? split + w / 2 - IN : w - IN * 2) - 36;
     tl.forEach(([c, s, z], i) => {
       const nx = tl[i + 1], a = i ? tm.since(c) : 1e6, size = z || ts; if (a < 0 || (nx && tm.since(nx[0]) > 0.16)) return;
       if (!i) { const rc = [M.RECA, M.GLYC]; if (nx && tm.since(nx[0]) >= 0) M.RECA = M.GLYC = null; txt(ctx, s, tcx, tcy + size * 0.36, { size, weight: 800, maxW: tmw }); [M.RECA, M.GLYC] = rc; return; }   // 새 종이띠가 덮는 0.16초 동안 밑 글은 겹침으로 세지 않음
-      const e = ease.outCubic(seg(a, 0, 0.2)), q = 1.25 - 0.25 * e, hs = Math.min((HT || ts * 1.7) + 16, size * 1.5), ws = Math.min(w - 18, measure(ctx, s, size, { weight: 900 }) + 92);   // 새 종이띠를 제목 위에 덧붙임
+      const e = ease.outCubic(seg(a, 0, 0.2)), q = 1.25 - 0.25 * e, hs = Math.min((HT || ts * 1.7) + 16, size * 1.5), ws = Math.min((w - 18) / (SUB ? rs : 1), measure(ctx, s, size, { weight: 900 }) + 92);   // 새 종이띠를 제목 위에 덧붙임
       ctx.save(); ctx.translate(tcx, tcy - 3); ctx.rotate(-0.012); ctx.scale(q, q); ctx.globalAlpha *= Math.min(1, e * 2); shadow(ctx, ws, hs, 0.25 * (1 - e)); blit(ctx, paperTex(Math.round(ws), Math.round(hs), { seed: sd + 5, dim: dim * 0.8, base: '#fffaf0', cu: 12, flat: true }));
       txt(ctx, s, 0, size * 0.36, { size, weight: 900, maxW: ws - 40 }); ctx.restore();
     });
-    const keep = [[Math.max(...tl.map((q) => Math.min(tmw, measure(ctx, q[1], q[2] || ts, { weight: 900 })))), tcx, tcy, Math.max(...tl.map((q) => q[2] || ts))]].map(([tw, x, y, z]) => [x - tw / 2, y - z * 0.5, x + tw / 2, y + z * 0.5]);   // 쪽지가 피할 글자 상자
-    if (SUB) { const y = split + (h / 2 - IN - HP * 0.8 - HG * 0.7 - split) / 2 - ts * 0.03, tw = txt(ctx, it.sub, 0, y + ss * 0.355, { size: ss, weight: 700, color: '#4a4238', maxW: w - 90 }); keep.push([-tw / 2, y - ss * 0.5, tw / 2, y + ss * 0.5]); }
+    const keep = [[Math.max(...tl.map((q) => Math.min(tmw, measure(ctx, q[1], q[2] || ts, { weight: 900 })))), tcx, tcy, Math.max(...tl.map((q) => q[2] || ts))]].map(([tw, x, y, z]) => rbox([x - tw / 2, y - z * 0.5, x + tw / 2, y + z * 0.5]));   // 쪽지가 피할 글자 상자
+    if (SUB) { const y = split + (h / 2 - IN - HP * 0.8 - HG * 0.7 - split) / 2 - ts * 0.03, tw = txt(ctx, it.sub, 0, y + ss * 0.355, { size: ss, weight: 700, color: '#4a4238', maxW: w - 90 }); keep.push(rbox([-tw / 2, y - ss * 0.5, tw / 2, y + ss * 0.5])); }
+    if (SUB && it.rise) ctx.restore();
     if (it.val != null && (it.vt == null || tm.since(it.vt) >= 0)) {
       const vv = Array.isArray(it.val) ? it.val : [[0, it.val]], cur = vv.reduce((a, q, i) => (i === 0 || tm.since(q[0]) >= 0 ? q : a), vv[0]);
-      let size = vs, pop = 1; if (it.big) { const q = tm.since(it.big[0]); size = lerp(vs, it.big[1], q < 0 ? 0 : ease.outBack(seg(q, 0, 0.34))); } if (it.vt != null) pop = 1.5 - 0.5 * ease.outCubic(seg(tm.since(it.vt), 0, 0.2));
+      let size = vs * rs, pop = 1; if (it.big) { const q = tm.since(it.big[0]); size = lerp(vs, it.big[1], q < 0 ? 0 : ease.outBack(seg(q, 0, 0.34))); } if (it.vt != null) pop = 1.5 - 0.5 * ease.outCubic(seg(tm.since(it.vt), 0, 0.2));
       const room = it.up != null ? (w / 2 - IN - 16) - (measure(ctx, cur[1], vs, { weight: 900 }) / 2 + vs * 1.25) : 0;
-      const vcx = it.row ? (split + w / 2 - IN) / 2 : Math.min(0, room), vTop = it.row ? -h / 2 : split, vBot = it.row ? h / 2 : h / 2 - IN - HF - HO - HP - HG - (HF ? 10 : 0), vcy = (vTop + vBot) / 2, mw = (it.row ? w / 2 - IN - split : w - IN * 2) - 40;
+      const vcx = it.row ? (split + w / 2 - IN) / 2 : Math.min(0, room), vTop = it.row ? -h / 2 : split, vBot = it.row ? h / 2 : h / 2 - IN - HF - HO - HP - HG - (HF ? 10 : 0), vcy = (vTop + lerp(vBot, h / 2 - IN, RK)) / 2, mw = (it.row ? w / 2 - IN - split : w - IN * 2) - 40;
       ctx.save(); ctx.translate(vcx, vcy); ctx.scale(pop, pop); const vw = txt(ctx, cur[1], 0, size * 0.355, { size, weight: 900, maxW: mw, color: it.vc || INK }); ctx.restore(); keep.push([vcx - vw / 2, vcy - size * 0.5, vcx + vw / 2 + (it.up != null ? size * 1.3 : 0), vcy + size * 0.5]);
       (it.strike || []).forEach((c, i) => { const q = tm.k(c, 0.32); if (q > 0) penLine(ctx, wob(vcx - vw / 2 - 20, vcy + size * (0.06 + i * -0.16), vcx + vw / 2 + 22, vcy + size * (-0.05 + i * 0.17), 60 + i * 9 + sd, 4), ease.inOutSine(q), Math.max(9, size * 0.11)); });
       if (it.up != null) {                                            // 손으로 그린 위 화살표 (값을 더 부름)
@@ -591,16 +619,14 @@
     }
     if (HF) keep.push([-w / 2 + 40, h / 2 - IN - HO - HF, w / 2 - 40, h / 2 - IN - HO]); if (it.foot) keep.push([-w / 2 + 60, h / 2 - IN - HO, w / 2 - 60, h / 2 - IN]);
     let fy = h / 2 - IN - HO - HF - HP - HG - 4;
-    fx.forEach(([c, s, z = 110, wt = 1], i) => {                       // 빨간 펜 손글씨 (왼쪽부터 써짐)
+    fx.forEach(([c, s, z = 110, wt = 1], i) => {                       // 빨간 펜 손글씨 (왼쪽부터 한 글자씩)
       const q = tm.k(c, 0.12 + 0.045 * String(s).length); if (q > 0) {
-        const fw = Math.min(w - 70, measure(ctx, s, z, { css: PEN })); ctx.save(); ctx.translate(0, fy + z * 0.72); ctx.rotate(-0.022); if (q < 1) { ctx.beginPath(); ctx.rect(-fw / 2 - 20, -z * 1.2, (fw + 40) * q, z * 2); ctx.clip(); }
-        txt(ctx, s, 0, 0, { css: PEN, weight: 400, size: z, color: RED, stroke: RED, sw: 0.008 + 0.022 * wt, maxW: w - 70 }); ctx.restore();
+        ctx.save(); ctx.translate(0, fy + z * 0.72); ctx.rotate(-0.022); handText(ctx, s, 0, 0, z, q, { sw: 0.008 + 0.022 * wt, maxW: w - 70 }); ctx.restore();
       } fy += z * 1.02;
     });
     pen.forEach(([c, s0, z = 126, dx = 0, dy = 0]) => {                 // 빨간 손글씨: 비스듬히, 인쇄한 테두리에서 24px 안쪽. 끝의 ↑ 는 손으로 그은 화살표
       const up = /↑\s*$/.test(s0), s = s0.replace(/\s*↑\s*$/, ''), d1 = 0.16 + 0.05 * s.length, q = tm.k(c, d1), aw = up ? z * 0.8 : 0, room = w - 2 * (IN + 32), fw0 = measure(ctx, s, z, { css: PEN }), k = Math.min(1, room / (fw0 + aw)), zz = z * k, fw = fw0 * k, x0 = -(fw + aw * k) / 2 + dx, yb = h / 2 - IN - HG - 30 - (fw + aw * k) * 0.016 - zz * 0.08 + dy; keep.push([x0 - 10, yb - zz * 0.8, x0 + fw + aw * k + 10, yb + zz * 0.2]); if (q <= 0) return;
-      ctx.save(); ctx.translate(0, yb); ctx.rotate(-0.032); ctx.save(); if (q < 1) { ctx.beginPath(); ctx.rect(x0 - 20, -zz * 1.2, (fw + 34) * q + 6, zz * 2); ctx.clip(); }
-      txt(ctx, s, x0 + fw / 2, 0, { css: PEN, weight: 400, size: zz, color: RED, stroke: RED, sw: 0.034, maxW: fw + 6 }); ctx.restore();
+      ctx.save(); ctx.translate(0, yb); ctx.rotate(-0.032); handText(ctx, s, x0 + fw / 2, 0, zz, q, { sw: 0.034 });
       if (up) { const u = tm.since(c) - d1, ax = x0 + fw + aw * k * 0.56, t0 = -zz * 0.86, lw = zz * 0.1; penLine(ctx, wob(ax - 3, zz * 0.12, ax + 3, t0, 12, 2.4), seg(u, 0, 0.16), lw); penLine(ctx, [[ax - zz * 0.24, t0 + zz * 0.30], [ax - zz * 0.1, t0 + zz * 0.12], [ax + 3, t0 - 2]], seg(u, 0.15, 0.24), lw); penLine(ctx, [[ax + 3, t0 - 2], [ax + zz * 0.15, t0 + zz * 0.15], [ax + zz * 0.27, t0 + zz * 0.29]], seg(u, 0.23, 0.32), lw); }
       ctx.restore();
     });

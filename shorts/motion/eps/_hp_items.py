@@ -2,7 +2,7 @@
 
   street(구간, off=, rate=, crop=(x0,y0,x1,y1))  화면 가득 진짜 영상 (crop = 원본 1920×1080 에서 쓸 네모)
   sky(사진, cam=[[t,[x,y,z]]…])                  우주 사진 화면 가득 (겹 없음)
-  photo(사진, …)                                 지상 사진 화면 가득 (전경 그대로) · smudge(사진, 자리들, …) 그 위 상호만 흐리게 · apt_forest() 2007 아파트 숲 한 벌
+  photo(사진, …)                                 지상 사진 화면 가득 (전경 그대로) · apt_forest() + apt_cam(초, a, b) 2007 아파트 숲 한 벌과 그 카메라
   shade('left')                                  글 뒤 넓은 그늘 (밝은 영상 위)
   when(2009) · when(2018, '압구정동')            때 표시: '2009년 촬영' · '2018년 압구정동'. 오른쪽 위 구석 같은 자리(오른쪽 끝 1800)·38px·밝기 60%쯤 (모든 비트 공통)
   spot('hp_iss62n', '노원')                     북쪽이 위인 위성 사진(sky 로 깐 것)에서 지명의 그림칸 자리 (_hp_assets)
@@ -65,22 +65,23 @@ def photo(img: str, t=0, *, zoom=(1.0, 1.06), fx=0.5, fy=0.5, grade="contrast(1.
     return I("mint_raw", t, img=img, zoom=list(zoom), fx=fx, fy=fy, grade=grade, vig=kw.pop("vig", 0.42), grainA=kw.pop("grainA", 0.05), **{**FULL, **N, **kw})
 
 
-def smudge(img: str, boxes, *, x, y, w, h, grade="contrast(1.04)", px: int = 8) -> list:
-    """사진 속 상호·단지 이름만 초점을 흐린 조각들 (2007 아파트 숲에만 씀 — 다른 사진은 글자를 지운 사본 _hp_assets.CLEAN). photo(img, x=, y=, w=, h=, zoom=(1, 1), vig=False) 바로 뒤에 같은 자리·크기로 얹음. boxes = [(x0, y0, x1, y1)…] 사진 속 자리 0~1."""
-    out = []
-    for x0, y0, x1, y1 in boxes:
-        fw, fh = x1 - x0, y1 - y0
-        z = 1 / fw if fw * w / (fh * h) >= w / h else 1 / fh          # 그 네모만 같은 크기·같은 자리에 겹침
-        out.append(photo(img, x=round(x + ((x0 + x1) / 2 - 0.5) * w, 1), y=round(y + ((y0 + y1) / 2 - 0.5) * h, 1), w=round(fw * w), h=round(fh * h), zoom=(z, z),
-                         fx=x0 / (1 - fw), fy=y0 / (1 - fh), media=False, grain=False, vig=False, grade=f"blur({px}px) {grade}"))
-    return out
-
-
 def apt_forest() -> list:
-    """2007년 아파트 숲 (o_buy 0:03 · c4_jan 3:07 = 회수라 똑같아야 해서 한 곳에서 만듦). 전경 그대로 — 오른쪽 끝 단지 이름과 자동차 회사 광고 둘만 흐림 (아래 큰 회사 간판은 화면 밖에 있어야 함: 카메라를 더 내리지 말 것)."""
-    at = dict(x=960, y=660, w=2040, h=1530, grade="contrast(1.06) saturate(0.85) brightness(0.8)")
-    return [photo("hp_cm_aptrows", zoom=(1, 1), vig=False, **at), *smudge("hp_cm_aptrows", ((0.884, 0.538, 0.914, 0.574), (0.630, 0.612, 0.697, 0.658), (0.545, 0.682, 0.598, 0.713)), px=5, **at),
+    """2007년 아파트 숲 (o_buy 0:03 · c4_jan 3:07 = 회수라 똑같아야 해서 한 곳에서 만듦). 카메라는 apt_cam 으로만 — 맨 아래 자동차 회사 광고·상가 간판(사진의 y 872 아래 = 그림칸 990)이 화면 밖에 있도록 조금 당긴 구도.
+    벽의 단지 이름은 지운 사본(hp_aptrows_c)이라 흐린 네모가 없음."""
+    return [photo("hp_aptrows_c", x=960, y=800, w=2400, h=1800, zoom=(1, 1), vig=False, grade="contrast(1.06) saturate(0.85) brightness(0.8)"),
             shade("left", 0.72, reach=0.62), shade("bottom", 0.45, reach=0.3), when(2007)]
+
+
+def apt_cam(d: float, a: float = 0.0, b: float = 1.0) -> list:
+    """apt_forest 의 비트 cam: 정해 둔 한 줄기 길(지평선 쪽으로 천천히 다가감, 끝까지 가도 1.08배)의 a 지점에서 b 지점까지 d 초에. 두 컷에 이어 쓰면 앞 컷의 b = 뒤 컷의 a.
+    예) 3:07 = apt_cam(6.7, 0, 0.8) · 한 컷 안에서 말에 맞춰 이어 갈 때(0:03 → '하필') = [*apt_cam(3.3, 0, 0.42), ("hapil", *apt_cam(4.8, 0.42, 1)[1][1:])]"""
+    assert 0 <= a < b <= 1
+    def at(u):
+        return round(940 + 60 * u, 1), round(440 - 38 * u, 1), round(1 + 0.08 * u, 4)
+    for u in (a, b):                                                 # 화면(위아래 1080)에 사진 윗끝(-100)·아래 간판(990)이 안 보이는지
+        _, y, z = at(u)
+        assert y - 540 / z >= -101 and y + 540 / z <= 990, u
+    return [(-1, *at(a), 0.5), (0, *at(b), d)]
 
 
 SHADOW = {"raw": True, "soft": True, "depth": 0}

@@ -22,12 +22,13 @@ _OLD = {"clip", "seq", "rate", "off", "need", "crop", "alpha", "room", "eave", "
 
 
 def glass(mood: str = "night", t=0, *, seed: int = 0, calm: bool = False, day: str | None = None, gap=None, rail=None, handle: int = 0, lamp: float = 0.5,
-          dim: float | None = None, level: float | None = None, traffic: float = 1.0, wet: float | None = None, soft: float | None = None, **kw) -> dict:
+          dim: float | None = None, level: float | None = None, traffic: float = 1.0, wet: float | None = None, soft: float | None = None, flow: float | None = None, **kw) -> dict:
     """초점 나간 창밖 (비트 items 의 맨 앞에). 자동차 앞·뒷불빛이 두 방향으로 천천히 흐르고 신호등이 바뀜. 영상·사진을 쓰지 않음.
 
     mood    "rain" 비 온 뒤 밤(유리에 물방울, 길에 비친 불빛) · "dusk" 저녁 파랑 · "night" 깊은 밤(차·창이 드묾) · "cloudy" 흐린 낮
     seed    거리·간판·차 자리 (비트마다 다르게. 홀수면 길이 왼쪽으로 뻗음)
-    calm    True = 앞에 숫자·막대가 있을 때: 흐림 세게, 밝기 절반, 아주 느리게
+    calm    True = 앞에 숫자·막대가 있을 때: 흐림 세게, 밝기 절반, 차는 느리게. 먼 풍경이 한쪽으로 한결같이 흐르고(23초까지 한 방향) 창턱 위로 차 불빛이 낮게 지나감 → 막대만 서 있어도 멈춘 화면이 아님
+    flow    조용한 판·낮 사진이 옆으로 흐르는 빠르기 배수 (1 = 초당 28px, 낮 사진 44px)
     day     "sanggye"·"aptrows"·"seoul2012" = 유리창틀 없이 세게 흐린 낮 사진만 (backdrop 과 같음) · level 그 밝기 0~1 (기본 0.92, calm 0.74)
     gap     세로 문틀 한 줄의 가운데 x (화면 좌표, None = 없음, 여럿이면 [x, x]) · rail 가로 문틀의 y · handle 문틀 옆 손잡이(1 오른쪽·-1 왼쪽)
     lamp    유리에 비친 가게 안 조명 0~1 (모서리에 번진 따뜻한 빛, flip=True 좌우 바꿈) · traffic 차 수 배수(0 = 없음)
@@ -43,7 +44,7 @@ def glass(mood: str = "night", t=0, *, seed: int = 0, calm: bool = False, day: s
     assert day is None or day in DAYS, f"없는 낮 사진: {day} (쓸 수 있는 것 {DAYS})"
     if isinstance(dim, list):
         dim = None
-    opt = dict(day=day, gap=None if day else gap, rail=None if day else rail, handle=handle or None, dim=dim, level=level, calm=calm or None, wet=wet, soft=soft)
+    opt = dict(day=day, gap=None if day else gap, rail=None if day else rail, handle=handle or None, dim=dim, level=level, calm=calm or None, wet=wet, soft=soft, flow=flow)
     return I("hp_pane", t, mood=mood, seed=seed, lamp=lamp, traffic=traffic, **{k: v for k, v in opt.items() if v is not None}, **{**FULL, **N, **kw})
 
 
@@ -53,7 +54,7 @@ def backdrop(key: str = "sanggye", t=0, *, calm: bool = True, level: float | Non
 
 
 def sheet(title, val=None, x: float = 960, y: float = 440, w: float = 560, t=0, *, h=None, ts: int = 60, vs: int = 96, sub: str | None = None, fix=None, strike=None, up=None,
-          pen=None, tag=None, move=None, grow=None, big=None, fall=None, off=None, tilt=None, stick=None, vt=None, notes=None, most: int = 6, quiet=None, seed: int = 0, **kw) -> dict:
+          pen=None, tag=None, move=None, grow=None, big=None, fall=None, off=None, tilt=None, stick=None, vt=None, notes=None, most: int = 6, rise: float | None = None, quiet=None, seed: int = 0, **kw) -> dict:
     """테이프로 붙인 종이 한 장. 제목·값은 비트 시작부터 다 보이고(빈 상자 없음), 시각에는 '바뀌는 일'만 적음.
 
     title   제목 한 줄. 바뀌면 [(0, "좋은 자리 아파트"), (시각, "똘똘한 한 채", 88)] — 새 종이띠가 제목 위에 덧붙음
@@ -64,13 +65,14 @@ def sheet(title, val=None, x: float = 960, y: float = 440, w: float = 560, t=0, 
             자리를 직접 주려면 (시각, 글, dx, dy[, 기울기]) = 종이 가운데에서 잰 자리 · tz 글자 크기(68)
     pen     (시각, "더 불러도 팔림 ↑"[, 크기 126[, dx, dy]]) 빨간 손글씨가 아래 테두리에 걸쳐 써짐. 끝의 ↑ 는 손으로 그은 화살표. 여러 줄이면 목록으로
     fall    시각 = 완전히 떨어져 화면 밖으로 (테이프·딱지·쪽지도 같이, 1초쯤. 뒤에 아무것도 안 남음). off 는 같은 뜻의 옛 이름
-    fix     [(시각, "+2억 원 넘게"[, 크기 110[, 굵기 1]]), …] 빨간 펜 손글씨가 값 아래에 왼쪽부터 써짐 (자리는 처음부터 비워 둠)
+    fix     [(시각, "+2억 원 넘게"[, 크기 110[, 굵기 1]]), …] 빨간 펜 손글씨가 값 아래에 왼쪽부터 한 글자씩 써짐 (자리는 처음부터 비워 둠 — 빈 종이로 보이면 rise)
+    rise    1.35 처럼 배율을 주면 손글씨(fix·pen) 자리를 비워 두지 않음: 처음엔 글이 그만큼 크게 종이 한가운데에 있다가, 첫 손글씨 0.45초 전부터 제자리로 올라가며 자리를 내줌
     strike  [시각, …] 값에 빨간 줄 (여러 번이면 엇갈려 그음) · up 시각 = 값 옆에 빨간 위 화살표
     move    [(시각, x, y[, 휘는 폭]), …] 떼어져 들렸다가 호를 그리며 옮겨 붙음 (moveT 0.95초)
     grow    (시각, 배율) 종이가 커짐 · big (시각, 크기) 값 글자만 커짐
     tilt    시각 = 오른쪽 테이프가 떨어져 왼쪽 하나에 매달려 기울어짐 (tiltA 0.17)
     stick   시각 = 그때 새로 붙음 (안 주면 처음부터 붙어 있음) · vt 시각 = 값이 그때 찍힘 (주인공 숫자를 말에 맞출 때만)
-    notes   [(시각, 모두 몇 장), …] 집 그림 노란 쪽지 — 종이 둘레에 붙고, 글자 둘레 40px 안에는 안 붙음. 많이 적어도 most(6)장까지만 · nw 쪽지 크기(140)
+    notes   [(시각, 모두 몇 장), …] 집 그림 노란 쪽지 — 종이 둘레에 붙고, 글자 둘레 40px 안에는 안 붙음. 많이 적어도 most(6)장까지만 (12까지: 넷째 줄부터 아래·바깥 줄) · nw 쪽지 크기(140)
     quiet   (시각, None[, 0.25]) 그때부터 0.5초에 걸쳐 종이·글이 0.25배로 어두워짐 (위에 큰 글을 얹을 때 — 글보다 0.5초 먼저 적어야 겹침에 안 걸림)
     row     True = 제목(왼쪽 칸)·값(오른쪽 칸) 한 줄짜리 낮은 종이. cell 제목 칸 비율(0.4)
     그 밖   foot 맨 아래 작은 글(fs 40) · lean 기울기(라디안) · band 인쇄색('#2d4a66') · base 종이색 · vc 값 색 · dim 어둑함(안 주면 유리창을 따라감) · slot
@@ -86,7 +88,8 @@ def sheet(title, val=None, x: float = 960, y: float = 440, w: float = 560, t=0, 
     assert not sub or kw.get("ss", ts * 0.74) >= 40, f"아랫줄은 40px 이상 (ts {ts} 를 키우거나 ss 를)"
     assert not tag or all(len(q) in (2, 4, 5) for q in tag), "tag 는 (시각, 글) 또는 (시각, 글, dx, dy[, 기울기])"
     kw.pop("flood", None)                                            # 옛 인자: 쪽지가 종이를 덮던 것 (이제 글자 둘레를 비움)
-    opt = dict(h=h, sub=sub, fix=fix, strike=strike, up=up, pen=pen, tag=tag, move=move, grow=grow, big=big, fall=fall if fall is not None else off, tilt=tilt, stick=stick, vt=vt, notes=notes, quiet=quiet)
+    opt = dict(h=h, sub=sub, fix=fix, strike=strike, up=up, pen=pen, tag=tag, move=move, grow=grow, big=big, fall=fall if fall is not None else off, tilt=tilt, stick=stick, vt=vt, notes=notes, quiet=quiet, rise=rise)
+    assert rise is None or (1 <= rise <= 1.7 and (fix or pen)), "rise 는 손글씨(fix·pen)가 있는 종이에만, 1~1.7배"
     return I("hp_sheet", t, title=title, val=val, x=x, y=y, w=w, ts=ts, vs=vs, most=most, seed=seed, **{k: v for k, v in opt.items() if v is not None}, **{**N, **kw})
 
 

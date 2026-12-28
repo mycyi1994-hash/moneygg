@@ -17,6 +17,7 @@ CREDIT_OF = {그림 파일 또는 영화: 설명란 한 줄} · CREDITS = 그 �
 """
 
 from .. import assets
+from ._kit import DATA
 
 _WM = "https://commons.wikimedia.org/wiki/Special:FilePath/{}?width={}"
 _NASA = "https://images-assets.nasa.gov/image/{0}/{0}~large.jpg"
@@ -64,6 +65,11 @@ CLEAN = {
         ["copy", [1100, 172, 1142, 216], (-52, 0)],                  # 하늘의 검은 연 → 옆 하늘
         ["copy", [1542, 475, 1578, 511], (0, 70)], ["copy", [1551, 523, 1573, 542], (0, 24)],                                    # 벽의 단지 로고와 동 번호
         ["copy", [1306, 551, 1326, 569], (-1, -20)], ["copy", [814, 692, 830, 718], (0, 50)], ["copy", [814, 725, 832, 739], (0, 16)]]),
+    "hp_aptrows_c": ("hp_cm_aptrows.jpg", [                          # 벽의 단지 이름·상표 → 같은 벽 아래쪽. 맨 아래 자동차 광고 그림(y 910 아래)은 지우지 않고 구도로 화면 밖에 둠 (_hp_items.apt_forest)
+        ["copy", [1704, 783, 1742, 835], (0, 53)], ["copy", [1846, 757, 1872, 778], (0, 30)],
+        ["smear", [612, 640, 651, 678], 633], ["smear", [1026, 376, 1051, 420], 424], ["smear", [645, 745, 680, 771], 740],
+        ["copy", [874, 703, 900, 749], (0, 47)], ["copy", [139, 687, 164, 734], (0, 48)], ["copy", [309, 671, 331, 716], (0, 50)],
+        ["copy", [1212, 893, 1236, 896, 1236, 908, 1212, 904], (0, 14)], ["copy", [1235, 896, 1258, 901, 1258, 910, 1235, 907], (-22, 14)], ["copy", [1296, 868, 1316, 865, 1316, 875, 1296, 878], (-20, 8)]]),                    # 0:03 카메라가 조금 아래까지 내려가서, 거기 걸리는 광고판 글자와 가게 간판도
     "hp_bok_c": ("hp_cm_bok_museum.jpg", [["copy", [1196, 588, 1210, 577, 1212, 589, 1199, 598], (-17, 12)]]),                                             # 뒤 건물 회사 로고
 }
 
@@ -254,8 +260,8 @@ FOOTAGE = {
     # 2009년 7월 서울 지하철 (Peter Rimar) — 서로 겹치지 않는 다섯 구간. 위의 hp_c_subway_* 와는 같은 때라 함께 쓰지 말 것
     "hp_r_last": ("hp_rimar_sub", 7.4, 4.7, 1920),            # (지금 화면에서는 안 씀 — 끝도 hp_r_arrive 로) 전동차 오기 전 승강장. 2.6초쯤부터 초록 옷 승객이 뒷모습으로 걸어 들어감
     "hp_r_arrive": ("hp_rimar_sub", 12.15, 10.4, 1920),       # 굴 속 불빛 → 6.35초에 머리가 화면을 채우고 6.95초부터 창이 흐르며 지나감 (o_buy#3 6.66초 ~ o_say '서울은' 16.99초 = 10.33초 · e_right '다시 돌아왔' 은 3.95초부터)
-    "hp_r_windows": ("hp_rimar_sub", 22.6, 6.0, 1920),        # 달리는 전동차 창 (오른쪽 절반, 움직임에 번져 얼굴 안 보임)
-    "hp_r_people": ("hp_rimar_sub", 28.7, 7.5, 1920),         # 승강장의 뒷모습들. 4.8초부터 꽃무늬 옷 승객이 뒷모습으로 들어감. 전동차 창은 초점을 흐림
+    "hp_r_windows": ("hp_rimar_sub", 22.6, 6.0, 1920),        # 달리는 전동차 창 (오른쪽 절반). 창 속 얼굴은 하나씩 따라가며 흐림
+    "hp_r_people": ("hp_rimar_sub", 28.7, 7.5, 1920),         # 승강장의 뒷모습들. 4.8초부터 꽃무늬 옷 승객이 뒷모습으로 들어감. 전동차 창 속 얼굴은 하나씩 따라가며 흐림
     "hp_r_leave": ("hp_rimar_day", 0.1, 5.2, 1920),           # 낮: 역을 빠져나가는 전동차. 4.4초에 꼬리가 지나감
 }
 
@@ -271,16 +277,6 @@ def _track(s: str) -> list:
 
 # 읽히면 안 되는 자리 (assets.FILM_BLUR): '원본 프레임 번호,가운데 x,가운데 y,폭,높이'(끝에 1 = 흐리지 않고 고른 색으로 채움). 원본에서 물체를 따라가며 잰 값이라 원본 영화를 다시 자르면 못 씀.
 # 고치면 web/assets/film/<구간>@30 폴더를 지우고 다시 뽑을 것
-def _haze(f0: int, f1: int) -> list:
-    """전동차 창 자리(hp_rimar_sub 원본 1280x720)를 작은 상자로 촘촘히 덮어 초점이 나간 것처럼 흐림 — 창 속 얼굴을 하나하나 따라가지 않아도 됨. 화면 가까운 오른쪽일수록 세게."""
-    out = []
-    for x0, x1, a, y0, y1 in ((672, 772, 30, 158, 400), (772, 900, 40, 138, 430), (900, 1060, 54, 112, 480), (1060, 1290, 72, 84, 560)):
-        nx, ny = round((x1 - x0) / a + 0.4), round((y1 - y0) / a + 0.4)
-        out += [[(f0, x0 + (i + 0.5) * (x1 - x0) / nx, y0 + (j + 0.5) * (y1 - y0) / ny, a, a),
-                 (f1, x0 + (i + 0.5) * (x1 - x0) / nx, y0 + (j + 0.5) * (y1 - y0) / ny, a, a)] for i in range(nx) for j in range(ny)]
-    return out
-
-
 FILM_BLUR = {k: [_track(t) for t in v] for k, v in {
     "gl_b_river_apt": [
         # 배달통 전화번호
@@ -554,6 +550,15 @@ def _sign(dx: float, dy: float, w: int, h: int) -> list:
     return [(f, x + dx + w / 2, y + dy + h / 2, w, h, 1) for f, x, y in _SIGN]
 
 
+def _vend(dx: float, dy: float, w: int, h: int, first: int = 0, last: int = 1100) -> list:
+    """광고판 모서리에서 (dx, dy) 떨어진 가운데 자리를 흐리는 자취 — 같은 승강장의 음료 자판기 상표 (손떨림이 같음). first·last = 이 장부터·까지 (_SIGN 에 있는 장 번호)."""
+    return [(f, x + dx, y + dy, w, h) for f, x, y in _SIGN if first <= f <= last]
+
+
+with open(DATA / "hp_rimar_faces.txt", encoding="utf-8") as _f:         # 지나가는 전동차 창 속 얼굴들: 얼굴 크기 상자가 얼굴을 따라감 (예전엔 창 전체를 흐려 큰 얼룩으로 보였음)
+    _WINDOW_FACES = [_track(s) for s in _f if s.strip() and not s.startswith("#")]
+
+
 _BY4, _BY3, _BY2 = (f"CC BY {v} (creativecommons.org/licenses/by/{v}/)" for v in ("4.0", "3.0", "2.0"))
 FILM_BLUR["hp_rimar_sub"] = [
     # 의자에 앉은 승객 얼굴 (초록 옷 승객이 앞을 가리는 11.2~12.0초는 뺌) → 일어나 옆얼굴이 보이는 데까지
@@ -567,8 +572,9 @@ FILM_BLUR["hp_rimar_sub"] = [
            "825,303,242,20,20 840,302,235,20,20 855,309,240,20,20 870,311,242,20,20 885,308,231,20,20 900,300,225,22,22 915,301,221,22,22 930,303,212,22,22 945,307,210,22,22 "
            "960,310,200,22,22 990,309,202,22,22 1005,311,205,22,22 1020,313,207,22,22 1028,317,212,24,24 1042,315,215,24,24 1050,314,211,24,26 1058,316,213,24,26 "
            "1065,322,213,26,28 1072,333,213,26,28 1080,338,215,28,30 1096,338,213,30,32"),
-    *_haze(858, 1096),
-    _sign(9, 10, 98, 29), _sign(112, 10, 28, 31),                      # 앞면 · 옆면
+    *_WINDOW_FACES,
+    _sign(9, 10, 98, 29), _sign(112, 10, 28, 31),                      # 구인 광고판 앞면 · 옆면
+    _vend(240, 73, 20, 24), _vend(238, 110, 22, 52, last=500), _vend(243, 110, 14, 52, first=500, last=571),   # 자판기의 음료 상표: 둥근 표(지나는 승객 머리 옆으로 늘 조금 보임) · 그 아래 글자(초록 옷 승객이 차츰 가림)
 ]
 FILM_BLUR["hp_rimar_day"] = [
     # 부동산 간판의 전화번호
@@ -616,6 +622,7 @@ CREDIT_OF = {
     "hp_cm_bok_2007.jpg": f"한국은행(2007): Kaflan, 퍼블릭 도메인, {_FILE}Bank_of_Korea_20070103.jpg",
     "hp_sanggye_c.jpg": f"상계동 전경(2021): Ox1997cow, {_BY3}, {_FILE}Cityscape_of_Sanggye_3,_4,_5_Dong.jpg{_WIPE}",
     "hp_seoulstn_c.jpg": f"서울역(2025): Striker9498, CC0, {_FILE}20250429_서울역.jpg{_WIPE}",
+    "hp_aptrows_c.jpg": f"서울 아파트 전경(2007): Francisco Anzola, {_BY2}, {_FILE}Seoul_Apartment_Buildings_(1509272335).jpg{_WIPE}",
     "hp_seoul2012_c.jpg": f"저녁 아파트와 강변 공원(2012): pictures Jettcom, {_BY3}, {_FILE}September_Asia_Backstrike_City_Seoul_Corea_-_"
                            f"Master_Asia_Photography_2012_-_panoramio_(6).jpg{_WIPE}",
     "hp_bok_c.jpg": f"한국은행 화폐박물관(2024): Sean Young (@assanges), {_BY4}, {_FILE}Bank_of_Korea_Museum_20240219.jpg{_WIPE}",

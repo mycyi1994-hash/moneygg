@@ -188,8 +188,9 @@ _check()
 
 
 def win(year=None, t=0, *, month=None, on=None, off=None, floor=None, lit=None, dim=None, focus=None, label=None, size=None, xy=None,
-        quiet=None, breeze=None, sweep=None, spread=None, legend=None, ring=None, mark=None, last=None, solo=None, tag=None, first_x=None, moon=None, swap=None, **kw) -> dict:
+        quiet=None, breeze=None, sweep=None, spread=None, legend=None, ring=None, mark=None, last=None, solo=None, tag=None, first_x=None, moon=None, swap=None, flow=None, **kw) -> dict:
     """밤 아파트 벽 hp_win. 비트의 첫 조각으로 놓고 그 뒤에 air()·글을 놓음. 카메라(cam)는 비트에 주면 벽이 움직이고 연도·구 이름·숫자는 화면에 붙어 있음.
+    벽은 카메라가 없어도 늘 초당 10px 로 오른쪽으로 흐름(flow) — 창·테·창 이름표(tag)는 벽과 함께 움직이므로 창에 붙는 글은 say 대신 tag 로 놓을 것.
 
     year   2025  또는  [[시각, 2025], ['그때그때', 2026]]. 창 밝기 = 그해 오른 비율(가장 덜 오른 구 = floor, 가장 많이 오른 구 = 1.0), 내린 구 = 꺼짐.
            2022 는 25개가 모두 내려 다 꺼짐. 값이 바뀌면 창마다 0~0.32초 어긋나게 바뀜(spread).
@@ -209,7 +210,10 @@ def win(year=None, t=0, *, month=None, on=None, off=None, floor=None, lit=None, 
            줄을 주면 왼쪽에 윗줄 64px 흰색(때) · 아랫줄 80px 금색(누구)이 함께 바뀌고 왼쪽이 어두워짐, 연도 글자는 저절로 비켜남. None = 모두 제 밝기로.
            창 자리에 HOME 을 주면 테 없이 '내 집' 창만 환함 → 그 창으로 portal 해 들어가기 좋음. 예) [('any', '송파구', '2025년', '집·현금 있던 사람'), ('then', '노원구', '2026년', '첫 집 사는 사람'), (4.6, HOME)]
            창 자리에 ['송파구', '노원구'] 처럼 여럿을 주면 그 창들이 같이 환함.
-    tag    [(시작, 끝 또는 None, '송파구')] 그 창 한가운데에 구 이름(44px 이상). mark 와 같이 써서 어느 창인지 말해 줄 때.
+    tag    [(시작, 끝 또는 None, '송파구'[, 글, 자리, 크기])] 그 창에 붙어 함께 움직이는 이름표(44px 이상). 글을 안 주면 구 이름. 자리 = 'in' 창 한가운데(기본) · 'above' 창 바로 위 · 'below' 창 바로 아래.
+           예) (0.8, None, '송파구', None, 'above') · (1.0, None, HOME, '내 집', 'below'). HOME 은 글을 안 줘도 '내 집'.
+    flow   벽이 옆으로 흐르는 빠르기 px/초 (기본 10 = 오른쪽으로, 음수 = 왼쪽, 0 = 멈춤) 또는 (빠르기, 제자리에 오는 시각). 안 주면 그림판 한가운데(last 를 주면 그 창을 끄는 때)에 제자리라,
+           at·box·cam_to 의 자리에서 많아야 빠르기 × 그림판 길이의 절반(8초 장면이면 40px)만큼 옆에 있음. 글(연도·안내·왼쪽 두 줄)은 화면에 고정.
     first_x 첫 창 줄이 화면 x 어디서 시작할지 (820 = 왼쪽을 글 자리로 비움). 건물을 오른쪽으로 밀고 마지막 줄이 1800 에서 끝나게 조금 작게(820 이면 0.84배) 그림. 그 비트(그림판) 내내 같음.
            왼쪽은 어두운 벽이라 글이 그대로 읽힘. 카메라 1.0 둘레에서 쓸 것. at·cam_to·box·home_box 에도 같은 first_x 를.
     moon   다 꺼진 벽의 윤곽 밝기. 안 주면 저절로(불이 거의 다 꺼지면 1 = 층 띠·창틀·난간이 드러남, 켜진 창이 많으면 0). 숫자를 주면 그 값으로 못박음(0 = 옛날처럼 어둡게).
@@ -225,7 +229,7 @@ def win(year=None, t=0, *, month=None, on=None, off=None, floor=None, lit=None, 
     breeze '강남구' 처럼 주면 그 창 커튼만 바람에 크게 흔들림 (다 꺼진 벽에서 혼자 움직이는 것).
     sweep  [(시각, 걸리는 초 3.2[, 세기 0.42[, 방향 1/-1]])] 골목을 도는 차 전조등이 벽을 훑고 지나감. 기본은 없음 — 다 꺼진 벽을 오래 붙들 때 '멈춤' 검사를 넘기는 용도.
 
-    움직임: 비트 drift 는 put() 기본값(0.02)을 그대로 둘 것 — 0.004 로 낮추고 cam 도 없으면 2초 멈춤에 걸림(재 봄: 0.3~0.5). 다 꺼진 벽은 sweep 이 있어야 넘김.
+    움직임: 벽이 늘 흐르고(flow) 지붕 위 밤구름도 따로 흘러서 카메라가 없어도 '멈춤'에 안 걸림(완성 영상 눈금 0.25초로 잼). 카메라를 더 줄 땐 컷 길이만큼 길게.
     portal: '내 집' 창(셋째 줄 가운데) 상자를 X.screen 으로 남기므로 다음 비트에 trans='portal' 만 주면(portal 값 없이) 카메라가 어디 있든 그 창으로 들어감.
             unportal 로 이 벽에 돌아올 때도 마찬가지. 값을 꼭 적어야 하면 home_box(cam) (1920x1080 화면 좌표).
 
@@ -262,6 +266,12 @@ def win(year=None, t=0, *, month=None, on=None, off=None, floor=None, lit=None, 
     if last:
         assert off, "last 는 off 와 같이 (마지막 한 창만 늦게 끔)"
     assert swap is None or 0 <= swap <= 0.15, "swap 은 0~0.15초"
+    if flow is not None:
+        d["flow"] = list(flow) if isinstance(flow, (tuple, list)) else flow
+        assert abs(flow[0] if isinstance(flow, (tuple, list)) else flow) <= 14, "flow 는 초당 14px 까지 (더 빠르면 벽 그림 끝이 보임)"
+    if tag:
+        for g in tag:
+            assert len(g) >= 3 and (len(g) < 5 or g[4] in (None, "in", "above", "below")) and (len(g) < 6 or g[5] >= 44), f"tag = (시작, 끝, 창[, 글, 자리, 44 이상]): {g}"
     d.update({k: ([list(q) if isinstance(q, tuple) else q for q in v] if isinstance(v, (list, tuple)) else v)
               for k, v in dict(on=on, off=off, floor=floor, lit=lit, dim=dim, label=label, size=size, quiet=quiet, breeze=breeze, sweep=sweep, spread=spread,
                                legend=legend, ring=ring, mark=mark, last=last, solo=solo, tag=tag, moon=moon, swap=swap).items() if v is not None})

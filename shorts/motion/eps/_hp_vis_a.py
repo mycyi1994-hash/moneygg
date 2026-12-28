@@ -1,8 +1,8 @@
 """housing(4편) 화면 a — 0:00~2:01, o_buy … c2_pay (설계 = docs/편/housing/08_화면고침.md 표가 먼저, 거기 없는 것은 06_샷표.md 2절).
 
-시각: cue 이름 = 그 낱말을 말하는 때 · 숫자 = '그 그림'이 시작한 때부터 초. 비트 시작부터 센 초는 _at(초, 그림 시작)으로 뺌.
+시각: cue 이름 = 그 낱말을 말하는 때 · 숫자 = '그 그림'이 시작한 때부터 초.
 좌표: 그림칸(가운데 960,440 · 화면 y = 그림칸 y + 100).
-이어지는 장면: o_buy 셋째 그림 ~ o_say '서울은' = 승강장 한 장면(hp_r_arrive 10.3초, 굴 속 불빛 → '벌써'에 전동차) — 같은 구간을 끝(5:46, _hp_vis_c 의 e_right '다시 돌아왔')에서 한 번 더 씀 · c1_split ~ c1_gu '가장' = 남한 밤 사진 한 장면.
+이어지는 장면: o_buy '그 집값이' ~ o_say 첫머리 = 아파트 숲 한 장면(11.45초 '주민등록'까지) → 승강장(hp_r_arrive 뒤쪽 5.6초, 굴 속 불빛 → '벌써'에 전동차) — 같은 구간을 끝(5:46, _hp_vis_c 의 e_right '다시 돌아왔')에서 한 번 더 씀 · c1_split ~ c1_gu '가장' = 남한 밤 사진 한 장면.
 우주 → 땅 넘김(카메라가 불빛 속으로 파고들며 바뀜)은 c1_gu 한 곳뿐. 나머지는 그냥 자름.
 위성 사진은 모두 북쪽이 위. hp_iss_seoul_day 는 원본 그대로 북쪽이 위(hp_iss62n 과 맞춰 재니 0.7도 차이).
 소리: 자동 소리는 끄고(hook_sfx · trans_sfx) 필요한 것만 sfx 에 적음. 장소 소리·음악·음량은 _hp_sound.py.
@@ -47,11 +47,6 @@ def _man(n: int) -> str:
     return f"{n // 10_000}만 {n % 10_000:,}명"
 
 
-def _at(t: float, start: float) -> float:
-    """비트 시작부터 t 초 → start 초에 시작한 그림의 시각."""
-    return round(t - start, 2)
-
-
 def _hole(t, x, y, r0, r1, a, **kw) -> dict:
     """사진 위 어둠: (x, y) 둘레 r0 안은 그대로, r1 부터 바깥은 a 만큼 어둡게 (사진과 같이 움직임). 글보다 앞 순서에."""
     c = "rgba(3,5,10,{})".format
@@ -76,12 +71,12 @@ def _station(x, y, w) -> dict:
     return photo(img, zoom=(1, 1), vig=False, x=x, y=y, w=w, h=round(w / img_ratio(img + ".jpg")), grade="contrast(1.04) brightness(1.04)")
 
 
-def _press(s, cue, sizes, **kw) -> list:
-    """떠 있던 글이 cue 에 한 프레임씩 커졌다 앉음 (옅어지는 순간 없이): sizes = 처음 크기, 가는 크기 …, 앉는 크기."""
-    cut, out = lambda j: {"out": cue, "odt": round(j / 30, 3), "cut": True, "outIn": "fade"}, []
+def _press(s, cue, sizes, out=None, **kw) -> list:
+    """떠 있던 글이 cue 에 한 프레임씩 커졌다 앉음 (옅어지는 순간 없이): sizes = 처음 크기, 가는 크기 …, 앉는 크기. out = 그 뒤 덩어리째 지우는 때."""
+    cut, got = lambda j: {"out": cue, "odt": round(j / 30, 3), "cut": True, "outIn": "fade"}, []
     for j, size in enumerate(sizes):
-        out.append(big(cue if j else 0, s, size=size, enter="none", **({"dt": round((j - 1) / 30, 3)} if j else {}), **(cut(j) if j < len(sizes) - 1 else {}), **kw))
-    return out
+        got.append(big(cue if j else 0, s, size=size, enter="none", **({"dt": round((j - 1) / 30, 3)} if j else {}), **(cut(j) if j < len(sizes) - 1 else {"out": out, **GONE} if out else {}), **kw))
+    return got
 
 
 FADE = {"enter": "fade"}
@@ -92,7 +87,7 @@ CUT = {"trans": "cut", "hardcut": True}
 SOFT = {"trans": "dissolve", "trans_fixed": True, "trans_sfx": False}
 
 # ============================================================ 오픈
-# ---- o_buy: -11% 가 0초부터 같은 자리에 (뒤 그림만 위성 → 아파트 숲) → 승강장, 굴 속에서 다가오는 불빛
+# ---- o_buy: -11% 가 0초부터 같은 자리에 (뒤 그림만 위성 → 아파트 숲) → '하필'에 같은 숲으로 더 다가가며(10%) '그때까지 가장 비쌌던 달'
 BUY = "2022년 1월에 산 서울 아파트, 한때 평균"                          # 아래 숫자와 이어 읽힘: '한때 평균 -11%' (두 컷 같은 자리·같은 글). 글 끝이 왼쪽 그늘 밖으로 나가서 얇은 어두운 테두리
 _TOP, _NUM = dict(x=240, y=490, size=64, align="left", stroke="rgba(5,7,12,0.85)", sw=0.12), dict(x=232, y=768, align="left")
 put(VIS, "o_buy", [
@@ -101,27 +96,30 @@ put(VIS, "o_buy", [
     {"cue": {"geu": "그", "p11": "11%", "hapil": "하필"}, "cam": [(-1, 960, 440, 1.0, 0.5), (0, 1040, 440, 1.1, 3.6)], **QUIET,
      "sfx": [{"at": 0, "type": "m_sub", "gain": 0.5}, {"cue": "p11", "at": 0.0, "type": "m_stamp", "gain": 0.6}],
      "shots": [
-         {"at": "geu", "drift": 0.004, "cam": [(-1, 960, 440, 1.0, 0.5), (0, 960, 500, 1.0, 3.2)], "items": [
-             *apt_forest(), say(0, BUY, **_TOP, **N),
-             *_press(FALL, "p11", (260, 276, 296, 311, 307, 302, 299), color=RED, **_NUM), air()]},      # '11%'에 1.0 → 1.15배로 한 번 눌러 줌
-         {"at": "hapil", "drift": 0.004, "cam": [], "items": [
-             street("hp_r_arrive", push=0.0), shade("top", 0.62, reach=0.4), when(2009),
-             say(0.15, "2022년 1월 = 그때까지 가장 비쌌던 달", 1800, 200, 64, align="right", out=_at(10.1, 6.66), **GONE, **FADE), air()]}]},
+         {"at": "geu", "drift": 0.004, "cam": [(-1, 960, 440, 1.0, 0.5), (0, 960, 500, 1.0, 3.2), ("hapil", 1050, 480, 1.1, 4.8)], "items": [      # 카메라 끝 = o_say '주민등록'(11.45초)
+             *apt_forest(), say(0, BUY, out="hapil", **GONE, **_TOP, **N),
+             *_press(FALL, "p11", (260, 276, 296, 311, 307, 302, 299), out="hapil", color=RED, **_NUM),      # '11%'에 1.0 → 1.15배로 한 번 눌러 줌
+             say("hapil", "2022년 1월 =", 240, 590, 84, align="left", dt=0.2, **FADE), big("hapil", "그때까지 가장 비쌌던 달", 236, 730, 124, align="left", color="#ffffff", dt=0.2, **FADE), air()]}]},
     drift=0.004)
 
-# ---- o_say: 같은 승강장 그대로 (붙들기) — 줄었다는데 열차가 들이닥침 → '서울' 종이에 쪽지
-put(VIS, "o_say", [say("juldt", "전국 주민등록 인구, 2020년부터 감소", 1800, 200, 72, align="right", **FADE)],
-    {"hold": True, "cue": {"juldt": "인구는", "seoul": "서울은", "chat": "찾는", "saram": "사람이", "gye": "계속"}, **QUIET,
-     "sfx": [{"cue": "chat", "at": 0.0, "type": "m_flip", "gain": 0.24}, {"cue": "saram", "at": 0.0, "type": "m_flip", "gain": 0.24}, {"cue": "gye", "at": 0.0, "type": "m_flip", "gain": 0.34}],
-     "shots": [{"at": "seoul", "cam": [(-1, 960, 430, 1.0, 0.5), (0, 960, 430, 1.1, 3.3)], "items": [
-         pane("o_say"), sheet("서울", None, 960, 420, 620, h=470, ts=140, nw=150, notes=[("chat", 1), ("saram", 2), ("gye", 4), ("gye+0.3", 6)]),
-         note_key("chat"), air()]}]})
+# ---- o_say: 아파트 숲을 '주민등록' 앞까지 붙들고 → 승강장: 줄었다는데 열차가 들이닥침 → '서울' 종이에 쪽지 (쪽지가 붙기 전에 그 뜻부터)
+put(VIS, "o_say", [],
+    {"hold": True, "cue": {"jumin": "주민등록", "juldt": "인구는", "seoul": "서울은", "chat": "찾는"}, **QUIET,
+     # '찾는' 18.80 · '사람이' 19.12 · '계속' 19.43: 비트 끝 1.5초 안이라 cue 로 적으면 cue_tail 이 셋을 같은 때로 당겨 쪽지 넉 장이 한꺼번에 붙음 → '찾는' 에서 잰 초로
+     "sfx": [{"cue": "chat", "at": 0.0, "type": "m_flip", "gain": 0.24}, {"cue": "chat", "at": 0.35, "type": "m_flip", "gain": 0.24}, {"cue": "chat", "at": 0.7, "type": "m_flip", "gain": 0.34}],
+     "shots": [
+         {"at": "jumin", "drift": 0.004, "cam": [], "items": [
+             street("hp_r_arrive", off=4.75, push=0.0), shade("top", 0.62, reach=0.4), when(2009),          # 구간 6.35초에 전동차 머리 = 13.05초 ('벌써')
+             say("juldt", "전국 주민등록 인구, 2020년부터 감소", 1800, 200, 72, align="right", stroke="rgba(5,7,12,0.85)", sw=0.14, **FADE), air()]},
+         {"at": "seoul", "cam": [(-1, 960, 430, 1.0, 0.5), (0, 960, 430, 1.1, 3.3)], "items": [
+             pane("o_say"), sheet("서울", None, 960, 420, 620, h=470, ts=140, nw=150, notes=[("chat", 1), ("chat+0.35", 2), ("chat+0.7", 4), ("chat+0.95", 6)]),
+             note_key(0.15), air()]}]})
 
 # ---- o_2025: 떠나는 전동차 + 2만 6,800명 → 강가에서 하늘로 올라가며 같은 자리·같은 크기로 '19년 만에 최대 상승'
 _BIG, _SUB = dict(x=232, y=385, size=164, align="left"), dict(x=240, y=480, size=56, align="left")
 put(VIS, "o_2025", [
     street("hp_r_leave", push=0.0, grade="contrast(1.05) saturate(0.9) brightness(0.86)"), shade("left", 0.6, reach=0.75), shade("bottom", 0.55, reach=0.6), when(2009),
-    big("seo", _man(OUT_SEOUL), **_BIG, **FADE), say("seo", "2025년 서울을 더 떠난 사람", **_SUB, **FADE), air()],
+    big("seo", _man(OUT_SEOUL), **_BIG, **FADE), say("seo", "2025년 서울, 떠난 사람이 온 사람보다 이만큼 많음", **_SUB, **FADE), air()],
     {"cue": {"seo": "서울은", "baro": "바로", "y19": "19년"}, **QUIET,
      "sfx": [{"cue": "seo", "at": 0.0, "type": "m_place", "gain": 0.3}, {"cue": "y19", "at": 0.0, "type": "m_stamp", "gain": 0.6}],
      "shots": [{"at": "baro", "drift": 0.004, "cam": [(-1, 960, 600, 1.0, 0.5), (0.1, 960, 512, 1.0, 3.8)], "items": [
@@ -155,11 +153,11 @@ put(VIS, "c1_gu", [
     "shots": [{"at": "gajang", "trans": "zoom", "zoomAt": [960, 540], "trDur": 1.1, "drift": 0.02, "cam": [(1.3, 1180, 345, 1.18, 1.2), (3.5, 1010, 330, 1.18, 0.9)],
                "items": [win(2025, focus=[("sp", "송파구"), ("db", "도봉구", None, "dn")], label=(1.3, None), legend=(1.1, None, LEGEND)), air()]}]}, drift=0.004, **SOFT)
 
-# ---- c1_ten: 같은 10억, 다르게 고쳐 쓴 값
+# ---- c1_ten: 같은 10억, 그 아래 다르게 더해 쓴 값 (값은 처음에 종이 한가운데 크게 → 손글씨가 오면 위로)
 put(VIS, "c1_ten", [
     pane("c1_ten"),
-    sheet("송파구 아파트", "10억", 545, 385, 640, strike=["eok2"], fix=[("eok2", "+2억 원 넘게", 122)], seed=1),
-    sheet("도봉구 아파트", "10억", 1380, 385, 640, fix=[("man9", f"+{UP['도봉구'] // 10_000}만 원", 122)], seed=2),
+    sheet("송파구 아파트", "10억", 545, 385, 640, vs=116, rise=1.4, fix=[("eok2", "+2억 원 넘게", 122)], seed=1),      # 10억에 줄을 긋지 않음: 둘 다 '10억 + 얼마'
+    sheet("도봉구 아파트", "10억", 1380, 385, 640, vs=116, rise=1.4, fix=[("man9", f"+{UP['도봉구'] // 10_000}만 원", 122)], seed=2),
     sheet("구 평균만큼 올랐다면", None, 960, 706, 500, h=88, ts=46, seed=3), air()],
     {"cue": {"same": "똑같이", "eok2": "2억", "man9": "900만"}, "pic": "same",
      "sfx": [{"at": 0.15, "type": "m_flip", "gain": 0.3}, {"at": 0.5, "type": "m_flip", "gain": 0.26}, {"cue": "eok2", "at": 0.0, "type": "m_pen", "dur": 0.7, "gain": 0.3},
@@ -172,25 +170,25 @@ put(VIS, "c2_buyer", [
     street("hp_r_people", push=0.03, grade="contrast(1.06) saturate(0.85) brightness(0.9)"), shade("right", 0.62, reach=0.7), when(2009),
     big("yeo", "10명 중 8명", 1800, 480, 190, align="right", **FADE), say("yeo", "이미 서울에 살던 사람", 1800, 580, 64, align="right", **FADE),
     note("yeo", "2024년, 서울 아파트를 산 사람 (보도)", 1800, 660, 42, align="right", **FADE), air()],
-    {"cue": {"yeo": "여덟은", "an": "안에서", "se": "세지", "geu": "그러니", "ando": "안에도"}, "pic": 0.5, **QUIET,
+    {"cue": {"yeo": "여덟은", "an": "안에서", "isa": "이사", "geu": "그러니", "sal": "사람은"}, "pic": 0.5, **QUIET,
      "shots": [
          {"at": "an", "dt": -0.35, "drift": 0.004, "cam": [(-1, 960, 440, 1.0, 0.5), (0, 960, 440, 1.06, 3.8)], "items": [
              sky("hp_iss62n", [[0, [0, 0, 1]]], grade="contrast(1.06) brightness(0.92) saturate(0.8)"), lit(twinkle=0.5), shade("top", 0.62, reach=0.5), shade("right", 0.45, reach=0.6), when(2020),
              *[I("line", 0.3 + 0.35 * j, pts=_arc(a, b), color=c, width=w, raw=True, dur=0.8, sfx=False) for j, (a, b) in enumerate(_MOVES) for c, w in (("rgba(6,8,14,0.75)", 20), ("rgba(255,190,70,0.45)", 16), ("#ffe6a8", 8))],
              *[lit(one={"x": b[0], "y": b[1], "at": 1.05 + 0.35 * j, "r": 34}) for j, (_, b) in enumerate(_MOVES)],
              say(0.5, "서울 안에서 옮기면", 1800, 260, 56, align="right", **FADE),
-             big("se", "‘이사 온 사람’으로 안 셈", 1800, 370, 92, align="right", **FADE), air()]},
-         {"at": "geu", "cam": [], "items": [
+             big("isa", "‘이사 온 사람’으로 안 셈", 1800, 370, 92, align="right", **FADE), air()]},
+         {"at": "geu", "dt": 0.35, "cam": [], "items": [                     # 0.35초 늦게 자름: '안 셈'이 2초 넘게 읽히도록
              street("hp_r_windows", crop=(800, 80, 1920, 728), push=0.03, grade="contrast(1.05) saturate(0.95) brightness(1.08)"), shade("bottom", 0.8, reach=0.55), when(2009),
-             say("ando", "살 사람은 서울 안에도 많았다", 960, 740, 108, weight=900, dt=-1.55, **FADE), air()]}]},
+             say("sal", "집을 살 사람은 서울 안에도 많았다", 960, 740, 100, weight=900, dt=-0.35, **FADE), air()]}]},
     **CUT)
 
-# ---- c3_hh: 불빛 하나가 옆 창으로 → 지금 들어오는 문
+# ---- c3_hh: 불빛 하나가 옆 창으로 (켜지는 순간 '집 1채 → 2채', 2초 넘게 읽히도록 다음 컷은 0.4초 늦게) → 지금 들어오는 문
 put(VIS, "c3_hh", [
-    near(["one", "apart", "home"]), say("two", "집 1채 → 2채", 960, 742, 96, weight=800, **FADE), air()],
-    {"cue": {"one": "한", "apart": "따로", "home": "집은", "two": "두", "seoul": "서울", "t20": "20대는"}, "pic": 0.5, "cam": [(-1, 960, 400, 1.08, 0.5), (0, 1030, 385, 1.15, 5.6)], **QUIET,
+    near(["one", "apart", "home"]), say("home", "집 1채 → 2채", 960, 742, 96, weight=800, **FADE), air()],
+    {"cue": {"one": "한", "apart": "따로", "home": "집은", "seoul": "서울", "t20": "20대는"}, "pic": 0.5, "cam": [(-1, 960, 400, 1.08, 0.5), (0, 1030, 385, 1.15, 5.6)], **QUIET,
      "sfx": [{"cue": "home", "at": 0.0, "type": "m_click", "gain": 0.2}],
-     "shots": [{"at": "seoul", "drift": 0.004, "cam": [(-1, 960, 560, 1.0, 0.5), (0, 960, 520, 1.0, 5.2)], "items": [
+     "shots": [{"at": "seoul", "dt": 0.4, "drift": 0.004, "cam": [(-1, 960, 560, 1.0, 0.5), (0, 960, 520, 1.0, 4.8)], "items": [
          _station(960, 700, 2040), shade("top", 0.4, reach=0.7),
          when(2025, "서울역"),
          big("t20", f"+{_man(IN_20S)}", 232, 245, 170, align="left", **FADE), say("t20", "2025년 서울에 들어온 20대 (나간 사람 빼고)", 240, 338, 50, align="left", **FADE), air()]}]}, **SOFT)
@@ -203,23 +201,23 @@ put(VIS, "c3_94", [
     note("h100", "2024년, 서울 (보도)", 240, 570, 42, align="left", **FADE), air()],
     {"cue": {"ingu": "인구가", "gagu": "가구", "bodo": "보도된", "h100": "100가구에"}, "cam": [(-1, 960, 520, 1.0, 0.5), (0, 960, 640, 1.0, 9.2)], **QUIET}, drift=0.004, **SOFT)
 
-# ---- c2_one: 다들 고르는 동네까지 겹침 → 전단 셋 가운데 한 장, 쪽지 여섯, 더 불러도 팔림 (유리창 한 장면)
+# ---- c2_one: 다들 고르는 동네까지 겹침 → 전단 셋 가운데 한 장, 쪽지 열 장('열이면'), 더 불러도 팔림 (유리창 한 장면)
 put(VIS, "c2_one", [
     pane("c2_one"), _dark(0.35, out="yeo", odt=-0.3, **GONE), big("go", "고르는 동네까지 겹침", 960, 470, 130, color="#ffffff", out="yeo", odt=-0.3, **GONE, **FADE),
     sheet("역 앞 아파트", sub="매매", x=340, y=375, w=470, ts=68, t="yeo", dt=0.12, stick="yeo+0.12", fall="hana+0.12", seed=1),
     sheet("학교 앞 아파트", sub="매매", x=1580, y=375, w=470, ts=68, t="yeo", dt=0.3, stick="yeo+0.3", fall="hana+0.3", seed=2),
     sheet([(0, "좋은 자리 아파트"), ("ttok", "똘똘한 한 채", 100)], sub="매매", x=960, y=375, w=680, ts=82, t="yeo", stick="yeo", seed=9,
-          notes=[("jip", 2), ("jip+0.5", 4), ("yeol", 6)], pen=("gap", "더 불러도 팔림 ↑")),
+          notes=[("jip", 2), ("jip+0.5", 4), ("yeol", 10)], most=10, rise=1.06, pen=("gap", "더 불러도 팔림 ↑")),
     note_key("jip"), air()],
     {"cue": {"go": "고르는", "yeo": "여러", "hana": "하나만", "ttok": "'똘똘한", "jip": "집은", "yeol": "열이면", "gap": "값을"}, "pic": 0.7, **QUIET,
-     "cam": [(-1, 960, 440, 1.0, 0.5), ("jip", 960, 420, 1.08, 4.0)],
+     "cam": [(-1, 960, 440, 1.0, 0.5), (0, 960, 430, 1.05, 7.9), ("jip", 960, 420, 1.11, 6.9)],
      "sfx": [{"cue": "yeo", "at": 0.0, "type": "m_flip", "gain": 0.3}, {"cue": "yeo", "at": 0.2, "type": "m_flip", "gain": 0.24}, {"cue": "hana", "at": 0.12, "type": "m_flip", "gain": 0.34}, {"cue": "hana", "at": 0.3, "type": "m_flip", "gain": 0.26},
              {"cue": "jip", "at": 0.0, "type": "m_flip", "gain": 0.22}, {"cue": "jip", "at": 0.5, "type": "m_flip", "gain": 0.22}, {"cue": "yeol", "at": 0.0, "type": "m_flip", "gain": 0.34},
              {"cue": "gap", "at": 0.0, "type": "m_pen", "dur": 0.9, "gain": 0.28}]}, **SOFT)
 
-# ---- c2_pay: 서울 전체의 평균 15억 ('서울 아파트 평균은'에 먼저 띄워 2.7초 읽힘) → 통장
+# ---- c2_pay: 서울 전체의 평균 15억 ('서울 아파트 평균은'에 먼저 띄워 2.7초 읽힘. 어느 조사인지는 설명란에) → 통장
 put(VIS, "c2_pay", [
     sky("hp_iss_seoul_night_n", [[0, [0, 0, 1]]], grade="contrast(1.1) brightness(1.25)"), lit(twinkle=0.7), shade("left", 0.72, reach=0.7), when(2025),
-    big("avg", "15억 원 넘음", 232, 470, 190, align="left", **FADE), note("avg", "서울 아파트 평균 · KB부동산 2025년 12월", 240, 560, 46, align="left", **FADE), air()],
+    big("avg", "15억 원 넘음", 232, 470, 190, align="left", **FADE), say("avg", "서울 아파트 평균 · 2025년 12월", 240, 562, 56, align="left", stroke="rgba(5,7,12,0.85)", sw=0.14, **FADE), air()],
     {"cue": {"bodo": "보도를", "avg": "서울", **P3.CUES["book_save"]}, "pic": "bodo", "cam": [(-1, 960, 440, 1.0, 0.5), (0, 1080, 460, 1.14, 5.2)], "sfx": P3.SFX["book_save"], **QUIET,
-     "shots": [{"at": "p_month", "dt": -0.2, "cam": [], "items": [P3.book_save(), air()]}]}, drift=0.004, **CUT)
+     "shots": [{"at": "p_month", "dt": -0.2, "cam": [(-1, 960, 440, 1.0, 0.5), (0, 960, 440, 1.07, 3.9)], "items": [P3.book_save(), air()]}]}, drift=0.004, **CUT)
