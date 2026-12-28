@@ -1420,13 +1420,40 @@ def test_respeak_splices_phrase(tmp_path, monkeypatch):
     assert np.abs(y[int(1.05 * sr):int(1.35 * sr)]).max() < 0.01 and np.abs(y[int(3.35 * sr):int(4.2 * sr)]).max() > 0.19
 
 
+def test_voice_fix_touches_only_named_spots(tmp_path):
+    """목소리 손질(breathe 의 fix): 말끝 뒤에서 자르기 · 군소리 지우기 · 한 문장만 키우고 천천히 — 전체 길이와 다른 낱말의 시각은 그대로."""
+    import numpy as np
+    from scipy.io import wavfile
+
+    from shorts.media.bgm import SR
+    from shorts.motion.paper import breathe
+    x = np.zeros(int(6.0 * SR))
+    for a, b, g in ((0.0, 1.0, 0.3), (1.05, 1.15, 0.3), (1.2, 2.2, 0.3), (2.6, 2.8, 0.2), (3.0, 4.0, 0.1), (5.0, 6.0, 0.3)):   # 1.05~1.15 = 낱말 끝 시각 뒤에 남은 '다' · 2.6~2.8 = 군소리
+        k = np.arange(int((b - a) * SR))
+        x[int(a * SR):int(a * SR) + len(k)] = np.sin(2 * np.pi * 220 * k / SR) * g
+    wavfile.write(str(tmp_path / "v.wav"), SR, (x * 32767).astype(np.int16))
+    W = [("첫말입니다.", 0.0, 1.06), ("둘째입니다.", 1.2, 2.2), ("작은말입니다.", 3.0, 4.0), ("끝말입니다.", 5.0, 6.0)]
+    take = {"path": str(tmp_path / "v.wav"), "words": [{"text": t, "start": a, "end": b} for t, a, b in W], "end": 6.0}
+    beats = [{"say": " ".join(w[0] for w in W)}]
+    fix = [{"say": "첫말입니다.", "cut": 0.115}, {"before": "작은말입니다.", "mute": 0.45}, {"say": "작은말입니다.", "gain": 6.0, "stretch": 1.2}]
+    plain, out = breathe(take, beats, 0.6), breathe(take, beats, 0.6, fix=fix)
+    d = 0.6 - 0.14                                                   # 첫 문장 뒤에 넣은 쉼
+    y, z = (wavfile.read(q["path"])[1].astype(float) / 32767 for q in (plain, out))
+    top = lambda q, a, b: np.abs(q[int(a * SR):int(b * SR)]).max()     # noqa: E731
+    assert len(y) == len(z) and top(z, 1.06, 1.14) > 0.25 and top(z, 1.2, 1.2 + d - 0.02) < 0.01      # '다'가 앞말에 붙어 있고 쉼은 비어 있음
+    assert top(y, 2.62 + d, 2.78 + d) > 0.15 and top(z, 2.62 + d, 2.78 + d) < 0.01                     # 군소리만 사라짐
+    assert abs(top(z, 3.2 + d, 3.9 + d) - 0.2) < 0.02 and top(z, 4.05 + d, 4.15 + d) > 0.15             # 두 배 크기로, 1.2배 길게
+    assert [w["start"] for w in out["words"]][3] == [w["start"] for w in plain["words"]][3] and abs(out["words"][2]["end"] - (4.2 + d)) < 0.05
+    assert breathe(take, beats, 0.6, fix=fix)["words"] == out["words"]                              # 저장한 것을 다시 읽어도 같은 낱말 시각
+
+
 def test_housing_material():
     """2026-12-28 housing: 때 표시 꼴 · 북쪽이 위인 위성 사진 좌표 · 쓰지 않기로 한 영상 목록 · 2009 지하철 구간."""
     from shorts.motion import assets
     from shorts.motion.eps import _hp_assets as H
     from shorts.motion.eps._hp_items import when
     a, b, c = when(2009), when(2018, "압구정동"), when(2013, t=0.5, out=3)
-    assert (a["s"], b["s"], c["s"], c["t"], c["out"]) == ("2009년 촬영", "2018년 압구정동", "2013년 촬영", 0.5, 3)
+    assert (a["s"], b["s"], c["s"], c["t"], c["out"]) == ("2009년 촬영", "2018년 압구정동 촬영", "2013년 촬영", 0.5, 3)
     o, p = when("2013 서울", 1.3, **{"in": "fade"}), when("2020 당산철교", "cue")        # 옛 꼴: 글은 준 대로, 둘째 값은 시각
     assert (o["s"], o["t"], o["in"], p["t"]) == ("2013 서울", 1.3, "fade", "cue")
     assert all(x["x"] == 1800 and x["align"] == "right" and x["size"] >= 38 and x["y"] < 120 for x in (a, b, c, o, p))
