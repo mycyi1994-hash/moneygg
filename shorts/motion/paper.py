@@ -132,6 +132,9 @@ def _cues(b: dict, wt: list[float] | None, dur: float) -> dict:
 
 
 # ---------------------------------------------------------------- 목소리 → 장면 시각
+SENT_END = re.compile(r"[.?!…][\"'”’)\]]*$")
+
+
 def timeline(beats: list[dict], take: dict, outro: float = 1.8, jcut: float | None = None) -> list[dict]:
     """한 번에 읽은 소리의 낱말 시각으로 비트 길이와 자막 낱말 시각을 정함.
     jcut 초를 주면 다음 장면이 '앞 말이 끝나고 jcut 초 뒤'에 시작 (2026-11-14 사용자: 말이 끝나고 넘어갈 때 딜레이 —
@@ -160,13 +163,15 @@ def timeline(beats: list[dict], take: dict, outro: float = 1.8, jcut: float | No
     out = []
     for k, b in enumerate(beats):
         t0, t1 = starts[k], starts[k + 1] if k + 1 < len(beats) else end
-        wt, sp = None, None
+        wt, sp, se = None, None, []
         if spans[k]:
             wt = [round(w["start"] - t0, 3) for w in spans[k]]
             sp = [round(spans[k][0]["start"] - t0, 3), round(spans[k][-1]["end"] - t0, 3)]   # 이 비트에서 말이 시작·끝나는 시각 (검사기: 숨 쉬는 곳)
             if [_kn(w) for w in _plain(b["cap"]).split()] != [_kn(w["text"]) for w in spans[k]]:
                 wt = None                                       # 자막과 말이 다르면 쪽만 시간 비례
-        out.append({"dur": round(t1 - t0, 3), "wt": wt, "sp": sp})
+            se = [round(w["end"] - t0, 3) for w, x in zip(spans[k], _plain(b["cap"]).split()) if SENT_END.search(x)] if wt else []
+            se = [*(e for e in se if e < sp[1] - 1e-6), sp[1]]   # 문장마다 말이 끝나는 시각 (자막 내리기: shotline 의 cap_out)
+        out.append({"dur": round(t1 - t0, 3), "wt": wt, "sp": sp, "se": se})
     return out
 
 
@@ -865,24 +870,27 @@ def _split_beat(b: dict, shots: list, look: str | None) -> list[dict]:
     return subs
 
 
+CAP_BLINK = 0.15                                                         # 자막이 내려간 뒤 이보다 빨리 다음 자막이 오면 내리지 않음 (깜빡임 막기, 사이에 그림 넘김이 있으면 내림)
 CAP_REST, CAP_OUT = 2.5, 0.9                                             # 다음 말까지 2.5초 넘게 비면, 말 끝 0.9초 뒤에 자막을 내림 (샷 시간표를 쓰는 편만)
 
 
-def shotline(beats: list[dict], look: str | None = None) -> list[dict]:
+def shotline(beats: list[dict], look: str | None = None, cap_out: float | None = None) -> list[dict]:
     """샷 시간표 (2026-12-19): 문장(목소리·자막)과 그림(샷)을 떼어 놓음. 대본 비트에 다음을 달면 됨 —
     · shots=[{"at": cue|초, "items": [...], "trans": "cut"(기본, 진짜 컷)|…, "group", "resume", "cam", "dt"}…]: 한 문장 안에서 낱말에 맞춰 컷 (몰아치기)
     · pic=초|cue: 그림 넘김을 말 시작보다 늦게(+초·cue 낱말: 소리가 먼저 다음 장면으로 = J 컷) 또는 일찍(−초: 그림이 먼저 = L 컷)
     · hold=True: 앞 그림을 그대로 이어 받음 (판 설정·조각·카메라·흐름이 이어지고 새 조각만 더함) — 문장 세 개에 한 장면 (붙들기)
     · vis·shot 의 resume="그림판"(또는 True = 이 문장 첫 그림): 삽입 컷 뒤 앞 그림판으로 돌아옴 (그 사이 시간이 흐른 채로, 카메라·조각 이어짐)
-    자막은 문장 시간표 그대로 두고 그림 비트에 다시 나눔 — 컷을 넘어 이어지는 쪽은 음수 시각(다시 튀어나오지 않음)에 표시 1(검사기·SRT 가 두 번 세지 않음)."""
+    자막은 문장 시간표 그대로 두고 그림 비트에 다시 나눔 — 컷을 넘어 이어지는 쪽은 음수 시각(다시 튀어나오지 않음)에 표시 1(검사기·SRT 가 두 번 세지 않음).
+    cap_out=초 (에피소드 bar "4.1" 만, 2026-12-28 housing): 문장이 끝나고 그만큼 뒤, 또는 그 뒤 첫 그림 넘김 가운데 이른 쪽에서 자막을 내림 — 문장 중간 컷은 그대로 이어 둠."""
     out = [dict(b, vis=dict(b["vis"]), of=i, **({"shots": [dict(s) for s in b["shots"]]} if b.get("shots") else {}))
            for i, b in enumerate(beats)]
-    track = []                                                    # 자막 전체 시간표 [절대 시작, 글, 절대 낱말 시각, 문장 번호]
+    track, said = [], []                                          # 자막 전체 시간표 [절대 시작, 글, 절대 낱말 시각, 문장 번호] · 문장마다 말이 끝나는 절대 시각
     for i, b in enumerate(out):
+        said += [(round(b["t0"] + e, 3), i) for e in b.pop("_ends", None) or []]
         tts = b.get("capT") or [None] * len(b["caps"])
         for c, tt in zip(b["caps"], tts):
             track.append((round(b["t0"] + (c[0] or 0), 3), c[1], [round(b["t0"] + x, 3) for x in tt] if tt else None, i))
-        if b.get("say_span"):                                     # 말이 끝나고 CAP_REST 초 넘게 조용하면(숨 쉬는 곳·끝 여운) 자막도 내림 — 빈 쪽(글 없음)이 앞 쪽을 끝냄
+        if b.get("say_span") and cap_out is None:                 # 말이 끝나고 CAP_REST 초 넘게 조용하면(숨 쉬는 곳·끝 여운) 자막도 내림 — 빈 쪽(글 없음)이 앞 쪽을 끝냄
             end = b["t0"] + b["say_span"][1]
             nxt = next((x["t0"] + x["say_span"][0] for x in out[i + 1:] if x.get("say_span")), out[-1]["t1"])
             if nxt - end > CAP_REST:
@@ -938,6 +946,17 @@ def shotline(beats: list[dict], look: str | None = None) -> list[dict]:
     first = {}                                                    # 문장마다 첫 그림 비트
     for r, sb in enumerate(res):
         first.setdefault(sb["of"], r)
+    if cap_out is not None:                                       # 자막 내리기: 문장 끝 + cap_out 초, 그 사이 그림이 넘어가면 넘어가는 순간
+        turn = [sb["t0"] for sb in res[1:] if not sb.get("hold")]
+        for e, i in said:
+            pg = max((x for x in track if x[0] <= e and x[1]), key=lambda x: x[0], default=None)
+            if pg is None or any(w > e - 1e-6 for w in pg[2] or []):   # 다음 문장 앞머리가 같은 쪽에 있으면 그 쪽이 끝날 때까지 둠
+                continue
+            nxt = min((x[0] for x in track if x[0] > e - 1e-6 and x[1]), default=res[-1]["t1"])
+            cut = next((t for t in turn if t >= e - 1e-6), 1e9)
+            off = round(min(e + cap_out, cut), 3)
+            if off < nxt - 1e-6 and (nxt - off > CAP_BLINK or cut < nxt):
+                track.append((off, "", None, i))
     caps = [[] for _ in res]
     for t, s, tt, h in track:
         r0 = first[h]
@@ -997,6 +1016,8 @@ def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
         b.update(t0=round(t, 3), t1=round(t + dur, 3), caps=caps, capT=capT, hook_at=_at(b, b.get("hook_cue")))
         if timing and timing[i].get("sp"):
             b["say_span"] = timing[i]["sp"]
+            if ep.get("bar"):                                        # 새 기준(4.1) 편만: 문장마다 말 끝에서 자막을 내림 (옛 편 결과는 그대로)
+                b["_ends"] = timing[i]["se"]
         # 카메라 키프레임 · 흔들림 · 개미 한마디 → 초 단위로 (cue 이름이면 그 낱말을 말하는 순간)
         if b.get("pic"):
             b["cam_raw"] = list(b.get("cam") or [])
@@ -1022,8 +1043,8 @@ def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
         t += dur
         out.append(b)
     levels = [[b["t0"], b["t1"], float(b["lvl"])] for b in out if b.get("lvl")]   # 음량 설계는 문장(비트) 시간표로: 컷으로 나누거나 그림 넘김을 옮겨도 그 비트 동안 그대로 (2026-12-24)
-    if any(b.get("shots") or b.get("pic") or b.get("hold") or b["vis"].get("resume") for b in out):   # 샷 시간표 (2026-12-19): 문장과 그림을 떼어 놓음
-        out = shotline(out, ep.get("look"))
+    if ep.get("bar") or any(b.get("shots") or b.get("pic") or b.get("hold") or b["vis"].get("resume") for b in out):   # 샷 시간표 (2026-12-19): 문장과 그림을 떼어 놓음
+        out = shotline(out, ep.get("look"), cap_out=ep.get("cap_out", 0.3) if ep.get("bar") else None)
     for i, b in enumerate(out):
         p, g = (out[i - 1] if i else None), b["vis"].get("group")
         if p and g and p["vis"].get("group") == g:

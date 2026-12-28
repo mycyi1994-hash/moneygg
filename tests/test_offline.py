@@ -1279,11 +1279,105 @@ def test_shot_captions_and_levels():
     print("✓ 쉬는 곳 자막 내리기 · 컷 비트의 음량 · 끈 소리 · 썸네일 줄 수 OK")
 
 
+def test_caption_ends_with_speech():
+    """2026-12-28 (housing 화면 비평): bar "4.1" 편은 자막이 말 끝 0.3초 뒤, 또는 그 뒤 첫 그림 넘김에서 사라짐. 문장 중간 컷은 이어 둠. SRT 도 같음. 옛 편은 그대로."""
+    from shorts.motion.paper import build, pbeat, srt_pages
+
+    def I(t, s, **kw):
+        return {"type": "text", "t": t, "s": s, "x": 960, "y": 400, "size": 60, **kw}
+
+    def run(gaps, **ep):
+        """gaps = 문장마다 끝난 뒤 쉬는 초 (비트 안 문장도). 낱말 하나 0.3초 + 0.08초."""
+        B = [pbeat(3, "첫 문장입니다.", {"kind": "items", "items": [I(0, "하나")]}, hook=True),
+             pbeat(3, "둘째 문장은 중간에 컷이 있습니다.", {"kind": "items", "items": [I(0, "둘")]}, cue={"c": "중간에"}, shots=[{"at": "c", "items": [I(0, "컷")]}]),
+             pbeat(3, "셋째 문장입니다.| 넷째 문장도 있습니다.", {"kind": "items", "items": [I(0, "셋")]}),
+             pbeat(3, "다섯째 문장입니다.", {"kind": "items", "items": [I(0, "다섯")]})]
+        words, t, ends = [], 0.3, []
+        for b in B:
+            for w in b["say"].split():
+                words.append({"start": round(t, 3), "end": round(t + 0.3, 3), "text": w})
+                t += 0.38
+                if w.endswith("."):
+                    ends.append(round(t - 0.08, 3))
+                    t += gaps[len(ends) - 1]
+        d, _ = build({"title": "자막 끝", "look": "mint", "beats": B, "hook_gap": 1e9, "page": 18, **ep}, {"words": words, "end": round(t, 3), "path": "x.wav"})
+        return d, ends
+
+    def shown(d, t):
+        b = [b for b in d["beats"] if b["t0"] <= t + 1e-9][-1]
+        s = ""
+        for c in b["caps"]:
+            if t - b["t0"] >= c[0] - 1e-6:
+                s = c[1]
+        return s
+    gaps = [0.9, 1.2, 0.8, 1.0, 1.5]
+    for jcut in (0.25, None):                                            # 그림 넘김이 말 끝 0.25초 뒤 / 다음 말 바로 앞
+        d, ends = run(gaps, bar="4.1", jcut=jcut)
+        turns = [b["t0"] for b in d["beats"][1:]]
+        pages = srt_pages(d)
+        assert len(ends) == 5
+        for e in ends:
+            off = min([e + 0.3] + [t for t in turns if t >= e])
+            assert shown(d, e - 0.02) and shown(d, off - 0.02) == shown(d, e - 0.02), (e, off)              # 말이 끝나도 그때까지는 그대로
+            assert shown(d, off + 0.02) == "" and shown(d, off + 0.3) == "", (jcut, e, off, shown(d, off + 0.02))
+            assert any(abs(p["t1"] - off) < 0.005 for p in pages), (e, off, pages)                          # 자막 파일도 같은 순간에
+        assert all(p["cap"] for p in pages)
+        mid = d["beats"][2]                                              # 문장 중간 컷: 앞 쪽이 그대로 이어짐 (다시 튀어나오지 않음)
+        assert mid["of"] == 1 and shown(d, mid["t0"] + 0.01) and shown(d, mid["t0"] - 0.02)
+    d, ends = run([0.9, 1.2, 0.08, 1.0, 1.5], bar="4.1", jcut=0.25)          # 문장 사이가 아주 짧으면 자막을 껐다 켜지 않음 (깜빡임)
+    assert shown(d, ends[2] + 0.03) and shown(d, ends[2] + 0.12)
+    old, ends = run(gaps, jcut=0.25)                                       # bar 없는 옛 편: 다음 쪽이 올 때까지 남음 (예전 그대로)
+    blank = [b["t0"] + c[0] for b in old["beats"] for c in b["caps"] if not c[1]]
+    assert all(abs(x - ends[-1] - 0.9) < 0.02 for x in blank), blank        # 옛 편의 빈 쪽은 긴 쉼(여기선 끝 여운) 0.9초 뒤 하나뿐
+    assert shown(old, ends[2] + 0.5) == "셋째 문장입니다."
+    assert "_ends" not in str(d) and "_ends" not in str(old)
+    print("✓ 말이 끝나면 자막도 끝 (4.1 편만 · SRT 같음 · 문장 중간 컷은 이어 둠) OK")
+
+
+def test_housing_material():
+    """2026-12-28 housing: 때 표시 꼴 · 북쪽이 위인 위성 사진 좌표 · 쓰지 않기로 한 영상 목록 · 2009 지하철 구간."""
+    from shorts.motion import assets
+    from shorts.motion.eps import _hp_assets as H
+    from shorts.motion.eps._hp_items import when
+    a, b, c = when(2009), when(2018, "압구정동"), when(2013, t=0.5, out=3)
+    assert (a["s"], b["s"], c["s"], c["t"], c["out"]) == ("2009년 촬영", "2018년 압구정동", "2013년 촬영", 0.5, 3)
+    o, p = when("2013 서울", 1.3, **{"in": "fade"}), when("2020 당산철교", "cue")        # 옛 꼴: 글은 준 대로, 둘째 값은 시각
+    assert (o["s"], o["t"], o["in"], p["t"]) == ("2013 서울", 1.3, "fade", "cue")
+    assert all(x["x"] == 1800 and x["align"] == "right" and x["size"] >= 38 and x["y"] < 120 for x in (a, b, c, o, p))
+    assert when(2009, x=240, align="left")["x"] == 240
+    # 한 영상을 다음 비트로 이어 틀 때 (off 가 다름): 엔진이 '이어지는 같은 그림'(cont, 나이 +30초)으로 묶어 끝 장에 멈추지 않게
+    from shorts.motion.eps._hp_items import street
+    from shorts.motion.paper import build, pbeat
+    d, _ = build({"title": "이어 틀기", "hook_gap": 1e9, "beats": [
+        pbeat(3, "앞 문장입니다.", {"kind": "items", "items": [street("hp_r_arrive", push=0)]}, hook=True),
+        pbeat(3, "뒤 문장입니다.", {"kind": "items", "trans": "cut", "hardcut": True, "items": [street("hp_r_arrive", off=3.24, push=0)]})]})
+    assert not d["beats"][1]["vis"]["items"][0].get("cont") and d["beats"][1]["vis"]["items"][0]["off"] == 3.24
+    # 위성 사진: 서울 모양 — 여의도가 왼쪽, 잠실이 오른쪽, 노원이 북쪽(위)
+    for n in H.NORTH:
+        if n == "hp_iss61n":
+            continue
+        y, g, j, w = (H.spot(n, k) for k in ("여의도", "강남", "잠실", "노원"))
+        assert y[0] < g[0] < j[0] and w[1] < min(y[1], g[1], j[1]) - 300, (n, y, g, j, w)
+    s, u, g = (H.spot("hp_iss61n", k) for k in ("서울", "부산", "광주"))
+    assert s[1] < u[1] and g[0] < u[0] and all(0 < x < 1920 and 0 < y < 880 for x, y in (s, u, g))            # 남한 전체가 화면 안
+    assert 0 < H.spot("hp_iss62n", "노원")[1] < 880 and H.km_px("hp_iss62n", 10) > 300
+    assert all(H.IMAGES[n + ".jpg"]["w"] == 2400 for n in H.NORTH) and getattr(assets._master_jpg, "north", False)   # 파일이 없으면 저절로 다시 만듦
+    # 쓰지 않기로 한 영상(2013): 쓰는 비트를 알려 줌, 2009 지하철은 해당 없음
+    assert H.DEAD and not [k for k in H.DEAD if k.startswith("hp_r_") or "subway" in k]
+    dead = sorted(H.DEAD)[0]
+    assert H.dead_clips({"가": {"vis": {"items": [{"clip": dead}]}}, "나": {"vis": {"items": [{"clip": "hp_r_arrive"}]}}}) == [f"가: {dead}"]
+    assert H.dead_clips([{"k": "다", "shots": [{"items": [{"clip": dead}]}]}, {"vis": {}}]) == [f"다: {dead}"]
+    R = sorted((v[0], v[1], v[1] + v[2]) for k, v in H.FOOTAGE.items() if k.startswith("hp_r_"))
+    assert len(R) == 5 and all(x[0] != y[0] or x[2] <= y[1] for x, y in zip(R, R[1:]))                       # 같은 때를 두 번 쓰지 않음
+    print("✓ housing 때 표시 · 북쪽이 위인 위성 사진 · 쓰지 않는 영상 목록 OK")
+
+
 if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
-           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_score_studio, test_repro, test_parts, test_plan_check, test_scriptcraft, test_sound_switches, test_housing_sound_table, test_film_blur_and_slow, test_shot_captions_and_levels]
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_score_studio, test_repro, test_parts, test_plan_check, test_scriptcraft, test_sound_switches, test_housing_sound_table, test_film_blur_and_slow, test_shot_captions_and_levels,
+           test_caption_ends_with_speech, test_housing_material]
     failed = 0
     for fn in fns:
         try:

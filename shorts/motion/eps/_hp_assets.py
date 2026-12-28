@@ -1,21 +1,46 @@
 """인구는 줄어드는데 집값은 왜 오를까 편(housing) 자료 표.
 권리 = docs/편/housing/07_검수_권리.md 에서 '써도 됨'·'조건부'인 것만. 번호(A..)와 구간 = docs/편/housing/03_자료표.md.
 
-IMAGES = {파일: 원래 주소} · FILMS = {영화: 주소} (받은 파일 = web/assets/film/_<영화>.mp4) · FOOTAGE = {구간: (영화, 시작초, 길이, 가로)}_GLC = '영상: Global Lives Project, "Seunghwan Seo - Seoul, Korea" (2013), CC BY 3.0, archive.org (일부 잘라냄·번호판 등 흐림·일부 느리게)'
-
+IMAGES = {파일: 원래 주소} · FILMS = {영화: 주소} (받은 파일 = web/assets/film/_<영화>.mp4) · FOOTAGE = {구간: (영화, 시작초, 길이, 가로)}
 CREDIT_OF = {그림 파일 또는 영화: 설명란 한 줄} · CREDITS = 그 줄 전부(겹침 없이). 설명란에는 화면에 실제로 쓴 것만 골라 적을 것.
 
 - 자료표 구간은 1초 시트로 정한 것이라 시작·끝 1초 안에 슬레이트·흰 화면·앞뒤 장면이 묻어 있는 곳이 있었음 → 그만큼만 안쪽으로 줄임
   (주석의 '표 a~b' = 자료표 값). 구간은 시작·끝 프레임과 0.5초 시트로 글자 카드·검은 화면이 없는지 봄. '속 컷' = 구간 안에서 장면이 바뀌는 시각.
 - 넣지 않음: 권리 '쓰지 않음'(A40~A47, A60 사진, A64, A88, A89, A92~A94, A97) · A36(1950 피난, 자료표에서 이 편에는 쓰지 않기로 함) ·
   111-adc-5403(A39, 자료표에 쓸 구간이 없음) · 직접 그릴 그림(A66~A78, A81, A82, A84, A87: 받은 파일 없음).
+- 쓰지 않음 (2026-12-28 PD 결정, 08_화면고침.md 0절 1번): Global Lives 2013 영상 = 이름이 gl_ 로 시작하는 영화 전부(gl_c_subway_arrive1 만 빼고 — 그것은 Peter Rimar 2009)
+  와 거기서 뽑은 구간 전부(DEAD). 까닭: archive.org 표시는 CC BY 3.0 인데 단체의 라이선스 원문은 BY-SA-NC 쪽이고 화면 속 사람의 초상권을 허락하지 않아 표시가 어긋남.
+  화면을 옮기는 동안 편이 깨지지 않게 등록만 남겨 둠 — dead_clips(beats) 가 아직 쓰는 비트를 알려 줌. 대신 쓸 것 = hp_r_*(Rimar 2009), 북쪽이 위인 위성 사진 *n.
+- 북쪽이 위인 위성 사진(hp_iss66n·hp_iss62n·hp_iss_seoul_night_n·hp_iss61n) = NASA 원본을 돌리고 잘라 2400x1388 로 (NORTH, north_jpg). 파일이 없으면 저절로 다시 만듦.
+  지명의 그림칸 자리 = spot("hp_iss62n", "노원").
 - python -m shorts.motion.eps._hp_assets = 파일이 다 있는지, 구간이 영화 길이 안인지 검사.
 """
 
+from .. import assets
+
 _WM = "https://commons.wikimedia.org/wiki/Special:FilePath/{}?width={}"
 _NASA = "https://images-assets.nasa.gov/image/{0}/{0}~large.jpg"
+_ORIG = "https://images-assets.nasa.gov/image/{0}/{0}~orig.jpg"
 _IA = "https://archive.org/download/"
 _GL = _IA + "globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-{0}/globallivesproject_Seunghwan_Seo_2013_kor_Seoul_KR-11-{0}.mov"
+
+# 북쪽이 위인 위성 사진: at = 가운데 (위도, 경도), km = 가로로 담는 거리, ref = m 의 기준점,
+# m = 기준점에서 (동쪽 km, 남쪽 km) → 원본 화소 (3x3). 눈으로 찾은 자리(한강에 흘러드는 안양천·중랑천·탄천 어귀, 여의도, 동대문, 의정부 / 남한은 도시 24곳)를
+# 실제 위도·경도와 맞춰 구함. 서울 셋은 돌리고 자르기만 함. hp_iss61n 은 비스듬히 찍은 사진이라 지도처럼 위에서 본 꼴로 폄(도시 자리 오차 5km 안팎).
+_SEOUL0, _KOREA0 = [37.55, 127.0], [36.3, 127.8]
+NORTH = {
+    "hp_iss66n": {"at": [37.54, 126.985], "km": 41, "ref": _SEOUL0, "m": [5.332951, 112.0062, 3082.337, -83.17153, -9.219415, 1624.642, 0, 0, 1]},
+    "hp_iss_seoul_night_n": {"at": [37.53, 127.035], "km": 42, "ref": _SEOUL0, "m": [31.49575, -43.74597, 2236.652, 44.11946, 29.05716, 1159.985, 0, 0, 1]},
+    "hp_iss62n": {"at": [37.578, 127.0], "km": 62, "ref": _SEOUL0, "m": [-34.33723, -33.38495, 2169.472, 32.66742, -34.21333, 1866.495, 0, 0, 1]},
+    "hp_iss61n": {"at": [36.35, 127.85], "km": 1080, "ref": _KOREA0,
+                  "m": [-3.955281, -4.801183, 2713.063, 0.7919603, -0.05878256, 1848.881, -0.001039447, 0.0002437629, 1]},
+}
+NORTH_W, NORTH_H = 2400, 1388                                        # sky() 그림판(2040x1180)과 같은 비율
+
+
+def _north(name: str, nasa_id: str) -> dict:
+    return {"north": _ORIG.format(nasa_id), "w": NORTH_W, "h": NORTH_H, **NORTH[name]}
+
 
 IMAGES = {
     # NASA 우주정거장 밤 사진 (미국 정부 저작물)
@@ -26,6 +51,11 @@ IMAGES = {
     "hp_iss66.jpg": _NASA.format("iss066e158841"),              # A57 한강 가까이 당긴 야경 (2022-03-08)
     "hp_iss62.jpg": _NASA.format("iss062e082060"),              # A58 수도권 전체 야경 (2020-03-05)
     "hp_iss64.jpg": _NASA.format("iss064e023844"),              # A59 한강과 강남·송파 격자 도로 (2021-01-16), 어두움 → 밝기 올림
+    # 같은 사진을 북쪽이 위로 (2026-12-28). 화면에는 이쪽을 씀
+    "hp_iss66n.jpg": _north("hp_iss66n", "iss066e158841"),
+    "hp_iss_seoul_night_n.jpg": _north("hp_iss_seoul_night_n", "iss073e0003716"),
+    "hp_iss62n.jpg": _north("hp_iss62n", "iss062e082060"),
+    "hp_iss61n.jpg": _north("hp_iss61n", "iss061e120106"),      # 부산·광주·목포까지 남한 전체가 한 장에 (2020-01-04). hp_iss37 은 대전·포항에서 잘림
     # 위키미디어 공용 (CC0·CC BY·퍼블릭 도메인)
     "hp_apgujeong_hy.jpg": _WM.format("Apgujeong_20181213_101214.jpg", 1920),          # A48 눈 치우는 사람, 압구정 단지 길 (2018)
     "hp_dangsan_night.jpg": _WM.format("Dangsan_Railway_Bridge_Night_View.jpg", 1280),  # A49 당산철교 야경 (2020). 조건: 원래 구도로만, 고층 확대·썸네일 금지
@@ -80,12 +110,15 @@ FILMS = {
     "gl_c_night_mailbox1": _GL.format("223000-225959"),  # 377.8초
     "gl_c_night_signal1": _GL.format("223000-225959"),  # 342초
     "gl_c_night_avenue1": _GL.format("223000-225959"),  # 303.5초
-    "gl_c_subway_arrive1": _IA + "sights-and-sounds-of-seoul-07-16-2009/Sights%20and%20Sounds%20of%20Seoul%2007-16-2009.MOV",  # 15초
+    "gl_c_subway_arrive1": _IA + "sights-and-sounds-of-seoul-07-16-2009/Sights%20and%20Sounds%20of%20Seoul%2007-16-2009.MOV",  # 15초 (Peter Rimar, Global Lives 아님)
+    # 같은 Peter Rimar 2009 영상을 통째로 (1280x720, 퍼블릭 도메인 표시). 주소로 받으면 같은 파일 — 자른 것이 아니라 CUT_FILMS 에 없음
+    "hp_rimar_sub": _IA + "sights-and-sounds-of-seoul-07-16-2009/Sights%20and%20Sounds%20of%20Seoul%2007-16-2009.MOV",   # 숙대입구역 지하 승강장 40.8초
+    "hp_rimar_day": _IA + "sights-and-sounds-of-seoul-07-16-2009/Sights%20and%20Sounds%20of%20Seoul%2007-16-2009e.MOV",  # 낮의 지상 승강장 15.4초
     "gl_c_night_wide1": _GL.format("223000-225959"),  # 1031.5초
 }
 
 FILM_LEN = {"kr45rail": 480.25, "kr46rations": 350.38, "kr47indep": 496.83, "kr50flour": 571.90, "kr50straw": 520.02, "kr52dust": 175.07,
-            "kr55assist_market": 93.46, "kr55assist_build": 193.56, "kr60anniv": 556.92, "hp_nasa_blackmarble": 83.25,   # 받은 파일의 길이(초)
+            "kr55assist_market": 93.46, "kr55assist_build": 193.56, "kr60anniv": 556.92, "hp_nasa_blackmarble": 83.25, "hp_rimar_sub": 40.8, "hp_rimar_day": 15.43,   # 받은 파일의 길이(초)
             "gl_a_corridor": 8.01, "gl_a_towers": 4.34, "gl_a_mailbox": 6.3, "gl_a_wall_road": 10.01, "gl_a_apt_road": 5.51, "gl_a_blvd": 5.84, "gl_a_alley_walk": 8.01, "gl_b_river_apt": 7.42, "gl_b_apt_road": 7.63, "gl_b_hill_alley": 8.51, "gl_b_river_view": 3.96, "gl_b_jam_ridge": 6.51, "gl_b_gate_alley": 10.01, "gl_b_stone_stairs": 7.51, "gl_b_tower_dusk": 9.93, "gl_b_villa_walk": 5.63, "gl_b_doorway": 4.0, "gl_c_night_lights1": 5.0, "gl_c_night_taillights1": 4.5, "gl_c_night_corridor1": 5.51, "gl_c_night_mailbox1": 4.21, "gl_c_night_signal1": 4.5, "gl_c_night_avenue1": 6.01, "gl_c_subway_arrive1": 8.0, "gl_c_night_wide1": 6.01}
 
 _RESTORE = "hqdn3d=2:2:3:3,unsharp=5:5:0.5"
@@ -99,6 +132,7 @@ FILM_VF = {
     "kr52dust": "crop=676:456:24:6," + _SAR + "hue=s=0," + _RESTORE,                    # 둥근 창 모서리·붉은 테두리 잘라 냄
     "kr55assist_market": _LIFT55 + _RESTORE, "kr55assist_build": _LIFT55 + _RESTORE,
     "kr60anniv": "crop=1440:1080:240:0,curves=all='0/0 0.12/0.06 0.3/0.42 0.6/1'," + _RESTORE,   # 가운데 4:3 만, 뿌연 회색 펴기
+    "hp_rimar_sub": "scale=1920:-2:flags=lanczos,unsharp=5:5:0.45", "hp_rimar_day": "scale=1920:-2:flags=lanczos,unsharp=5:5:0.35",
     "hp_nasa_blackmarble": "crop=1670:940:0:140",                # 왼쪽 위 글·오른쪽 위 NASA 로고 잘라 냄
 }
 
@@ -184,6 +218,12 @@ FOOTAGE = {
     "hp_b_apt_lane": ("gl_b_apt_road", 1.4, 6.2, 1920),               # c2_one·c5_gangnam: 아파트 옆 찻길
     "hp_a_towers_high": ("gl_a_towers", 2.6, 1.7, 1920),              # c6_cash: 고층 건물 위쪽 (샷표 rate 0.62)
     "hp_c_subway_late": ("gl_c_subway_arrive1", 2.6, 4.2, 1920),      # e_right: 들어오는 전철
+    # 2009년 7월 서울 지하철 (Peter Rimar) — 서로 겹치지 않는 다섯 구간. 위의 hp_c_subway_* 와는 같은 때라 함께 쓰지 말 것
+    "hp_r_last": ("hp_rimar_sub", 7.4, 4.7, 1920),            # 전동차 오기 전 승강장. 2.6초쯤부터 초록 옷 승객이 뒷모습으로 걸어 들어감
+    "hp_r_arrive": ("hp_rimar_sub", 12.15, 10.4, 1920),       # 굴 속 불빛 → 6.35초에 머리가 화면을 채우고 6.95초부터 창이 흐르며 지나감 (o_buy#3 6.66초 ~ o_say '서울은' 16.99초 = 10.33초)
+    "hp_r_windows": ("hp_rimar_sub", 22.6, 6.0, 1920),        # 달리는 전동차 창 (오른쪽 절반, 움직임에 번져 얼굴 안 보임)
+    "hp_r_people": ("hp_rimar_sub", 28.7, 7.5, 1920),         # 승강장의 뒷모습들. 4.8초부터 꽃무늬 옷 승객이 뒷모습으로 들어감. 전동차 창은 초점을 흐림
+    "hp_r_leave": ("hp_rimar_day", 0.1, 5.2, 1920),           # 낮: 역을 빠져나가는 전동차. 4.4초에 꼬리가 지나감
 }
 
 # {구간: 배속}. 저장된 길이 = 길이 / 배속 (assets.FOOTAGE_SLOW) — 화면에서 또 늦추지 말 것
@@ -198,6 +238,16 @@ def _track(s: str) -> list:
 
 # 읽히면 안 되는 자리 (assets.FILM_BLUR): '원본 프레임 번호,가운데 x,가운데 y,폭,높이'. 원본에서 물체를 따라가며 잰 값이라 원본 영화를 다시 자르면 못 씀.
 # 고치면 web/assets/film/<구간>@30 폴더를 지우고 다시 뽑을 것
+def _haze(f0: int, f1: int) -> list:
+    """전동차 창 자리(hp_rimar_sub 원본 1280x720)를 작은 상자로 촘촘히 덮어 초점이 나간 것처럼 흐림 — 창 속 얼굴을 하나하나 따라가지 않아도 됨. 화면 가까운 오른쪽일수록 세게."""
+    out = []
+    for x0, x1, a, y0, y1 in ((672, 772, 30, 158, 400), (772, 900, 40, 138, 430), (900, 1060, 54, 112, 480), (1060, 1290, 72, 84, 560)):
+        nx, ny = round((x1 - x0) / a + 0.4), round((y1 - y0) / a + 0.4)
+        out += [[(f0, x0 + (i + 0.5) * (x1 - x0) / nx, y0 + (j + 0.5) * (y1 - y0) / ny, a, a),
+                 (f1, x0 + (i + 0.5) * (x1 - x0) / nx, y0 + (j + 0.5) * (y1 - y0) / ny, a, a)] for i in range(nx) for j in range(ny)]
+    return out
+
+
 FILM_BLUR = {k: [_track(t) for t in v] for k, v in {
     "gl_b_river_apt": [
         # 배달통 전화번호
@@ -457,6 +507,33 @@ FILM_BLUR = {k: [_track(t) for t in v] for k, v in {
 }.items()}
 
 _BY4, _BY3, _BY2 = (f"CC BY {v} (creativecommons.org/licenses/by/{v}/)" for v in ("4.0", "3.0", "2.0"))
+FILM_BLUR["hp_rimar_sub"] = [
+    # 의자에 앉은 승객 얼굴 (초록 옷 승객이 앞을 가리는 11.2~12.0초는 뺌) → 일어나 옆얼굴이 보이는 데까지
+    _track("222,91,363,24,26 240,88,365,24,26 258,81,366,24,26 276,76,366,24,26 294,78,371,24,26 318,78,372,24,26 334,79,371,24,26"),
+    _track("362,65,357,24,26 375,69,357,24,26 390,67,352,24,26 405,65,350,24,26 420,65,346,24,26 435,66,348,24,26 450,64,349,24,26 540,67,351,24,26 570,73,349,24,26 "
+           "585,88,346,24,26 592,112,344,24,26 600,139,339,24,26 615,138,298,24,26 630,129,277,24,26 638,138,275,24,26"),
+    # 모자 쓴 승객 얼굴 (먼 데서 → 신문 읽음 → 이쪽으로 걸어옴)
+    _track("222,358,292,15,16 240,354,292,15,16 276,341,298,15,16 330,341,295,15,16 372,325,280,16,17 390,323,278,16,17 420,322,275,17,18 450,309,276,18,18 482,306,282,18,18"),   # 초록 옷 승객 뒤로 숨는 16.1~17.3초는 뺌
+    _track("520,296,276,18,18 525,296,276,18,18 555,289,281,18,18 570,292,275,18,18 585,287,273,18,18 600,304,270,18,18 630,304,256,18,18 645,305,256,18,18 675,283,260,18,18 "
+           "690,276,265,20,20 705,275,277,20,20 720,278,280,20,20 735,274,283,20,20 750,276,278,20,20 765,281,275,20,20 780,286,272,20,20 795,305,262,20,20 810,312,252,20,20 "
+           "825,303,242,20,20 840,302,235,20,20 855,309,240,20,20 870,311,242,20,20 885,308,231,20,20 900,300,225,22,22 915,301,221,22,22 930,303,212,22,22 945,307,210,22,22 "
+           "960,310,200,22,22 990,309,202,22,22 1005,311,205,22,22 1020,313,207,22,22 1028,317,212,24,24 1042,315,215,24,24 1050,314,211,24,26 1058,316,213,24,26 "
+           "1065,322,213,26,28 1072,333,213,26,28 1080,338,215,28,30 1096,338,213,30,32"),
+    *_haze(858, 1096),
+]
+FILM_BLUR["hp_rimar_day"] = [
+    # 부동산 간판의 전화번호
+    _track("0,1231,158,92,84 21,1227,146,92,84 42,1213,135,92,84 63,1203,130,92,84 84,1198,137,92,84 105,1195,145,92,84 126,1195,155,92,84 147,1199,159,92,84 168,1203,163,92,84"),
+    # 이쪽으로 걸어오는 흰 옷 승객 · 가방 멘 학생 · 셔츠 입은 승객의 얼굴
+    _track("10,1146,268,24,28 21,1153,263,26,30 42,1181,250,30,34 63,1213,250,32,36 84,1236,249,34,38 105,1267,270,34,40 126,1275,280,34,40 140,1282,284,34,40"),
+    _track("0,1073,272,18,20 21,1068,260,18,20 42,1053,250,18,20 63,1037,250,18,20 84,1033,250,18,20 105,1055,260,18,20 126,1058,260,18,20 142,1062,262,18,20"),
+    _track("132,1058,256,18,22 147,1051,258,20,24 168,1041,263,20,24"),
+    # 전동차 옆구리·얼굴의 회사 로고 (가까이 지나갈 때만)
+    _track("118,30,455,150,48 120,71,447,150,48 123,122,440,176,50 126,199,423,150,46 129,264,400,124,42 132,321,393,106,40 135,372,383,96,38 138,413,378,84,34 141,448,371,72,32 144,479,362,66,30"),
+    _track("135,-30,430,130,46 138,32,411,126,44 141,89,391,122,42 144,160,382,112,40 147,222,373,106,38 150,272,367,96,36 153,319,360,92,34 156,362,355,84,32 159,396,351,76,30"),
+]
+
+
 _FILE = "commons.wikimedia.org/wiki/File:"
 _CUT = " (잘라내기·색 보정)"
 _ARMY = "영상: U.S. Army Signal Corps, "
@@ -471,6 +548,10 @@ CREDIT_OF = {
     "hp_iss66.jpg": "사진: NASA (ISS066-E-158841)",
     "hp_iss62.jpg": "사진: NASA (ISS062-E-82060)",
     "hp_iss64.jpg": "사진: NASA (ISS064-E-23844)",
+    "hp_iss66n.jpg": "사진: NASA (ISS066-E-158841)",
+    "hp_iss_seoul_night_n.jpg": "사진: NASA (ISS073-E-3716)",
+    "hp_iss62n.jpg": "사진: NASA (ISS062-E-82060)",
+    "hp_iss61n.jpg": "사진: NASA (ISS061-E-120106, 지도처럼 보이게 폄)",
     "hp_apgujeong_hy.jpg": f"압구정 아파트 단지 길(2018): H. Y. Shin, {_BY4}, {_FILE}Apgujeong_20181213_101214.jpg{_CUT}",
     "hp_dangsan_night.jpg": f"당산철교 야경(2020): Tony, {_BY2}, {_FILE}Dangsan_Railway_Bridge_Night_View.jpg{_CUT}",
     "hp_seoulstn2025.jpg": f"서울역(2025): Striker9498, CC0, {_FILE}20250429_서울역.jpg",
@@ -497,10 +578,98 @@ CREDIT_OF = {
                                 "b_stone_stairs", "b_tower_dusk", "b_villa_walk", "b_doorway", "c_night_lights1", "c_night_taillights1",
                                 "c_night_corridor1", "c_night_mailbox1", "c_night_signal1", "c_night_avenue1", "c_night_wide1")},
     "gl_c_subway_arrive1": '영상: Peter Rimar, "Sights & Sounds of Seoul" (2009), 퍼블릭 도메인(Public Domain Mark), archive.org/details/sights-and-sounds-of-seoul-07-16-2009',
+    "hp_rimar_sub": '영상: Peter Rimar, "Sights & Sounds of Seoul" (2009), 퍼블릭 도메인(Public Domain Mark), archive.org/details/sights-and-sounds-of-seoul-07-16-2009',
+    "hp_rimar_day": '영상: Peter Rimar, "Sights & Sounds of Seoul" (2009), 퍼블릭 도메인(Public Domain Mark), archive.org/details/sights-and-sounds-of-seoul-07-16-2009',
 }
 # 손으로 잘라 만든 조각 (주소로 받으면 전체가 와서 구간 초가 안 맞음) → manifest 백업·되살리기 대상
 CUT_FILMS = ["kr55assist_market", "kr55assist_build", *(f for f in FILMS if f.startswith("gl_"))]
 CREDITS = list(dict.fromkeys(CREDIT_OF.values()))
+
+
+# ---------------------------------------------------------------- 북쪽이 위인 위성 사진
+PLACES = {"여의도": (37.5245, 126.926), "강남": (37.4979, 127.0276), "잠실": (37.5133, 127.1001), "노원": (37.655, 127.061), "압구정": (37.527, 127.0285),
+          "옥수동": (37.541, 127.017), "용산": (37.530, 126.966), "서울역": (37.5547, 126.9707), "마곡": (37.5605, 126.825), "당산": (37.5345, 126.902),
+          "송파": (37.5048, 127.115), "구로": (37.4954, 126.8875), "은평": (37.6176, 126.9227), "성북": (37.594, 127.018), "도봉": (37.668, 127.042),
+          "강서": (37.551, 126.85), "강동": (37.5385, 127.1235), "성남": (37.42, 127.127), "서울": (37.555, 126.99),
+          "수도권": (37.46, 126.98), "인천": (37.46, 126.70), "수원": (37.27, 127.01), "춘천": (37.88, 127.73), "강릉": (37.76, 128.89), "원주": (37.35, 127.95),
+          "천안": (36.81, 127.13), "청주": (36.64, 127.48), "대전": (36.35, 127.39), "전주": (35.83, 127.13), "광주": (35.16, 126.87), "목포": (34.80, 126.41),
+          "구미": (36.12, 128.36), "대구": (35.87, 128.60), "포항": (36.02, 129.36), "울산": (35.54, 129.32), "창원": (35.23, 128.65), "부산": (35.13, 129.07),
+          "여수": (34.75, 127.70)}
+
+
+def _km(ref, at) -> tuple[float, float]:
+    """기준점에서 동쪽·남쪽으로 몇 km."""
+    import math
+    return (at[1] - ref[1]) * math.cos(math.radians(ref[0])) * 111.32, (ref[0] - at[0]) * 110.95
+
+
+def spot(img: str, place, cam=(0, 0, 1), w: float = 2040, h: float = 1180) -> tuple[int, int]:
+    """북쪽이 위인 위성 사진에서 지명(PLACES 이름 또는 (위도, 경도))의 그림칸 자리. sky(img, [[0, cam]]) 로 깔았을 때 (cam = 사진 카메라, 기본 = 멈춤).
+    비트 카메라(kw 의 cam·camera)로 움직이면 글·선도 같이 움직이므로 이 값을 그대로 씀. spot("hp_iss62n", "노원") → (1158, 125)."""
+    n = NORTH[img]
+    x, y = _km(n["ref"], PLACES[place] if isinstance(place, str) else place)
+    cx, cy = _km(n["ref"], n["at"])
+    s = max(w / NORTH_W, h / NORTH_H) * 1.12 * NORTH_W / n["km"]     # 1.12 = gr_depth 가 사진을 늘 조금 크게 까는 만큼
+    z = 1 + (cam[2] - 1) * 0.6
+    return round(960 + (x - cx) * s * z - cam[0] * 22.5), round(440 + (y - cy) * s * z - cam[1] * 15)
+
+
+def km_px(img: str, km: float, w: float = 2040) -> int:
+    """그 사진에서 km 가 그림칸 몇 px 인지 (동그라미 반지름·불빛 끄는 넓이)."""
+    return round(km * w * 1.12 / NORTH[img]["km"])
+
+
+def north_jpg(spec: dict, src=None) -> bytes:
+    """{"north": NASA 원본 주소, "at", "km", "ref", "m", "w", "h"} → 북쪽이 위인 JPG. src = 받아 둔 원본 파일(시험용)."""
+    import io
+
+    import numpy as np
+    from PIL import Image, ImageFilter
+    if src is None:
+        r = assets.requests.get(spec["north"], timeout=900, headers={"User-Agent": "CRTshorts/1.0 (educational video tool)"})
+        r.raise_for_status()
+        src = io.BytesIO(r.content)
+    im = Image.open(src).convert("RGB")
+    W, H, k = spec["w"], spec["h"], 2                                # 두 배로 크게 옮긴 뒤 줄임 (불빛 점이 깨지지 않게)
+    s = spec["km"] / W
+    cx, cy = _km(spec["ref"], spec["at"])
+    q = np.array(spec["m"], float).reshape(3, 3) @ np.array([[s / k, 0, cx - W / 2 * s], [0, s / k, cy - H / 2 * s], [0, 0, 1]])
+    q = tuple((q / q[2, 2]).flatten()[:8])
+    edge = Image.new("L", im.size, 0)                                # 원본 사진 끝이 화면 안에 들어오면 곧은 금이 보이지 않게 검정으로 스밈
+    edge.paste(255, (90, 90, im.width - 90, im.height - 90))
+    edge = edge.resize((im.width // 8, im.height // 8)).filter(ImageFilter.GaussianBlur(5)).resize(im.size, Image.BICUBIC)
+    im = Image.composite(im, Image.new("RGB", im.size, (2, 2, 4)), edge)
+    im = im.transform((W * k, H * k), Image.PERSPECTIVE, q, Image.BICUBIC, fillcolor=(2, 2, 4)).resize((W, H), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=92)
+    return buf.getvalue()
+
+
+if not getattr(assets._master_jpg, "north", False):                  # ensure_images 가 {"north": …} 항목을 만나면 위 함수로 (공용 파일은 그대로, 다른 항목은 원래 길)
+    def _master(spec: dict, _old=assets._master_jpg) -> bytes:
+        return north_jpg(spec) if "north" in spec else _old(spec)
+    _master.north = True
+    assets._master_jpg = _master
+
+
+# ---------------------------------------------------------------- 쓰지 않기로 한 영상
+DEAD_FILMS = {f for f in FILMS if f.startswith("gl_") and f != "gl_c_subway_arrive1"}   # Global Lives 2013 전부 (라이선스 표시가 어긋남)
+DEAD = {c for c, v in FOOTAGE.items() if v[0] in DEAD_FILMS}
+
+
+def dead_clips(beats) -> list[str]:
+    """쓰지 않기로 한 영상 구간을 아직 쓰는 비트 → ['o_2025: hp_a_mailbox_out', …] (빈 목록 = 다 바꿈). beats = 에피소드 비트 목록 또는 VIS 표({비트: {"vis","kw"}})."""
+    def names(v):
+        if isinstance(v, dict):
+            for x in v.values():
+                yield from names(x)
+        elif isinstance(v, (list, tuple)):
+            for x in v:
+                yield from names(x)
+        elif isinstance(v, str) and v in DEAD:
+            yield v
+    rows = beats.items() if isinstance(beats, dict) else ((b.get("k") or b.get("key") or f"비트 {i}", b) for i, b in enumerate(beats))
+    return [f"{k}: {n}" for k, b in rows for n in dict.fromkeys(names(b))]
 
 
 def check() -> None:
@@ -518,6 +687,8 @@ def check() -> None:
         assert abs(n - FILM_LEN[f]) < 0.5, f"{p.name} 길이가 {n:.1f}초 (표는 {FILM_LEN[f]}초) → 다른 파일이라 구간 초가 안 맞음"
     for k, (f, start, dur, _w) in FOOTAGE.items():
         assert f in FILMS and start >= 0 and dur > 0 and start + dur <= FILM_LEN[f], f"{k} 구간이 영화 밖: {f} {start}+{dur}"
+    use = sorted((v[0], v[1], v[1] + v[2], k) for k, v in FOOTAGE.items() if k.startswith("hp_r_"))
+    assert all(a[0] != b[0] or a[2] <= b[1] + 1e-6 for a, b in zip(use, use[1:])), "hp_r_ 구간끼리 같은 때가 겹침"
     assert set(FILMS) == {v[0] for v in FOOTAGE.values()} == set(FILM_LEN), "구간이 없는 영화가 있음"
     assert set(CREDIT_OF) == set(IMAGES) | set(FILMS), "설명란 줄이 빠진 자료가 있음"
     print(f"자료 표 이상 없음: 그림 {len(IMAGES)}장 · 영화 {len(FILMS)}개 · 구간 {len(FOOTAGE)}개 "

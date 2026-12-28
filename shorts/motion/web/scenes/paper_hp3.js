@@ -65,8 +65,23 @@
   }
 
   // ------------------------------------------------------------------ hp_stack : 세운 막대 = 집값
-  const U = 32, DX = 48, DY = -30, BASE = 778, BW = 520, SS = 1.4;     // 한 층(1억) 높이 · 옆면 너비 · 윗면 높이 · 창턱 · 막대 너비
+  const U = 32, DX = 48, DY = -30, BASE = 778, BW = 520, SS = 1.8;     // 한 층(1억) 높이 · 옆면 너비 · 윗면 높이 · 창턱 · 막대 너비
   const KIND = { loan: 1, home: 1, gold: 1 };                          // 속이 찬 칸
+  function bundle(g, x, y, w, h, r) {                                 // 돈다발 하나를 앞에서 본 모습
+    const d = (r() - 0.5) * 10; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate((r() - 0.5) * 0.012); g.translate(-w / 2, -h / 2);
+    g.fillStyle = 'rgba(0,0,0,0.55)'; g.beginPath(); g.roundRect(1.5, 3, w, h, 6); g.fill();
+    g.fillStyle = '#efe2b8'; g.beginPath(); g.roundRect(0, 0, w, h, 6); g.fill();                                 // 위쪽에 보이는 종이 옆결
+    for (let q = 2; q < 12; q += 2.1) { g.fillStyle = 'rgba(120,88,30,0.42)'; g.fillRect(3, q, w - 6, 0.8); }
+    g.save(); g.beginPath(); g.roundRect(0, 12, w, h - 12, [2, 2, 6, 6]); g.clip(); g.fillStyle = lg(g, 0, 12, w * 0.3, h, [[0, `rgb(${255},${222 + d},${104 + d})`], [1, `rgb(${240 + d * 0.5},${184 + d},${52 + d})`]]); g.fillRect(0, 12, w, h);
+    g.lineWidth = 1.1; for (let k = 0; k < 9; k++) { g.strokeStyle = k % 2 ? 'rgba(150,92,10,0.34)' : 'rgba(255,248,206,0.55)'; g.beginPath(); for (let q = 0; q <= w; q += 4) { const v = 12 + (h - 12) * (k + 0.5) / 9 + 5 * Math.sin(q / 13 + k * 1.3) + 2.4 * Math.sin(q / 5.5 - k); q ? g.lineTo(q, v) : g.moveTo(q, v); } g.stroke(); }
+    const ros = (cx, cy, R) => { g.fillStyle = 'rgba(255,240,176,0.75)'; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill(); g.strokeStyle = 'rgba(146,84,8,0.72)'; g.lineWidth = 1.2; for (let m = 0; m < 3; m++) { g.beginPath(); for (let a = 0; a <= 72; a++) { const th = a / 72 * TAU, rr = R * (0.94 - m * 0.25) * (1 + 0.09 * Math.sin(th * 10 + m * 1.4)); a ? g.lineTo(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr) : g.moveTo(cx + rr, cy); } g.stroke(); } };
+    ros(w * 0.80, 12 + (h - 12) / 2, h * 0.27); ros(w * 0.20, 12 + (h - 12) / 2, h * 0.17);
+    g.strokeStyle = 'rgba(146,84,8,0.62)'; g.lineWidth = 1.6; g.strokeRect(6, 18, w - 12, h - 25); g.restore();
+    const bx = w * 0.40, bz = w * 0.20; g.fillStyle = 'rgba(70,40,4,0.32)'; g.fillRect(bx - 3, 1, bz + 7, h - 1);         // 흰 띠지
+    g.fillStyle = lg(g, bx, 0, bx + bz, 0, [[0, '#d9d5c9'], [0.14, '#ffffff'], [0.8, '#f6f3ea'], [1, '#cfcabb']]); g.fillRect(bx, 0, bz, h); g.fillStyle = 'rgba(90,80,60,0.28)'; g.fillRect(bx, 12, bz, 1.2);
+    g.strokeStyle = 'rgba(204,66,54,0.85)'; g.lineWidth = 2; g.beginPath(); g.arc(bx + bz / 2, 12 + (h - 12) / 2, 8, 0, TAU); g.stroke();
+    g.fillStyle = lg(g, 0, h - 14, 0, h, [[0, 'rgba(60,34,4,0)'], [1, 'rgba(60,34,4,0.30)']]); g.fillRect(0, h - 14, w, 14); g.restore();
+  }
   function texture(kind, w) {                                         // 앞면 (위에서부터 한 층 = U)
     const N = 17, H = N * U;
     return M.cached(`hp3-tx-${kind}-${w}`, Math.ceil(w * SS), Math.ceil(H * SS), (g) => {
@@ -78,15 +93,9 @@
           for (let j = 0; j < 5; j++) { g.strokeStyle = `rgba(${r() < 0.5 ? '255,255,255' : '10,16,26'},${0.05 + r() * 0.06})`; g.lineWidth = 0.8 + r(); const x = r() * w; g.beginPath(); g.moveTo(x, y + r() * U); g.lineTo(x + 30 + r() * 130, y + r() * U); g.stroke(); }
         }
         grain(g, 0, 0, w, H, 0.13, 0.3);
-      } else if (kind === 'gold') {                                   // 돈다발: 종이 옆결 + 띠지
-        const n = 4, bw = w / n;
-        for (let i = 0; i < N; i++) for (let j = 0; j < n; j++) {
-          const x = j * bw, y = i * U, d = (r() - 0.5) * 22; g.fillStyle = `rgb(${206 + d},${160 + d * 0.9},${66 + d * 0.6})`; g.fillRect(x, y, bw, U);
-          for (let q = 2; q < U - 2; q += 1.9) { g.fillStyle = `rgba(${r() < 0.55 ? '94,62,14' : '255,238,190'},${0.1 + r() * 0.2})`; g.fillRect(x + r() * 3, y + q, bw - r() * 6, 0.9); }
-          g.fillStyle = lg(g, x + bw * 0.36, 0, x + bw * 0.62, 0, [[0, '#cdbf9c'], [0.2, '#f1e7cc'], [0.8, '#e6d9b8'], [1, '#b9a981']]); g.fillRect(x + bw * 0.36, y + 1, bw * 0.26, U - 2);
-          g.fillStyle = 'rgba(60,34,4,0.55)'; g.fillRect(x, y + U - 2.4, bw, 2.4); g.fillStyle = 'rgba(60,34,4,0.4)'; g.fillRect(x, y, 1.8, U); g.fillStyle = 'rgba(255,244,210,0.28)'; g.fillRect(x + 2, y, bw - 4, 1.6);
-        }
-        grain(g, 0, 0, w, H, 0.22, 0.2);
+      } else if (kind === 'gold') {                                   // 돈다발: 세 억 높이 × 세 묶음 = 다발 하나가 1억 (노란 무늬 바탕 · 흰 띠지 하나 · 사이 굵은 틈). 진짜 지폐 도안·인물·숫자 없음
+        g.fillStyle = '#1d150a'; g.fillRect(0, 0, w, H); const n = 3, bw = w / n, bh = U * 3;
+        for (let i = 0; i < Math.ceil(N / 3); i++) for (let j = 0; j < n; j++) bundle(g, j * bw + 5, i * bh + 5, bw - 10, bh - 10, r);
       } else {                                                        // 아파트 한 동: 한 층 = 1억
         g.fillStyle = '#59606c'; g.fillRect(0, 0, w, H);
         g.fillStyle = lg(g, 0, 0, w, 0, [[0, 'rgba(255,255,255,0.10)'], [0.6, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.25)']]); g.fillRect(0, 0, w, H);
@@ -112,18 +121,20 @@
   function sideTex(kind) {
     const N = 17, H = N * U, base = { loan: [47, 58, 75], gold: [138, 101, 34], home: [44, 50, 61] }[kind];
     return M.cached(`hp3-side-${kind}`, DX * 2, H, (g) => {
-      const r = M.rng(77); for (let i = 0; i < N; i++) { const d = (r() - 0.5) * 8; g.fillStyle = `rgb(${base.map((c) => c + d).join(',')})`; g.fillRect(0, i * U, DX * 2, U); g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, i * U + U - 2.4, DX * 2, 2.4); g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(0, i * U, DX * 2, 1.6);
-        if (kind === 'home') { g.fillStyle = r() < 0.4 ? '#d99a50' : '#18202c'; g.fillRect(34, i * U + 8, 28, 15); } if (kind === 'gold') for (let q = 3; q < U - 3; q += 2.2) { g.fillStyle = `rgba(${r() < 0.5 ? '40,24,2' : '240,208,130'},0.22)`; g.fillRect(0, i * U + q, DX * 2, 0.9); } }
+      const r = M.rng(77); for (let i = 0; i < N; i++) { if (kind === 'gold') { if (i % 3 === 0) { g.fillStyle = '#1a1309'; g.fillRect(0, i * U, DX * 2, U * 3); for (let m = 0; m < 2; m++) { const mx = m * DX + 3, mw = DX - 6; g.fillStyle = m ? '#a98c4c' : '#c9ab64'; g.fillRect(mx, i * U + 5, mw, U * 3 - 10); for (let q = 1; q < mw; q += 3) { g.fillStyle = `rgba(${r() < 0.5 ? '84,58,16' : '250,232,178'},0.4)`; g.fillRect(mx + q, i * U + 5, 1.2, U * 3 - 10); } } } continue; }
+        const d = (r() - 0.5) * 8; g.fillStyle = `rgb(${base.map((c) => c + d).join(',')})`; g.fillRect(0, i * U, DX * 2, U); g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, i * U + U - 2.4, DX * 2, 2.4); g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(0, i * U, DX * 2, 1.6);
+        if (kind === 'home') { g.fillStyle = r() < 0.4 ? '#d99a50' : '#18202c'; g.fillRect(34, i * U + 8, 28, 15); }}
       grain(g, 0, 0, DX * 2, H, 0.25, 0.2); g.fillStyle = lg(g, 0, 0, DX * 2, 0, [[0, 'rgba(0,0,0,0.05)'], [1, 'rgba(0,0,0,0.35)']]); g.fillRect(0, 0, DX * 2, H);
     });
   }
-  const TOP = { loan: ['#8798b0', '#667890'], gold: ['#e9c777', '#c09544'], home: ['#6f7683', '#555c69'] };
+  const TOP = { loan: ['#8798b0', '#667890'], gold: ['#efe0ae', '#cdb276'], home: ['#6f7683', '#555c69'] };
   function block(ctx, kind, x0, yt, w, h, cut) {                      // 두께 있는 덩이 (x0 = 왼쪽, yt = 윗면 앞 모서리). cut = 무늬를 위에서 얼마나 잘라 시작할지
     if (h < 1) return;
     const t = texture(kind, w), s = sideTex(kind), c = cut || 0;
     ctx.save(); ctx.transform(1, DY / DX, 0, 1, x0 + w, yt); ctx.drawImage(s, 0, c, DX * 2, Math.min(h, s.height - c), 0, 0, DX, h); ctx.restore();
     const [a, b] = TOP[kind]; poly(ctx, [[x0, yt], [x0 + w, yt], [x0 + w + DX, yt + DY], [x0 + DX, yt + DY]]); ctx.fillStyle = lg(ctx, x0, yt, x0 + w, yt + DY, [[0, a], [1, b]]); ctx.fill();
     if (kind === 'home') { ctx.save(); ctx.strokeStyle = 'rgba(20,24,32,0.35)'; ctx.lineWidth = 3; poly(ctx, [[x0 + 14, yt - 4], [x0 + w - 4, yt - 4], [x0 + w + DX - 12, yt + DY + 4], [x0 + DX + 4, yt + DY + 4]]); ctx.stroke(); ctx.restore(); }
+    if (kind === 'gold') { ctx.save(); ctx.strokeStyle = 'rgba(40,24,4,0.75)'; ctx.lineWidth = 6; [1 / 3, 2 / 3].forEach((u) => { ctx.beginPath(); ctx.moveTo(x0 + w * u, yt); ctx.lineTo(x0 + w * u + DX, yt + DY); ctx.stroke(); }); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(120,88,30,0.35)'; for (let q = 0.14; q < 1; q += 0.14) { ctx.beginPath(); ctx.moveTo(x0 + DX * q, yt + DY * q); ctx.lineTo(x0 + w + DX * q, yt + DY * q); ctx.stroke(); } ctx.restore(); }
     ctx.drawImage(t, 0, c * SS, w * SS, Math.min(h, 17 * U - c) * SS, x0, yt, w, h);
     ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.fillRect(x0, yt, w, 2); ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(x0, yt, 2.4, h);
     ctx.fillStyle = lg(ctx, 0, yt + h - 60, 0, yt + h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.26)']]); ctx.fillRect(x0, Math.max(yt, yt + h - 60), w, Math.min(60, h));
@@ -138,7 +149,11 @@
     if (o.glow) { ctx.setLineDash([]); const F = o.open ? [L[3], L[0], L[1], L[2]] : [...L, L[0]]; ln(F, 0.10 * o.glow, o.lw * 5); ln(F, 0.12 * o.glow, o.lw * 2.8); if (o.dash) ctx.setLineDash(o.dash); }
     ln(o.open ? [L[3], L[0], L[1], L[2]] : [...L, L[0]], 1, o.lw); ctx.restore();
   }
+  const steel = (len = BW + 60, th = 24) => M.cached(`hp3-steel-${len}`, len, th, (g) => { g.fillStyle = lg(g, 0, 0, 0, th, [[0, '#eef2f6'], [0.12, '#b7c0cb'], [0.5, '#8f9aa8'], [0.86, '#6c7785'], [1, '#434c58']]); g.fillRect(0, 0, len, th);
+      const r = M.rng(55); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '20,26,34'},${r() * 0.13})`; g.fillRect(r() * len, r() * th, 30 + r() * 160, 0.8); }
+      [26, len - 26, len * 0.33, len * 0.67].forEach((bx) => { g.fillStyle = rg(g, bx - 1.5, th / 2 - 1.5, 0, 7, [[0, '#f4f7fa'], [0.6, '#818c99'], [1, '#39424d']]); g.beginPath(); g.arc(bx, th / 2, 6, 0, TAU); g.fill(); }); });
   function plate(ctx, x0, y, len, ang, a, o = {}) {                   // 쇠 뚜껑: 왼쪽 경첩(x0, y)에서 ang 만큼 열림. y = 아랫면
+    if (o.flip) return slab(ctx, x0, y, len, ang, a);
     const th = 24, ca = Math.cos(ang), sa = Math.sin(ang), R = (u, v) => [x0 + u * ca + v * sa, y + u * sa - v * ca];   // u = 길이, v = 두께 위로
     const f = [R(0, 0), R(len, 0), R(len, th), R(0, th)], bk = f.map(([px, py]) => [px + DX, py + DY]);
     ctx.save(); ctx.globalAlpha *= a;
@@ -146,13 +161,17 @@
     if (ca > 0.2) { poly(ctx, [f[1], f[2], bk[2], bk[1]]); ctx.fillStyle = '#5c6673'; ctx.fill(); }
     else { poly(ctx, [f[0], f[1], bk[1], bk[0]]); ctx.fillStyle = '#4b5562'; ctx.fill(); poly(ctx, [f[1], f[2], bk[2], bk[1]]); ctx.fillStyle = '#98a3b1'; ctx.fill(); }
     ctx.save(); ctx.translate(x0, y); ctx.rotate(ang);
-    const im = M.cached(`hp3-steel-${len}`, len, th, (g) => { g.fillStyle = lg(g, 0, 0, 0, th, [[0, '#eef2f6'], [0.12, '#b7c0cb'], [0.5, '#8f9aa8'], [0.86, '#6c7785'], [1, '#434c58']]); g.fillRect(0, 0, len, th);
-      const r = M.rng(55); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '20,26,34'},${r() * 0.13})`; g.fillRect(r() * len, r() * th, 30 + r() * 160, 0.8); }
-      [26, len - 26, len * 0.33, len * 0.67].forEach((bx) => { g.fillStyle = rg(g, bx - 1.5, th / 2 - 1.5, 0, 7, [[0, '#f4f7fa'], [0.6, '#818c99'], [1, '#39424d']]); g.beginPath(); g.arc(bx, th / 2, 6, 0, TAU); g.fill(); }); });
+    const im = steel(len, th);
     ctx.drawImage(im, 0, -th, len, th);
     const gl = ((o.t || 0) * 90) % (len + 900) - 200; if (gl < len) { ctx.save(); ctx.beginPath(); ctx.rect(0, -th, len, th); ctx.clip(); ctx.fillStyle = lg(ctx, gl, 0, gl + 160, 0, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,0.45)'], [1, 'rgba(255,255,255,0)']]); ctx.fillRect(gl, -th, 160, th); ctx.restore(); }   // 쇠에 비친 불빛이 천천히 지나감
     ctx.restore(); ctx.restore();
     if (o.rec !== false && ang > -0.05) M.recLocal(ctx, x0, y - th, x0 + len, y, { k: 'x' });
+  }
+  function slab(ctx, x0, y, len, ang, a) {                            // 왼쪽으로 넘어가는 뚜껑 (ang 0 → -π): 보이는 면만 골라 그림
+    const th = 24, ca = Math.cos(ang), sa = Math.sin(ang), R = (u, v) => [x0 + u * ca + v * sa, y + u * sa - v * ca], f = [R(0, 0), R(len, 0), R(len, th), R(0, th)], mx = (f[0][0] + f[2][0]) / 2, my = (f[0][1] + f[2][1]) / 2;
+    ctx.save(); ctx.globalAlpha *= a;
+    f.forEach((p, i) => { const q = f[(i + 1) % 4]; let nx = q[1] - p[1], ny = p[0] - q[0]; if (nx * ((p[0] + q[0]) / 2 - mx) + ny * ((p[1] + q[1]) / 2 - my) < 0) { nx = -nx; ny = -ny; } if (nx * DX + ny * DY <= 0) return; const L = Math.hypot(nx, ny) || 1, up = -ny / L; poly(ctx, [p, q, [q[0] + DX, q[1] + DY], [p[0] + DX, p[1] + DY]]); ctx.fillStyle = up > 0.5 ? lg(ctx, Math.min(p[0], q[0]), 0, Math.max(p[0], q[0]) + DX, 0, [[0, '#aeb8c4'], [0.5, '#f2f5f8'], [1, '#b3bdc9']]) : `rgb(${Math.round(92 + 60 * Math.max(0, up))},${Math.round(102 + 62 * Math.max(0, up))},${Math.round(116 + 64 * Math.max(0, up))})`; ctx.fill(); });
+    ctx.translate(x0, y); ctx.rotate(ang); if (ca < 0) { ctx.translate(0, -th); ctx.scale(1, -1); } ctx.drawImage(steel(), 0, -th, len, th); ctx.restore();
   }
   function rail(ctx, x, yb, yt, yc, a) {                              // 뚜껑이 오르내리는 쇠 기둥 (경첩 고리 yc)
     ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = lg(ctx, x - 8, 0, x + 8, 0, [[0, '#4a535f'], [0.35, '#c2cad4'], [0.6, '#8f9aa7'], [1, '#39414c']]); ctx.beginPath(); ctx.roundRect(x - 8, yt, 16, yb - yt, 6); ctx.fill();
@@ -186,7 +205,8 @@
       g.strokeStyle = 'rgba(64,44,12,0.55)'; g.lineWidth = 2.6; g.lineCap = 'round'; for (let j = 0; j < 3; j++) { const y0 = 28 + j * 15; g.beginPath(); g.moveTo(14, y0); let px = 14; const e = j === 2 ? 40 : 58 + r() * 12; while (px < e) { px += 5 + r() * 5; g.lineTo(px, y0 + (r() - 0.5) * 5); } g.stroke(); } });
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot + Math.sin(t * 1.3 + i * 1.7) * 0.012); ctx.scale(s, s); soft(ctx, -n / 2 + 4, -n / 2 + 8, n - 4, n - 2, 9, 0.5); ctx.drawImage(im, -n / 2, -n / 2, 100, 100); ctx.restore();
   }
-  function slot(b, i) {                                              // 막대 양옆 두 줄 × 여섯 칸 (가운데 글을 안 가림)
+  function slot(b, i, tidy) {                                        // 막대 양옆 두 줄 × 여섯 칸 (가운데 글을 안 가림). tidy = 서로 안 겹치게
+    if (tidy) { const r = M.rng(900 + i * 13 + b.i * 211), col = (i + b.i) % 2, row = [2, 4, 0, 5, 1, 3][Math.floor(i / 2) % 6]; return [b.x + (col ? 1 : -1) * (b.w / 2 - 34) + (r() - 0.5) * 12, BASE - 42 - row * 86 + (r() - 0.5) * 6, (r() - 0.5) * 0.18]; }
     const r = M.rng(900 + i * 13 + b.i * 211), col = (i + b.i) % 2, row = [2, 4, 0, 5, 1, 3][Math.floor(i / 2) % 6]; return [b.x + (col ? 1 : -1) * (b.w / 2 - 26) + (r() - 0.5) * 20, BASE - 44 - row * 76 + (r() - 0.5) * 16, (r() - 0.5) * 0.26];
   }
 
@@ -201,20 +221,23 @@
 
   RAW('hp_stack', (ctx, it, k, age, info) => {
     const T = (v) => at(info, v), t = info.t, bars = it.bars, ev = (k2, i) => (it[k2] || []).filter((e) => e[1] === i).map((e) => [T(e[0]), ...e.slice(2)]).sort((a, b) => a[0] - b[0]);
-    if (it.sill !== false) sill(ctx);
+    // 크기: zoom = 배율 또는 [처음 배율, [때, 배율, 초]…] · floor = 창턱이 놓일 화면 y. 가로 자리(x)는 모두 화면 px → ix 로 안쪽 자리로 바꿈
+    const zk = [it.zoom == null ? 1 : it.zoom].flat(), Z = zk.slice(1).reduce((z, [c, v, d]) => lerp(z, v, E.inOutCubic(seg(age, T(c), T(c) + (d || 1.1)))), zk[0]), FL = it.floor == null ? BASE : it.floor, ix = (x) => 960 + (x - 960) / Z;
+    ctx.save(); ctx.translate(0, FL - BASE); if (it.sill !== false) sill(ctx); ctx.translate(960, BASE); ctx.scale(Z, Z); ctx.translate(-960, -BASE);
     // 강조: 고른 칸만 밝게
     let fk = null, fa = 0; (it.focus || []).forEach(([c, kd]) => { const e = seg(age, T(c), T(c) + 0.5); if (e <= 0) return; if (kd) { fk = kd; fa = e; } else fa *= 1 - e; });
     const dimOf = (kd) => (fk && kd !== fk ? 0.62 * fa : 0);
 
     const st = bars.map((b0, i) => {                                  // 막대마다 지금 상태
       const b = { i, x: b0.x, w: b0.w || BW, name: b0.name || '', nz: b0.size || 62, na: 1, dy: 0 };
-      ev('move', i).forEach(([T0, x, d]) => { b.x = lerp(b.x, x, E.inOutCubic(seg(age, T0, T0 + (d || 1.1)))); });
+      ev('move', i).forEach(([T0, x, d]) => { b.x = lerp(b.x, x, E.inOutCubic(seg(age, T0, T0 + (d || 1.1)))); }); b.sx = b.x; b.x = ix(b.x);
       let tot = b0.total; (it.low ? [it.low].flat(Array.isArray(it.low[0]) && Array.isArray(it.low[0][0]) ? 1 : 0) : []).forEach((e) => { if (e[1] === i) tot *= lerp(1, e[2], E.inOutCubic(seg(age, T(e[0]), T(e[0]) + 1.5))); });
       ev('names', i).forEach(([T0, s, z]) => { const q = seg(age, T0, T0 + 0.5); if (q <= 0) return; if (s === b.name) b.nz = lerp(b.nz, z || b.nz, E.inOutCubic(q)); else { b.na = Math.abs(1 - 2 * q); if (q > 0.5) { b.name = s; if (z) b.nz = z; } } });
       // 뚜껑
-      let lid = b0.lid != null ? { v: b0.lid, open: 0, a: 1, hit: 99 } : null, was = lid ? lid.v : null;
+      let lid = b0.lid != null ? { v: b0.lid, open: b0.left ? 1 : 0, left: b0.left ? 1 : null, a: 1, hit: 99 } : null, was = lid ? lid.v : null;
       ev('lid', i).forEach(([T0, v]) => {
-        if (v == null) { if (!lid || age < T0) return; lid.open = E.inOutCubic(seg(age, T0, T0 + 0.55)); lid.a = 1 - seg(age, T0 + 0.5, T0 + 0.95); return; }
+        if (v === 'left') { if (!lid || age < T0) return; lid.left = E.inOutCubic(seg(age, T0, T0 + 0.7)); lid.open = lid.left; return; }
+        if (v == null) { if (!lid || age < T0) return; if (lid.left) { lid.a = 1 - seg(age, T0, T0 + 0.3); return; } lid.open = E.inOutCubic(seg(age, T0, T0 + 0.55)); lid.a = 1 - seg(age, T0 + 0.5, T0 + 0.95); return; }
         if (!lid) { lid = { v, a: seg(age, T0 - 0.95, T0 - 0.6), open: 1 - Math.pow(seg(age, T0 - 0.34, T0), 2.4), hit: age - T0 }; if (lid.hit > 0) lid.open = 0.045 * Math.exp(-8 * lid.hit) * Math.abs(Math.sin(19 * lid.hit)); was = v; return; }
         const pre = seg(age, T0 - 0.5, T0 - 0.2), f = Math.pow(seg(age, T0 - 0.2, T0), 2); if (pre <= 0) return;
         b.rat = pre < 1 ? Math.sin(age * 70) * 1.6 * pre : 0; lid.v = lerp(was, v, f); if (age >= T0) { lid.hit = age - T0; was = v; }
@@ -266,18 +289,23 @@
         p.box = [xx, yt + dy, h]; ctx.restore();
         p.al = al;
       });
-      if (b.lid && b.lid.a > 0) { const l = b.lid, yy = Y(l.v) + (b.rat || 0), xl = x0 - 26, open = -l.open * 1.5; rail(ctx, xl, BASE + 4, Math.min(Y(l.v) - 90, b.top + 120), yy, l.a); plate(ctx, xl, yy, b.w + 60, open, l.a, { t }); puff(ctx, x0 - 10, x0 + b.w + DX, yy, l.hit, 31 + b.i); if (l.hit >= 0 && l.hit < 0.16) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha *= 1 - l.hit / 0.16; ctx.fillStyle = lg(ctx, 0, yy - 40, 0, yy + 20, [[0, 'rgba(255,240,210,0)'], [0.6, 'rgba(255,240,210,0.5)'], [1, 'rgba(255,240,210,0)']]); ctx.fillRect(x0 - 20, yy - 40, b.w + 60, 60); ctx.restore(); } }
+      if (b.lid && b.lid.a > 0) { const l = b.lid, yy = Y(l.v) + (b.rat || 0), xl = x0 - 26, open = l.left == null ? -l.open * 1.5 : -Math.PI * l.left, len = l.left == null ? b.w + 60 : lerp(b.w + 60, (it.shelf && it.shelf[3]) || 300, seg(l.left, 0, 0.55)); rail(ctx, xl, BASE + 4, Math.min(Y(l.v) - 90, b.top + 120), yy, l.a); ctx.save(); if (open < -Math.PI / 2) { ctx.beginPath(); ctx.rect(x0 - 3000, -3000, 3000, 6000); ctx.clip(); } plate(ctx, xl, yy - (l.left ? 24 * E.inOutSine(l.left) : 0), len, open, l.a, { t, flip: l.left != null && l.left > 0 }); ctx.restore(); puff(ctx, x0 - 10, x0 + b.w + DX, yy, l.hit, 31 + b.i); if (l.hit >= 0 && l.hit < 0.16) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha *= 1 - l.hit / 0.16; ctx.fillStyle = lg(ctx, 0, yy - 40, 0, yy + 20, [[0, 'rgba(255,240,210,0)'], [0.6, 'rgba(255,240,210,0.5)'], [1, 'rgba(255,240,210,0)']]); ctx.fillRect(x0 - 20, yy - 40, b.w + 60, 60); ctx.restore(); } }
+      if (!plain && (it.shelfBar || 0) === b.i && b.lid && b.lid.left > 0) { const l = b.lid, xl = x0 - 26, len = (it.shelf && it.shelf[3]) || 300, xe = xl - len, cx = (xe + xl) / 2 - 6;
+        if (it.shelf) { const q = seg(age, T(it.shelf[0]), T(it.shelf[0]) + 0.3) * l.a; if (q > 0) sans(ctx, it.shelf[1], cx, Y(l.v) - 24 + DY - 14, it.shelf[2], { alpha: q, weight: 900, soft: true }); }
+        if (it.gap) { const [c, lo, hi, s, z] = it.gap, q = seg(age, T(c), T(c) + 0.5) * (l.a > 0 ? 1 : 0); if (q > 0) { const e = E.inOutCubic(q), xs = lerp(x0, xe, e), yy = Y(hi), hh = (hi - lo) * U; ctx.save(); ctx.globalAlpha *= l.a; ctx.beginPath(); ctx.rect(xs, yy, Math.max(0, xl - 8 - xs), hh); ctx.rect(Math.max(xs, xl + 8), yy, x0 - Math.max(xs, xl + 8), hh); ctx.clip(); ctx.fillStyle = '#ffce2e'; ctx.fillRect(xs, yy, x0 - xs, hh); ctx.strokeStyle = 'rgba(150,96,4,0.55)'; ctx.lineWidth = 4; for (let u = xe - hh; u < x0 + hh; u += 18) { ctx.beginPath(); ctx.moveTo(u, yy + hh); ctx.lineTo(u + hh, yy); ctx.stroke(); } ctx.fillStyle = 'rgba(120,74,0,0.8)'; ctx.fillRect(xs, yy + hh - 2.5, x0 - xs, 2.5); ctx.restore();
+          const qa = seg(age, T(c) + 0.3, T(c) + 0.55) * l.a, p = lerp(1.2, 1, E.outBack(seg(age, T(c) + 0.3, T(c) + 0.6))); if (qa > 0) { ctx.save(); ctx.translate(cx, Y(lo) + z * 0.62); ctx.scale(p, p); sans(ctx, s, 0, z * 0.36, z, { color: GOLD, alpha: qa, weight: 900, soft: true }); ctx.restore(); } } } }
+      if (!plain) (it.over || []).filter((o) => o[1] === b.i).forEach(([c, , s, z, col, o]) => { const q = seg(age, T(c), T(c) + 0.15) * (o == null ? 1 : 1 - seg(age, T(o), T(o) + 0.2)); if (q <= 0) return; const p = lerp(1.22, 1, E.outBack(seg(age, T(c), T(c) + 0.3))); ctx.save(); ctx.translate(b.x + DX * 0.4, b.top + DY - 24 - b.nz * 1.08); ctx.scale(p, p); sans(ctx, s, 0, 0, z, { color: col || YEL, alpha: q, weight: 900, soft: true }); ctx.restore(); });   // 이름 위 한 줄 (때)
       (it.marks || []).filter((m) => m[1] === b.i).forEach(([c, , v, s, z, o]) => {          // 옆에서 들어와 닿는 한도 눈금 (뚜껑의 자리)
         const q = seg(age, T(c) - 0.3, T(c) + 0.05) * (o == null ? 1 : 1 - seg(age, T(o), T(o) + 0.35)); if (q <= 0) return; const yy = Y(v) + 12, xr = x0 + b.w + 6 + 420 * (1 - E.outCubic(q)); ctx.save(); ctx.globalAlpha *= seg(q, 0, 0.35);
         const w = width(ctx, s, z || 56), W = w + 150; ctx.save(); ctx.globalAlpha *= 0.9; ctx.strokeStyle = '#e8edf3'; ctx.lineWidth = 4; ctx.setLineDash([14, 12]); ctx.beginPath(); ctx.moveTo(x0, yy - 12); ctx.lineTo(x0 + b.w, yy - 12); ctx.stroke(); ctx.restore();
         plate(ctx, xr, yy, W, 0, 1, { t, rec: false }); soft(ctx, xr + 62, yy + 14, w + 44, (z || 56) * 1.35, 12, 0.5); paperFill(ctx, xr + 60, yy + 6, w + 48, (z || 56) * 1.42, 33);
         sans(ctx, s, xr + 84, yy + 6 + (z || 56) * 1.06, z || 56, { color: INK, align: 'left', weight: 900 }); ctx.restore(); });
       if (!plain) {
-        const side = seg(1950 - b.x - 250, 0, 90) * seg(b.x + 30 - 250, 0, 90); ctx.save(); ctx.globalAlpha *= side;   // 밀려 들어오고 나가는 막대의 글은 화면 안에 다 들어왔을 때만
+        const side = seg(1950 - b.sx - 250 * Z, 0, 90) * seg(b.sx + 30 - 250 * Z, 0, 90); ctx.save(); ctx.globalAlpha *= side;   // 밀려 들어오고 나가는 막대의 글은 화면 안에 다 들어왔을 때만
         const strap = b.L.find((p) => p.k === 'gold' && p.s && p.box); if (strap) { const [xx, yy] = strap.box, z = strap.z, h2 = z * 1.7, cy = Y(b.tot * 0.52) + (yy - Y(strap.y1)); ctx.save(); ctx.globalAlpha *= strap.al;      // 전부 현금: 돈다발을 두른 넓은 띠지
           paperFill(ctx, xx, cy - h2 / 2, b.w, h2, 41); poly(ctx, [[xx + b.w, cy - h2 / 2], [xx + b.w + DX, cy - h2 / 2 + DY], [xx + b.w + DX, cy + h2 / 2 + DY], [xx + b.w, cy + h2 / 2]]); ctx.fillStyle = '#b5a888'; ctx.fill(); ctx.fillStyle = lg(ctx, xx, 0, xx + b.w, 0, [[0, 'rgba(255,255,255,0.15)'], [0.6, 'rgba(0,0,0,0)'], [1, 'rgba(60,40,10,0.2)']]); ctx.fillRect(xx, cy - h2 / 2, b.w, h2);
           ctx.fillStyle = 'rgba(60,34,4,0.35)'; ctx.fillRect(xx, cy + h2 / 2, b.w, 5); sans(ctx, strap.s, xx + b.w / 2, cy + z * 0.35, z, { color: INK, weight: 900, alpha: seg(cy - z * 0.5, -30, 40) }); ctx.restore(); }
-        b.L.forEach((p) => { if (!p.box || p.k === 'gold') return; const [xx, yy, h0] = p.box, onLid = b.lid && Math.abs(p.y0 - b.lid.v) < 1.2 && p.y0 > 0 ? b.lid.a : 0, h = h0 - 50 * onLid, cx = xx + b.w / 2, cy = yy + h / 2 - (p.k === 'loan' ? 6 : 0), dl = 1 - 0.9 * dimOf(p.k) / 0.62 * 0.6;
+        b.L.forEach((p) => { if (!p.box || p.k === 'gold') return; const [xx, yy, h0] = p.box, onLid = b.lid && Math.abs(p.y0 - b.lid.v) < 1.2 && p.y0 > 0 ? b.lid.a * (1 - Math.min(1, b.lid.open * 4)) : 0, h = h0 - 50 * onLid, cx = xx + b.w / 2, cy = yy + h / 2 - (p.k === 'loan' ? 6 : 0), dl = 1 - 0.9 * dimOf(p.k) / 0.62 * 0.6;
           if (p.k === 'home') { if (p.s) sign(ctx, p.s, cx, cy, p.z, { rot: -0.012 }); return; }
           if (p.old) label(ctx, p.old, cx, cy, h, p.oa * dl, p.old.z);
           ctx.save(); if (p.pop && p.pop !== 1) { ctx.translate(cx, cy); ctx.scale(p.pop, p.pop); ctx.translate(-cx, -cy); } label(ctx, p, cx, cy, h, p.la * dl * p.al, p.z); ctx.restore(); });
@@ -287,26 +315,31 @@
       ctx.restore();
     };
     // 그리는 차례: 같은 막대(뒤) → 막대 → 조각 → 쪽지
-    (it.copies || []).forEach(([c, x], j) => { const T0 = T(c), q = seg(age, T0 - 0.42, T0); if (q <= 0) return; const s = st[0], cp = { ...s, x, i: 50 + j, lid: null, name: '', dy: q < 1 ? -(1100) * (1 - q * q) : land(age - T0, 9), L: s.L.map((p) => ({ ...p, leave: null, enter: null, a: 1 })) }; drawBar(cp, true); puff(ctx, x - s.w / 2, x + s.w / 2 + DX, BASE, age - T0, 71 + j); });
+    (it.copies || []).forEach(([c, X0], j) => { const x = ix(X0), T0 = T(c), q = seg(age, T0 - 0.42, T0); if (q <= 0) return; const s = st[0], cp = { ...s, x, sx: X0, i: 50 + j, lid: null, name: '', dy: q < 1 ? -(1100) * (1 - q * q) : land(age - T0, 9), L: s.L.map((p) => ({ ...p, leave: null, enter: null, a: 1 })) }; drawBar(cp, true); puff(ctx, x - s.w / 2, x + s.w / 2 + DX, BASE, age - T0, 71 + j); });
     st.forEach((b) => drawBar(b, false));
     st.forEach((b) => { if (b.t1 != null && b.L.some((p) => p.k === 'gold')) puff(ctx, b.x - b.w / 2, b.x + b.w / 2 + DX, BASE, age - b.t1, 17); });
 
     const pc = it.piece; if (pc) {                                    // 조각 = 가진 집 한 동 (한 층 = 1억)
       const b = st[pc.bar || 0], v = pc.v || 10, w = pc.w || BW, h = v * U, a0 = pc.in == null ? -9 : T(pc.in), q0 = seg(age, a0, a0 + 0.5); let gone = false;
       if (q0 > 0) {
-        let px = pc.x, py = BASE - (pc.y || 0) * U, al = seg(q0, 0, 0.5), sh = 1; if (pc.in != null) py += 46 * (1 - E.outCubic(q0)) * (pc.hang ? 0 : -1) + land(age - a0 - 0.5, 3);
+        let px = ix(pc.x), py = BASE - (pc.y || 0) * U, al = pc.from ? 1 : seg(q0, 0, 0.5), sh = 1; const ax0 = px; if (pc.from) px += (1 - E.outCubic(seg(age, a0, a0 + (pc.fd || 0.95)))) * (2300 / Z); else if (pc.in != null) py += 46 * (1 - E.outCubic(q0)) * (pc.hang ? 0 : -1) + land(age - a0 - 0.5, 3);
         if (pc.slot != null) { const S0 = T(pc.slot), rise = E.inOutCubic(seg(age, S0, S0 + 0.36)), go = E.inOutCubic(seg(age, S0 + 0.24, S0 + 0.74)), top = BASE - (pc.over || 6) * U - U * 0 - 12; py = lerp(py, top, rise); px = lerp(px, b.x, go); sh = 1 - 0.6 * rise * (1 - go); if (age >= S0 + 0.74) gone = true; }   // 이때부터는 막대의 칸(home)이 이어받아 내려앉음
+        if (pc.out != null) { al *= 1 - seg(age, T(pc.out), T(pc.out) + 0.2); if (al <= 0) gone = true; }
+        const TS = pc.snap == null ? 1e9 : T(pc.snap);
+        if (pc.go) { const [c, X2, y2] = pc.go, G0 = T(c), rise = E.inOutCubic(seg(age, G0, G0 + 0.6)), u = Math.pow(seg(Math.min(age, TS), G0 + 0.3, Math.min(TS, G0 + (pc.go[3] || 9))), 1.25), q = age - TS; px = lerp(px, ix(X2), u); py = lerp(py, BASE - y2 * U, rise); sh = 1 - 0.5 * rise; if (q < 0) py += Math.sin((age - G0) * 3.2) * 2.4 * rise; else { px -= 9 * Math.exp(-7 * q) * Math.cos(24 * q) - 9 * Math.exp(-7 * q); py += Math.sin((TS - G0) * 3.2) * 2.4 * rise * (1 - seg(q, 0, 0.12)) + 5 * Math.exp(-8 * q) * Math.sin(26 * q); } }   // 빈칸 쪽으로 들려 미끄러지다 snap 에서 덜컥 멈춤
         let pull = 0, tension = 0; if (pc.stuck != null) {            // 테이프만 늘어나고 안 떨어짐: 두 번 당겼다 놓임 → 나중에 거의 닿을 듯
           const tug = (S0, amp) => { const u = age - S0; if (u <= 0) return 0; if (u < 0.95) return amp * E.outCubic(seg(u, 0, 0.6)) + (u > 0.55 ? Math.sin(u * 55) * 1.8 : 0); const z = u - 0.95; return amp * Math.exp(-6 * z) * Math.cos(15 * z); };
           const S0 = T(pc.stuck), a1 = tug(S0, 62), a2 = tug(S0 + 1.75, 84); pull = a1 + a2; if (pc.near != null) { const n0 = T(pc.near) + 0.25, e = E.inOutCubic(seg(age, n0, n0 + 1.3)), hang = pc.reach || 92; pull = lerp(pull, hang + Math.sin(t * 46) * 0.9 + Math.sin(t * 2.2) * 2.5, e); }
           tension = clamp(pull / 90, 0, 1.2); px -= pull; }
+        if (pc.ghost && !gone) { gone = true; const x0 = px - w / 2, yt = py - h; ctx.save(); ctx.globalAlpha *= al; ctx.fillStyle = 'rgba(8,11,18,0.55)'; ctx.fillRect(x0, yt, w, h); ctx.fillStyle = 'rgba(214,222,234,0.10)'; for (let f = 0; f < v; f++) for (let c = 0; c < 4; c++) ctx.fillRect(x0 + 24 + c * (w - 28) / 4, yt + f * U + 8, (w - 28) / 4 * 0.62, 16); wire(ctx, x0, yt, w, h, { c: '#c9d2de', lw: 4.5, dash: [20, 15], t }); if (pc.s) label(ctx, { s: pc.s, k: 'empty' }, px, yt + h / 2, h, 1, pc.z || 84); M.recLocal(ctx, x0, yt, x0 + w, py, { k: 'm', t: 'hp_stack' }); ctx.restore(); }   // 집이 있어야 할 빈자리
         if (!gone) {
           ctx.save(); ctx.globalAlpha *= al; const x0 = px - w / 2, yt = py - h, rt = pc.hang ? pull * 0.00012 : 0; ctx.translate(px, py); ctx.rotate(-rt); ctx.translate(-px, -py);
           soft(ctx, x0 + 26, yt + 24, w + 30, h - 14, 40, 0.5 * sh); if (!pc.hang) soft(ctx, x0 - 14, BASE - 16, w + DX + 26, 30, 16, 0.7 * (py > BASE - 6 ? 1 : 0.25));
           block(ctx, 'home', x0, yt, w, h, 0); { const r = M.rng(5), bw = (w - 28) / 4; for (let j = 0; j < 9; j++) { const c = Math.floor(r() * 4), f = Math.floor(r() * 9), tw = Math.sin(t * (0.5 + r() * 0.6) + r() * 9); if (tw > 0.2 && f * U + 24 < h) { ctx.fillStyle = `rgba(255,214,150,${0.5 * seg(tw, 0.2, 0.6)})`; ctx.fillRect(x0 + 14 + c * bw + bw * 0.08, yt + f * U + 7, bw * 0.5, 17); } } }
           const ls = pc.label == null ? 99 : age - T(pc.label); if (pc.s && ls > 0) sign(ctx, pc.s, px, yt + h / 2, pc.z || 84, { rot: -0.012, k: seg(ls, 0, 0.28) }); ctx.restore();
+          if (pc.tapes !== false && age >= TS) [[-w / 2 + 22, 4, -0.74, 0], [w / 2 + 24, 2, 0.70, 0.11]].forEach(([tx, ty, r0, d]) => { const q = age - TS - d; if (q < 0) return; const p = lerp(1.7, 1, E.outCubic(seg(q, 0, 0.1))); ctx.save(); ctx.globalAlpha *= seg(q, 0, 0.04); ctx.translate(px + tx, yt + ty); ctx.rotate(r0); ctx.scale(p, p); soft(ctx, -108, -24, 216, 58, 9, 0.5 * seg(q, 0.05, 0.12)); tape(ctx, 0, 0, 226, 64, 0, 0.97); ctx.restore(); });   // '안 팔립니다'에 두 위 모서리에 탁 붙는 테이프 (유리에 붙인 종이처럼)
           if (pc.hang) [[0.12, -0.10], [0.86, 0.07]].forEach(([v1, sk], j) => {   // 유리에 붙은 종이 테이프: 조각이 당겨질수록 가운데가 가늘어지며 늘어남
-            const ax = pc.x + w / 2 + DX + 58, ay = yt + h * v1 + DY * 0.6 + sk * 200, bx = px + w / 2 - 34, by = yt + h * v1 + 8, n = 27, m = n * (1 - 0.34 * tension), dx = ax - bx, dy = ay - by, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+            const ax = ax0 + w / 2 + DX + 58, ay = yt + h * v1 + DY * 0.6 + sk * 200, bx = px + w / 2 - 34, by = yt + h * v1 + 8, n = 27, m = n * (1 - 0.34 * tension), dx = ax - bx, dy = ay - by, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
             ctx.save(); ctx.globalAlpha *= al; ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 5; ctx.beginPath(); ctx.moveTo(bx + nx * n, by + ny * n); ctx.quadraticCurveTo(bx + dx * 0.5 + nx * m * 0.86, by + dy * 0.5 + ny * m * 0.86, ax + nx * n, ay + ny * n);
             for (let z = 5; z >= 0; z--) { const q = -n + (2 * n) * z / 6; ctx.lineTo(ax + nx * q + (z % 2 ? 6 : 0), ay + ny * q); } ctx.lineTo(ax - nx * n, ay - ny * n); ctx.quadraticCurveTo(bx + dx * 0.5 - nx * m * 0.86, by + dy * 0.5 - ny * m * 0.86, bx - nx * n, by - ny * n); ctx.closePath();
             ctx.fillStyle = lg(ctx, bx, by, ax, ay, [[0, 'rgba(226,210,168,0.95)'], [0.5, `rgba(240,228,192,${0.95 - 0.25 * tension})`], [1, 'rgba(222,205,160,0.95)']]); ctx.fill(); ctx.shadowColor = 'transparent';
@@ -316,13 +349,14 @@
       }
     }
     // 쪽지: 처음 장수 → 늘어남(notes) → 건너감(flow)
-    const cnt = bars.map((b0) => Array.from({ length: b0.notes || 0 }, () => -9)); (it.notes || []).forEach(([c, i, n]) => { const T0 = T(c); while (cnt[i].length < n) cnt[i].push(T0 + (cnt[i].length - (bars[i].notes || 0)) * 0.13 + i * 0.06); });
+    const nk = it.zoom != null ? 0.86 : 1, cnt = bars.map((b0) => Array.from({ length: b0.notes || 0 }, () => -9)); (it.notes || []).forEach(([c, i, n]) => { const T0 = T(c); while (cnt[i].length < n) cnt[i].push(T0 + (cnt[i].length - (bars[i].notes || 0)) * 0.13 + i * 0.06); });
     const fl = it.flow ? { t0: T(it.flow[0]), t1: T(it.flow[1]), a: it.flow[2], b: it.flow[3], n: it.flow[4] } : null;
-    st.forEach((b, i) => cnt[i].forEach((T0, j) => { if (fl && fl.a === i && j >= cnt[i].length - fl.n) return; const q = seg(age, T0, T0 + 0.2); if (q <= 0) return; const [x, y, r] = slot(b, j); ctx.save(); ctx.globalAlpha *= seg(q, 0, 0.5); note(ctx, x, y, r, 1.35 - 0.35 * E.outCubic(q), t, i * 12 + j); ctx.restore(); }));
+    st.forEach((b, i) => cnt[i].forEach((T0, j) => { if (fl && fl.a === i && j >= cnt[i].length - fl.n) return; const q = seg(age, T0, T0 + 0.2); if (q <= 0) return; const [x, y, r] = slot(b, j, it.zoom != null); ctx.save(); ctx.globalAlpha *= it.zoom != null ? seg(q, 0, 0.12) : seg(q, 0, 0.5); note(ctx, x, y, r, (1.35 - 0.35 * E.outCubic(q)) * nk, t, i * 12 + j); ctx.restore(); }));
     // 건너가는 길: 먼저 위로 떠올라(맨 위 = 그림칸 24) 이름 위를 넘고 내려앉음 — 곧장 가면 '12억'·'9억' 글자를 가로질러 겹쳐 보임
-    if (fl) for (let j = 0; j < fl.n; j++) { const src = cnt[fl.a].length - 1 - j, T0 = lerp(fl.t0, fl.t1 - 0.72, fl.n > 1 ? j / (fl.n - 1) : 0), q = seg(age, T0, T0 + 0.72), [x0, y0, r0] = slot(st[fl.a], src), [x1, y1, r1] = slot(st[fl.b], cnt[fl.b].length + j), Tn = cnt[fl.a][src] || -9, ap = seg(age, Tn, Tn + 0.2); if (ap <= 0) continue;
-      const e = E.inOutCubic(q), u = 1 - e, up = (24 - 0.125 * (y0 + y1)) / 0.75, out = x0 > st[fl.a].x ? 170 : 0, fx = u * u * (u + 3 * e) * x0 + 3 * u * u * e * out + e * e * (e + 3 * u) * x1, fy = u * u * u * y0 + 3 * u * e * up + e * e * e * y1, dz = q > 0 && q < 1 ? 1 + 0.22 * Math.sin(e * Math.PI) : 1; ctx.save(); ctx.globalAlpha *= seg(ap, 0, 0.5); note(ctx, fx, fy, lerp(r0, r1, e) - Math.sin(e * Math.PI) * 0.5, dz * (1.35 - 0.35 * E.outCubic(ap)), t, fl.a * 12 + src); ctx.restore(); }
+    if (fl) for (let j = 0; j < fl.n; j++) { const src = cnt[fl.a].length - 1 - j, T0 = lerp(fl.t0, fl.t1 - 0.72, fl.n > 1 ? j / (fl.n - 1) : 0), q = seg(age, T0, T0 + 0.72), [x0, y0, r0] = slot(st[fl.a], src, it.zoom != null), [x1, y1, r1] = slot(st[fl.b], cnt[fl.b].length + j, it.zoom != null), Tn = cnt[fl.a][src] || -9, ap = seg(age, Tn, Tn + 0.2); if (ap <= 0) continue;
+      const e = E.inOutCubic(q), u = 1 - e, up = ((it.zoom == null ? 24 : BASE - (FL - 66) / Z) - 0.125 * (y0 + y1)) / 0.75, out = x0 > st[fl.a].x ? 170 : 0, fx = u * u * (u + 3 * e) * x0 + 3 * u * u * e * out + e * e * (e + 3 * u) * x1, fy = u * u * u * y0 + 3 * u * e * up + e * e * e * y1, dz = q > 0 && q < 1 ? 1 + 0.22 * Math.sin(e * Math.PI) : 1; ctx.save(); ctx.globalAlpha *= it.zoom != null ? seg(ap, 0, 0.12) : seg(ap, 0, 0.5); note(ctx, fx, fy, lerp(r0, r1, e) - Math.sin(e * Math.PI) * 0.5, dz * (1.35 - 0.35 * E.outCubic(ap)) * nk, t, fl.a * 12 + src); ctx.restore(); }
     st.forEach((b) => { if (b.x > -300 && b.x < 2100 && X.hpCover) X.hpCover(ctx, b.x - b.w / 2, b.top, b.x + b.w / 2, BASE); if (b.L.length && b.x > -300 && b.x < 2100) M.recLocal(ctx, b.x - b.w / 2, b.top, b.x + b.w / 2 + DX, BASE, { k: 'm', t: 'hp_stack' }); });
+    ctx.restore();
   });
 
   // ------------------------------------------------------------------ 종이 면을 식탁에 눕히기 (위가 조금 좁은 사다리꼴 + 넘어가는 낱장)
@@ -361,7 +395,7 @@
   function coverT(g, x, y) { g.save(); g.font = '800 96px "Pretendard", sans-serif'; g.textAlign = 'center'; g.letterSpacing = '26px'; g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillText('통장', x, y + 2); g.fillStyle = 'rgba(236,228,206,0.78)'; g.fillText('통장', x, y); g.restore(); }
   function bookPage(it, G, kind, pg) {                                    // 줄과 머리띠만 있는 빈 쪽 (kind 'r' 오른쪽 · 'l' 왼쪽/뒷면 · 'c' 겉장)
     const S = 1.35, W = G.w, H = G.h, hd = it.head || 62, rows = it.n || 6, pitch = it.pitch || 58, cols = (pg && pg.cols) || it.cols || [];
-    return M.cached(`hp3-bk-${kind}-${W}x${H}-${hd}-${rows}-${pitch}-${cols.join()}-${it.blocks || 1}-${it.hz || 36}`, Math.ceil(W * S), Math.ceil(H * S), (g) => {
+    return M.cached(`hp3-bk-${kind}-${W}x${H}-${hd}-${rows}-${pitch}-${cols.join()}-${it.blocks || 1}-${it.hz || 36}${it.pre ? '-p' : ''}`, Math.ceil(W * S), Math.ceil(H * S), (g) => {
       g.scale(S, S); const r = M.rng(12);
       if (kind[0] === 'c') {                                             // 겉장: 짙은 비닐, 은행 이름 없음
         g.fillStyle = lg(g, 0, 0, W, H, [[0, '#2d4a5c'], [0.45, '#23404f'], [1, '#182d3a']]); g.fillRect(0, 0, W, H); grain(g, 0, 0, W, H, 0.4, 0.2); g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 2.5; g.beginPath(); g.roundRect(20, 20, W - 40, H - 40, 16); g.stroke();
@@ -373,15 +407,15 @@
       for (let i = 1; i <= Math.ceil((H - 26 - hd) / pitch); i++) { const y = 26 + hd + i * pitch; if (kind === 'r' && it.total && i > rows) break; if (i % 2 === 0) { g.fillStyle = 'rgba(61,106,112,0.055)'; g.fillRect(0, y - pitch, W, pitch); } g.fillStyle = 'rgba(61,106,112,0.30)'; g.fillRect(0, y - 1, W, 1.6); }
       const bl = it.blocks || 1, bw = W / bl; for (let b = 0; b < bl; b++) { (it.vl || [0.36]).forEach((v) => { g.fillStyle = 'rgba(61,106,112,0.32)'; g.fillRect(b * bw + v * bw, 26, 1.6, it.total ? hd + rows * pitch : H); }); if (b) { g.fillStyle = 'rgba(61,106,112,0.6)'; g.fillRect(b * bw - 1, 26, 3, it.total ? hd + rows * pitch : H); }
         cols.forEach(([s, u]) => { g.save(); g.font = `700 ${it.hz || 36}px "Pretendard", sans-serif`; g.textAlign = 'center'; g.fillStyle = GRN; g.fillText(s, b * bw + u * bw, 26 + hd / 2 + (it.hz || 36) * 0.36); g.restore(); }); }
-      if (kind === 'l') { g.fillStyle = 'rgba(35,48,74,0.55)'; g.font = `700 ${Math.round(pitch * 0.62)}px ${PRN}`; for (let i = 0; i < rows + 6; i++) { const y = 26 + hd + (i + 0.72) * pitch; if (y > H) break; g.fillText('저금', W * 0.12, y); g.fillText('300만 원', W * 0.52, y); } }
+      if (kind === 'l' && !it.pre) { g.fillStyle = 'rgba(35,48,74,0.55)'; g.font = `700 ${Math.round(pitch * 0.62)}px ${PRN}`; for (let i = 0; i < rows + 6; i++) { const y = 26 + hd + (i + 0.72) * pitch; if (y > H) break; g.fillText('저금', W * 0.12, y); g.fillText('300만 원', W * 0.52, y); } }
       g.fillStyle = kind === 'l' ? lg(g, 0, 0, W, 0, [[0, 'rgba(60,44,20,0)'], [0.86, 'rgba(60,44,20,0.05)'], [1, 'rgba(40,28,10,0.42)']]) : lg(g, 0, 0, W, 0, [[0, 'rgba(40,28,10,0.42)'], [0.06, 'rgba(60,44,20,0.10)'], [0.2, 'rgba(255,255,255,0.06)'], [1, 'rgba(60,44,20,0.05)']]); g.fillRect(0, 0, W, H);
     });
   }
   function bookRows(ctx, it, G, pg, n, part, pos) {                   // 찍힌 줄 n 줄 (마지막 줄은 part 만큼 왼쪽부터)
     const hd = it.head || 62, pitch = it.pitch || 58, rows = it.n || 6, bl = it.blocks || 1, z = it.size || 48;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < (it.pre ? pg.rows.length : n); i++) {              // pre = 줄 이름(첫 칸)은 처음부터 다 찍혀 있고 금액만 차례로
       const row = pg.rows[i]; if (!row) break; const b = Math.floor(i / rows), y = 26 + hd + (i % rows + 0.5) * pitch + z * 0.35, bw = G.w / bl, last = i === n - 1 && part < 1;
-      row.forEach(([s, u, col, al], j) => { const [px, py, sc] = pos((b * bw + u * bw) / G.w, y / G.h); ctx.save(); ctx.translate(px, py); ctx.scale(sc, sc); if (last) { ctx.beginPath(); ctx.rect(-bw / 2, -z * 1.2, bw * clamp(part * 1.3 - j * 0.3 + 0.001), z * 1.8); ctx.clip(); }
+      row.forEach(([s, u, col, al], j) => { if (it.pre && j && i >= n) return; const [px, py, sc] = pos((b * bw + u * bw) / G.w, y / G.h); ctx.save(); ctx.translate(px, py); ctx.scale(sc, sc); if (last && !(it.pre && !j)) { ctx.beginPath(); if (it.pre) ctx.rect(-bw, -z * 1.2, bw * (al === 'right' ? 0.35 + 0.66 * clamp(part) : 0.5 + clamp(part)), z * 1.8); else ctx.rect(-bw / 2, -z * 1.2, bw * clamp(part * 1.3 - j * 0.3 + 0.001), z * 1.8); ctx.clip(); }
         X.text(ctx, s, 0, 0, { css: PRN, weight: 700, size: z, color: col || '#22304c', align: al || 'center', paper: true, alpha: 0.86 + 0.14 * ((i * 7 + j * 3) % 5) / 4 }); ctx.restore(); });
     }
   }
@@ -394,7 +428,7 @@
     const cl = it.close == null ? 0 : E.inOutCubic(seg(age, T(it.close), T(it.close) + (it.closeDur || 1.05))), lift = it.kf === 1 ? 0 : 1;
     soft(ctx, -w / 2 - (cl < 1 ? w * (1 - cl) : 0) - 4, -h / 2 + 20, w * (cl < 1 ? 2 - cl : 1) + 20, h, 26, 0.65); if (lift) soft(ctx, -w / 2 + 10, h / 2 - 34, w - 16, 44, 14, 0.7);
     const pg0 = pages[cur], right = flat(`hp3-bkr-${w}x${h}-${it.kf}-${it.n}-${it.blocks}-${!!it.total}-${(pg0.cols || []).join()}`, G, S, (g) => { for (let j = 5; j >= 1; j--) { g.save(); g.translate(j * 1.6, j * 2.4); poly(g, [at2(G, 0, 0), at2(G, 1, 0), at2(G, 1, 1), at2(G, 0, 1)].map((q) => q.slice(0, 2))); g.fillStyle = j % 2 ? '#d9cfb6' : '#b9ae93'; g.fill(); g.restore(); } lay(g, bookPage(it, G, 'r', pg0), G); });
-    if (cl < 1 && !it.solo) { const lf = flat(`hp3-bkl-${w}x${h}-${it.kf}`, { ...G, x: -w }, S, (g) => lay(g, bookPage(it, G, 'l'), { ...G, x: 0 }, 1)); if (cl === 0) putFlat(ctx, lf, { ...G, x: -w }, S); }
+    if (cl < 1 && !it.solo) { const lf = flat(`hp3-bkl-${w}x${h}-${it.kf}${it.pre ? '-p' : ''}`, { ...G, x: -w }, S, (g) => lay(g, bookPage(it, G, 'l'), { ...G, x: 0 }, 1)); if (cl === 0) putFlat(ctx, lf, { ...G, x: -w }, S); }
     putFlat(ctx, right, G, S);
     const pg = pages[cur], el = age - (tm[cur] + (cur ? FL * 0.55 : 0)), t0 = pg.t0 != null ? T(pg.t0) : null, N = pg.rows.length; let n, part;
     if (t0 != null) { const t1 = T(pg.t1), ev = N > 1 ? (t1 - t0) / (N - 1) : 1, f = (age - t0) / ev + 1; n = age < t0 ? 0 : Math.min(N, Math.floor(f)); part = n >= N && f >= N + 1 ? 1 : clamp((f - n) * 1.6); } else { const f = el / (it.every || 0.12); n = clamp(Math.floor(f), 0, N); part = clamp((f - n) * 1.6 + (n >= N ? 1 : 0)); if (n < N && f > 0) n += 1; }
@@ -409,8 +443,8 @@
     if (it.bills) { const L = pages[pages.length - 1]; bills(ctx, it, G, t, age, T(L.t0), T(L.t1), L.rows.length, cl); }
     // 쪽 넘김: 앞 쪽이 통째로 들려 왼쪽으로
     if (cur && age < tm[cur] + FL) { const q = E.inOutCubic(seg(age, tm[cur], tm[cur] + FL)), op = pages[cur - 1], im = M.cached(`hp3-bkf-${w}x${h}-${op.tab}-${op.rows.length}`, Math.ceil(w * 1.2), Math.ceil(h * 1.2), (g) => { g.scale(1.2, 1.2); g.drawImage(bookPage(it, G, 'r', op), 0, 0, w, h); quiet(() => { const F = { x: w / 2, y: 0, w, h, kf: 1, p: 0 }; bookRows(g, it, F, op, op.rows.length, 1, (u, v) => [u * w, v * h, 1]); if (op.tab) X.text(g, op.tab, (it.tabU || 0.86) * w, 26 + (it.head || 62) / 2 + (it.tabZ || 60) * 0.36, { font: 'sans', weight: 900, size: it.tabZ || 60, color: '#2b4a50', paper: true }); if (op.foot) foot(g, op.foot[1], 1, (u, v) => [u * w, v * h, 1]); }); });
-      ctx.fillStyle = `rgba(20,14,8,${0.17 * Math.sin(q * Math.PI)})`; ctx.fillRect(-w / 2, -h / 2, w, h); leaf(ctx, im, G, q * Math.PI, 0.9, { back: mirror(bookPage(it, G, 'l'), `l${w}x${h}`) }); }
-    if (cl > 0) { if (cl < 1) { ctx.fillStyle = `rgba(20,14,8,${0.34 * seg(cl, 0.3, 1)})`; ctx.fillRect(-w / 2 * 0.95, -h / 2, w * 0.95, h); leaf(ctx, bookPage(it, G, 'c'), G, Math.PI * (1 - cl), 0.3, { back: mirror(bookPage(it, G, 'l'), `l${w}x${h}`) }); }
+      ctx.fillStyle = `rgba(20,14,8,${0.17 * Math.sin(q * Math.PI)})`; ctx.fillRect(-w / 2, -h / 2, w, h); leaf(ctx, im, G, q * Math.PI, 0.9, { back: mirror(bookPage(it, G, 'l'), `l${w}x${h}${it.pre ? 'p' : ''}`) }); }
+    if (cl > 0) { if (cl < 1) { ctx.fillStyle = `rgba(20,14,8,${0.34 * seg(cl, 0.3, 1)})`; ctx.fillRect(-w / 2 * 0.95, -h / 2, w * 0.95, h); leaf(ctx, bookPage(it, G, 'c'), G, Math.PI * (1 - cl), 0.3, { back: mirror(bookPage(it, G, 'l'), `l${w}x${h}${it.pre ? 'p' : ''}`) }); }
       else { putFlat(ctx, flat(`hp3-bkc-${w}x${h}-${it.kf}`, G, S, (g) => lay(g, bookPage(it, G, 'c0'), G)), G, S); const [px, py, sc] = pos(0.5 + 13 / w, 0.4); ctx.save(); ctx.translate(px, py); ctx.scale(sc, 1); coverT(ctx, 0, 0); ctx.restore(); } }
     if (it.big) { const [c, s, z, by] = it.big, q = age - T(c); if (q > 0) { const e = seg(q, 0, 0.35); ctx.save(); ctx.globalAlpha *= e; ctx.fillStyle = 'rgba(8,11,18,0.70)'; ctx.fillRect(-w / 2 - 400, -h / 2 - 300, w + 800, h + 600); ctx.restore(); ctx.save(); ctx.translate(it.bigX || 0, by || 0); const p = lerp(1.28, 1, E.outBack(seg(q, 0, 0.32))); ctx.scale(p, p); ctx.globalAlpha *= seg(q, 0, 0.12); sans(ctx, s, 0, z * 0.35, z, { color: GOLD, weight: 900, soft: true }); ctx.restore(); } }
     if (cl < 0.02) M.recLocal(ctx, -w / 2, -h / 2, w / 2, h / 2, { k: 'm', t: 'hp_book' });
@@ -446,25 +480,42 @@
     for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) { const x = 20 + c * 50, y = 104 + r * 44, col = c === 3 ? ['#c79a54', '#8f6a32'] : r === 0 ? ['#7b8694', '#566070'] : ['#d5d9de', '#a4abb5']; g.fillStyle = 'rgba(0,0,0,0.5)'; g.beginPath(); g.roundRect(x + 1, y + 5, 42, 33, 7); g.fill(); g.fillStyle = lg(g, 0, y, 0, y + 33, [[0, col[0]], [1, col[1]]]); g.beginPath(); g.roundRect(x, y, 42, 32, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(x + 6, y + 2, 30, 1.6); } });
   const pencilIm = () => M.cached('hp3-pencil', 1100, 90, (g) => { g.scale(2, 2); g.translate(8, 8); const L = 440; g.fillStyle = '#c96a60'; g.beginPath(); g.roundRect(0, 2, 26, 22, 6); g.fill(); g.fillStyle = lg(g, 0, 2, 0, 24, [[0, '#e6eaee'], [0.5, '#98a2ad'], [1, '#59636e']]); g.fillRect(24, 2, 24, 22);
     g.fillStyle = lg(g, 0, 2, 0, 24, [[0, '#3f6d86'], [0.32, '#5f93ad'], [0.36, '#2c536a'], [0.7, '#2c536a'], [0.74, '#1d3a4c'], [1, '#152b39']]); g.fillRect(48, 2, L - 48, 22); g.fillStyle = lg(g, 0, 2, 0, 24, [[0, '#f0d7a8'], [1, '#b98f58']]); g.beginPath(); g.moveTo(L, 2); g.lineTo(L + 52, 13); g.lineTo(L, 24); g.closePath(); g.fill(); g.fillStyle = '#22262c'; g.beginPath(); g.moveTo(L + 38, 10); g.lineTo(L + 54, 13); g.lineTo(L + 38, 16); g.closePath(); g.fill(); });
+  // 손으로 그린 막대: 아래 = 대출(푸른 색연필), 위 = 들고 올 돈(노란 형광펜 + 점선). hs = [[때, 위 칸 높이, 초]…] 로 위 칸만 늘고 줆
+  function penBar(ctx, b, age, T, L) {
+    const q0 = age - T(b.t); if (q0 <= 0) return; const oa = b.out == null ? 1 : 1 - seg(age, T(b.out), T(b.out) + 0.2); if (oa <= 0) return; const [px, py, s] = L(b.x, b.y), w = b.w, lh = b.loan[0] * E.outCubic(seg(q0, 0, 0.35)); let h = 0;
+    (b.hs || []).forEach(([c, v, d], i) => { const q = seg(age, T(c), T(c) + (d || 0.7)); if (q > 0) h = lerp(h, v, i ? E.inOutCubic(q) : E.outCubic(q)); });
+    ctx.save(); ctx.globalAlpha *= oa; ctx.translate(px, py); ctx.scale(s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const hatch = (y0, y1, col, lw, gap, wob) => { if (y1 - y0 < 4) return; ctx.save(); ctx.beginPath(); ctx.rect(4, y0, w - 8, y1 - y0); ctx.clip(); ctx.strokeStyle = col; ctx.lineWidth = lw; const H = y1 - y0, r = M.rng(9); for (let u = -H; u < w + 20; u += gap) { ctx.beginPath(); ctx.moveTo(u + r() * wob, y1 + 4); ctx.lineTo(u + H + r() * wob, y0 - 4); ctx.stroke(); } ctx.restore(); };
+    const box = (y0, y1, col, lw, dash) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(-2, y1 + 1); ctx.lineTo(1, y0 + 2); ctx.quadraticCurveTo(w / 2, y0 - 4, w + 1, y0 + 1); ctx.lineTo(w - 1, y1 - 1); if (!dash) ctx.quadraticCurveTo(w / 2, y1 + 4, -4, y1); ctx.stroke(); ctx.restore(); };
+    ctx.fillStyle = 'rgba(92,120,154,0.30)'; ctx.fillRect(2, -lh, w - 4, lh); hatch(-lh, 0, 'rgba(52,80,116,0.42)', 5, 15, 5); box(-lh, 0, INK, 6);
+    if (h > 3) { const y1 = -lh - 3, y0 = y1 - h; ctx.fillStyle = 'rgba(255,208,40,0.62)'; ctx.fillRect(2, y0, w - 4, h); hatch(y0, y1, 'rgba(255,180,0,0.42)', 12, 30, 4); box(y0, y1, '#c07a00', 8, [24, 17]); const z = Math.min(b.cash[1], h * 0.92); if (z > 30) penT(ctx, b.cash[0], w / 2 - width(ctx, b.cash[0], z, PEN, 400) / 2, (y0 + y1) / 2 + z * 0.27, z, { sw: 0.055, alpha: seg(h, 60, 90) }); }
+    if (lh > b.loan[0] * 0.9) penT(ctx, b.loan[1], w / 2 - width(ctx, b.loan[1], b.loan[2], PEN, 400) / 2, -lh / 2 + b.loan[2] * 0.27, b.loan[2], { sw: 0.055 });
+    ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-26, 3); ctx.quadraticCurveTo(w / 2, 8, w + 28, 2); ctx.stroke(); ctx.restore();
+  }
   RAW('hp_memo', (ctx, it, k, age, info) => {
     const T = (v) => at(info, v), w = it.w || 1240, h = it.h || 700, G = { x: 0, y: -h / 2, w, h, kf: 0.955, p: 0.04 }, L = (x, y) => { const v = (y + h / 2) / h, s = sv(G, clamp(v, 0, 1)); return [x * s, y, s]; };
     ctx.save(); ctx.rotate(it.tilt == null ? -0.008 : it.tilt);
     soft(ctx, -w / 2 + 4, -h / 2 + 24, w + 8, h - 10, 30, 0.7); const [im, S] = memoSheet(G); putFlat(ctx, im, G, S);
     if (it.calc !== false) { ctx.save(); ctx.translate(w / 2 + 168, 60); ctx.rotate(0.13); soft(ctx, -116, -146, 246, 330, 22, 0.75); ctx.drawImage(calcIm(), -125, -175, 260, 360); ctx.restore(); }
-    if (it.pencil !== false) { const [px, py, pr] = it.pencil || [w / 2 - 230, 262, -0.09]; ctx.save(); ctx.translate(px, py); ctx.rotate(pr); soft(ctx, -250, 0, 490, 16, 8, 0.6); ctx.drawImage(pencilIm(), -270, -22, 550, 45); ctx.restore(); }
+    if (it.pencil !== false) { const [px, py, pr, pl] = it.pencil || [w / 2 - 92, 288, -0.16, 232], pi = pencilIm(), cut = 128; ctx.save(); ctx.translate(px, py); ctx.rotate(pr); soft(ctx, -pl / 2 + 8, 2, pl - 24, 15, 8, 0.6); ctx.drawImage(pi, 0, 0, (pl - cut) * 2, 90, -pl / 2, -22, pl - cut, 45); ctx.drawImage(pi, 1100 - cut * 2 - 60, 0, cut * 2, 90, pl / 2 - cut, -22, cut, 45); ctx.restore();   // 가운데를 줄인 몽당연필 (길이 pl)
+     }
     // 칸: 아래에 붙어 높이가 억만큼 (1억 = bu px)
-    if (it.box && it.box.length) { const B = it.box.map((e) => [T(e[0]), e[1], e[2]]), bu = it.bu || 24, [bx, by, bw] = it.boxAt || [-w / 2 + 90, 300, 520]; let v = null, a = 0, wob = 0; B.forEach(([T0, eok, d], i) => { const q = seg(age, T0, T0 + (d || 0.9)); if (q <= 0) return; if (eok == null) { a *= 1 - seg(age, T0, T0 + 0.35); return; } if (v == null) { v = eok * (i ? 1 : E.outCubic(q)); a = 1; } else v = lerp(v, eok, E.inOutCubic(q)); wob = q < 1 ? 1 : 0; });
+    if (it.box && it.box.length) { const B = it.box.map((e) => [T(e[0]), e[1], e[2]]), bu = it.bu || 24, [bx, by, bw] = it.boxAt || [-w / 2 + 90, 300, 520]; let v = null, a = 0, wob = 0; B.forEach(([T0, eok, d], i) => { const q = seg(age, T0, T0 + (d || 0.9)); if (q <= 0) return; if (eok == null) { a *= 1 - seg(age, T0, T0 + 0.2); return; } if (v == null) { v = eok * (i ? 1 : E.outCubic(q)); a = 1; } else v = lerp(v, eok, E.inOutCubic(q)); wob = q < 1 ? 1 : 0; });
       if (v != null && a > 0.01) { const bh = v * bu, [x0, y1, s] = L(bx, by), x1 = x0 + bw * s, y0 = y1 - bh; ctx.save(); ctx.globalAlpha *= a; ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, bh); ctx.clip(); ctx.strokeStyle = 'rgba(255,193,30,0.55)'; ctx.lineWidth = 19; for (let q = -bh; q < x1 - x0 + 20; q += 25) { ctx.beginPath(); ctx.moveTo(x0 + q, y1 + 6); ctx.lineTo(x0 + q + bh + 12, y0 - 6); ctx.stroke(); } ctx.restore();
         ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; [[0, 5.5], [2.4, 2.4]].forEach(([o, lw], j) => { ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x0 - 6, y1 + o); ctx.quadraticCurveTo((x0 + x1) / 2, y1 + 4 - j * 5, x1 + 4, y1 - o); ctx.lineTo(x1 - o, y0 - 5); ctx.quadraticCurveTo((x0 + x1) / 2, y0 + 4 - j * 6, x0 + o, y0 + 1); ctx.lineTo(x0 - o * 0.6, y1 + 6); ctx.stroke(); }); ctx.restore(); void wob; } }
-    (it.lines || []).forEach((ln) => { const q = age - T(ln.t); if (q <= 0) return; const [px, py, s] = L(ln.x, ln.y), z = ln.size, wd = width(ctx, ln.s, z, PEN, 400), dur = ln.dur || clamp(Array.from(ln.s).length * 0.05, 0.3, 1.0), rv = ln.steps ? ln.steps.reduce((v, [c, m], i) => { const u = (n) => (n >= Array.from(ln.s).length ? 1 : (24 + width(ctx, Array.from(ln.s).slice(0, n).join(''), z, PEN, 400)) / (wd + 48)), a = i ? u(ln.steps[i - 1][1]) : 0, d = clamp((m - (i ? ln.steps[i - 1][1] : 0)) * 0.06, 0.3, 0.9), k2 = seg(age, T(c), T(c) + d); return k2 > 0 ? lerp(a, u(m), k2) : v; }, 0) : seg(q, 0, dur), oq = ln.out == null ? 0 : seg(age, T(ln.out), T(ln.out) + 0.4), x0 = ln.align === 'center' ? -wd / 2 : 0;
-      ctx.save(); ctx.translate(px, py); ctx.scale(s, s); ctx.rotate(ln.rot || 0);
-      const body = () => { if (ln.mark) ln.mark.forEach(([a, b]) => { const c = Array.from(ln.s), u0 = x0 + width(ctx, c.slice(0, a).join(''), z, PEN, 400), u1 = x0 + width(ctx, c.slice(0, b).join(''), z, PEN, 400); ctx.save(); ctx.strokeStyle = 'rgba(255,190,24,0.82)'; ctx.lineWidth = z * 0.5; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(u0 - 10, -z * 0.27); ctx.quadraticCurveTo((u0 + u1) / 2, -z * 0.31, u1 + 10, -z * 0.25); ctx.stroke(); ctx.restore(); }); penT(ctx, ln.s, x0, 0, z, { color: ln.color || INK, stroke: ln.color || INK }); };
-      const clip = (a, b) => { ctx.beginPath(); ctx.rect(x0 - 24, -z * 1.15, (wd + 48) * b, z * 1.7); ctx.clip(); void a; };
-      if (oq > 0) { const gh = 1 - seg(age, T(ln.out) + 0.8, T(ln.out) + 3); if (gh > 0) { ctx.save(); ctx.globalAlpha *= 0.03 * gh; body(); ctx.restore(); } if (oq < 1) { ctx.save(); ctx.beginPath(); ctx.rect(x0 - 24 + (wd + 48) * E.inOutQuad(oq), -z * 1.15, wd + 48, z * 1.7); ctx.clip(); body(); ctx.restore(); } }   // 지우개: 왼쪽부터 지워지고 옅은 자국만
-      else { ctx.save(); if (rv < 1) clip(0, rv); body(); ctx.restore(); }
+    if (it.bar) penBar(ctx, it.bar, age, T, L);
+    // 글: 왼쪽부터 쓰고, 지울 땐 덩어리 전체가 0.2초에 함께 옅어짐 (자국 없음). swap = 뒤쪽 글자만 바꿔 씀 · to = 자리와 크기를 옮김
+    (it.lines || []).forEach((ln) => { const q = age - T(ln.t), oq = ln.out == null ? 0 : seg(age, T(ln.out), T(ln.out) + 0.2); if (q <= 0 || oq >= 1) return;
+      const mv = ln.to ? E.inOutCubic(seg(age, T(ln.to[0]), T(ln.to[0]) + (ln.to[4] || 0.7))) : 0, [px, py, s] = L(ln.to ? lerp(ln.x, ln.to[1], mv) : ln.x, ln.to ? lerp(ln.y, ln.to[2], mv) : ln.y), z = ln.to ? lerp(ln.size, ln.to[3], mv) : ln.size, ch = Array.from(ln.s), N = ch.length, pw = (n) => width(ctx, ch.slice(0, n).join(''), z, PEN, 400), wd = pw(N), x0 = ln.align === 'center' ? -wd / 2 : 0, u = (n) => (n >= N ? 1 : (24 + pw(n)) / (wd + 48));
+      const rv = ln.steps ? ln.steps.reduce((v, [c, m], i) => { const n0 = i ? ln.steps[i - 1][1] : 0, k2 = seg(age, T(c), T(c) + clamp((m - n0) * 0.06, 0.25, 0.9)); return k2 > 0 ? lerp(i ? u(n0) : 0, u(m), k2) : v; }, 0) : seg(q, 0, ln.dur || clamp(N * 0.05, 0.3, 1.0));
+      const clip = (a, b) => { ctx.beginPath(); ctx.rect(a, -z * 1.15, b - a, z * 1.7); ctx.clip(); }, pen = (str, x) => penT(ctx, str, x, 0, z, { color: ln.color || INK, stroke: ln.color || INK, sw: ln.sw || it.sw || 0.036 });
+      ctx.save(); ctx.globalAlpha *= 1 - oq; ctx.translate(px, py); ctx.scale(s, s); ctx.rotate(ln.rot || 0); if (rv < 1) clip(x0 - 24, x0 - 24 + (wd + 48) * rv);
+      (ln.mark || []).forEach(([a, b, c]) => { const mq = c == null ? 1 : E.outCubic(seg(age, T(c), T(c) + 0.35)); if (mq <= 0) return; const u0 = x0 + pw(a) - 10, u1 = lerp(u0, x0 + pw(b) + 10, mq); ctx.save(); ctx.strokeStyle = 'rgba(255,190,24,0.82)'; ctx.lineWidth = z * 0.5; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(u0, -z * 0.27); ctx.quadraticCurveTo((u0 + u1) / 2, -z * 0.31, u1, -z * 0.25); ctx.stroke(); ctx.restore(); });
+      if (ln.swap && age > T(ln.swap[0])) { const [c, n, nw, col] = ln.swap, k2 = age - T(c), xn = x0 + pw(n); pen(ch.slice(0, n).join(''), x0); if (k2 < 0.2) { ctx.save(); ctx.globalAlpha *= 1 - k2 / 0.2; pen(ch.slice(n).join(''), xn); ctx.restore(); } else { const wn = width(ctx, nw, z, PEN, 400); ctx.save(); clip(xn - 6, xn - 6 + (wn + 30) * seg(k2, 0.25, 0.55)); penT(ctx, nw, xn, 0, z, { color: col || ln.color || INK, stroke: col || ln.color || INK, sw: ln.sw || it.sw || 0.036 }); ctx.restore(); } }
+      else pen(ln.s, x0);
       ctx.restore(); });
-    (it.under || []).forEach(([c, x, y, len, o]) => { const q = seg(age, T(c), T(c) + 0.45); if (q <= 0) return; const [px, py, s] = L(x, y); const fa = o == null ? 1 : 1 - seg(age, T(o), T(o) + 0.35); if (fa <= 0) return; ctx.save(); ctx.globalAlpha *= fa; ctx.beginPath(); ctx.rect(px - 20, py - 40, (len * s + 40) * q, 80); ctx.clip(); ctx.strokeStyle = RED; ctx.lineCap = 'round'; [[0, 8], [11, 5]].forEach(([d, lw], j) => { ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(px + j * 14, py + d + 3); ctx.quadraticCurveTo(px + len * s * 0.5, py + d - 6, px + len * s - j * 22, py + d + 1); ctx.stroke(); }); ctx.restore(); });
-    (it.arrow || []).forEach(([c, x0, y0, x1, y1, o]) => { const q = seg(age, T(c), T(c) + 0.35), fa = o == null ? 1 : 1 - seg(age, T(o), T(o) + 0.35); if (q <= 0 || fa <= 0) return; const [ax, ay] = L(x0, y0), [bx, by] = L(x1, y1), ex = lerp(ax, bx, q), ey = lerp(ay, by, q); ctx.save(); ctx.globalAlpha *= fa; ctx.strokeStyle = INK; ctx.lineWidth = 4.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(ax + (bx - ax) * 0.2, by, ex, ey); ctx.stroke(); if (q > 0.9) { ctx.beginPath(); ctx.moveTo(bx - 12, by + 12); ctx.lineTo(bx, by); ctx.lineTo(bx + 12, by + 12); ctx.stroke(); } ctx.restore(); });
+    (it.under || []).forEach(([c, x, y, len, o]) => { const q = seg(age, T(c), T(c) + 0.45); if (q <= 0) return; const [px, py, s] = L(x, y); const fa = o == null ? 1 : 1 - seg(age, T(o), T(o) + 0.2); if (fa <= 0) return; ctx.save(); ctx.globalAlpha *= fa; ctx.beginPath(); ctx.rect(px - 20, py - 40, (len * s + 40) * q, 80); ctx.clip(); ctx.strokeStyle = RED; ctx.lineCap = 'round'; [[0, 8], [11, 5]].forEach(([d, lw], j) => { ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(px + j * 14, py + d + 3); ctx.quadraticCurveTo(px + len * s * 0.5, py + d - 6, px + len * s - j * 22, py + d + 1); ctx.stroke(); }); ctx.restore(); });
+    (it.arrow || []).forEach(([c, x0, y0, x1, y1, o]) => { const q = seg(age, T(c), T(c) + 0.35), fa = o == null ? 1 : 1 - seg(age, T(o), T(o) + 0.2); if (q <= 0 || fa <= 0) return; const [ax, ay] = L(x0, y0), [bx, by] = L(x1, y1), ex = lerp(ax, bx, q), ey = lerp(ay, by, q); ctx.save(); ctx.globalAlpha *= fa; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(ax + (bx - ax) * 0.2, (ay + ey) / 2, ex, ey); ctx.stroke(); if (q > 0.9) { ctx.beginPath(); ctx.moveTo(bx - 20, by + 23); ctx.lineTo(bx, by); ctx.lineTo(bx + 20, by + 23); ctx.stroke(); } ctx.restore(); });
     ctx.restore();
     M.recLocal(ctx, -w / 2, -h / 2, w / 2, Math.min(h / 2, 330), { k: 'm', t: 'hp_memo' });
   });
@@ -552,4 +603,29 @@
     ctx.fillStyle = rg(ctx, 930, 420, 560, 1330, [[0, 'rgba(4,6,11,0)'], [1, 'rgba(4,6,11,0.72)']]); ctx.fillRect(-80, -170, 2080, 1230);
     ctx.restore();
   });
+
+  // ------------------------------------------------------------------ 화면 속으로(portal·unportal) 넘김의 끝에 검은 테가 비치지 않게 (이 편 = 판 hpnight 만)
+  // paper.js 의 portal() 은 바깥 그림이 다 옅어진 뒤에도 안쪽 그림 상자 R 이 화면보다 조금 작아, 0.2~0.3초쯤 까만 테가 보임 → 안쪽 그림만 화면 가운데 기준으로 살짝 키워 R 이 늘 화면을 덮게 함 (끝으로 갈수록 1배로 돌아감).
+  const PS = M.scenes.paper;
+  if (PS && !PS.hpEdge) {
+    const init0 = PS.init, frame0 = PS.frame; let D = null; PS.hpEdge = true;
+    PS.init = (d) => { D = d; return init0(d); };
+    PS.frame = (ctx, t) => {
+      const B = D && D.beats; if (!B || !X.L.mint) return frame0(ctx, t);
+      let i = 0; while (i + 1 < B.length && t >= B[i + 1].t0) i++;
+      const b = B[i], tr = b.vis.trans, P = X.L.P, k = (t - b.t0) / (b.vis.trDur || 1.3);
+      if (!i || b.vis.theme !== 'hpnight' || (tr !== 'portal' && tr !== 'unportal') || b.gs !== b.t0 || k >= 1) return frame0(ctx, t);
+      const e = E.inOutCubic(clamp(tr === 'portal' ? k : 1 - k)), g = E.inOutSine(seg(e, 0.66, 0.86)); if (g <= 0) return frame0(ctx, t);
+      const own = ['rect', 'strokeRect', 'fillRect'].map((m) => [m, Object.prototype.hasOwnProperty.call(ctx, m) ? ctx[m] : null, ctx[m]]), back = (m) => { const o = own.find((q) => q[0] === m); if (o[1]) ctx[m] = o[1]; else delete ctx[m]; }, call = (m, a) => own.find((q) => q[0] === m)[2].apply(ctx, a);
+      const cx = P.w / 2, cy = P.h / 2; let n = 0;
+      ctx.rect = function (x, y, w, h) {                               // 첫 번째 = 판 전체 자르기, 두 번째 = portal 의 안쪽 그림 상자
+        if (++n === 2) {
+          back('rect'); const f = Math.max(1, cx / Math.max(1, cx - x), cx / Math.max(1, x + w - cx), cy / Math.max(1, cy - y), cy / Math.max(1, y + h - cy)) * 1.002, z = lerp(1, f, g);
+          if (f < 1.6) { const mp = (a) => [cx + (a[0] - cx) * z, cy + (a[1] - cy) * z, a[2] * z, a[3] * z]; ctx.strokeRect = (...a) => { back('strokeRect'); call('strokeRect', mp(a)); ctx.fillRect = (...c) => { back('fillRect'); call('fillRect', mp(c)); }; }; ctx.translate(cx, cy); ctx.scale(z, z); ctx.translate(-cx, -cy); }   // 유리 테·반사도 같은 상자로
+        }
+        return call('rect', [x, y, w, h]);
+      };
+      try { return frame0(ctx, t); } finally { own.forEach(([m]) => back(m)); }
+    };
+  }
 })();

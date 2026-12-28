@@ -1,10 +1,11 @@
 """housing(4편) 전용 조각 도우미 1 — 밤 아파트 벽(hp_win)과 사진 위 빛·어둠(hp_lit). 그림 코드 = web/scenes/paper_hp.js.
 
-  win(연도, …)        밤 아파트 벽: 창 25개 = 서울 25개 구 + 1층 이름 없는 창 (비트의 첫 조각으로)
+  win(연도, …)        밤 아파트 벽: 창 25개 = 서울 25개 구 (비트의 첫 조각으로). '내 집'(HOME) = 셋째 줄 가운데 칸
   win_more(…)         hold·resume 비트에서 앞 비트의 벽에 '할 일'만 더 얹음 (벽은 한 번만 그려지고 상태가 이어짐)
   near(…)             같은 벽의 창 둘만 화면 가득 (불빛 하나가 벽을 건너감)
   lit(…)              진짜 사진 위: dim(단계로 어두워짐) · twinkle(불빛 깜박임) · one(불빛 하나) · on_pass(전철) · soft(앞·뒤 초점)
-  clicks(…)           off 로 창이 꺼지는 순간 25개(초) — 효과음 담당용
+  clicks(…)           off·mark·last 로 창이 꺼지는 순간 25개(초) — 효과음 담당용
+  cam_to · box · home_box · at   창 하나로 다가가는 카메라 줄 · 그 창의 화면 상자 (portal 값·겹침 확인용)
   pct · downs · order 화면·효과음에 쓸 값 (모두 CSV 에서 계산)
 
 시각을 적는 자리는 모두: 초(그 그림이 시작한 때부터) · cue 이름 · 'cue+0.3' / 'cue-0.2' · [cue, 0.3].
@@ -25,9 +26,13 @@ GU = ("은평구", "강북구", "도봉구", "노원구", "중랑구",
       "강서구", "마포구", "중구", "성동구", "강동구",
       "양천구", "영등포구", "용산구", "강남구", "송파구",
       "구로구", "금천구", "관악구", "동작구", "서초구")
-HOME = "1층"                                                       # 26번째, 이름 없는 창 (lit 의 칸 이름)
+HOME = "내 집"                                                     # 드나드는 창 = 셋째 줄 가운데 칸 (lit 의 칸 이름). 2026-12-28: 반지하처럼 보이던 맨 아래 26번째 창은 없앰
+HOME_CELL = "중구"                                                 # 그 칸이 있는 자리
+_CELL = {HOME: HOME_CELL, "1층": HOME_CELL}                         # '1층' = 옛 이름 (적혀 있어도 새 칸으로 감)
+LEGEND = "창 하나 = 서울의 구 하나 · 많이 오를수록 밝음"               # 지붕 위 하늘의 안내 글 (0:42 c1_gu)
+LEGEND25 = "창 25칸 = 서울 25개 구"                                  # 다시 나올 때 (2:51 · 2:57 · 5:24 · 5:50)
 YEARS = (2022, 2023, 2024, 2025, 2026)                             # 2026 = 1월~11월
-HOME_BOX = [1000, 834, 1200, 926]                                  # 카메라가 가운데(960,440,1.0)일 때 1층 창 상자 = 1920x1080 화면 좌표 (portal 용, 아래 win 설명)
+CX, CY, WW, WH = (620, 860, 1100, 1340, 1580), (150, 276, 402, 528, 654), 200, 92   # 창 가운데 자리와 크기 (paper_hp.js 와 같은 값)
 
 
 @lru_cache
@@ -80,11 +85,88 @@ def pct(gu: str, year: int) -> str:
     return f"{gu_year()[year][gu]:+.1f}%"
 
 
-def clicks(t0: float, t1: float, slow: float = 2.0, year: int = 2022) -> list[float]:
+def _cell(gu: str) -> str:
+    g = _CELL.get(gu, gu)
+    assert g in GU, f"hp_win: 없는 창 '{gu}' (구 이름 끝까지, 또는 '{HOME}')"
+    return g
+
+
+def at(gu: str, first_x: float | None = None) -> tuple[float, float]:
+    """카메라가 가운데(960, 440, 1.0)일 때 그 창 가운데의 그림칸 좌표. at('서초구') → (1580, 654)."""
+    i = GU.index(_cell(gu))
+    x, y = CX[i % 5], CY[i // 5]
+    if first_x is None:
+        return x, y
+    k = min(1.0, (1800 - first_x) / (CX[-1] - CX[0] + WW))
+    return round(first_x + (x - CX[0] + WW / 2) * k, 1), round(440 + (y - 440) * k, 1)
+
+
+def cam_to(gu: str, z: float = 2.0, t=0, d: float = 2.0, *, to=(960, 440), first_x: float | None = None) -> tuple:
+    """창 하나로 다가가는 비트 cam 한 줄 (t, x, y, 배율, 걸리는 초). to = 그 창이 화면에서 놓일 그림칸 자리(기본 한가운데).
+    2.0~2.2배까지 창틀·타일이 또렷함(1.25배부터 벽을 더 곱게 다시 그린 그림으로 저절로 바뀜). 예) {'cam': [(0, 960, 440, 1.0, .5), cam_to(LAST, 2.0, 7.3, 2.2)]}"""
+    x, y = at(gu, first_x)
+    cx, cy = x - (to[0] - 960) / z, y - (to[1] - 440) / z
+    k = 1.0 if first_x is None else min(1.0, (1800 - first_x) / (CX[-1] - CX[0] + WW))
+    right, bottom = (2100, 1050) if first_x is None else (first_x + (2100 - CX[0] + WW / 2) * k, 440 + (1050 - 440) * k)   # 벽 그림이 있는 끝
+    assert cx + 960 / z <= right + 1 and cy + 540 / z <= bottom + 1 and (first_x or cx - 960 / z >= -161) and cy - 540 / z >= 440 - 611 * k, \
+        f"cam_to({gu}, {z}): 벽 그림 밖이 보임 — z 를 키우거나 to 를 창 쪽으로"
+    return (t, round(cx, 1), round(cy, 1), z, d)
+
+
+def box(gu: str, cam=(960, 440, 1.0), first_x: float | None = None) -> list[int]:
+    """그 창의 화면 상자 [x0, y0, x1, y1] — 1920x1080 화면 좌표(= 그림칸 y + 100). cam = (x, y, 배율) 또는 cam 한 줄 (t, x, y, 배율, 초).
+    portal·unportal 을 직접 적을 때 그대로 넣음. 비트의 느린 흐름(drift)·흔들림 때문에 몇 px 은 다를 수 있음."""
+    cx, cy, z = cam[1:4] if len(cam) == 5 else cam
+    x, y = at(gu, first_x)
+    k = 1.0 if first_x is None else min(1.0, (1800 - first_x) / (CX[-1] - CX[0] + WW))
+    sx, sy, w, h = 960 + (x - cx) * z, 440 + (y - cy) * z + 100, WW * k * z / 2, WH * k * z / 2
+    return [round(sx - w), round(sy - h), round(sx + w), round(sy + h)]
+
+
+def home_box(cam=(960, 440, 1.0), first_x: float | None = None) -> list[int]:
+    """'내 집' 창(셋째 줄 가운데)의 1920x1080 화면 상자. 이 벽에서 부엌으로 들어가거나(portal) 나올 때(unportal) 값을 꼭 적어야 하면 이것.
+    적지 않아도 벽이 그 상자를 X.screen 으로 남기므로 카메라가 어디 있든 그 창으로 드나듦 — 보통은 trans 만 적으면 됨."""
+    return box(HOME, cam, first_x)
+
+
+HOME_BOX = home_box()                                               # 카메라가 가운데(960,440,1.0)일 때 = [1000, 456, 1200, 548]
+
+
+def _off_plan(t0: float, t1: float, slow: float, year: int, mark, last) -> list[tuple[float, str]]:
+    held = [_cell(m[1]) for m in mark or ()] + ([_cell(last[1])] if last else [])
+    assert len(set(held)) == len(held), f"같은 창을 두 번 끔: {held}"
+    rest = [g for g in order(year) if g not in held]
+    return [(t0 + (t1 - t0) * (k / (len(rest) - 1)) ** slow, g) for k, g in enumerate(rest)]
+
+
+def clicks(t0: float, t1: float, slow: float = 2.0, year: int = 2022, *, mark=None, last=None) -> list[float]:
     """off=(t0, t1, slow) 로 창이 하나씩 꺼지는 순간들 (초, 많이 내린 구부터). 효과음 m_click 을 이 시각에 놓으면 그림과 맞음.
-    그림은 0.14초에 걸쳐 꺼지므로 딸깍은 이 값 그대로. clicks(4.7, 8.7) → 25개, 처음엔 촘촘하고 끝으로 갈수록 벌어짐."""
-    n = len(order(year))
-    return [round(t0 + (t1 - t0) * (k / (n - 1)) ** slow, 3) for k in range(n)]
+    그림은 0.12~0.14초에 걸쳐 꺼지므로 딸깍은 이 값 그대로. clicks(4.7, 8.7) → 25개, 처음엔 촘촘하고 끝으로 갈수록 벌어짐.
+    mark·last 를 win 에 준 것과 똑같이 주면 그 창들은 차례에서 빠지고 제 시각에 들어감 (시각 차례로 25개). 여기서는 시각을 초로 — cue 이름이면 click_sfx."""
+    out = [t for t, _ in _off_plan(t0, t1, slow, year, mark, last)]
+    for m in mark or ():
+        assert isinstance(m[0], (int, float)), "clicks: mark 시각은 초로 (cue 이름이면 click_sfx)"
+        out.append(m[0] + (m[2] if len(m) > 2 and m[2] is not None else MARK_OFF))
+    if last:
+        assert isinstance(last[0], (int, float)), "clicks: last 시각은 초로 (cue 이름이면 click_sfx)"
+        out.append(last[0])
+    return [round(t, 3) for t in sorted(out)]
+
+
+MARK_OFF = 0.3                                                      # 테가 뜬 뒤 불이 꺼지기까지 (paper_hp.js mark 기본값)
+
+
+def click_sfx(off: tuple, *, mark=None, last=None, year: int = 2022, gain=(0.37, 0.62), pitch=(1.0, 0.84), mark_gain: float = 0.7, last_gain: float = 0.8) -> list[dict]:
+    """비트 sfx 에 그대로 넣는 딸깍 25개. 그림(win 의 off·mark·last)과 같은 값을 주면 저절로 맞음 — mark·last 의 시각은 cue 이름이어도 됨.
+    gain·pitch = (첫 창, 끝 창). 예) OFF, MARK, LAST_AT = …; win_more(off=OFF, mark=MARK, last=LAST_AT) + {'sfx': click_sfx(OFF, mark=MARK, last=LAST_AT)}"""
+    seq = _off_plan(*(off if len(off) > 2 else (*off, 2.0)), year, mark, last)
+    n = len(seq) - 1
+    out = [{"at": round(t, 3), "type": "m_click", "dur": 0.14, "gain": round(gain[0] + (gain[1] - gain[0]) * i / n, 3),
+            "pitch": round(pitch[0] + (pitch[1] - pitch[0]) * i / n, 3)} for i, (t, _) in enumerate(seq)]
+    ev = [(m[0], m[2] if len(m) > 2 and m[2] is not None else MARK_OFF, mark_gain) for m in mark or ()] + ([(last[0], 0.0, last_gain)] if last else [])
+    for t, d, g in ev:
+        out.append({**({"cue": t, "at": d} if isinstance(t, str) else {"at": round(t + d, 3)}), "type": "m_click", "dur": 0.14, "gain": g, "pitch": pitch[1]})
+    return out
 
 
 def _check() -> None:                                               # 샷표에 적힌 값과 자료가 맞는지 (다르면 불러올 때 멈춤)
@@ -96,39 +178,57 @@ def _check() -> None:                                               # 샷표에 
     assert not downs("2026-07") and set(downs("2026-08")) == {"강남구", "서초구"}
     assert set(downs("2026-09")) == set(downs("2026-10")) == {"강남구", "서초구", "송파구"}
     assert set(downs("2026-11")) == {"강남구", "서초구", "송파구", "동작구", "강동구"}
+    assert HOME_BOX == [1000, 456, 1200, 548] and at(HOME) == (1100, 402)
+    c = clicks(4.5, 5.8, 1.0, mark=[(5.96, "송파구"), (6.42, "강남구")], last=(8.7, LAST))
+    assert len(c) == 25 and c[-3:] == [6.26, 6.72, 8.7] and len(clicks(4.5, 8.7)) == 25
 
 
+LAST = order(2022)[-1]                                              # 마지막까지 켜 둘 창 = 2022년에 가장 덜 내린 구(서초구) — 자료 차례 그대로
 _check()
 
 
 def win(year=None, t=0, *, month=None, on=None, off=None, floor=None, lit=None, dim=None, focus=None, label=None, size=None, xy=None,
-        quiet=None, breeze=None, sweep=None, spread=None, **kw) -> dict:
+        quiet=None, breeze=None, sweep=None, spread=None, legend=None, ring=None, mark=None, last=None, solo=None, first_x=None, moon=None, swap=None, **kw) -> dict:
     """밤 아파트 벽 hp_win. 비트의 첫 조각으로 놓고 그 뒤에 air()·글을 놓음. 카메라(cam)는 비트에 주면 벽이 움직이고 연도·구 이름·숫자는 화면에 붙어 있음.
 
     year   2025  또는  [[시각, 2025], ['그때그때', 2026]]. 창 밝기 = 그해 오른 비율(가장 덜 오른 구 = floor, 가장 많이 오른 구 = 1.0), 내린 구 = 꺼짐.
            2022 는 25개가 모두 내려 다 꺼짐. 값이 바뀌면 창마다 0~0.32초 어긋나게 바뀜(spread).
-    month  [[초, '2026-08'], …] 달마다 전달보다 내린 구만 꺼짐. 첫 달 전에는 직전 달(7월)까지의 2026년 밝기 + 글자 '2026년'.
+    month  [[초, '2026-08'], …] 달마다 전달보다 내린 구만 꺼짐. 글자는 달만 바로 바뀜(굴리지 않음). 간격은 0.5초 안팎으로 — 아래 글보다 1.5초 넘게 늦게 바뀌면 검사기가 '값이 늦게'로 봄. 첫 달 전에는 직전 달(7월)까지의 2026년 밝기 + 글자 '2026년'.
     on     (시작, 끝[, 첫 창]) 어두운 벽에서 하나씩 켜짐, 첫 창(기본 송파구)에서 옆으로 번짐.
     off    (시작, 끝[, 느려짐 2.0]) 그해(year) 내린 구를 많이 내린 차례로 하나씩 끔. year 를 2022 로 바꾸는 줄과 같이 주면 연도 글자만 먼저 바뀌고
            불은 off 때부터 꺼짐. 꺼지는 시각은 clicks(시작초, 끝초, 느려짐).
     floor  켜진 창의 가장 낮은 밝기(기본 0.15). 모두 또렷이 켜져 보여야 하면 0.5.
-    lit    [[시각, 창, 밝기 0~1.3[, 걸리는 초 0.16]], …] 창 하나만 직접. 창 = 구 이름 또는 '1층'(HOME). 밝기 1 넘으면 더 번짐.
-    dim    [[시각, 값[, 걸리는 초 0.9]], …] 벽 전체 밝기(1 = 그대로, 0.35 = 희미). 1층 창은 dim 을 안 받음.
+    legend 지붕 위 하늘의 안내 글(왼쪽 240 부터, 48px). (시작, 끝 또는 None, 글[, 크기]) 하나 또는 여럿 · 글만 주면 처음부터 끝까지 · False = (win_more) 앞 비트 것을 내림.
+           글 = LEGEND / LEGEND25. 하늘 가운데 높이에 저절로 맞춤. 카메라가 가까워 하늘이 모자란 동안은 안 나오고 2초 넘게 모자라면 오류로 멈춤
+           → 비트 cam 을 (y - 36) × 배율 ≤ 440 으로 (1.0배면 y 476 까지, 1.18배면 y 405 까지).
+    ring   [(시작, 끝 또는 None, '강남구')] 그 창에 금색 테만 (불은 그대로).
+    mark   [(시각, '송파구'[, 끄기까지 0.3[, 테가 남는 초 0.38]])] 말에 맞춰: 금색 테 → 곧바로 그 창이 꺼짐 → 테도 사라짐. off 와 같이 쓰면 그 창은 off 차례에서 빠짐
+           (나머지 차례 = 자료 그대로. 짚은 창이 '더 많이 내렸다'로 읽히지 않게 테로만 가려 냄).
+    last   (시각, LAST) 마지막까지 켜 둘 창 하나와 끄는 시각. off 차례에서 빠짐. 카메라는 cam_to(LAST, 2.0, …).
+    solo   [(시각, '송파구'[, 윗줄, 아랫줄[, 나머지 밝기 0.3]]), (시각, '노원구', …), (시각, None)] 그 창 하나만 환하고 금색 테, 나머지는 30% 로 가라앉음.
+           줄을 주면 왼쪽에 윗줄 64px 흰색(때) · 아랫줄 80px 금색(누구)이 함께 바뀌고 왼쪽이 어두워짐, 연도 글자는 저절로 비켜남. None = 모두 제 밝기로.
+           창 자리에 HOME 을 주면 테 없이 '내 집' 창만 환함 → 그 창으로 portal 해 들어가기 좋음. 예) [('any', '송파구', '2025년', '집·현금 있던 사람'), ('then', '노원구', '2026년', '첫 집 사는 사람'), (4.6, HOME)]
+    first_x 첫 창 줄이 화면 x 어디서 시작할지 (820 = 왼쪽을 글 자리로 비움). 건물을 오른쪽으로 밀고 마지막 줄이 1800 에서 끝나게 조금 작게(820 이면 0.84배) 그림. 그 비트(그림판) 내내 같음.
+           왼쪽은 어두운 벽이라 글이 그대로 읽힘. 카메라 1.0 둘레에서 쓸 것. at·cam_to·box·home_box 에도 같은 first_x 를.
+    moon   다 꺼진 벽의 윤곽 밝기. 안 주면 저절로(불이 거의 다 꺼지면 1 = 층 띠·창틀·난간이 드러남, 켜진 창이 많으면 0). 숫자를 주면 그 값으로 못박음(0 = 옛날처럼 어둡게).
+    swap   연도·달 글자가 바뀔 때 겹쳐 흐려지는 초 (0 = 바로 바뀜, 기본 · 많아야 0.15). 굴리기는 없앰.
+    lit    [[시각, 창, 밝기 0~1.3[, 걸리는 초 0.16]], …] 창 하나만 직접. 창 = 구 이름 또는 HOME('내 집', 셋째 줄 가운데). 밝기 1 넘으면 더 번짐.
+    dim    [[시각, 값[, 걸리는 초 0.9]], …] 벽 전체 밝기(1 = 그대로, 0.35 = 희미). lit 로 켠 '내 집' 창은 dim 을 안 받음.
     focus  [(시각, '송파구'[, 글, 숫자 뜨는 시각, 끝 시각, 색])] 왼쪽에 구 이름 56px + 숫자 180px + 그 창까지 가는 금·테.
            글을 비우면 그때 연도(첫 year)의 pct. 왼쪽 240~900 은 알아서 어두워짐. 다음 focus 가 오면 앞 것은 내려감. 5% 넘으면 금색, 아니면 흰색.
     label  None = 처음부터 연도(연·월) 글자 · False = 숨김 · (시작, 끝) = 그 사이만(하나는 None 가능).
     size   연도 글자 크기(기본 44, c5_tax·e_right 는 64). xy = (왼쪽 x, 글자 밑줄 y), 기본 (240, 208).
-    quiet  [(시작, 끝 또는 None, 'left' 또는 [x0, y0, x1, y1], 밝기 0.25)] 글이 놓일 자리만 어둡게. 'left' = 화면 왼쪽 900 까지.
+    quiet  [(시작, 끝 또는 None, 'left' 또는 0.4 또는 [x0, y0, x1, y1], 밝기 0.25)] 글이 놓일 자리만 어둡게. 'left' = 화면 왼쪽 900 까지(first_x 를 주면 첫 창 앞까지) · 0.4 = 왼쪽 40%.
            왼쪽에 직접 글을 놓을 때 꼭 줄 것(focus 는 저절로).
     breeze '강남구' 처럼 주면 그 창 커튼만 바람에 크게 흔들림 (다 꺼진 벽에서 혼자 움직이는 것).
     sweep  [(시각, 걸리는 초 3.2[, 세기 0.42[, 방향 1/-1]])] 골목을 도는 차 전조등이 벽을 훑고 지나감. 기본은 없음 — 다 꺼진 벽을 오래 붙들 때 '멈춤' 검사를 넘기는 용도.
 
     움직임: 비트 drift 는 put() 기본값(0.02)을 그대로 둘 것 — 0.004 로 낮추고 cam 도 없으면 2초 멈춤에 걸림(재 봄: 0.3~0.5). 다 꺼진 벽은 sweep 이 있어야 넘김.
-    portal: 1층 창 상자를 X.screen 으로 남기므로 다음 비트에 trans='portal' 만 주면(portal 값 없이) 카메라가 어디 있든 그 창으로 들어감.
-            unportal 로 이 벽에 돌아올 때도 마찬가지. 값을 꼭 적어야 하면 HOME_BOX (샷표의 734~826 은 그림칸 좌표라 100 을 더해야 함).
+    portal: '내 집' 창(셋째 줄 가운데) 상자를 X.screen 으로 남기므로 다음 비트에 trans='portal' 만 주면(portal 값 없이) 카메라가 어디 있든 그 창으로 들어감.
+            unportal 로 이 벽에 돌아올 때도 마찬가지. 값을 꼭 적어야 하면 home_box(cam) (1920x1080 화면 좌표).
 
     예  put(VIS, 'c1_gu', …, shots=[{'at': 'most', 'items': [win(2025, focus=[('pct1', '송파구'), ('dobong', '도봉구', None, 'pct2')], label=(1.3, None)), air()],
-             'cam': [(1.3, 1180, 470, 1.18, 1.2), (3.5, 1010, 330, 1.18, 0.9)]}])
+             'cam': [(1.3, 1180, 405, 1.18, 1.2), (3.5, 1010, 330, 1.18, 0.9)]}])   # legend 를 함께 띄우려면 이 y (470 이면 하늘이 모자람)
     """
     ys = [[0, year]] if isinstance(year, int) else [list(q) for q in year or []]
     d: dict = {"vals": {str(y): [gu_year()[y][g] for g in GU] for y in sorted({y for _, y in ys} | {2025})}}
@@ -150,16 +250,30 @@ def win(year=None, t=0, *, month=None, on=None, off=None, floor=None, lit=None, 
             d["focus"].append([c, g, s, ts, te, col or ("#ffc93c" if float(s.strip("%")) >= 5 else "#e9eef5")])
     if xy:
         d["lx"], d["ly"] = xy
+    if legend is not None and legend is not False:
+        legend = [(0, None, legend)] if isinstance(legend, str) else [legend] if isinstance(legend, tuple) else legend
+        for lg in legend:
+            assert len(lg) >= 3 and isinstance(lg[2], str) and (len(lg) < 4 or lg[3] >= 48), f"legend = (시작, 끝, 글[, 48 이상]): {lg}"
+    if first_x is not None:
+        assert 520 <= first_x <= 1000, "first_x 는 520(제자리)~1000"
+        d["firstX"] = first_x
+    if last:
+        assert off, "last 는 off 와 같이 (마지막 한 창만 늦게 끔)"
+    assert swap is None or 0 <= swap <= 0.15, "swap 은 0~0.15초"
     d.update({k: ([list(q) if isinstance(q, tuple) else q for q in v] if isinstance(v, (list, tuple)) else v)
-              for k, v in dict(on=on, off=off, floor=floor, lit=lit, dim=dim, label=label, size=size, quiet=quiet, breeze=breeze, sweep=sweep, spread=spread).items() if v is not None})
-    for q in (*(c for _, c, *_ in d.get("lit", [])), *(f[1] for f in d.get("focus", [])), *([breeze] if breeze else [])):
-        assert q in GU or q == HOME, f"hp_win: 없는 창 '{q}' (구 이름 끝까지, 또는 '{HOME}')"
+              for k, v in dict(on=on, off=off, floor=floor, lit=lit, dim=dim, label=label, size=size, quiet=quiet, breeze=breeze, sweep=sweep, spread=spread,
+                               legend=legend, ring=ring, mark=mark, last=last, solo=solo, moon=moon, swap=swap).items() if v is not None})
+    for q in (*(c for _, c, *_ in d.get("lit", [])), *(f[1] for f in d.get("focus", [])), *([breeze] if breeze else []), *(r[2] for r in ring or []),
+              *(m[1] for m in mark or []), *([last[1]] if last else []), *(q[1] for q in solo or [] if q[1] is not None)):
+        _cell(q)
+    assert not (last or mark) or len({_cell(m[1]) for m in mark or []} | ({_cell(last[1])} if last else set())) == len(mark or []) + bool(last), "같은 창을 두 번 끔"
     return I("hp_win", t, **{**FULL, **N, "cont": True, **d, **kw})     # cont = 장면(세트)이라 '글이 늦게 온 빈 상자' 검사에서 뺌
 
 
 def win_more(t=0, **kw) -> dict:
     """hold=True(또는 resume) 비트에서 앞 비트의 벽에 할 일만 더함. 파라미터는 win 과 같고 시각은 '이 비트' 기준. 처음 상태는 적지 않음(앞 비트 그대로 이어짐).
-    label=False 는 '이 비트부터 연도 글자를 내림'. 예) c3_but: win_more(year=[['y22', 2022]], off=('all', 8.7)) · c4_jan: win_more(label=False, breeze='강남구')"""
+    label=False 는 '이 비트부터 연도 글자를 내림', legend=False 는 안내 글을 내림. 예) c4_jan: win_more(label=False, legend=False, breeze='강남구')
+    c3_but: win_more(year=[('y', 2022)], off=(4.5, 5.8, 1.2), mark=[('song', '송파구'), ('gang', '강남구')], last=(8.7, LAST)) + cam_to(LAST, 2.0, 7.3, 2.0)"""
     return win(kw.pop("year", None), t, **kw)
 
 

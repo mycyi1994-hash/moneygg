@@ -4,14 +4,15 @@
   sky(사진, cam=[[t,[x,y,z]]…])                  우주 사진 화면 가득 (겹 없음)
   photo(사진, …)                                 지상 사진 화면 가득 (전경 그대로)
   shade('left')                                  글 뒤 넓은 그늘 (밝은 영상 위)
-  when('2013 서울')                              때 표시: 왼쪽 위 같은 자리·같은 크기 (모든 비트 공통)
+  when(2009) · when(2018, '압구정동')            때 표시: '2009년 촬영' · '2018년 압구정동'. 오른쪽 위 구석 같은 자리(오른쪽 끝 1800)·38px·밝기 60%쯤 (모든 비트 공통)
+  spot('hp_iss62n', '노원') · km_px(사진, km)     북쪽이 위인 위성 사진(sky 로 깐 것)에서 지명의 그림칸 자리 · 거리 → px (_hp_assets)
   big(숫자) · say(글) · note(단서)               숫자 120px+ · 글 44px+ · 단서 36px+  (모두 depth=0, 어두운 그림 위 흰 글 + 그림자, 종이 띠 없음)
   air(kind)                                      공기층 (모든 비트에 하나)
   put(비트, items, kw, **vis)                    VIS 에 넣음 — 비트마다 한 번
 """
 from __future__ import annotations
 
-from ._hp_assets import FOOTAGE
+from ._hp_assets import FOOTAGE, km_px, spot  # noqa: F401  (spot·km_px 는 화면 파일이 여기서 가져다 씀)
 from ._hp_script import S
 from ._items import V
 from ._kit import I
@@ -44,10 +45,12 @@ def _view(crop, w, h) -> dict:
 
 def street(clip: str, t=0, *, off: float = 0.0, rate: float = 1.0, crop=None, z: float = 1.0, push: float = 0.05, fx=0.5, fy=0.5,
            grade: str = "contrast(1.05) saturate(0.95)", **kw) -> dict:
-    """진짜 영상 화면 가득. off = 구간 안 시작(초) · rate = 빠르기(0.5 = 느리게) · push = 보여 주는 동안 다가가는 만큼."""
+    """진짜 영상 화면 가득. off = 구간 안 시작(초) · rate = 빠르기(0.5 = 느리게) · push = 보여 주는 동안 다가가는 만큼.
+    한 영상을 다음 비트까지 한 장면으로 이을 땐 뒤 비트에 off = 앞 비트에서 튼 길이, 둘 다 push=0 (또는 뒤 비트 hold=True: 앞 그림을 그대로 붙듦)."""
     assert clip in FOOTAGE, clip
     v = _view(crop, FULL["w"], FULL["h"]) if crop else {"z": z, "fx": fx, "fy": fy}
-    return I("mint_rawoff", t, clip=clip, off=round(off / rate, 3), rate=rate, zoom=[v["z"], round(v["z"] * (1 + push), 4)], fx=v["fx"], fy=v["fy"],
+    return I("mint_rawoff", t, clip=clip, page=f"off{off:g}", off=round(off / rate, 3), rate=rate,   # page = 때 이름표: 앞 비트와 같은 영상이라도 시작점이 다르면 새 그림으로 봄 (없으면 엔진이 '이어지는 그림'으로 보고 끝 장에 멈춤)
+             zoom=[v["z"], round(v["z"] * (1 + push), 4)], fx=v["fx"], fy=v["fy"],
              grade=grade, vig=kw.pop("vig", 0.42), grainA=kw.pop("grainA", 0.05), kb=kw.pop("kb", 9), **{**FULL, **N, **kw})
 
 
@@ -89,9 +92,22 @@ def shade(side: str = "left", a: float = 0.62, t=0, reach: float = 0.55, **kw) -
     return I("nxthumb_grad", t, dir=d, stops=st, depth=0, **{**CEN, "w": 2040, "h": 1180, **N, **kw})
 
 
-def when(s: str, t=0, **kw) -> dict:
-    """때 표시 (출처가 아님): 왼쪽 위 같은 자리·같은 크기."""
-    return I("text", t, s=s, x=kw.pop("x", 240), y=200, size=38, font="sans", weight=600, color="#ffffff", align="left", **{**SHADOW, **N, **kw})
+WHEN = "#bcc1c9"                                                    # 때 표시 밝기 (그림자까지 얹으면 흰 글의 60%쯤): 숫자의 제목처럼 읽히지 않게
+
+
+def when(s, place=None, t=0, **kw) -> dict:
+    """때 표시 (출처가 아님): 오른쪽 위 구석 같은 자리·같은 크기. when(2009) → '2009년 촬영', when(2018, "압구정동") → '2018년 압구정동'
+    (곳은 이름을 꼭 밝혀야 하는 압구정동·상계동·서울역만). 나타나는 시각은 t= (초 또는 cue).
+    옛 꼴 when("2013 서울", 1.3, …) 도 그대로 됨: 글은 준 대로, 둘째 값은 시각."""
+    if isinstance(s, str):
+        if place is not None:                                        # 옛 꼴: 둘째 자리 = 나타나는 시각
+            t = place
+    else:
+        if isinstance(place, (int, float)):
+            place, t = None, place
+        s = f"{int(s)}년 {place or '촬영'}"
+    base = {"x": 1800, "y": 64, "size": 38, "font": "sans", "weight": 600, "color": WHEN, "align": "right", "stroke": "rgba(5,7,12,0.8)", "sw": 0.15}
+    return I("text", t, s=s, **{**base, **SHADOW, **N, **kw})
 
 
 def air(kind="s", **kw) -> dict:
