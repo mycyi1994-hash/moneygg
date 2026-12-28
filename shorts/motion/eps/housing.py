@@ -156,7 +156,7 @@ def housing() -> dict:
             "desc": "", "title": ["", ""], "beats": beats, "images": IMAGES, "geo": "assets/geo/world.json", "size": [1920, 1080], "style": "collage",
             "mood": "score", "score": SCORE, "music_vary": True, "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
             "mascot": False, "page": 30, "hook_gap": 60, "hook_shake": 0.2, "workers": 3, "outro": OUTRO, "crf": 22, "tc_silence": 200,
-            "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
+            "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4, 2.0), "jcut": 0.25, "cue_tail": 1.5,
             "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0},
             "nine": False, "promise": ["서울", "집값"], "hero": HERO, "jargon": JARGON, "keywords": KEYWORDS, "plain_en": [],
             "story": {"claim": "인구가 줄어도 서울에서 집을 찾는 사람은 남았고, 그 가운데 그때 돈을 치를 수 있던 사람들이 몰린 동네의 값이 뛰었다",

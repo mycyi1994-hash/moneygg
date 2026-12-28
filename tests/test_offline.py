@@ -1360,6 +1360,66 @@ def test_still_glide_reach_data():
     assert qa.FINE["step"] == 0.25 and qa.FINE["still"] < qa.MOT["video"]["still"]
 
 
+def test_breathe_keeps_word_tails(tmp_path):
+    """쉼을 넣을 때 말끝의 울림을 자르지 않음 (2026-12-28 집값 편 0:24 '많았습니다': '다'가 두 동강 나 다음 문장 앞에서 따로 들림) · 문장 크기 고르기."""
+    import numpy as np
+    from scipy.io import wavfile
+
+    from shorts.media.bgm import SR
+    from shorts.motion.paper import breathe
+    n = int(2.2 * SR)
+    x = 0.003 * np.random.default_rng(1).normal(size=n) * 0
+    tone = lambda a, b, g: np.sin(2 * np.pi * 180 * np.arange(int((b - a) * SR)) / SR) * g      # noqa: E731
+    for a, b, g in ((0.0, 0.90, 0.3), (1.05, 2.1, 0.06)):          # 첫 문장의 소리는 0.90초까지, 낱말 시각은 0.80초에서 끝남
+        x[int(a * SR):int(a * SR) + int((b - a) * SR)] += tone(a, b, g)
+    src = tmp_path / "v.wav"
+    wavfile.write(str(src), SR, (x * 32767).astype(np.int16))
+    take = {"path": str(src), "end": 2.1, "words": [{"text": "많았습니다.", "start": 0.0, "end": 0.80}, {"text": "바로.", "start": 1.0, "end": 2.1}]}
+    beats = [{"say": "많았습니다. 바로."}]
+    out = breathe(take, beats, 0.6, 0.85, 1.4)
+    sr, y = wavfile.read(out["path"])
+    y = y.astype(float) / 32767
+    lit = np.flatnonzero(np.abs(y) > 0.02)
+    gap = np.flatnonzero(np.diff(lit) > 0.05 * sr)
+    assert len(gap) == 1                                             # 소리 덩이가 둘뿐 (토막 없음)
+    assert abs(lit[gap[0]] / sr - 0.90) < 0.02 and abs(out["words"][1]["start"] - 1.4) < 0.01 and abs(len(y) - len(x) - 0.4 * sr) < 3
+    ev = breathe(take, beats, 0.6, 0.85, 1.4, 2.0)                  # 둘째 문장이 14dB 작음 → 차이를 4dB(±2) 안으로
+    _, z = wavfile.read(ev["path"])
+    z = z.astype(float) / 32767
+    r = lambda q, a, b: 20 * np.log10(np.sqrt(np.mean(q[int(a * sr):int(b * sr)] ** 2)))        # noqa: E731
+    assert r(y, 0.1, 0.8) - r(y, 1.5, 2.4) > 13 and r(z, 0.1, 0.8) - r(z, 1.5, 2.4) < 4.3 and ev["path"] != out["path"]
+
+
+def test_respeak_splices_phrase(tmp_path, monkeypatch):
+    """발음이 뭉개진 구절만 다시 읽혀 끼움: 앞은 그대로, 뒤 낱말은 길이 차이만큼 밀림, 크기는 바꾸기 전에 맞춤."""
+    import numpy as np
+    from scipy.io import wavfile
+
+    from shorts.media.bgm import SR
+    from shorts.motion.paper import respeak
+    from shorts.tts import typecast
+
+    def wav(name, spans, end, g, f):
+        x = np.zeros(int(end * SR))
+        for a, b in spans:
+            n = int((b - a) * SR)
+            x[int(a * SR):int(a * SR) + n] = np.sin(2 * np.pi * f * np.arange(n) / SR) * g
+        wavfile.write(str(tmp_path / name), SR, (x * 32767).astype(np.int16))
+        return str(tmp_path / name)
+
+    take = {"path": wav("v.wav", [(0, 1), (1.4, 2.4), (2.8, 3.8)], 3.8, 0.2, 200), "text": "앞말. 대출로 메우는데, 뒷말.", "end": 3.8,
+            "words": [{"text": "앞말.", "start": 0.0, "end": 1.0}, {"text": "대출로", "start": 1.4, "end": 1.9}, {"text": "메우는데,", "start": 1.9, "end": 2.4}, {"text": "뒷말.", "start": 2.8, "end": 3.8}]}
+    new = wav("n.wav", [(0.1, 1.6)], 1.6, 0.6, 400)
+    monkeypatch.setattr(typecast, "synth", lambda say, d, **k: {"path": new, "words": [{"text": "대출로", "start": 0.1, "end": 0.8}, {"text": "메우는데,", "start": 0.8, "end": 1.6}]})
+    out = respeak(take, [("대출로 메우는데,", 10, 10, {"tempo": 1.3})], tmp_path)
+    w = out["words"]
+    assert w[0] == take["words"][0] and abs(w[1]["start"] - 1.4) < 0.01 and abs(w[2]["end"] - 2.9) < 0.02 and abs(w[3]["start"] - 3.3) < 0.02
+    sr, y = wavfile.read(out["path"])
+    y = y / 32767
+    assert abs(np.abs(y[int(1.8 * sr):int(2.5 * sr)]).max() - 0.2) < 0.02      # 새 구절도 옛 크기로
+    assert np.abs(y[int(1.05 * sr):int(1.35 * sr)]).max() < 0.01 and np.abs(y[int(3.35 * sr):int(4.2 * sr)]).max() > 0.19
+
+
 def test_housing_material():
     """2026-12-28 housing: 때 표시 꼴 · 북쪽이 위인 위성 사진 좌표 · 쓰지 않기로 한 영상 목록 · 2009 지하철 구간."""
     from shorts.motion import assets

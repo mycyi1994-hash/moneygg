@@ -1313,9 +1313,12 @@ def narrate(ep: dict, vdir: Path) -> dict:
     try:
         breaks = {i for i, b in enumerate(ep["beats"]) if b.get("chap")}
         if not ep.get("tts_legacy", vid != typecast.SUHO):        # 2026-11-11 기준 (수호 새 편): 500자 이하 덩어리 · 맥락 200자 · −20 LUFS · 받아쓰기 대조
-            return typecast.synth_chunks(says, vdir, voice=ep.get("voice"), tempo=ep.get("tempo", 1.1), breaks=breaks,
+            take = typecast.synth_chunks(says, vdir, voice=ep.get("voice"), tempo=ep.get("tempo", 1.1), breaks=breaks,
                                          keep_silence_ms=ep.get("tc_silence", 140), max_chars=500, ctx_chars=200, lufs=-20.0,
                                          verify=ep.get("tts_verify", True))
+            if ep.get("respeak"):                                   # 발음이 뭉개진 구절만 다시 읽혀 끼움
+                take = respeak(take, ep["respeak"], vdir, voice=vid, tempo=ep["tempo"], keep_silence_ms=ep.get("tc_silence", 140))
+            return take
         if len(text) > 1900:                                       # 옛 편: Typecast 는 한 번에 2,000자까지 → 장 시작에서 되도록 끊어 나눠 읽음
             return typecast.synth_chunks(says, vdir, voice=ep.get("voice"), tempo=ep.get("tempo", 1.1), breaks=breaks,
                                          keep_silence_ms=ep.get("tc_silence", 140))
@@ -1328,8 +1331,100 @@ def narrate(ep: dict, vdir: Path) -> dict:
     return edge_synth(text, vdir, voice=ep.get("edge_voice"), rate=ep.get("edge_rate", "+12%"))
 
 
-def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7, chap: float = 1.2) -> dict:
+def respeak(take: dict, fixes: list, vdir: Path, voice: str | None = None, tempo: float = 1.1, keep_silence_ms: int = 140, lufs: float = -20.0) -> dict:
+    """몇 구절만 다시 읽혀 같은 자리에 끼움 (글은 그대로). fixes = [(대본에 한 번만 나오는 구절, 앞 맥락 글자 수, 뒤 맥락 글자 수[, {"tempo", "keep_silence_ms"}]), …].
+    2026-12-28 집값 편: '메우는데'가 2초에 뭉개져 받아쓰기가 번번이 '외우는데'로 들음(글자 대조는 0.98 로 통과) → 덩어리째 다시 만들면 뒤 문장까지 다 바뀌므로 그 구절만.
+    구절은 앞뒤에 쉼이 있는 단위로 고를 것. 크기는 바꾸기 전 구절에 맞추고, 뒤 낱말 시각은 길이 차이만큼 밂."""
+    import hashlib
+
+    import numpy as np
+    from scipy.io import wavfile
+
+    from ..media.bgm import SR
+    from ..tts import typecast
+    from .render import _decode
+    words, text = [dict(w) for w in take["words"]], take["text"]
+    toks = [w["text"] for w in words]
+    x, tag = np.array(_decode(take["path"], SR), dtype=float), []
+
+    def level(y) -> float:
+        v = np.asarray(y)[np.abs(y) > 0.01]
+        return 10 * np.log10(np.mean(v ** 2)) if len(v) else -20.0
+
+    for say, pv, nx, *more in fixes:
+        how = {"tempo": tempo, "keep_silence_ms": keep_silence_ms, **(more[0] if more else {})}
+        t = say.split()
+        at = [k for k in range(len(toks)) if toks[k:k + len(t)] == t]
+        assert len(at) == 1 and text.count(say) == 1, f"다시 읽힐 구절이 대본에 {len(at)}번 나옴 (한 번이어야 함): {say}"
+        i, j, c = at[0], at[0] + len(t) - 1, text.index(say)
+        r = typecast.synth(say, vdir, voice=voice, lufs=lufs, **how,
+                           prev=text[max(0, c - pv):c].strip() if pv else "", nxt=text[c + len(say):c + len(say) + nx].strip() if nx else "")
+        assert len(r["words"]) == len(t), f"다시 읽힌 구절의 낱말 수가 다름: {say}"
+        y = np.array(_decode(r["path"], SR), dtype=float)
+        a = _quiet_cut(x, SR, (words[i - 1]["end"] + words[i]["start"]) / 2) if i else 0
+        b = _quiet_cut(x, SR, (words[j]["end"] + words[j + 1]["start"]) / 2) if j + 1 < len(words) else len(x)
+        y *= 10 ** ((level(x[a:b]) - level(y)) / 20)
+        lead = max(0.0, words[i]["start"] - r["words"][0]["start"] - a / SR)   # 앞 쉼은 원래만큼
+        tail = max(0.0, b / SR - words[j]["end"])                              # 뒤 쉼도 원래만큼
+        f = min(int(0.01 * SR), len(y) // 4)
+        y[:f] *= np.linspace(0, 1, f)
+        y[-f:] *= np.linspace(1, 0, f)
+        new = np.concatenate([np.zeros(int(lead * SR)), y, np.zeros(int(tail * SR))])
+        d, t0 = (len(new) - (b - a)) / SR, a / SR + int(lead * SR) / SR
+        x = np.concatenate([x[:a], new, x[b:]])
+        for k, w in enumerate(r["words"]):
+            words[i + k].update(start=round(t0 + w["start"], 3), end=round(t0 + w["end"], 3))
+        for w in words[j + 1:]:
+            w["start"], w["end"] = round(w["start"] + d, 3), round(w["end"] + d, 3)
+        tag.append(Path(r["path"]).stem)
+        print(f"   다시 읽힌 구절: '{say[:24]}' ({d:+.2f}초)")
+    src = Path(take["path"])
+    out = src.with_name(f"{src.stem}_re{hashlib.sha1('|'.join(tag).encode()).hexdigest()[:8]}.wav")
+    if not out.exists():
+        wavfile.write(str(out), SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))
+    return {**take, "path": str(out), "words": words, "end": max(w["end"] for w in words)}
+
+
+def _quiet_cut(x, sr: int, t: float, back: float = 0.10, ahead: float = 0.20, win: float = 0.012) -> int:
+    """t 초 둘레(−back~+ahead)에서 소리가 가장 작은 곳(샘플 번호). 낱말 시각은 말끝의 울림보다 일찍 끝나, 그 한가운데를 자르면 '다'가 두 동강 남
+    (2026-12-28 집값 편 0:24 '많았습니다': 잘린 토막이 0.46초 뒤 다음 문장 앞에서 따로 들렸음)."""
+    import numpy as np
+    a, b, w = max(0, int((t - back) * sr)), min(len(x), int((t + ahead) * sr)), max(1, int(win * sr))
+    if b - a <= 2 * w:
+        return min(len(x), int(round(t * sr)))
+    e = np.concatenate([[0.0], np.cumsum(np.asarray(x[a:b], dtype=float) ** 2)])
+    p = (e[w:] - e[:-w]) / w                                        # 창마다 세기
+    mid = np.arange(len(p)) + w // 2
+    quiet = np.flatnonzero(p <= max(p.min() * 1.6, 1e-9))           # 거의 똑같이 조용한 곳이 여럿이면 처음 자리(t)에 가장 가까운 곳
+    k = quiet[np.argmin(np.abs(mid[quiet] - (int(t * sr) - a)))]
+    return a + int(mid[k])
+
+
+def _even(x, sr: int, cuts: list[int], keep: float):
+    """문장(cuts 로 나눈 토막)마다 말 크기를 재서 가운데 값 ±keep dB 밖의 것만 그 끝까지 당김 (같은 목소리라도 덩어리마다 3~6dB 달라, 폰에서 묻히거나 튐)."""
+    import numpy as np
+    x = np.array(x, dtype=float)
+    edges = [0, *cuts, len(x)]
+    lv = []
+    for a, b in zip(edges, edges[1:]):
+        n = int(0.05 * sr)
+        fr = x[a:a + (b - a) // n * n].reshape(-1, n) if b - a >= n else np.zeros((0, n))
+        p = np.mean(fr ** 2, axis=1) if len(fr) else np.array([])
+        p = p[p > 10 ** (-4.5)]                                      # 말하는 곳만 (−45dB 위)
+        lv.append(10 * np.log10(np.mean(p)) if len(p) >= 4 else None)
+    med = float(np.median([v for v in lv if v is not None])) if any(v is not None for v in lv) else 0.0
+    out = []
+    for (a, b), v in zip(zip(edges, edges[1:]), lv):
+        g = 0.0 if v is None else (med - keep - v if v < med - keep else med + keep - v if v > med + keep else 0.0)
+        if g:
+            x[a:b] *= 10 ** (g / 20)
+            out.append((round(a / sr, 2), round(g, 1)))
+    return x, out
+
+
+def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7, chap: float = 1.2, even: float = 0) -> dict:
     """다큐 호흡: 문장 끝(sent) · 비트 사이(beat) · 장 표지 앞뒤(chap) 의 쉼을 최소 그 길이로 늘림 (사이에 무음을 끼우고 낱말 시각도 밂).
+    even = 문장마다 말 크기를 가운데 값 ± 이 dB 안으로 (0 = 그대로).
     Typecast 는 remove_silence 로 쉼을 0.2초까지 줄여 읽음 → 15분 실사 다큐는 숨 쉴 틈이 필요 (2026-10 폰지 본편).
     낱말 수가 대본과 다르면(시각을 믿을 수 없으면) 그대로 돌려줌. 같은 설정은 파일로 저장해 다시 씀."""
     import numpy as np
@@ -1360,15 +1455,26 @@ def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7
         if req > g + 0.01:
             ins.append((words[k]["end"] + g / 2, int(round((req - g) * SR))))
     src = Path(take["path"])
-    out = src.with_name(src.stem + f"_br{round(sent * 100)}_{round(beat * 100)}_{round(chap * 100)}.wav")
+    out = src.with_name(src.stem + f"_br{round(sent * 100)}_{round(beat * 100)}_{round(chap * 100)}q{f'e{round(even * 10)}' if even else ''}.wav")
     if not out.exists():
         x = _decode(str(src), SR)
-        parts, prev = [], 0
-        for t, n in ins:
-            q = min(len(x), int(round(t * SR)))
-            parts += [x[prev:q], np.zeros(n)]
+        qs = [_quiet_cut(x, SR, t) for t, _ in ins]                  # 자르는 자리만 옮김: 뒤 낱말의 시각·전체 길이는 그대로
+        if even:                                                      # 문장마다 말 크기 고르게 (에피소드 breathe 의 넷째 값 = 허락하는 차이 dB)
+            x, moved = _even(x, SR, qs, even)
+            print(f"   문장 크기 고르기: {len(moved)}곳 {moved}")
+        parts, prev, fd, fo = [], 0, int(0.008 * SR), int(0.030 * SR)
+        for q, (_, n) in zip(qs, ins):
+            seg = np.array(x[prev:q], dtype=float)
+            if len(seg) > 2 * fo:                                     # 말끝은 30ms 로 사그라들고, 다음 말 앞은 8ms 로 (딱 소리 없이)
+                seg[-fo:] *= np.cos(np.linspace(0, np.pi / 2, fo))
+                if prev:
+                    seg[:fd] *= np.linspace(0, 1, fd)
+            parts += [seg, np.zeros(n)]
             prev = q
-        parts.append(x[prev:])
+        last = np.array(x[prev:], dtype=float)
+        if prev and len(last) > 2 * fd:
+            last[:fd] *= np.linspace(0, 1, fd)
+        parts.append(last)
         wavfile.write(str(out), SR, (np.clip(np.concatenate(parts), -1, 1) * 32767).astype(np.int16))
     ts = np.array([t for t, _ in ins])
     cum = np.concatenate([[0], np.cumsum([n for _, n in ins])]) / SR
