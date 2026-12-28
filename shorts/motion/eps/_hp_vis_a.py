@@ -30,6 +30,7 @@ def _chg(a: str, z: str) -> float:
 
 FALL = f"{round(_chg('202201', '202304'))}%".replace("-", MINUS)                          # 2022-01 꼭대기 → 2023-04 바닥
 R25 = f"{_chg('202412', '202512'):+.2f}%"
+assert _SE["202304"] == min(v for m, v in _SE.items() if m >= "202201") and _SE[max(_SE)] > _SE["202201"]   # -11% 는 가장 낮았던 달의 값일 뿐, 지금은 산 값보다 높음 → 화면 글에 '한때' · 서울 전체 지수라 '평균'
 LAST_BIGGER = max(y for y in range(2004, 2025) if _chg(f"{y - 1}12", f"{y}12") > _chg("202412", "202512"))
 YRS = f"{2025 - LAST_BIGGER}년"
 LOCAL_DOWN = 4                                                       # 지방 4년 연속 하락 (아래에서 확인)
@@ -92,8 +93,8 @@ SOFT = {"trans": "dissolve", "trans_fixed": True, "trans_sfx": False}
 
 # ============================================================ 오픈
 # ---- o_buy: -11% 가 0초부터 같은 자리에 (뒤 그림만 위성 → 아파트 숲) → 승강장, 굴 속에서 다가오는 불빛
-BUY = "2022년 1월에 산 서울 아파트"
-_TOP, _NUM = dict(x=240, y=490, size=64, align="left"), dict(x=232, y=768, align="left")
+BUY = "2022년 1월에 산 서울 아파트, 한때 평균"                          # 아래 숫자와 이어 읽힘: '한때 평균 -11%' (두 컷 같은 자리·같은 글). 글 끝이 왼쪽 그늘 밖으로 나가서 얇은 어두운 테두리
+_TOP, _NUM = dict(x=240, y=490, size=64, align="left", stroke="rgba(5,7,12,0.85)", sw=0.12), dict(x=232, y=768, align="left")
 put(VIS, "o_buy", [
     sky("hp_iss66n", [[0, [0, 0, 1]]], grade="contrast(1.12) brightness(1.15)"), lit(twinkle=True), shade("left", 0.72, reach=0.62),
     when(2022), say(0, BUY, **_TOP, **N), big(0, FALL, **_NUM, size=260, enter="none", color=RED), air()],

@@ -47,6 +47,13 @@ def _back(top: str) -> tuple[str, int]:
     return MON[j], j - i
 
 
+def _first_back(m0: str) -> str:
+    """m0 달에 산 값 아래로 내려갔다가 처음 되찾은 달."""
+    i = MON.index(m0)
+    k = next(j for j in range(i + 1, len(MON)) if SEOUL[MON[j]] < SEOUL[m0])
+    return next(m for m in MON[k:] if SEOUL[m] >= SEOUL[m0])
+
+
 def _month(m: str) -> str:
     return f"{m[:4]}년 {int(m[4:])}월"
 
@@ -55,7 +62,8 @@ TOP, LOW = "202201", "202304"
 assert SEOUL[TOP] == max(SEOUL[m] for m in MON if m <= TOP) and SEOUL[LOW] == min(SEOUL[m] for m in MON if m > TOP)
 END, N_BACK = _back(TOP)
 assert END == "202510" and divmod(N_BACK, 12) == (3, 9)              # '3년 9개월'
-assert _back("200809")[1] == 8 * 12 + 2                             # '8년 2개월'
+assert _back("200809")[1] == 8 * 12 + 2                             # '8년 2개월' (2008년 9월 꼭대기에 산 사람만: 다음 달에 샀으면 훨씬 빨리 되찾음 → 화면 글에 '꼭대기에')
+assert SEOUL["200809"] == max(SEOUL[m] for m in MON if m <= "200812") and _first_back("200810") < _back("200809")[0]
 AGE = (30, 30 + _back("200809")[1] // 12)                            # 대본 '서른에 샀다면 서른여덟'
 assert AGE == (30, 38)
 BUY = 10                                                            # 대본의 예시 '10억 원'
@@ -173,9 +181,10 @@ put(VIS, "c4_bill", [P3.kitchen(dark="p_dark"), P3.book_interest(), *P3.rate_tit
     {"cue": {**P3.CUES["book_interest"]}, "sfx": P3.SFX["book_interest"], "pic": BILL, "hook_sfx": False, "cam": P3.BILL_CAM},
     group="kitchen", trans="cut", hardcut=True)
 
-# c4_why 통장이 덮이면 '팝니다' 종이 벽(30장 크기) → '보도에'에 물러나며 모두 152장(2024년 10월 한 구에서 팔린 수)이 드러나고 → 그 가운데 23장에만 도장.
-# 30장 가운데 23장에 찍으면 '거의 다 팔렸다'로 읽혀서(처음 본 사람 지적) 견줄 수를 벽 크기로 보여 줌
-TXT = [590, 180, 1330, 680]                                         # '23채' 자리 (이 안에는 도장을 안 찍고, 종이를 옅게)
+# c4_why 통장이 덮이면 '팝니다' 종이 벽(30장 크기) → '보도에'에 물러나며 모두 152장(2024년 10월 한 구에서 팔린 수)이 드러나고 가운데에 그 수를 먼저 적음(흰 '152채꼴') → 23장에만 도장, '스물세'에 같은 자리 글이 금색 '23채'로 바뀜.
+# 30장 가운데 23장에 찍으면 '거의 다 팔렸다'로 읽혀서(처음 본 사람 지적) 견줄 수를 벽 크기로 보여 줌. 152가 무슨 수인지 안 적으면 '매물 152건 가운데 23건'으로 읽힘(사실 검수) → 도장이 찍히기 전에 밝힘
+TXT = [590, 180, 1330, 680]                                         # '152채꼴'·'23채' 자리 (이 안에는 도장을 안 찍고, 종이를 옅게)
+ALL0 = 0.6                                                          # '보도에' 뒤 이만큼 있다가 '152채꼴' (벽이 거의 다 물러난 뒤 — 큰 종이가 글 밑을 지나가지 않게)
 SOLD0, SOLD = 0.85, 2.05                                            # '10월'(7.49)부터: '서울' 8.3 에 찍기 시작 → '스물세' 9.55 에 멈추며 숫자 (도장만 먼저 1.5초 넘게 있지 않게)
 put(VIS, "c4_why", [P3.book_close()],
     {"hold": True, "hook_sfx": False, "cue": {"news": "보도에", "oct": "10월", "n23": "스물세", "most": "역대"},
@@ -184,8 +193,9 @@ put(VIS, "c4_why", [P3.book_close()],
      "shots": [
          {"at": 0.85, "trans": "cut", "hardcut": True, "trans_sfx": False, "group": "rent", "cam": [(0, 960, 440, 1.015, 5.0), ("n23", 960, 440, 1.025, 4.2)], "items": [
              pane("c4_why", gap=None),
-             grid("팝니다", y=368, w=1700, ts=85, dz=94, sold=(f"oct+{SOLD0}", f"oct+{SOLD}", 23), quiet=("n23-0.4", TXT, 0.12), wall={"cols": 14, "rows": 11, "n": SOLD_24, "at": "news", "d": 1.0, "z": 0.43, "box": TXT}),
-             big("n23", f"{SOLD_N:.0f}채", 960, 440, 300), say("n23", "2022년 10월, 구 하나에", 960, 552, 64), hint("most", f"2024년 10월에는 {SOLD_24}채꼴", 960, 640, 56), air()]},
+             grid("팝니다", y=368, w=1700, ts=85, dz=94, sold=(f"oct+{SOLD0}", f"oct+{SOLD}", 23), quiet=(f"news+{ALL0 - 0.25:g}", TXT, 0.12), wall={"cols": 14, "rows": 11, "n": SOLD_24, "at": "news", "d": 1.0, "z": 0.43, "box": TXT}),
+             big("news", f"{SOLD_24}채꼴", 960, 440, 200, color=WHITE, enter="fade", dur=0.2, dt=ALL0, **gone("n23", 0.15, -0.15)), say("news", "2024년 10월, 구 하나에", 960, 552, 64, dt=ALL0, **gone("n23", 0.15, -0.15)),
+             big("n23", f"{SOLD_N:.0f}채", 960, 440, 300), say("n23", "2022년 10월, 구 하나에", 960, 552, 64), hint("most", f"2024년 10월 {SOLD_24}채꼴", 960, 640, 56), air()]},
      ]})
 
 # c4_8y 다시 하늘: 비워 둔 오른쪽 3분의 2를 선이 올라감 → 저녁 아파트 8년 2개월
@@ -201,8 +211,8 @@ put(VIS, "c4_8y", [
              photo("hp_seoul2012_c", x=1010, y=440, w=2300, h=1715, zoom=(1, 1), grade="brightness(0.74) contrast(1.85) saturate(0.72) brightness(1.05)", vig=False),
              I("nxthumb_grad", 0, x=820, y=850, w=420, h=420, dir="r", r=210, stops=[[0, "rgba(4,6,10,0.95)"], [0.45, "rgba(4,6,10,0.85)"], [1, "rgba(4,6,10,0)"]], **{"in": "none"}), shade("bottom", 0.9, reach=0.2),   # 공원에 선 사람은 나무 그늘 속으로 ('산 사람'으로 보이지 않게)
              shade("top", 0.2, reach=0.6), when(2012),
-             say(0.3, "2008년 가을에 산 사람, 산 값 되찾기까지", 960, 250, 60),
-             big("y8", "8년 2개월", 960, 470, 210), big("s30", f"{AGE[0]}살 → {AGE[1]}살", 960, 640, 110, color=WHITE), air()]},
+             say(0.3, "2008년 가을 꼭대기에 산 사람, 산 값 되찾기까지", 960, 250, 60),
+             big("y8", "8년 2개월", 960, 470, 210), say("y8", "서울 평균 (이자 빼고)", 960, 558, 48, stroke="rgba(5,7,12,0.85)", sw=0.13), big("s30", f"{AGE[0]}살 → {AGE[1]}살", 960, 694, 110, color=WHITE), air()]},
      ]},
     resume="sky")
 

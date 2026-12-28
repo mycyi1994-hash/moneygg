@@ -6,7 +6,7 @@
   c5_loan     막대 둘 · 쪽지가 15억 쪽으로      c5_oksu   옮기려던 집이 덜컥 멈춤 → 밤 유리창의 전단 한 장이 떨어짐 → 따옴표 종이
   c5_tax      25개 구의 벽, 다섯이 꺼짐 → '그러다'에 벽을 고르게 어둡게 하고 주간 조사(서울 평균)로
   e_right     당산철교(숨) → '서울' 종이 → 0:13 의 그 열차가 다시 들어옴 → 논지 한 줄 + 벽에서 두 칸(2025 송파 · 2026 노원), '따라'에 둘 다 켜짐 → '내 집' 창
-  e_gu·e_mean·e_ask  부엌 식탁의 공책 한 장면(그림판 'kitchen2') → 그 창으로 빠져나와 켜진 한 칸만 남은 벽
+  e_gu·e_mean·e_ask  부엌 식탁의 공책 한 장면(그림판 'kitchen2') → 그 창으로 빠져나와 켜진 한 칸만 남은 벽 (그 칸에 이름표 '내 집')
 
 시각: 조각·카메라의 숫자는 그 그림이 시작한 때부터, 낱말(cue)은 말을 따라감. pic 을 옮긴 비트는 표의 숫자에서 그만큼 뺌.
 소리: 종이·숫자·딸깍만 여기(비트 sfx). 음악·음량·장소 소리는 _hp_sound.py.
@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from . import _hp_items as H, _hp_parts3 as P3
 from ._hp_items import GOLD, MINUS, N, WHITE, air, put, shade, sky, spot, street, when
-from ._hp_parts import HOME, LEGEND25, downs, gu_year, lit, win
+from ._hp_parts import HOME, LEGEND25, downs, gu_year, home_box, lit, win
 from ._hp_parts2 import pane, sheet
 from ._hp_script import FIRST_HOME, WEEK_1130
 from ._kit import I
@@ -101,7 +101,7 @@ put(VIS, "c5_first", [
     sky("hp_iss62n", [[0, [0, 0, 1]]], grade="contrast(1.06) brightness(1.1)"),
     lit(twinkle=0.5, one={"x": NX, "y": NY, "at": "nw-0.2", "stick": True, "r": 36}, page="first"),
     shade("left", 0.8, 0, 0.68), when(2020),
-    big("half", FIRST, 240, 330, 190, align="left", out="that", odt=-0.3), say("half", "태어나 처음 집을 산 사람", 240, 480, 64, align="left", out="that", odt=-0.3),
+    big("half", FIRST, 240, 330, 190, align="left", out="that", odt=-0.3), say("half", "서울, 첫 집 산 사람", 240, 480, 64, align="left", out="that", odt=-0.3),
     note("half", REG, 240, 590, 40, align="left", lh=54, out="that", odt=-0.3),
     big("nw", FIRST_NW, 240, 330, 190, align="left", out="talk", odt=-0.1), say("nw", "노원구, 첫 집 산 사람", 240, 480, 64, align="left", out="talk", odt=-0.1),
     big("live", "“생존 매수”", 240, 380, 150, align="left", dt=-0.2, enter="fade", out="p_first", odt=-0.2), note("live", "기사에 나온 말", 240, 500, 40, align="left", dt=-0.2, out="p_first", odt=-0.2), air()],
@@ -117,7 +117,7 @@ put(VIS, "c5_loan", [P3.stack_loan(), H.note_key("p_news", 56, 480, dt=0.3, out=
 # ---- c5_oksu: 옮기려던 집이 덜컥 멈춤(붙들기) → 밤 유리창의 전단 한 장
 _OKSU = P3.stack_oksu()
 _OKSU["piece"] = {**_OKSU["piece"], "label": 1.75}                   # 이름표는 집이 다 들어온 뒤에 붙임 (들어오는 동안 글자가 화면 끝에서 잘려 보이지 않게)
-put(VIS, "c5_oksu", [_OKSU],
+put(VIS, "c5_oksu", [_OKSU, note(1.75, "막대 크기는 예시", 1030, 250, 40, align="left")],   # 두 집의 값과 대출액은 기사에 없음 → 막대가 나란히 선 뒤 컷 끝까지
     {**QUIET, "hold": True, "cue": {"price": "값을", "two": "두", "low": "낮춰도", "plan": "계획을", "now": "지금은", **P3.CUES["stack_oksu"]},
      "sfx": [*P3.SFX["stack_oksu"], sfx("m_place", 0.02, 0.34, "two"), sfx("m_flip", 0.02, 0.3, "low"), sfx("m_rip", 0.0, 0.3, "plan"), sfx("m_flip", 0.05, 0.34, "now")],
      "shots": [{"at": "price", "dt": -0.15, "items": [
@@ -176,8 +176,11 @@ put(VIS, "e_mean", [P3.memo_mean()], {**QUIET, "hold": True, "cue": P3.CUES["mem
 
 SUM = P3.ASK.replace(" - ", "|- ").replace(" = ", "|= ").split("|")
 assert SUM == ["내 동네 집값", "- 대출 한도", "= ?"]
+_HB = home_box(first_x=WALL_X)                                       # 켜진 창의 화면 상자 → 이름표는 바로 아래 가운데
+ASK_X, ASK_Y = round((_HB[0] + _HB[2]) / 2), _HB[3] - 100 + 62
 put(VIS, "e_ask", [P3.memo_ask()],
     {**QUIET, "hold": True, "cue": {"left": "얼마가"}, "sfx": P3.SFX["memo_ask"], "cam": [(0.2, 930, 556, 1.4, 4.4)],
      "shots": [{"at": "left", "dt": 0.25, "trans": "unportal", "group": "wall4", "items": [
          win(2022, label=False, first_x=WALL_X, lit=[(0, HOME, 1.1)], sweep=[(3.0, 3.4)]),
+         say(1.0, HOME, ASK_X, ASK_Y, 60),                             # 켜진 한 칸은 25개 구의 창이 아니라 '내 집' (이름표가 없으면 '버틴 구 0곳'과 어긋나 보임)
          *[say(1.2 + 0.12 * i, s, 240, (300, 440, 600)[i], (96, 96, 140)[i], align="left", weight=900, color=GOLD if i == 2 else WHITE) for i, s in enumerate(SUM)], air()]}]})
