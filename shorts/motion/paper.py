@@ -12,7 +12,9 @@
 
 from __future__ import annotations
 
+import json
 import re
+import zlib
 from pathlib import Path
 
 from .lab import beat, plain, srt, tighten
@@ -1422,9 +1424,69 @@ def _even(x, sr: int, cuts: list[int], keep: float):
     return x, out
 
 
-def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7, chap: float = 1.2, even: float = 0) -> dict:
+def _find_say(toks: list[str], say: str) -> tuple[int, int]:
+    """대본에 한 번만 나오는 구절 → (첫 낱말, 끝 낱말) 번호."""
+    t = say.split()
+    at = [k for k in range(len(toks)) if toks[k:k + len(t)] == t]
+    assert len(at) == 1, f"목소리 손질: 구절이 대본에 {len(at)}번 나옴 (한 번이어야 함): {say}"
+    return at[0], at[0] + len(t) - 1
+
+
+def touch_up(x, sr: int, words: list[dict], fix: list[dict]):
+    """완성된 목소리의 몇 자리만 손질 (다시 합성하지 않음, 전체 길이와 다른 낱말의 시각은 그대로). fix 의 각 줄:
+      {"before": 구절, "mute": 초}   그 구절 바로 앞 이만큼을 무음으로 (대본에 없는 군소리)
+      {"say": 구절, "gain": dB}      그 구절만 크게·작게
+      {"say": 구절, "stretch": 배}   그 구절만 천천히(1.1 = 1.1배 길게) — 늘어난 만큼 바로 뒤 쉼에서 뺌
+      {"say": 구절, "cut": 초}       여기서는 안 씀 (breathe 가 쉼을 넣을 때 씀)
+    반환 (소리, 낱말)."""
+    import subprocess
+
+    import numpy as np
+    x, words = np.array(x, dtype=float), [dict(w) for w in words]
+    toks = [w["text"] for w in words]
+    r = int(0.012 * sr)
+
+    def scale(a: int, b: int, g: float) -> None:                      # a~b 를 g 배, 양 끝 12ms 는 서서히 (구간 안쪽에서)
+        n = min(r, (b - a) // 2)
+        env = np.full(b - a, g)
+        env[:n], env[len(env) - n:] = np.linspace(1, g, n), np.linspace(g, 1, n)
+        x[a:b] *= env
+
+    for f in fix:
+        if "mute" in f:
+            i, _ = _find_say(toks, f["before"])
+            b = _quiet_cut(x, sr, words[i]["start"], back=0.04, ahead=0.02)
+            a = b - int(f["mute"] * sr)
+            assert i == 0 or a / sr > words[i - 1]["end"], f"무음이 앞말을 지움: {f}"
+            scale(a, b, 0.0)
+        if "gain" in f or "stretch" in f:
+            i, j = _find_say(toks, f["say"])
+            nxt = words[j + 1]["start"] if j + 1 < len(words) else len(x) / sr
+            a = _quiet_cut(x, sr, words[i]["start"] - 0.06, back=0.08, ahead=0.04)
+            b = _quiet_cut(x, sr, min(words[j]["end"] + 0.08, nxt - 0.02), back=0.06, ahead=0.06)
+            if f.get("gain"):
+                scale(a, b, 10 ** (f["gain"] / 20))
+            if f.get("stretch"):
+                k, more = f["stretch"], int((b - a) * (f["stretch"] - 1))
+                assert b + more < int((nxt - 0.12) * sr), f"뒤 쉼이 모자라 늘일 수 없음: {f}"
+                raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", f"atempo={1 / k:.5f}", "-f", "f32le", "-"],
+                                     input=x[a:b].astype(np.float32).tobytes(), capture_output=True, check=True).stdout
+                y, n = np.frombuffer(raw, np.float32).astype(float), b - a + more
+                y = np.concatenate([y, np.zeros(max(0, n - len(y)))])[:n]
+                y[:r] *= np.linspace(0, 1, r)
+                y[-r:] *= np.linspace(1, 0, r)
+                x[a:b + more] = y
+                x[b + more:b + more + r] *= np.linspace(0, 1, r)      # 이어지는 쉼(숨소리)도 딱 소리 없이
+                for w in words[i:j + 1]:
+                    w["start"], w["end"] = (round(a / sr + (w[e] - a / sr) * k, 3) for e in ("start", "end"))
+    return x, words
+
+
+def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7, chap: float = 1.2, even: float = 0, fix: list[dict] | None = None) -> dict:
     """다큐 호흡: 문장 끝(sent) · 비트 사이(beat) · 장 표지 앞뒤(chap) 의 쉼을 최소 그 길이로 늘림 (사이에 무음을 끼우고 낱말 시각도 밂).
     even = 문장마다 말 크기를 가운데 값 ± 이 dB 안으로 (0 = 그대로).
+    fix = 자리 몇 곳만 손질 (touch_up). {"say": 구절, "cut": 초} = 이 구절 뒤에 쉼을 넣을 때 자르는 자리를 낱말 끝에서 이만큼 뒤로 —
+      붙여 읽은 말은 _quiet_cut 이 '습니' 와 '다' 사이의 닫힌 소리를 쉼으로 잘못 고름 (2026-12-28 집값 편 1:57 '넘었습니 … 다'. 받아쓰기는 이어 붙여 들어서 못 잡음).
     Typecast 는 remove_silence 로 쉼을 0.2초까지 줄여 읽음 → 15분 실사 다큐는 숨 쉴 틈이 필요 (2026-10 폰지 본편).
     낱말 수가 대본과 다르면(시각을 믿을 수 없으면) 그대로 돌려줌. 같은 설정은 파일로 저장해 다시 씀."""
     import numpy as np
@@ -1441,7 +1503,9 @@ def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7
         i += c
         bound[i - 1] = bi
     end_re = re.compile(r"[.?!…][’'\"”)]*$")
-    ins = []                                                       # [(넣을 시각, 샘플 수)]
+    toks = [w["text"] for w in words]
+    late = {_find_say(toks, f["say"])[1]: f["cut"] for f in fix or [] if "cut" in f}
+    ins, cut_at = [], []                                           # [(넣을 시각, 샘플 수)] · 손으로 정한 자르는 자리(없으면 None)
     for k in range(len(words) - 1):
         g = words[k + 1]["start"] - words[k]["end"]
         if k in bound:
@@ -1454,11 +1518,13 @@ def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7
             continue
         if req > g + 0.01:
             ins.append((words[k]["end"] + g / 2, int(round((req - g) * SR))))
+            cut_at.append(words[k]["end"] + late.pop(k) if k in late else None)
+    assert not late, "목소리 손질 'cut': 쉼을 넣는 자리가 아님 — 문장 끝 구절을 적을 것"
     src = Path(take["path"])
-    out = src.with_name(src.stem + f"_br{round(sent * 100)}_{round(beat * 100)}_{round(chap * 100)}q{f'e{round(even * 10)}' if even else ''}.wav")
+    out = src.with_name(src.stem + f"_br{round(sent * 100)}_{round(beat * 100)}_{round(chap * 100)}q{f'e{round(even * 10)}' if even else ''}{f'_fix{zlib.crc32(repr(fix).encode()):08x}' if fix else ''}.wav")
     if not out.exists():
         x = _decode(str(src), SR)
-        qs = [_quiet_cut(x, SR, t) for t, _ in ins]                  # 자르는 자리만 옮김: 뒤 낱말의 시각·전체 길이는 그대로
+        qs = [_quiet_cut(x, SR, t) if c is None else _quiet_cut(x, SR, c, back=0.03, ahead=0.03) for (t, _), c in zip(ins, cut_at)]   # 자르는 자리만 옮김: 뒤 낱말의 시각·전체 길이는 그대로
         if even:                                                      # 문장마다 말 크기 고르게 (에피소드 breathe 의 넷째 값 = 허락하는 차이 dB)
             x, moved = _even(x, SR, qs, even)
             print(f"   문장 크기 고르기: {len(moved)}곳 {moved}")
@@ -1475,7 +1541,7 @@ def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7
         if prev and len(last) > 2 * fd:
             last[:fd] *= np.linspace(0, 1, fd)
         parts.append(last)
-        wavfile.write(str(out), SR, (np.clip(np.concatenate(parts), -1, 1) * 32767).astype(np.int16))
+        done = np.concatenate(parts)
     ts = np.array([t for t, _ in ins])
     cum = np.concatenate([[0], np.cumsum([n for _, n in ins])]) / SR
 
@@ -1483,8 +1549,16 @@ def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7
         return round(t + float(cum[int(np.searchsorted(ts, t, side="right"))]), 3)
 
     print(f"   쉼 넣기: {len(ins)}곳, +{cum[-1]:.1f}초 (문장 {sent}·비트 {beat}·장 {chap}초)")
-    return {**take, "path": str(out), "words": [{**w, "start": shift(w["start"]), "end": shift(w["end"])} for w in words],
-            "end": shift(take["end"])}
+    moved = [{**w, "start": shift(w["start"]), "end": shift(w["end"])} for w in words]
+    memo = out.with_suffix(".words.json")                             # 천천히 읽힌 구절은 낱말 시각도 바뀜 → 소리와 함께 저장
+    if not out.exists():
+        if fix:
+            done, moved = touch_up(done, SR, moved, fix)
+            memo.write_text(json.dumps([[w["start"], w["end"]] for w in moved]), encoding="utf-8")
+        wavfile.write(str(out), SR, (np.clip(done, -1, 1) * 32767).astype(np.int16))
+    elif fix:
+        moved = [{**w, "start": a, "end": b} for w, (a, b) in zip(moved, json.loads(memo.read_text(encoding="utf-8")), strict=True)]
+    return {**take, "path": str(out), "words": moved, "end": shift(take["end"])}
 
 
 def mute_sounds(data: dict, mood: str) -> list[str]:
@@ -1649,8 +1723,9 @@ def real_chapters(desc: str, beats: list[dict]) -> str:
 
 
 def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, times=None, qa: bool = True,
-         redo: str | None = None, src: str | None = None) -> dict:
-    """redo='3:10-3:25,7:02-7:10' 이면 완성 영상(src, 기본 out_dir/<file>.mp4)의 그 구간만 다시 그려 끼운 <file>_redo.mp4 (소리는 원본 그대로)."""
+         redo: str | None = None, src: str | None = None, resound: bool = False) -> dict:
+    """redo='3:10-3:25,7:02-7:10' 이면 완성 영상(src, 기본 out_dir/<file>.mp4)의 그 구간만 다시 그려 끼운 <file>_redo.mp4 (소리는 원본 그대로).
+    resound=True 면 소리(목소리+음악+효과음)를 지금 설정으로 다시 섞어 끼움 (그림은 그대로 복사, 자막·설명란도 새로 씀). redo 와 함께 쓸 수 있고, 혼자 쓰면 소리만 바뀐 <file>_redo.mp4."""
     from .assets import ensure_flags, ensure_geo, ensure_images
     from .render import preview as _preview, render as _render
     from . import assets as _as, manifest
@@ -1707,27 +1782,39 @@ def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, tim
     if qa and ep.get("qa", True):                                   # 롱폼·새 편은 렌더 전에 꼭 검사
         res["qa"] = check(data, strict=True, ep=ep)
     stem = ep["file"] + ("" if clips else "_novoice") + ("_edge" if take and take.get("provider") == "edge" else "")
-    if redo:                                                       # 부분 다시 그리기 (키프레임~키프레임, 원본 소리 그대로)
+    def texts() -> dict:
+        (out_dir / f"{stem}.srt").write_text(srt({"beats": srt_pages(data)}), encoding="utf-8")
+        txt = out_dir / f"{ep['yt_title'].rstrip('.')}.txt"
+        txt.write_text(real_chapters(ep["desc"], data["beats"]).strip() + "\n", encoding="utf-8")   # 설명칸에 그대로 붙일 내용만 (제목은 파일 이름)
+        return {"srt": str(out_dir / f"{stem}.srt"), "txt": str(txt)}
+
+    if redo or resound:                                            # 부분 다시 그리기 (키프레임~키프레임) · 소리만 다시 섞기
         from .render import _frames, redo as _redo
         srcp = Path(src) if src else out_dir / f"{stem}.mp4"
         assert srcp.exists(), f"다시 그릴 완성 영상이 없음: {srcp}"
         fps = 30
         n = _frames(srcp)
-        assert abs(n - round(data["total"] * fps)) <= 2, (f"완성 영상({n}프레임)과 지금 시간표({round(data['total'] * fps)}프레임) 길이가 다름 → "
-                                                         "대본·목소리가 바뀌었으면 부분 다시 그리기 대신 전체 렌더")
+        assert -2 <= round(data["total"] * fps) - n <= 5, (   # 조각을 이어 붙이고 소리에 맞춰 끝내면(-shortest) 끝에서 몇 장 짧아짐 (집값 편 4장)
+            f"완성 영상({n}프레임)과 지금 시간표({round(data['total'] * fps)}프레임) 길이가 다름 → "
+            "대본·목소리가 바뀌었으면 부분 다시 그리기 대신 전체 렌더")
         out = srcp.with_name(srcp.stem.removesuffix("_redo") + "_redo.mp4")
         cur, done = srcp, []
-        for rng in redo.split(","):
+        for rng in (redo or "").split(",") if redo else []:
             a, b = (_sec(x) for x in rng.split("-"))
             r = _redo("paper", data, cur, a, b, out, fps=fps, crf=ep.get("crf", 17), workers=ep.get("workers", 1))
             done.append((round(r["a"], 2), round(r["b"], 2)))
             cur = out
-        res.update(mp4=str(out), redo=done)
+        if resound:
+            assert clips, "목소리가 없어 소리를 다시 섞을 수 없음"
+            from .pilot import mix
+            from .render import put_sound
+            wav = mix(data, ep, clips, out.with_suffix(".mix.wav"))
+            put_sound(cur, wav, out)
+            wav.unlink(missing_ok=True)
+            res.update(texts())
+        res.update(mp4=str(out), redo=done, resound=resound)
         return res
     mp4 = _render("paper", data, out_dir / f"{stem}.mp4", mood=ep["mood"], voice=clips or None, crf=ep.get("crf", 17),
                   workers=ep.get("workers", 1))                   # 롱폼은 나눠 그리기 (4코어 기준 3갈래)
-    (out_dir / f"{stem}.srt").write_text(srt({"beats": srt_pages(data)}), encoding="utf-8")
-    txt = out_dir / f"{ep['yt_title'].rstrip('.')}.txt"
-    txt.write_text(real_chapters(ep["desc"], data["beats"]).strip() + "\n", encoding="utf-8")   # 설명칸에 그대로 붙일 내용만 (제목은 파일 이름)
-    res.update(mp4=mp4, srt=str(out_dir / f"{stem}.srt"), txt=str(txt))
+    res.update(mp4=mp4, **texts())
     return res

@@ -379,7 +379,7 @@ def _heart() -> dict:
         "cello": _part("cello", cello, -6, "bow", 60),
         "vib": _part("vibes", off + back, -5.5, "bell", 60),
         "air": _part("pad_halo", air, -26, "air", 64)},
-        "studio": {"bars": 13, "loop": [9, 12], "lead": lead, "glide": 0.5, "boom": [[0, 100]], "body": 0.5, "skin": 1.0, "hits": _hits(range(0, 13), dr), "kick_db": -7, "top_db": -14}}
+        "studio": {"bars": 13, "loop": [9, 12], "lead": lead, "glide": 0.5, "boom": [[0, 100]], "body": 0.9, "skin": 1.0, "hits": _hits(range(0, 13), dr), "kick_db": -7, "top_db": -14}}
 
 
 # ================================================================= 구간 6: 5장 4:05~5:39 (뒤집힘 — 내리는 줄과 오르는 줄)

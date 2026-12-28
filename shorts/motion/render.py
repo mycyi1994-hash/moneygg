@@ -304,6 +304,20 @@ def redo(scene: str, data: dict, src, a: float, b: float, out_path: Path, fps: i
     return {"mp4": str(out_path), "a": ka, "b": fb / fps, "frames": fb - fa}
 
 
+def put_sound(src, wav, out_path) -> str:
+    """영상 src 의 그림은 그대로 복사하고 소리만 wav(마지막 음량 맞춤까지 끝난 것)로 바꿔 out_path 에 씀. 프레임 수가 그대로인지 확인."""
+    src, out_path = Path(src), Path(out_path)
+    n, tmp = _frames(src), out_path.with_suffix(".snd.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(tmp)], check=True)
+    m = _frames(tmp)
+    if m != n:
+        raise RuntimeError(f"소리 끼우기 실패 (원본 그대로 둠): 프레임 {m}/{n}")
+    tmp.replace(out_path)
+    fix_loudness(out_path)
+    return str(out_path)
+
+
 def master_af(wav, mode: str | None = None) -> str:
     """마지막 음량 맞춤 필터.
     기본(옛 편 그대로): 한 번에 맞추는 loudnorm — 조용한 곳은 키우고 큰 곳은 눌러 음량 폭(LRA)이 납작해짐 (볼커 편 3.7 LU).

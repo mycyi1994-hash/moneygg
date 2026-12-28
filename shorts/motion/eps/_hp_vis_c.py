@@ -116,13 +116,13 @@ put(VIS, "c5_first", [
     **CUT)
 
 # ---- c5_loan: 막대 둘 (붙들기, 곁글 없음). 카메라는 stall 그림판 30초 내내 아주 천천히만 다가감(1.0 → 1.055)
-put(VIS, "c5_loan", [P3.stack_loan(), H.note_key("p_news", 56, 480, dt=0.3, out=15.2)], {**QUIET, "hold": True, "cue": P3.CUES["stack_loan"], "sfx": P3.SFX["stack_loan"], "cam": [(-0.4, 960, 452, 1.035, 16.6)]})
+put(VIS, "c5_loan", [P3.stack_loan(), H.note_key("p_news", 56, 480, dt=0.9, out=15.2)], {**QUIET, "hold": True, "cue": P3.CUES["stack_loan"], "sfx": P3.SFX["stack_loan"], "cam": [(-0.4, 960, 452, 1.035, 16.6)]})
 
 # ---- c5_oksu: 반포동 막대가 낮아지고 옥수동 집이 옮겨 가기 시작(붙들기) → '막상'에 바로 밤 유리창의 전단 한 장 (안 팔리는 것은 이 종이가 보여 줌)
 _OKSU = P3.stack_oksu()
 _OKSU["piece"] = {**_OKSU["piece"], "label": 1.75}                   # 이름표는 집이 다 들어온 뒤에 붙임 (들어오는 동안 글자가 화면 끝에서 잘려 보이지 않게)
 _SELL = dict(title="팝니다", sub="옥수동 아파트", x=960, y=385, w=680, h=490, ts=132, ss=66, seed=6)
-put(VIS, "c5_oksu", [_OKSU, note(1.75, "막대 크기는 예시", 1030, 250, 40, align="left")],   # 두 집의 값과 대출액은 기사에 없음 → 막대가 나란히 선 뒤 컷 끝까지
+put(VIS, "c5_oksu", [_OKSU, say(1.75, "2026년 11월 보도", 1030, 176, 60, align="left"), note(1.75, "막대 크기는 예시", 1030, 250, 40, align="left")],   # 두 집의 값과 대출액은 기사에 없음 → 막대가 나란히 선 뒤 컷 끝까지
     {**QUIET, "hold": True, "cue": {"offer": "막상", "price": "값을", "two": "두", "low": "낮춰도", "plan": "계획을", "now": "지금은", **P3.CUES["stack_oksu"]},
      "sfx": [*P3.SFX["stack_oksu"], sfx("m_flip", -0.05, 0.36, "offer"), sfx("m_place", 0.02, 0.34, "two"), sfx("m_flip", 0.02, 0.3, "low"), sfx("m_rip", 0.0, 0.3, "plan"), sfx("m_flip", 0.05, 0.34, "now")],
      "cam": [(-0.4, 960, 462, 1.055, 12.0)],                          # 조금 아래를 봄: 창턱 가까운 '대출' 글이 자막 띠에 안 붙게
@@ -131,7 +131,7 @@ put(VIS, "c5_oksu", [_OKSU, note(1.75, "막대 크기는 예시", 1030, 250, 40,
              pane("c5_oksu"), sheet(**_SELL, out="price", odt=-0.15, cut=True), air()]},
          {"at": "price", "dt": -0.15, "resume": "glass5", "cam": [(-1, 960, 474, 1.15, 0.5), (0, 960, 478, 1.2, 7.4)], "items": [      # '값을'에 같은 종이로 한 번 더 다가가 자름 → 빨간 딱지 둘
              sheet(**_SELL, tag=[("two", "값 내림"), ("low", "한 번 더 내림")], fall="plan"),
-             sheet("“지금은 집을 팔 수도, 살 수도 없다”", None, 900, 420, 1230, "now", h=262, ts=74, seed=4, stick="now", foot="보도 속 40대의 말", ty=-24, dim=0)]}]})
+             sheet("“지금은 집을 팔 수도, 살 수도 없다”", None, 900, 420, 1230, "now", h=262, ts=74, seed=4, stick="now", foot="2026년 11월 보도, 40대의 말", ty=-24, dim=0)]}]})
 
 # ---- c5_tax: 25개 구의 벽 한 장면 (건물은 오른쪽, 글은 왼쪽)
 STEP = 0.55                                                         # 네 달이 '8월부터 넉 달 내내 내렸습니다' 동안 하나씩 (0.4 면 '8월'을 못 읽음)
@@ -165,12 +165,13 @@ def _line(t, two, y, **kw) -> list:
 put(VIS, "e_right", [
     I("mint_raw", 0, img="hp_dangsan_night", x=960, y=694, w=2100, h=1400, zoom=[1, 1], grade="contrast(1.05) brightness(1.28) saturate(0.5)", vig=0.2, grainA=0.05, **N),
     lit(twinkle=0.7, on_pass={"y": 931, "x0": 0, "x1": 1920, "at": 0.4, "dur": 3.0}, page="bridge"), when(2020), air()],
-    {**QUIET, "pic": 0.2, "hook_cue": "pop", "cue": {"pop": "인구가", "once": "한때", "but": "하지만", "then": "오르는지는"},
+    {**QUIET, "pic": 0.2, "hook_cue": "pop", "cue": {"pop": "인구가", "once": "한때", "back": "2025년에는", "but": "하지만", "then": "오르는지는"},
      "cam": [(-1, 960, 810, 1.0, 0.5), (0, 960, 850, 1.0, 3.7)],                 # 사진 아래 끝이 화면 밖에 남는 데까지만 (더 내리면 밑에 판 무늬가 드러남)
      "sfx": [sfx("m_click", -0.12, 0.14, "but", pitch=1.15), sfx("m_click", 0.04, 0.14, "then", pitch=0.9)],
      "shots": [
-         {"at": "pop", "camera": "push", "items": [pane("e_right"), sheet("서울", None, 1040, 420, 560, ts=110, notes=[(0, 6)], seed=1), air()]},
-         {"at": "once", "items": [street("hp_r_arrive", off=3.95, push=0.03), when(2009, size=36), air()]},
+         {"at": "pop", "camera": "push", "items": [pane("e_right"), sheet("서울", None, 1040, 420, 560, ts=110, notes=[(0, 6)], seed=1), H.note_key(0, 98, 1040), air()]},
+         {"at": "once", "items": [street("hp_r_arrive", off=3.95, push=0.03), shade("top", 0.7, reach=0.6), when(2009, size=36),
+             say("back", "서울에서 집 찾는 사람", 1710, 220, 76, align="right", weight=900, dt=-0.05), say("back", "2025년, 다시 돌아옴", 1710, 330, 88, align="right", weight=900, color=GOLD, dt=-0.05), air()]},   # 누가 돌아왔는지: 열차만 있으면 '사람들이 서울로 이사 왔다'로 들려 0:22 의 숫자와 어긋남
          {"at": "but", "dt": -0.42, "group": "wall3", "cam": [(-1, 1002, 384, 1.035, 0.5), (0, 1006, 384, 1.035, 6.8)], "items": [
              win([[0, 2025], ["then", 2026]], label=False, first_x=WALL_X, flow=(10, 1.8), solo=[(0, "송파구"), ("then", ["송파구", "노원구"]), (6.1, HOME)],
                  tag=[(0, 6.0, "송파구", None, "above", 48), ("then", 6.0, "노원구", None, "above", 48)]),

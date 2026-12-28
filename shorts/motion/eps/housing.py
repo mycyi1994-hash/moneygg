@@ -28,6 +28,14 @@ STALE: list = []
 OUTRO = 6.0                                                          # 말이 끝난 뒤 여운 (초)
 
 
+# 목소리 손질 (paper.touch_up · breathe 의 fix) — 2026-12-28 완성본 소리 검수. 다시 합성하지 않고 이 자리들만.
+VOICE_FIX = [
+    {"say": "15억 원을 넘었습니다.", "cut": 0.085},                       # 1:57 '넘었습니 … 다': 쉼이 말끝 한가운데 들어갔음 ('다'는 낱말 끝 시각 뒤 0.06초까지 들림)
+    {"before": "그래도 이런 말을", "mute": 0.38},                         # 0:14 대본에 없는 '어…'
+    {"say": "이 9억 원은 기억해 두세요.", "gain": 3.0, "stretch": 1.12},   # 2:17 편에서 가장 작고 빠른 문장인데 끝(6:17)에 다시 쓰는 숫자
+    {"say": "그런데 대출을 묶은 뒤에도", "gain": -2.0},                   # 바로 다음 말이 5.7dB 크게 튐
+]
+
 def _clips(node, out: set | None = None) -> set:
     """화면 어디에 있든(조각·컷·세트 속 화면·유리창 seq) 쓰인 영상 구간 이름. seq 처럼 [구간, 시작, 길이 …] 꼴 목록은 첫 칸이 구간 이름."""
     out = set() if out is None else out
@@ -158,7 +166,7 @@ def housing() -> dict:
             "mascot": False, "page": 30, "hook_gap": 60, "hook_shake": 0.2, "workers": 3, "outro": OUTRO, "crf": 22, "tc_silence": 200,
             "respeak": [("그래서 모자란 돈은 주택담보대출로 메우는데,", 200, 200, {"tempo": 1.5, "keep_silence_ms": 80}),        # '외우는데' 로 들리던 곳 (원래 2.0초 → 2.4초)
                         ("계획을 접었습니다.", 100, 0)],                                                                      # '저었습니다' 로 들리던 곳
-            "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4, 2.0), "jcut": 0.25, "cue_tail": 1.5,
+            "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4, 2.0, VOICE_FIX), "jcut": 0.25, "cue_tail": 1.5,
             "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0},
             "nine": False, "promise": ["서울", "집값"], "hero": HERO, "jargon": JARGON, "keywords": KEYWORDS, "plain_en": [],
             "story": {"claim": "인구가 줄어도 서울에서 집을 찾는 사람은 남았고, 그 가운데 그때 돈을 치를 수 있던 사람들이 몰린 동네의 값이 뛰었다",

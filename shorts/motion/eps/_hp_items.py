@@ -122,7 +122,7 @@ WHEN = "#d3d7de"                                                    # 때 표시
 
 
 def when(s, place=None, t=0, **kw) -> dict:
-    """때 표시 (출처가 아님): 오른쪽 위 구석 같은 자리·같은 크기. when(2009) → '2009년 촬영', when(2018, "압구정동") → '2018년 압구정동'
+    """때 표시 (출처가 아님): 오른쪽 위 구석 같은 자리·같은 크기. when(2009) → '2009년 촬영', when(2018, "압구정동") → '2018년 압구정동 촬영'
     (곳은 이름을 꼭 밝혀야 하는 압구정동·상계동·서울역만). 나타나는 시각은 t= (초 또는 cue).
     옛 꼴 when("2013 서울", 1.3, …) 도 그대로 됨: 글은 준 대로, 둘째 값은 시각."""
     if isinstance(s, str):
@@ -131,7 +131,7 @@ def when(s, place=None, t=0, **kw) -> dict:
     else:
         if isinstance(place, (int, float)):
             place, t = None, place
-        s = f"{int(s)}년 {place or '촬영'}"
+        s = f"{int(s)}년 {f'{place} ' if place else ''}촬영"             # '촬영'을 꼭 붙임: '2021년 상계동'만 있으면 옆 통계의 해로 읽힘 (2026-12-28 처음 본 사람)
     base = {"x": 1800, "y": 64, "size": 38, "font": "sans", "weight": 600, "color": WHEN, "align": "right", "stroke": "rgba(5,7,12,0.92)", "sw": 0.2}
     return I("text", t, s=s, **{**base, **SHADOW, **N, **kw})
 
