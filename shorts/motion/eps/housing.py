@@ -151,7 +151,7 @@ def housing() -> dict:
     from ._mint_back import pin_edges, strip_src
     strip_src(beats)
     pin_edges(beats)
-    ep = {"key": "housing", "series": "econ", "bar": "4.1", "length": (8, 10), "look": "mint", "still": True,
+    ep = {"key": "housing", "series": "econ", "bar": "4.1", "length": (8, 10), "look": "mint", "still": True, "glide": True,
             "file": "ECON_04_population_housing", "yt_title": YT,
             "desc": "", "title": ["", ""], "beats": beats, "images": IMAGES, "geo": "assets/geo/world.json", "size": [1920, 1080], "style": "collage",
             "mood": "score", "score": SCORE, "music_vary": True, "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,

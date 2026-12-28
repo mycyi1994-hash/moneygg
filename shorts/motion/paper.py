@@ -1068,6 +1068,7 @@ def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
             **({"mix": ep["mix"]} if ep.get("mix") else {}), **({"vary": True} if ep.get("music_vary") else {}),
             **({"score": ep["score"]} if ep.get("score") else {}),
             **({"levels": levels} if levels else {}),
+            **({k: True for k in ("still", "glide") if ep.get(k)}),    # still = 글자 떨림 끔 (2026-12-28: 데이터로 안 넘어가고 있었음) · glide = 긴 카메라 한결같은 속도
             **({"master": m} if (m := ep.get("master") or ("linear" if ep.get("bar") else None)) else {})}
     clips = [{"t": 0.0, "path": take["path"]}] if take else []
     for b in out:                                                  # 실제 기록 소리(닉슨 테이프 등) = 목소리 트랙에 끼움 → 음악이 그 밑으로 비켜 주고 크기도 내레이션과 같게
@@ -1417,6 +1418,13 @@ def check(data: dict, strict: bool = True, ep: dict | None = None) -> dict:
         raise RuntimeError(f"그리기 오류 {len(hard)}건 — 이대로 렌더하면 그 자리가 빈 화면이 됩니다 (위 목록: 부품 이름·그림 파일을 고친 뒤 다시)")
     samples = full["samples"] or []
     rep = report(samples, data, skip_end=1.2, still=PROBE9["still"] if nine_on else None)
+    if bar41.on(ep):                                                  # 2026-12-28: '멈춤'은 완성 영상과 같은 0.25초 눈금으로 (0.5초 간격은 움직임을 두 배로 봄 → 렌더 뒤에야 18곳이 나왔음)
+        from .qa import fine_stills
+        fine = [p for p in fine_stills("paper", data, samples) if p["t0"] < data["total"] - 1.2]
+        rep["problems"] = sorted([p for p in rep["problems"] if p["kind"] != "멈춤"] + fine, key=lambda p: p["t0"])
+        print(f"   멈춤(완성 영상 눈금, 2초+): {len(fine)}곳" + ("" if not fine else " ✗"))
+        for p in fine:
+            print(f"   ✗ 멈춤 {p['t0']:7.2f}~{p['t1']:7.2f}초  비트 {p['beat']}  움직임 {p['mot']:.2f} (기준 1.7)  {p['cap']}")
     rep["small"] = small
     rep["score"] = score(rep["summary"], data)
     print_report(rep)

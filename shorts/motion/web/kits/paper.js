@@ -398,13 +398,17 @@ M.PAPER = (() => {
   function grain(ctx, dark) {
     if (M.PROBE) return;                                              // 화면 검사 중엔 결·먼지 빼고 (진짜 움직임만 잼)
     const f = Math.floor(S.t * 6) % 4, gw = Math.round(P.w / 4), gh = Math.round(P.h / 4);   // 세로 270×240 (패널의 1/4)
-    const tex = M.cached('grain2-' + f, gw, gh, (c) => {
+    const pat = (f) => M.cached('grain2-' + f, gw, gh, (c) => {
       const r = M.rng(100 + f), id = c.createImageData(gw, gh);
       for (let i = 0; i < id.data.length; i += 4) { const v = r() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 20; }
       c.putImageData(id, 0, 0);
     });
     ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(tex, P.x, P.y, P.w, P.h); ctx.restore();
+    if (L.glide) {                                                    // 4편부터: 무늬 여섯이 이어지며 서로 녹아듦 — 1초 6번 통째로 바뀌면 어두운 화면이 6번씩 깜박임 (2026-12-28 집값 편 1차 렌더: 5프레임마다 화면 전체가 튐)
+      const g = S.t * 5, i = Math.floor(g), u = (g - i) * Math.PI / 2, ga = ctx.globalAlpha;
+      ctx.globalAlpha = ga * Math.cos(u); ctx.drawImage(pat(i % 6), P.x, P.y, P.w, P.h); ctx.globalAlpha = ga * Math.sin(u); ctx.drawImage(pat((i + 1) % 6), P.x, P.y, P.w, P.h);
+    } else ctx.drawImage(pat(f), P.x, P.y, P.w, P.h);
+    ctx.restore();
     const r = M.rng(31);
     ctx.save(); ctx.fillStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,250,235,0.55)';
     for (let i = 0; i < 16; i++) {

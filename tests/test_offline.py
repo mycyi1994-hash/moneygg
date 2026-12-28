@@ -1349,6 +1349,17 @@ def test_real_chapters():
     assert real_chapters("0:00 하나\n0:30 둘", beats) == "0:00 하나\n0:30 둘" and real_chapters("챕터 없음", beats) == "챕터 없음"
 
 
+def test_still_glide_reach_data():
+    """2026-12-28: 에피소드 still(글자 떨림 끔)·glide(긴 카메라 한결같은 속도)가 렌더 데이터까지 가는지 — 데이터에 없어서 조용히 안 먹고 있었음.
+    멈춤 눈금 = 완성본 검사와 같은 0.25초 간격."""
+    from shorts.motion import qa, retention
+    from shorts.motion.paper import episodes
+    d = retention.estimate(episodes()["housing"]())
+    assert d.get("still") is True and d.get("glide") is True
+    assert "glide" not in retention.estimate(episodes()["volcker"]())
+    assert qa.FINE["step"] == 0.25 and qa.FINE["still"] < qa.MOT["video"]["still"]
+
+
 def test_housing_material():
     """2026-12-28 housing: 때 표시 꼴 · 북쪽이 위인 위성 사진 좌표 · 쓰지 않기로 한 영상 목록 · 2009 지하철 구간."""
     from shorts.motion import assets
