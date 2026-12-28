@@ -17,6 +17,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def data_of(key: str) -> tuple[dict, dict, bool]:
     """편 → (렌더 데이터, 에피소드, 실제 목소리 시각인지). 목소리는 캐시에 있을 때만 씀 — 새로 합성하지 않음."""
+    data, ep, clips = load(key)
+    return data, ep, clips is not None
+
+
+def load(key: str) -> tuple[dict, dict, list | None]:
+    """편 → (렌더 데이터, 에피소드, 목소리 조각들 또는 None = 어림 시각)."""
     from . import depth, manifest
     from .assets import ensure_footage
     from .paper import breathe, build, episodes, narrate, tighten
@@ -50,8 +56,9 @@ def data_of(key: str) -> tuple[dict, dict, bool]:
             if env is None:
                 os.environ.pop("TYPECAST_API_KEY", None)
     if take:
-        return build(ep, take)[0], ep, True
-    return estimate(ep), ep, False
+        data, clips = build(ep, take)
+        return data, ep, clips or []
+    return estimate(ep), ep, None
 
 
 def mmss(t: float) -> str:

@@ -575,7 +575,8 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
         row("공통", "겹침·잘림·빈 상자", f"{overlaps}곳", "0", overlaps == 0)
     if rich is not None:
         row("공통", "풍성함", f"{rich:.2f}", "≥ 3.5", rich >= 3.5)
-    return {"rows": rows, "fails": [r for r in rows if r[4] is False]}
+    waive = ep.get("bar_waive") or {}                               # {기준 이름: 까닭} 못 맞춘 것을 알고 넘어감: 표에는 그대로 ✗ + 까닭, 렌더만 막지 않음 (전달할 때 사용자에게 먼저 말할 것)
+    return {"rows": rows, "fails": [r for r in rows if r[4] is False and r[1] not in waive], "waived": {r[1]: waive[r[1]] for r in rows if r[4] is False and r[1] in waive}}
 
 
 def on(ep: dict | None) -> bool:
@@ -588,7 +589,9 @@ def print_card(card: dict) -> None:
     for part, name, val, goal, ok in card["rows"]:
         mark = "✓" if ok else ("–" if ok is None else "✗")
         print(f"   {mark} [{part}] {name}: {val}" + (f"  (기준 {goal})" if goal else ""))
-    print(f"   4.1 미달 {len(card['fails'])}개")
+    for name, why in (card.get("waived") or {}).items():
+        print(f"   ✗ 못 맞춘 채 넘어감 — {name}: {why}")
+    print(f"   4.1 미달 {len(card['fails']) + len(card.get('waived') or {})}개" + (f" (그 가운데 까닭을 적고 넘어간 것 {len(card['waived'])}개)" if card.get("waived") else ""))
 
 
 def print_issues(found: list[dict], limit: int = 40) -> None:

@@ -237,6 +237,18 @@ def _count_nums(text: str) -> int:
     return sum(1 for m in _NUM.finditer(text) if not m.group(1))
 
 
+def _screen_num(data: dict, limit: float) -> float | None:
+    """첫 그림에서 limit 초 안에 뜨는 화면 숫자(글·숫자 조각)의 시각. 때 표시('2022년 3월 서울')처럼 날짜뿐인 글은 안 셈."""
+    b = (data.get("beats") or [{}])[0]
+    out = []
+    for it in (b.get("vis") or {}).get("items") or []:
+        t, s = it.get("t"), str(it.get("s") or it.get("n") or "")
+        if it.get("type") in ("text", "num", "vk_num", "mint_num") and isinstance(t, (int, float)) and t <= limit:
+            if any(ch.isdigit() for ch in re.sub(r"\d+년(?:대)?|\d+월|\d+일", "", s)):
+                out.append(float(b.get("t0") or 0) + t)
+    return min(out) if out else None
+
+
 def _count_jargon(text: str, words: list[str], allow: set[str]) -> int:
     n = sum(text.count(w) for w in words)
     n += sum(1 for m in _EN.finditer(text) if re.sub(r"[\d.\-]+$", "", m.group(0)).rstrip("-") not in allow
@@ -291,6 +303,8 @@ def check(data: dict, ep: dict, rules: dict | None = None, thumbs: bool = True) 
 
     # ---- 첫 30초
     num_t = next((t for t, s, _ in pages if _count_nums(s)), None)
+    scr = _screen_num(data, R["first_num"])                          # 0초 화면에 떠 있는 숫자도 셈 (말로는 늦게 나와도 됨)
+    num_t = scr if scr is not None and (num_t is None or scr < num_t) else num_t
     st["first_num"] = num_t
     if num_t is None or num_t > R["first_num"]:
         probs.append(f"첫 숫자가 {R['first_num']:.0f}초 안에 없음 ({'없음' if num_t is None else _mmss(num_t)}) → 0초 화면·첫 문장에 가장 센 숫자")
