@@ -1516,6 +1516,24 @@ def _sec(x: str) -> float:
     return t
 
 
+def real_chapters(desc: str, beats: list[dict]) -> str:
+    """설명란의 챕터 줄('0:35 1장 …')을 실제 목소리 시각으로 바꿈: 에피소드를 지을 때는 음절 수 어림뿐이라 4~23초 어긋났음 (2026-12-28 집값 편).
+    장(chap)마다 첫 그림의 시작을 반올림(앞 문장 꼬리가 들리지 않게). 줄 수와 장 수가 다르면 손으로 적은 챕터로 보고 그대로 둠."""
+    starts, seen = [], set()
+    for b in beats:
+        c = b.get("chap")
+        if c and c not in seen:
+            seen.add(c)
+            starts.append(0 if not starts else int(b["t0"] + 0.5))
+    rows = desc.split("\n")
+    at = [i for i, r in enumerate(rows) if re.match(r"\d{1,2}:\d{2} \S", r)]
+    if len(at) != len(starts) or len(at) < 3 or at != list(range(at[0], at[0] + len(at))):
+        return desc
+    for i, t in zip(at, starts):
+        rows[i] = f"{t // 60}:{t % 60:02d} " + rows[i].split(" ", 1)[1]
+    return "\n".join(rows)
+
+
 def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, times=None, qa: bool = True,
          redo: str | None = None, src: str | None = None) -> dict:
     """redo='3:10-3:25,7:02-7:10' 이면 완성 영상(src, 기본 out_dir/<file>.mp4)의 그 구간만 다시 그려 끼운 <file>_redo.mp4 (소리는 원본 그대로)."""
@@ -1596,6 +1614,6 @@ def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, tim
                   workers=ep.get("workers", 1))                   # 롱폼은 나눠 그리기 (4코어 기준 3갈래)
     (out_dir / f"{stem}.srt").write_text(srt({"beats": srt_pages(data)}), encoding="utf-8")
     txt = out_dir / f"{ep['yt_title'].rstrip('.')}.txt"
-    txt.write_text(ep["desc"].strip() + "\n", encoding="utf-8")      # 설명칸에 그대로 붙일 내용만 (제목은 파일 이름)
+    txt.write_text(real_chapters(ep["desc"], data["beats"]).strip() + "\n", encoding="utf-8")   # 설명칸에 그대로 붙일 내용만 (제목은 파일 이름)
     res.update(mp4=mp4, srt=str(out_dir / f"{stem}.srt"), txt=str(txt))
     return res

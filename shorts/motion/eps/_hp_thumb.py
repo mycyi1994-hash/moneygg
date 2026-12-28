@@ -115,7 +115,7 @@ def thumb_b(ep):
     assert (top, back) == ("202201", "202510") and f"산 값을 되찾는 데 {y}년 {m}개월이 걸렸습니다" in _cap("c4_8y") and _cap("o_buy").startswith("2022년 1월,")
     return _spec(ep, "hp_iss66", [
         _photo("hp_iss66", **B_PHOTO), _shade(0, 360, 0.86, 0.66, "4,6,14"), _shade(360, 700, 0.66, 0.0, "4,6,14"),
-        *_row([("회복까지", 150, WHITE), (f"{y}년 {m}개월", 318, GOLD)], 506),
+        *_row([("평균 회복", 150, WHITE), (f"{y}년 {m}개월", 318, GOLD)], 506),     # '평균' = 서울 평균 지수. 2025-10 까지 못 되찾은 구가 13곳
         *_row([(top[:4], 150, PAPER), ("꼭대기에 산 서울 집", 168, WHITE)], 190)])
 
 

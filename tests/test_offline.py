@@ -1339,6 +1339,16 @@ def test_caption_ends_with_speech():
     print("✓ 말이 끝나면 자막도 끝 (4.1 편만 · SRT 같음 · 문장 중간 컷은 이어 둠) OK")
 
 
+def test_real_chapters():
+    """설명란 챕터 = 실제 목소리 시각 (지을 때의 어림 시각이 그대로 나가지 않게). 앞 문장 꼬리가 안 들리게 반올림, 손으로 적은 다른 꼴은 그대로."""
+    from shorts.motion.paper import real_chapters
+    beats = [{"t0": 0, "chap": "open"}, {"t0": 20.0}, {"t0": 61.85, "chap": "a"}, {"t0": 80, "chap": "a"}, {"t0": 183.93, "chap": "end"}]
+    desc = "첫 줄\n\n0:00 시작\n0:55 1장 2025년\n2:54 끝\n\n[숫자 기준]\n- 10:15 대책"
+    out = real_chapters(desc, beats).split("\n")
+    assert out[2:5] == ["0:00 시작", "1:02 1장 2025년", "3:04 끝"] and out[7] == "- 10:15 대책"
+    assert real_chapters("0:00 하나\n0:30 둘", beats) == "0:00 하나\n0:30 둘" and real_chapters("챕터 없음", beats) == "챕터 없음"
+
+
 def test_housing_material():
     """2026-12-28 housing: 때 표시 꼴 · 북쪽이 위인 위성 사진 좌표 · 쓰지 않기로 한 영상 목록 · 2009 지하철 구간."""
     from shorts.motion import assets

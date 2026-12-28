@@ -63,8 +63,8 @@ def _credits(beats: list) -> list[str]:
     by = re.compile(r" \((creativecommons\.org/licenses/by/[\d.]+/)\)")
     links = sorted({m for r in rows for m in by.findall(r)})
     return ["- 사진: NASA (" + "; ".join(sorted(r[len("사진: NASA ("):-1] for r in nasa)) + ")"] \
-        + [f"- {by.sub('', r).replace(' (잘라내기·색 보정)', '').replace('commons.wikimedia.org/wiki/File:', 'File:')}" for r in rows if r not in nasa] \
-        + [f"- 'File:이름' 은 commons.wikimedia.org/wiki/ 뒤에 붙인 주소. 사진은 잘라내고 색을 보정했으며 간판 상호 일부를 흐렸음. CC BY 조건: {' · '.join(links)}"]
+        + [f"- {by.sub('', r).replace(' (잘라내기·색 보정)', '').replace(' (잘라내기·색 보정·간판 글자 지움)', '').replace(' (@assanges)', ' (assanges)').replace('commons.wikimedia.org/wiki/File:', 'File:')}" for r in rows if r not in nasa] \
+        + [f"- 'File:이름' 은 commons.wikimedia.org/wiki/ 뒤에 붙인 주소. 사진은 돌리거나 잘라내고 색을 보정했으며 일부는 간판 글자를 지웠음. CC BY 조건: {links[-1]} (2.0·3.0 은 끝 숫자만 바꾼 주소)"]
 
 
 def _beat_sfx(key: str) -> list[dict]:
@@ -95,11 +95,11 @@ def _draft(note: str, kw: dict) -> tuple[dict, dict]:
     return vis, meta
 
 
-CHAP_NAME = {"open": "2022년 1월, 서울 아파트값이 그때까지 가장 높았던 달", "end": "답: 오르는 동네는 그해 집값을 낼 수 있던 사람에 따라 달라진 것으로 보인다, 그리고 내 동네 집값에서 확인할 숫자"}
+CHAP_NAME = {"open": "2022년 1월, 서울 아파트값이 그때까지 가장 높았던 달", "end": "답, 그리고 내 동네 집값에서 확인할 숫자"}
 
 
 def _chapters(ep: dict) -> list[str]:
-    """설명란 챕터: 장 표시(chap)가 있는 비트의 시작 시각. 목소리 전에는 음절 수 어림(retention.estimate) — 목소리 뒤 다시 지으면 실측."""
+    """설명란 챕터: 장 표시(chap)가 있는 비트의 시작 시각. 여기서는 음절 수 어림(retention.estimate)이고, 렌더가 설명란을 쓸 때 실제 목소리 시각으로 바꿈(paper.real_chapters)."""
     from ..retention import estimate
     data = estimate(ep)
     out, seen = [], set()
@@ -173,7 +173,7 @@ def housing() -> dict:
             "sources": _DL}
     head = DESC_HEAD[:2]
     was = "25개 구로 나누면 23건입니다"
-    plus = was + "(2024년 10월 3,812건은 152건)"                         # 3:44 벽의 152채꼴 (_hp_vis_b SOLD_24, F117 = 같은 보도)
+    plus = was + "(거래가 적다던 2024년 10월도 3,812건, 약 152건)"                         # 3:44 벽의 152채꼴 (_hp_vis_b SOLD_24, F117 = 같은 보도)
     assert sum(was in d for d in DESC_HEAD) == 1
     ep["desc"] = "\n".join([*head, "", *_chapters({**ep, "desc": ""}), *(d.replace(was, plus) for d in DESC_HEAD[2:]), "", "[주요 출처]", *CREDITS_SRC[:CREDITS_SRC.index("[자료]") + 1], *_credits(beats), "",
                             "#서울집값 #인구감소 #아파트값"])
