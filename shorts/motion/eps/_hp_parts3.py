@@ -2,7 +2,7 @@
 
 비트마다 정해 둔 함수 하나 → 조각 하나. 그 비트(또는 컷)의 cue 는 CUES[함수 이름] 을, 소리는 SFX[함수 이름] 을 비트 kw 에 합침.
   from . import _hp_parts3 as P3
-  put(VIS, "c6_move", [glass(…), P3.stack_move(), when(…), air()], {"cue": {**P3.CUES["stack_move"], …}, "sfx": P3.SFX["stack_move"] + […], "pic": -0.5}, group="stack")
+  put(VIS, "c6_move", [glass(…), P3.stack_move(), when(…), air()], {"cue": {**P3.CUES["stack_move"], …}, "sfx": P3.SFX["stack_move"] + […]}, group="stack")
 
   막대  stack_cap · stack_move · stack_cash · stack_copies · stack_first · stack_loan · stack_oksu   (밑그림 stack())
   통장  book_save(c2_pay 둘째 컷) · book_interest(c4_bill) · book_close(c4_why)                      (밑그림 book())
@@ -16,7 +16,7 @@ cue 이름은 비트 kw["cue"] 에 있어야 함 — 없으면 엔진이 조용�
 from __future__ import annotations
 
 from ._hp_items import CAP, N, big, say, shade
-from ._hp_script import LOAN, LTV, _cap
+from ._hp_script import LOAN, LTV, _cap, _loan
 from ._kit import I
 
 # ---------------------------------------------------------------- 셈 (손으로 적은 숫자 없음)
@@ -50,9 +50,9 @@ CUES = {                                                             # 이름: �
     "stack_loan": {"p_four": "4억", "p_news": "보도에", "p_buy": "사려는"},
     "stack_oksu": {"p_opp": "반대입니다", "p_fell": "떨어졌으니", "p_move": "옮기려", "p_stuck": "안"},
     "book_save": {"p_month": "달에", "p_forty": "마흔"},
-    "book_interest": {"p_rate": "기준금리가", "p_eok": "1억", "p_225": "225만", "p_dark": "그러는"},
+    "book_interest": {"p_rate": "기준금리가", "p_var": "변동금리로", "p_eok": "1억", "p_225": "225만", "p_dark": "그러는"},
     "book_close": {},
-    "memo_gu": {"p_town": "동네", "p_loan": "대출", "p_left": "돈입니다", "p_molit": "국토교통부", "p_seoul": "서울과", "p_15": "15억", "p_over": "넘으면", "p_4": "4억", "p_sell": "팔고", "p_40": "40%까지만"},
+    "memo_gu": {"p_town": "동네", "p_loan": "대출", "p_left": "돈입니다", "p_molit": "국토교통부", "p_seoul": "서울과", "p_15": "15억", "p_over": "넘으면", "p_4": "4억", "p_sell": "팔고", "p_sl": "서울에서는", "p_hv": "집값의", "p_40": "40%까지만"},
     "memo_mean": {"p_nine": "9억", "p_cashin": "팔", "p_less": "적을수록", "p_know": "오를지", "p_who": "누가", "p_you": "분에게는"},
     "memo_ask": {},
 }
@@ -79,16 +79,17 @@ SFX = {                                                              # 그림이
                   [{"cue": "p_buy", "at": a, "type": "m_flip", "gain": g} for a, g in ((0.72, 0.3), (1.5, 0.26), (2.2, 0.22), (2.7, 0.2))],
     "stack_oksu": [{"at": 0.75, "type": "m_slide", "gain": 0.24}, {"cue": "p_move", "at": 0.1, "type": "m_slide", "gain": 0.3}, {"cue": "p_stuck", "at": 0.0, "type": "m_stamp", "gain": 0.6}, {"cue": "p_stuck", "at": 0.11, "type": "m_place", "gain": 0.4}],
     "book_save": [{"cue": "p_month", "at": -0.15, "type": "m_type", "dur": 2.0, "gain": 0.22}, {"cue": "p_month", "at": 0.8, "type": "m_flip", "gain": 0.34}, {"cue": "p_month", "at": 1.7, "type": "m_flip", "gain": 0.3}],
-    "book_interest": [{"cue": "p_rate", "at": 0.0, "type": "m_place", "gain": 0.4}] + [{"cue": "p_eok", "at": 0.0, "type": "m_type", "dur": 2.3, "gain": 0.2}],
+    "book_interest": [{"cue": "p_rate", "at": 0.0, "type": "m_place", "gain": 0.4}, {"cue": "p_var", "at": 0.05, "type": "m_slide", "gain": 0.28}] + [{"cue": "p_eok", "at": 0.0, "type": "m_type", "dur": 2.3, "gain": 0.2}],
     "book_close": [{"at": 0.64, "type": "m_place", "gain": 0.34}],
-    "memo_gu": [{"cue": c, "at": 0.02, "type": "m_pen", "gain": 0.3} for c in ("p_loan", "p_left", "p_molit", "p_15", "p_over", "p_4")] + [{"cue": "p_40", "at": -0.36, "type": "m_pen", "gain": 0.3}] + [{"at": 0.5, "type": "m_pen", "gain": 0.3}],
-    "memo_mean": [{"cue": c, "at": 0.02, "type": "m_pen", "gain": 0.3} for c in ("p_nine", "p_less", "p_know", "p_who")] + [{"cue": "p_you", "at": -0.55, "type": "m_pen", "gain": 0.3}, {"cue": "p_you", "at": 1.75, "type": "m_pen", "gain": 0.3}],
+    "memo_gu": [{"cue": c, "at": 0.02, "type": "m_pen", "gain": 0.3} for c in ("p_loan", "p_left", "p_molit", "p_15", "p_over", "p_4", "p_sl", "p_40")] + [{"cue": "p_40", "at": 1.1, "type": "m_pen", "gain": 0.3}] + [{"at": 0.5, "type": "m_pen", "gain": 0.3}],
+    "memo_mean": [{"cue": c, "at": 0.02, "type": "m_pen", "gain": 0.3} for c in ("p_nine", "p_less", "p_know", "p_who")] + [{"cue": "p_you", "at": -0.55, "type": "m_pen", "gain": 0.3}, {"cue": "p_you", "at": 0.75, "type": "m_pen", "gain": 0.3}, {"cue": "p_you", "at": 1.75, "type": "m_pen", "gain": 0.3}],
     "memo_ask": [{"at": 0.33, "type": "m_pen", "gain": 0.3}],
 }
 
 # ---------------------------------------------------------------- 막대
 SX, SX_L, SX_R, SX_P = 700, 540, 1340, 1400                          # 막대 하나일 때 · 둘일 때 왼·오른쪽 · 조각 자리 (가운데 x)
-NAME15, NAME16 = f"{PRICE}억 원짜리 집", f"{PRICE2}억 집"
+NAME15 = f"{PRICE}억 원짜리 집"
+UPTO, OVER = f"{PRICE}억까지", f"{PRICE}억 넘는 집"   # 막대 둘의 이름: 한도가 갈리는 줄이 15억이라는 것까지
 FLOOR = 812                                                          # 막대가 서는 창턱의 화면 y (모든 막대 비트가 같음 — 비트가 바뀌어도 창턱이 안 튐)
 ONE, TOWER, PAIR, DUO = 1.4, 1.3, 1.2, 1.15                          # 배율: 막대 하나 가운데 · 집을 얹은 탑 · 막대+집 · 막대 둘 (1억 = 32px × 배율, 막대 너비 520 × 배율)
 MID, TOWER_X, LEFT, RIGHT = 960, 1040, 640, 1400                     # 막대 가운데의 화면 x: 하나 · 왼쪽에 선반을 둔 탑 · 막대+집의 왼·오른쪽
@@ -189,25 +190,25 @@ def stack_first(t=0, *, none="p_none", floor=FLOOR, **kw) -> dict:
 
 
 def stack_loan(t=0, *, flow_end=14.4, old=True, when=f"{CAP4_FROM[0]}년 {CAP4_FROM[1]}월부터", floor=FLOOR, **kw) -> dict:
-    """c5_loan(hold, 처음 = stack_first 의 끝): '팔 집 없음' 자리가 옅어지고 막대가 왼쪽으로, 오른쪽에 '16억 집'이 들어섬, 뚜껑은 둘 다 6억(왼쪽 9억·오른쪽 10억, 같은 크기)
-    → '4억'에 오른쪽 뚜껑만 쾅 + 같은 순간 이름 위에 '2025년 10월부터' + 빈칸이 12억으로 자람(주인공) → '보도에'부터 쪽지 여섯 장씩 → '사려는'부터 flow_end 초까지 오른쪽 여섯 장이 모두 왼쪽으로(12 대 0).
+    """c5_loan(hold, 처음 = stack_first 의 끝): '팔 집 없음' 자리가 옅어지고 막대가 왼쪽으로, 오른쪽에 '15억 넘는 집 (예: 16억)'이 들어섬(왼쪽 이름은 '15억까지 (예: 15억)'으로, 예는 쪽지가 건너가기 전에 뗌), 뚜껑은 둘 다 6억(왼쪽 9억·오른쪽 10억, 같은 크기)
+    → '4억'에 오른쪽 뚜껑만 쾅 + 같은 순간 이름 위에 '2025년 10월부터' + 빈칸이 12억으로 자람(주인공) → '보도에'부터 쪽지 여섯 장씩 → '사려는'에 때 글을 거두고(쪽지가 글 앞을 스치지 않게) flow_end 초까지 오른쪽 여섯 장이 모두 왼쪽으로(12 대 0).
     때(2025년 10월부터)를 화면에 따로 적지 말 것. old=False 면 뚜껑이 내려오기 전 오른쪽 빈칸에 숫자(16-6=10억) 없이 '들고 올 돈'만. 두 막대 사이 빈자리 = x 850~1010 (좁음, 글 넣지 말 것)."""
     c0 = [f"들고 올 돈|{CASH2_OLD}억" if old else "들고 올 돈", CASH2_OLD, "cash", 84 if old else 60, 53]
-    return stack(t, bars=[_bar(LEFT, f"{PRICE}억 집", PRICE, [_LOAN6, _CASH9], size=56, lid=CAP6), _bar(2500, NAME16, PRICE2, [_LOAN6, c0], size=56, lid=CAP6)],
+    return stack(t, names=[[0.35, 0, f"{UPTO} (예: {PRICE}억)", 56], [["p_buy", -0.1], 0, UPTO, 56], [["p_buy", -0.1], 1, OVER, 56]], bars=[_bar(LEFT, f"{PRICE}억 집", PRICE, [_LOAN6, _CASH9], size=56, lid=CAP6), _bar(2500, f"{OVER} (예: {PRICE2}억)", PRICE2, [_LOAN6, c0], size=56, lid=CAP6)],
                  zoom=[PAIR, [0.35, DUO, 1.1]], floor=floor, piece={**_GHOST, "in": -9, "out": 0.1}, move=[[0.35, 0, DUO_L, 1.1], [0.5, 1, DUO_R, 1.3]],
                  at=[[0.35, 0, [_LOAN6, _CASH9S], 0.9], [["p_four", -0.02], 1, [[f"대출 최대 {CAP4}억", CAP4, "loan", 53], [f"들고 올 돈|{CASH2}억", CASH2, "cash", 150, 54]], 0.6]],
-                 lid=[["p_four", 1, CAP4]], over=[["p_four", 1, when, 58]] if when else [], notes=[["p_news", 0, 6], ["p_news", 1, 6]], flow=["p_buy", flow_end, 1, 0, 6], **kw)
+                 lid=[["p_four", 1, CAP4]], over=[["p_four", 1, when, 58, None, "p_buy"]] if when else [], notes=[["p_news", 0, 6], ["p_news", 1, 6]], flow=["p_buy", flow_end, 1, 0, 6], **kw)
 
 
 def stack_oksu(t=0, *, floor=FLOOR, hole="옥수동 집 판 돈", stop=1258, **kw) -> dict:
     """c5_oksu 앞 12.8초를 한 장면으로(hold, 처음 = stack_loan 의 끝, 다리 컷 없음): 왼쪽 막대가 물러가고 16억 막대가 왼쪽 가운데로 와 '반포동 집'(값 글 없음, 빈칸 글 '옥수동 집 판 돈') · 오른쪽에 '옥수동 집' 한 동이 들어와 섬
-    (빈칸과 240px 떨어짐, 테이프 없음) → '떨어졌으니'에 반포동 막대가 조금 낮아짐 → '옮기려'에 집이 들려 빈칸 쪽으로 미끄러짐 → '안'(안 팔립니다)에 테이프 둘이 탁 붙으며 덜컥 멈춤, 그대로 끝까지.
+    (빈칸과 240px 떨어짐, 테이프 없음) → '떨어졌으니'에 반포동 막대가 조금 낮아짐 → '옮기려'에 집이 창턱을 따라 빈칸 쪽으로 미끄러짐(허공에 뜨지 않음) → '안'(안 팔립니다)에 테이프 둘이 탁 붙으며 덜컥 멈춤, 그대로 끝까지.
     다음 컷('값을')까지 붙듦. cam 은 쓰지 말 것."""
-    return stack(t, bars=[_bar(DUO_L, f"{PRICE}억 집", PRICE, [_LOAN6, _CASH9S], size=56, lid=CAP6, notes=12),
-                          _bar(DUO_R, NAME16, PRICE2, [[f"대출 최대 {CAP4}억", CAP4, "loan", 53], [f"들고 올 돈|{CASH2}억", CASH2, "cash", 150, 54]], size=56, lid=CAP4)],
-                 zoom=DUO, floor=floor, move=[[0.05, 0, -760, 1.1], [0.15, 1, 540, 1.2]], names=[[0.35, 1, "반포동 집", 62]], over=[[-9, 1, f"{CAP4_FROM[0]}년 {CAP4_FROM[1]}월부터", 58, None, 0.05]],
+    return stack(t, bars=[_bar(DUO_L, UPTO, PRICE, [_LOAN6, _CASH9S], size=56, lid=CAP6, notes=12),
+                          _bar(DUO_R, OVER, PRICE2, [[f"대출 최대 {CAP4}억", CAP4, "loan", 53], [f"들고 올 돈|{CASH2}억", CASH2, "cash", 150, 54]], size=56, lid=CAP4)],
+                 zoom=DUO, floor=floor, move=[[0.05, 0, -760, 1.1], [0.15, 1, 540, 1.2]], names=[[0.35, 1, "반포동 집", 62]],
                  at=[[0.1, 1, [["대출", CAP4, "loan", 56], [hole, CASH2, "cash", 68]], 0.7]],
-                 piece={"s": "옥수동 집", "v": OWN, "x": 1440, "z": 76, "in": 0.7, "from": "right", "go": ["p_move", stop, CAP4 + 1.0], "snap": "p_stuck", "bar": 1},
+                 piece={"s": "옥수동 집", "v": OWN, "x": 1440, "z": 76, "in": 0.7, "from": "right", "go": ["p_move", stop, 0], "snap": "p_stuck", "bar": 1},
                  low=["p_fell", 1, 0.9], **kw)
 
 
@@ -217,6 +218,7 @@ def book(t=0, *, x=930, y=574, w=1230, h=560, pages: list, slot: str = "hpbook",
     pages=[{t(넘어오는 때), tab('21년째'), rows:[[[글, 자리 0~1, 색, 맞춤]…]…], t0·t1(첫 줄·마지막 줄이 찍히는 때)}] — t0 가 없으면 every 초마다 한 줄
     n(한 칸에 몇 줄)·blocks(세로 칸 1|2)·pitch(줄 높이)·size(글 48)·cols([[머리글, 자리]…])·head·vl(세로줄 자리)
     total=[때, 작은 말, 큰 숫자, 크기, 그 위 44px 한 줄] 맨 아래 합계 · 쪽마다 foot=[때, [[글, 크기, 색]…]] 아래 빈 자리의 말(쪽과 함께 넘어감) · big=[때, 글, 크기] 쪽을 어둡게 덮고 주인공 숫자 · pages 안의 cols 는 그 쪽만의 머리글 · close=때(왼쪽 겉장이 넘어와 덮임, closeDur 1.05초) · pre=True(줄 이름은 처음부터 찍혀 있고 금액만 차례로, 왼쪽 장은 빈 줄)
+    pre=[때, 때](그동안 이름이 한 줄씩 찍힘) · pre="join"(이름과 금액이 함께 한 줄씩)
     kf(눕힌 정도: 1 = 정면, 0.93 = 식탁 위) · bills=True(줄이 찍힐 때마다 지폐가 한 장씩 빠져나감) · desk=True(뒤에 짙은 책상)."""
     return I("hp_book", t, x=x, y=y, w=w, h=h, pages=pages, slot=slot, slotCut=True, **{**N, **kw})
 
@@ -240,21 +242,25 @@ _BK = dict(y=555, h=440, n=4, blocks=3, pitch=56, head=58, size=50, hz=38, cols=
 _TOTAL = ["이자 한 해", f"+{YEAR_INTEREST // 10_000}만 원", 116, "변동금리로 1억 빌렸다면"]
 RATE_FROM, RATE_TO = 1.25, 3.5                                       # 한국은행 기준금리 2022년 1월 · 2023년 1월 (대본 F76 과 같은 값)
 assert YEAR_INTEREST == round(1e8 * (RATE_TO - RATE_FROM) / 100)
-RATE, RATE_WHEN = f"기준금리 {RATE_FROM:g}% → {RATE_TO:g}%", "2022년 1월 → 2023년 1월"
+RATE, RATE_WHEN = f"{RATE_FROM:g}% → {RATE_TO:g}%", "기준금리, 2022년 1월 → 2023년 1월"
 
 
-def rate_title(t="p_rate", out="p_eok", *, x=960, y=182, size=110) -> list:
-    """c4_bill 통장 위 큰 글: '기준금리 1.25% → 3.5%'(110px) + 그 아래 '2022년 1월 → 2023년 1월'(44px) + 뒤 그늘. 카메라에 안 움직임(depth 0). book_interest 다음에 펼쳐 넣음."""
+BILL_CAM = [(-1, 960, 262, 1.44, 0.5), (0, 960, 250, 1.52, 5.8), ("p_var", 960, 440, 1.03, 1.0), (7.2, 960, 440, 1.045, 6.0)]   # c4_bill: 밤 창(전등·시계는 화면 가장자리로 물러남) 위에 기준금리 → '변동금리로'에 통장으로 내려옴
+
+
+def rate_title(t="p_rate", out="p_var", *, x=960, y=262, size=150) -> list:
+    """c4_bill 밤 창 위 큰 글: '1.25% → 3.5%'(150px) + 그 아래 '기준금리, 2022년 1월 → 2023년 1월'(56px) + 뒤 그늘. 카메라에 안 움직임(depth 0). BILL_CAM 과 짝 — 이 배율이라야 전등·시계와 안 겹침. book_interest 다음에 펼쳐 넣음."""
     o = {} if out is None else {"out": out, "odt": -0.1} if isinstance(out, str) else {"out": out}
-    return [shade("top", 0.86, 0, 0.46), big(t, RATE, x, y, size, depth=0, **o), say(t, RATE_WHEN, x, y + 72, 44, depth=0, **o)]
+    return [shade("top", 0.8, 0, 0.6, **o), big(t, RATE, x, y, size, depth=0, **o), say(t, RATE_WHEN, x, y + 88, 56, depth=0, **o)]
 
 
-def book_interest(t=0, **kw) -> dict:
-    """c4_bill 식탁 위 통장(kitchen(dark="p_dark") 다음): 처음부터 이자 쪽 하나('이자' 열두 줄의 이름은 이미 찍혀 있고 금액 칸만 빔, 저금 줄·쪽 넘김 없음) → '1억'부터 '225만'까지 '+187,500' 이 정확히 열두 번 찍히고
-    줄마다 옆의 지폐가 한 장씩 빠져나감 → '225만' +0.18초에 맨 아래 '변동금리로 1억 빌렸다면 / 이자 한 해 +225만 원' 116px. 통장은 y 335 아래에만 있어 위에 rate_title() 자리가 빔(그 앞뒤로 다른 글을 두지 말 것).
-    예: [P3.kitchen(dark="p_dark"), P3.book_interest(), *P3.rate_title(), air()], cam=[(1.3, 960, 440, 1.05, 9.5)], trans="cut" """
+def book_interest(t="p_var", **kw) -> dict:
+    """c4_bill 식탁 위 통장(kitchen(dark="p_dark") 다음): '변동금리로'에 카메라가 내려오며 식탁에 놓임, 이자 쪽 하나(저금 줄·쪽 넘김 없음). '1억'부터 '225만'까지 '이자 +187,500' 이 정확히 열두 번 찍히고
+    줄마다 옆의 지폐가 한 장씩 빠져나감 → '225만' +0.18초에 맨 아래 '변동금리로 1억 빌렸다면 / 이자 한 해 +225만 원' 116px. 통장은 y 335 아래에만 있음.
+    (이름만 먼저 찍어 두면 금액 칸이 6초 비어 보여서, 이름과 금액을 함께 찍음.)
+    예: [P3.kitchen(dark="p_dark"), P3.book_interest(), *P3.rate_title(), air()], cam=P3.BILL_CAM, trans="cut" """
     pages = [{"t": -9, "t0": "p_eok", "t1": "p_225", "rows": [_INT] * 12}]
-    return book(t, pages=pages, total=[["p_225", 0.18], *_TOTAL], bills=True, dir=-1, **{**_BK, **kw})
+    return book(t, pages=pages, total=[["p_225", 0.18], *_TOTAL], bills=True, dir=-1, **{**_BK, "pre": "join", "in": "fade", "dur": 0.3, **kw})
 
 
 def book_close(t=0, *, at=0.1, dur=0.6, **kw) -> dict:
@@ -290,52 +296,72 @@ def _late(t, d):
     return [t[0], t[1] + d] if isinstance(t, (list, tuple)) else [t, d] if isinstance(t, str) else t + d
 
 
-_RATE = [("집값의 40%까지", _X0, 0, 180), (f"생애 첫 집은 {LTV['생애 첫 집']}%까지", _X0, 146, 120)]
-assert LTV["그 밖"] == 40 and LTV["생애 첫 집"] == 70
+SMALL = 70                                                          # 한도 표가 작게 올라간 뒤의 글 크기
+_RATE = [(f"서울은 집값의 {LTV['그 밖']}%까지", -38, 104), (f"생애 첫 집은 {LTV['생애 첫 집']}%까지", 54, 92), ("둘 중 적은 쪽이 대출 한도", 146, 92)]
+assert LTV["그 밖"] == 40 and LTV["생애 첫 집"] == 70 and _loan(10, "그 밖") == 4 < _cap(10) == _loan(PRICE, "생애 첫 집")   # '둘 중 적은 쪽': 10억 집은 40%(4억)가, 15억 첫 집은 한도(6억)가 더 적음
+ROWS = [(f"{PRICE}억까지", CAP6), (f"{LOAN['steps'][1][0]}억까지", CAP4), ("그 위", LOAN["steps"][2][1])]
+assert [c for _, c in ROWS] == [c for _, c in LOAN["steps"]]
 
 
-def _rate(t, out=None) -> list:
+def _rate(done=False, out=None) -> list:
+    """한도 표 아래 세 줄: '서울은 집값의 40%까지' · '생애 첫 집은 70%까지' · '둘 중 적은 쪽이 대출 한도'(형광펜). done = 앞 비트에서 다 써 둔 채로."""
     o = {"out": out} if out is not None else {}
-    (a, x, y, z), (b, x2, y2, z2) = _RATE
-    k = a.index("40%")
-    return [{"t": t, "s": a, "x": x, "y": y, "size": z, "mark": [[k, k + 3]], **o}, {"t": _late(t, 0.95), "s": b, "x": x2, "y": y2, "size": z2, **o}]
+    (a, y, z), (b, y2, z2), (c, y3, z3) = _RATE
+    k, n1, n2 = a.index("40%"), a.index(" ") + 1, a.index("40%")
+    w = [{"t": -9}, {"t": -9}, {"t": -9}] if done else [{"t": "p_sl", "steps": [["p_sl", n1], ["p_hv", n2], [["p_40", -0.05], len(a)]]}, {"t": ["p_40", 0.5]}, {"t": ["p_40", 1.1], "dur": 0.5}]
+    return [{**w[0], "s": a, "x": _X0, "y": y, "size": z, "mark": [[k, k + 3]], **o}, {**w[1], "s": b, "x": _X0, "y": y2, "size": z2, **o},
+            {**w[2], "s": c, "x": _X0, "y": y3, "size": z3, "mark": [[0, 8, -9 if done else ["p_40", 1.5]]], **o}]
+
+
+def _rows(done=False, out=None) -> list:
+    """한도 세 줄. 처음엔 크게 한 줄씩, '팔고'에 지우고 식 바로 아래 한 줄로 작게 다시 씀 (집값의 40% 와 견줄 값이라 계속 보이게. 옮겨 가면 글끼리 스쳐서 다시 씀)."""
+    o, ls = {"out": out} if out is not None else {}, []
+    for i, (a, cap) in enumerate(ROWS):
+        y, x1, y1 = -76 + i * 116, _X0 + (0, 402, 826)[i], -130      # 줄 사이 116 ≥ 글자 상자 높이(크기의 0.82배) + 4: 위아래 줄이 겹침으로 잡히지 않게
+        for s, x, z, x2 in ((a, _X0, 124, x1), (f"→ {cap}억", -140, 138, x1 + (176, 198, 100)[i])):
+            c = ("p_15", "p_over", "p_4")[i]
+            if not done:
+                ls.append({"t": c if x == _X0 else _late(c, 0.35), "s": s, "x": x, "y": y, "size": z, "out": ["p_sell", -0.15]})
+            ls.append({"t": -9 if done else ["p_sell", 0.08 + 0.05 * i], "dur": 0.35, "s": s, "x": x2, "y": y1, "size": SMALL, **o})
+    return ls
 
 
 def memo_gu(t=0, *, first=0.45, **kw) -> dict:
     """e_gu 전체(kitchen() 다음, group 'kitchen2'): 식 한 줄이 말을 따라 세 번에 써짐 — '내 동네 집값'(first 초) · '- 대출 한도'('대출') · '= 들고 올 돈'('돈입니다')
     → '국토교통부'에 '집값은 →' 자리에 크게 '국토교통부 / 실거래가 공개시스템', 이 글은 표가 나오기 전에 지움 → '서울과'에 식의 '대출 한도'에 형광펜 → '15억'·'넘으면'·'4억'에 한도 세 줄(크게)
-    → 표는 '40%까지만' 0.6초 앞(6:13.7)까지 그대로 → 지우고 '집값의 40%까지'(40% 에 형광펜) / '생애 첫 집은 70%까지'. 나머지 단서(서민 60%·추가 매수 0%·규제지역)는 설명란."""
-    off, gone = ["p_40", -0.53], ["p_seoul", -0.12]
-    rows = [("p_15", f"{PRICE}억까지", f"{CAP6}억", 0), ("p_over", f"{LOAN['steps'][1][0]}억까지", f"{CAP4}억", 1), (["p_4", 0.0], "그 위", f"{LOAN['steps'][2][1]}억", 2)]
+    → '팔고'에 표를 지우고 식 아래 한 줄로 작게 다시 쓰고 그 아래 '서울은 집값의 40%까지'(말을 따라) / '생애 첫 집은 70%까지' / '둘 중 적은 쪽이 대출 한도'. 나머지 단서(서민 60%·추가 매수 0%·규제지역)는 설명란."""
+    gone = ["p_seoul", -0.12]
     n1, n2 = len("내 동네 집값"), len("내 동네 집값 - 대출 한도")
     assert FORM[:n1] == "내 동네 집값" and FORM[:n2].endswith("한도")
     k = FORM.index("대출")
     lines = [{**_form(first), "steps": [[first, n1], ["p_loan", n2], [["p_left", -0.25], len(FORM)]], "mark": [[k, n2, ["p_seoul", 0.45]]]},
              {"t": ["p_molit", -0.1], "s": "국토교통부", "x": -330, "y": 6, "size": 150, "out": gone}, {"t": ["p_molit", 0.65], "s": "실거래가 공개시스템", "x": -330, "y": 141, "size": 140, "out": gone}]
-    for c, a, b, i in rows:
-        y = -68 + i * 112
-        lines += [{"t": c, "s": a, "x": _X0, "y": y, "size": 128, "out": off}, {"t": _late(c, 0.35), "s": f"→ {b}", "x": -140, "y": y, "size": 146, "out": off}]
-    return memo(t, lines=lines + _rate(["p_40", -0.32]), arrow=[["p_molit", -244, -112, -228, -182, gone]], **kw)
+    return memo(t, lines=lines + _rows() + _rate(), arrow=[["p_molit", -244, -112, -228, -182, gone]], **kw)
 
 
 _BAR = {"x": -520, "y": 164, "w": 380, "loan": [100, "대출", 96], "cash": ["들고 올 돈", 104]}
 HIGH, LOW = 214, 88                                                  # 위 칸 높이(공책 px): 9억 넘게 / 적을 때
 
 
+def _mine(t1, t2, t3, **o) -> list:
+    """끝 세 줄: 이미 집이 있는 사람에게 같은 식이 뜻하는 것 ('내 집 사려는 사람'은 '내 집 마련'으로 잘못 읽혀 '내 집을 살 사람'으로)."""
+    return [{"t": t1, "s": "집이 있다면", "x": _X0, "y": -108, "size": 92, **o}, {"t": t2, "s": "내 집을 살 사람이", "x": _X0, "y": 2, "size": 124, **o}, {"t": t3, "s": "들고 올 돈", "x": _X0, "y": 130, "size": 150, "mark": [[0, 6]], **o}]
+
+
 def memo_mean(t=0, **kw) -> dict:
-    """e_mean(hold): '9억' 0.4초 앞에 40% 글을 지움 → 손그림 막대가 섬: 아래 푸른 칸 '대출', 위 노란 점선 칸 '들고 올 돈'이 높게 + '9억 넘게 / → 팔 집이나 큰 현금' → '적을수록'에 같은 칸이 줄고 '적을수록 / → 첫 집 구하는 사람도 / 살 수 있음'
-    → '오를지'에 '오를지 내릴지 → ?' → '누가'에 '누가 살 수 있나 → 나온다'(형광펜) → '집이 있는'에 지우고 '내 집 사려는 사람이 / 들고 올 돈', 식의 '들고 올 돈'에 빨간 밑줄. 카메라는 그대로 붙듦(멀어지지 않음)."""
-    less, know, you = ["p_less", -0.12], ["p_know", -0.2], ["p_you", -0.84]
+    """e_mean(hold): '9억' 0.4초 앞에 한도 글을 지움 → 손그림 막대가 섬: 아래 푸른 칸 '대출', 위 노란 점선 칸 '들고 올 돈'이 높게 + '9억 넘게 / → 팔 집이나 큰 현금' → '적을수록'에 같은 칸이 줄고 '적을수록 / → 첫 집 구하는 사람도 / 살 수 있음'
+    → '오를지'에 '오를지 내릴지 → ?' → '누가'에 '누가 살 수 있나 → 나온다'(형광펜) → '집이'에 지우고 '집이 있다면 / 내 집을 살 사람이 / 들고 올 돈', 식의 '들고 올 돈'에 빨간 밑줄. 카메라는 그대로 붙듦(멀어지지 않음)."""
+    less, know, you = ["p_less", -0.12], ["p_know", -0.2], ["p_you", -0.8]
     who = "누가 살 수 있나 → 나온다"
     w0 = who.index("나온다")
-    lines = [_form(-9, mark=[[FORM.index("대출"), FORM.index("대출") + 5]]), *_rate(-9, ["p_nine", -0.4]),
+    lines = [_form(-9, mark=[[FORM.index("대출"), FORM.index("대출") + 5]]), *_rows(True, ["p_nine", -0.4]), *_rate(True, ["p_nine", -0.4]),
              {"t": ["p_nine", 0.3], "s": f"{CASH}억 넘게", "x": -60, "y": -58, "size": 162, "mark": [[0, 2]], "out": less},
-             {"t": "p_cashin", "s": "→ 팔 집이나", "x": -60, "y": 48, "size": 114, "out": less}, {"t": ["p_cashin", 0.55], "s": "큰 현금", "x": 56, "y": 148, "size": 114, "out": less},
+             {"t": "p_cashin", "s": "→ 팔 집이나", "x": -60, "y": 58, "size": 114, "out": less}, {"t": ["p_cashin", 0.55], "s": "큰 현금", "x": 56, "y": 158, "size": 114, "out": less},
              {"t": ["p_less", 0.12], "s": "적을수록", "x": -60, "y": -58, "size": 162, "out": know},
-             {"t": ["p_less", 0.8], "s": "→ 첫 집 구하는", "x": -60, "y": 48, "size": 114, "out": know}, {"t": ["p_less", 1.5], "s": "사람도 살 수 있음", "x": 56, "y": 146, "size": 104, "out": know},
+             {"t": ["p_less", 0.8], "s": "→ 첫 집 구하는", "x": -60, "y": 58, "size": 114, "out": know}, {"t": ["p_less", 1.5], "s": "사람도 살 수 있음", "x": 56, "y": 156, "size": 104, "out": know},
              {"t": ["p_know", 0.05], "s": "오를지 내릴지 → ?", "x": _X0, "y": -16, "size": 140, "out": you},
              {"t": "p_who", "s": who, "x": _X0, "y": 140, "size": 140, "steps": [["p_who", w0], [["p_who", 0.85], len(who)]], "mark": [[w0, len(who), ["p_who", 1.05]]], "out": you},
-             {"t": ["p_you", -0.55], "s": "내 집 사려는 사람이", "x": _X0, "y": -30, "size": 146}, {"t": ["p_you", 1.75], "s": "들고 올 돈", "x": _X0, "y": 122, "size": 172, "mark": [[0, 6]]}]
+             *_mine(["p_you", -0.55], ["p_you", 0.75], ["p_you", 1.75])]
     return memo(t, lines=lines, bar={**_BAR, "t": ["p_nine", -0.15], "hs": [["p_nine", HIGH, 0.7], ["p_less", LOW, 0.8]], "out": know}, under=[[["p_you", 2.7], 300, -188, 240]], **kw)
 
 
@@ -343,7 +369,7 @@ def memo_ask(t=0, *, out=None, **kw) -> dict:
     """e_ask 첫머리(hold): 아래 글과 밑줄이 0.2초에 옅어지고, 식 한 줄이 가운데로 내려오며 커짐, '들고 올 돈'이 빨간 '?' 로 바뀜. 끝까지 지우지 않음(창으로 빠져나가는 동안에도 남음). out=초 를 주면 그때 지움."""
     end = {"out": out} if out is not None else {}
     lines = [{**_form(-9, mark=[[FORM.index("대출"), FORM.index("대출") + 5]]), "to": [0.12, _X0, 10, 122, 0.8], "swap": [0.08, _HEAD, "?", RED_PEN], **end},
-             {"t": -9, "s": "내 집 사려는 사람이", "x": _X0, "y": -30, "size": 146, "out": 0.02}, {"t": -9, "s": "들고 올 돈", "x": _X0, "y": 122, "size": 172, "mark": [[0, 6]], "out": 0.02}]
+             *_mine(-9, -9, -9, out=0.02)]
     return memo(t, lines=lines, under=[[-9, 300, -188, 240, 0.02]], **kw)
 
 

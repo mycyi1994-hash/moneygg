@@ -9,6 +9,7 @@
   m_cash   금전 등록기 느낌 (종 + 동전)     m_type   타자기 (dur 동안)          m_slide  종이가 미끄러져 놓임 (판화 사진·서류)
   m_place  종이·책을 내려놓음 (큰 낱말)      m_pen    펜이 종이를 긁음 (아주 작게, 긴 그림만)   m_crumple · m_rip
   m_click  스위치 '딸깍' (창 불이 켜지고 꺼질 때). 무리로 묶지 않음 → 빠르게 이어져도 하나씩 다 남. pitch = 높낮이 배율(1 = 그대로, 꺼질 때 0.85)
+  m_tap    작은 도장 '탁' (종이 여러 장에 잇달아 찍을 때, m_stamp 의 낮은 울림 없이). m_click 처럼 하나씩 다 남음. pitch 있음
 
 장소 소리(m_amb)에 줄 수 있는 것 — 안 주면 예전과 똑같음 (비트 amb=("street", 0.3, {"lp": 700}) 또는 sfx 줄에 같이):
   lp 고음 깎기 Hz(유리 너머 = 600~900) · hp 저음 깎기 Hz · clip 몇 번째 녹음(1부터) · from 녹음 시작 초 · fi·fo 들어오고 빠지는 초(기본 0.8·1.2) ·
@@ -24,7 +25,7 @@ from .bgm import SR, _hp, _lp
 
 DIR = Path(__file__).with_name("sfx_cc0")
 _C: dict = {}
-KINDS = ("m_flip", "m_stamp", "m_knock", "m_sub", "m_coin", "m_coins", "m_cash", "m_type", "m_slide", "m_place", "m_pen", "m_crumple", "m_rip", "m_amb", "m_click")
+KINDS = ("m_flip", "m_stamp", "m_knock", "m_sub", "m_coin", "m_coins", "m_cash", "m_type", "m_slide", "m_place", "m_pen", "m_crumple", "m_rip", "m_amb", "m_click", "m_tap")
 # 장소 소리(실제 녹음, sfx_cc0/amb_<이름>_NN.ogg): 비트의 amb=("이름", 크기) 가 이 이름이면 녹음을 깔고, 아니면 옛 합성 환경음
 AMB = {"storm": "storm", "rain": "storm", "sea": "storm", "wind": "storm", "mill": "mill", "machine": "mill", "exchange": "exchange",
        "ticker": "exchange", "market": "exchange", "crowd": "exchange", "bank": "bank", "office": "typing", "typing": "typing",
@@ -164,6 +165,12 @@ def render(buf, events: list[dict], seed: int = 7, amb=None) -> int:
             _place(buf, _rate(load("rip_01"), r), t, g, pan)
         elif k == "m_click":                                          # 스위치 '딸깍': 짧고 마른 소리 (뒤따르는 울림 없음)
             _place(buf, _hp(_rate(_pick("click", rng, last), r * float(e.get("pitch", 1.0))), 180) * 0.7, t, g, pan)
+        elif k == "m_tap":                                            # 작은 도장: 나무 두드림의 앞머리만 + 종이 탁
+            p = r * float(e.get("pitch", 1.0))
+            x = _lp(_rate(_pick("knock", rng, last), p * 1.15), 3200)[: int(0.09 * SR)] * 0.8
+            y = _hp(_rate(load("close_01"), p * 1.1), 500)[: len(x)] * 0.35
+            x = x + np.pad(y, (0, len(x) - len(y)))
+            _place(buf, x * np.clip((len(x) - np.arange(len(x))) / (0.05 * SR), 0, 1), t, g, pan)
         elif k == "m_amb":                                            # 장소 소리: 녹음을 dur 동안 이어 깔고(겹쳐 이음) 0.8초 들어오고 1.2초 빠짐
             dur = float(e.get("dur", 6.0))
             ns = names(f"amb_{e.get('name', 'street')}")

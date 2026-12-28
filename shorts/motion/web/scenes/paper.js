@@ -488,7 +488,7 @@ M.scenes.paper = (() => {
       if (X.L.mint) X.mintTheme(X.themeOf ? X.themeOf(b) : (b.vis.theme || 'green'));   // 지폐 판: 자막 띠도 지금 장면의 지폐 색·바탕
       const C2 = X.L.cap;
       M.LAB.caption(ctx, s, i === 0 && k === 0 && !tm ? 1 : age - at, { times: tm, size: C2.size, y: C2.y, lh: C2.lh, w: C2.w, mid: C2.mid, box: C2.box,
-        boxColor: C2.boxColor, color: C2.color, font: C2.font });
+        boxColor: C2.boxColor, color: C2.color, font: C2.font, weight: C2.weight });
     }
   }
   return { init, frame };

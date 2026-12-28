@@ -1129,13 +1129,14 @@ def test_sound_switches():
     assert len(clicks) == 50 and len(sfxlib.convert(clicks)[0]) == 50    # 25번 이어져도 안 줄어듦 (비트 둘)
     old = [{"t": round(0.05 * i, 2), "type": "m_type", "gain": 0.2} for i in range(25)]
     assert len(sfxlib.convert(old)[0]) < 5
+    assert len(sfxlib.convert([{**e, "type": "m_tap"} for e in old])[0]) == 25   # 작은 도장 '탁'도 하나씩
     buf = np.zeros((2, 2 * SR))
     assert sfxlib.render(buf, [{"t": 0.5, "type": "m_click", "gain": 0.5}]) == 1
     hot = np.where(np.abs(buf).max(0) > 1e-3)[0] / SR
     assert 0.45 < hot[0] and hot[-1] < 0.75 and 0.1 < np.abs(buf).max() < 0.6, (hot[0], hot[-1], np.abs(buf).max())
 
     lu = {}
-    for name in ("citynight", "subway", "shovel", "night", "birds", "room", "river"):   # 조용히 소리 0 이던 이름들
+    for name in ("citynight", "subway", "shovel", "night", "birds", "room", "river", "riverside"):   # 조용히 소리 0 이던 이름들
         fx, amb = score._fx(6.0, [{"t": 0.0, "type": name, "gain": 0.3, "dur": 5.0}], 5, "cc0")
         assert amb.shape == (2, 6 * SR) and not np.any(fx) and np.isfinite(amb).all()
         lu[name] = score._place_lu(amb[0, SR:4 * SR]) - 20 * np.log10(0.3)
@@ -1159,13 +1160,13 @@ def test_sound_switches():
         raise SystemExit("모르는 소리 이름을 그냥 넘어감")
     except RuntimeError as e:
         assert "소리가 안 나는 이름" in str(e) and "m_clik" in str(e)
-    print("✓ 소리 스위치 (훅 쿵 끔·말 기준 효과음·amb 다듬기·딸깍 25번·장소 소리 7가지·모르는 이름 막음) OK")
+    print("✓ 소리 스위치 (훅 쿵 끔·말 기준 효과음·amb 다듬기·딸깍·작은 도장 25번·장소 소리 8가지·모르는 이름 막음) OK")
 
 
 def test_housing_sound_table():
-    """housing 의 소리 표 _hp_sound.SFX 를 비트에 잇기 · 유리창 seq 속 구간 이름 모으기."""
+    """housing 의 소리 표 _hp_sound.SFX 를 비트에 잇기 · 화면 속 어디에 있든(seq 포함) 영상 구간 이름 모으기."""
     from shorts.motion.eps import _hp_sound, housing as H
-    assert H._clips({"type": "hp_glass", "seq": [["hp_a_blvd", 0, 3.2, 1.6], ["hp_b_tower_dusk", 2]], "s": ["서울", 1]}) == {"hp_a_blvd", "hp_b_tower_dusk"}
+    assert H._clips({"type": "hp_lit", "seq": [["hp_r_arrive", 0, 3.2, 1.6], ["hp_r_people", 2]], "s": ["서울", 1]}) == {"hp_r_arrive", "hp_r_people"}
     old = getattr(_hp_sound, "SFX", None)
     try:
         _hp_sound.SFX = {"o_say": [{"type": "m_click", "at": 1.5, "gain": 0.1}, {"type": "train", "at": 0, "dur": 3, "gain": 0.2, "base": "pic"}]}
@@ -1183,7 +1184,7 @@ def test_housing_sound_table():
             del _hp_sound.SFX
         else:
             _hp_sound.SFX = old
-    print("✓ housing 소리 표·유리창 구간 이름 OK")
+    print("✓ housing 소리 표·영상 구간 이름 OK")
 
 
 def test_film_blur_and_slow():
@@ -1199,6 +1200,10 @@ def test_film_blur_and_slow():
     from shorts.motion import assets as A
     assert A.blur_boxes([[(10, 0, 0, 10, 10), (20, 100, 50, 20, 10)]], 15) == [(50.0, 25.0, 15.0, 10.0)] and A.blur_boxes([[(10, 0, 0, 10, 10), (20, 1, 1, 1, 1)]], 21) == []
     assert [A.blur_boxes([[(7, 5, 6, 8, 9)]], i) for i in (6, 7, 8)] == [[], [(5, 6, 8, 9)], []]      # 한 장만 가리는 자취
+    assert A.blur_boxes([[(10, 0, 0, 10, 10, 1), (20, 100, 50, 20, 10, 1)]], 15) == [(50.0, 25.0, 15.0, 10.0, 1)]                               # 끝자리 1 = 고른 색으로 채움
+    board = Image.fromarray(np.tile(np.where(np.arange(60) // 4 % 2, 220, 60).astype("uint8"), (40, 1)))
+    flat = np.asarray(A._blur_plane(board, [(30, 20, 40, 24, 1)], 1.0), dtype=float)
+    assert np.abs(np.diff(flat[14:26, 16:44], axis=1)).max() < 12 and (flat[:, :8] == np.asarray(board)[:, :8]).all()                         # 안은 글자(무늬) 없이, 밖은 그대로
     if not shutil.which("ffmpeg"):
         return
     keep, tables = A.ASSET_DIR, [dict(t) for t in (A.FILMS, A.FOOTAGE, A.FILM_BLUR, A.FOOTAGE_SLOW)]
@@ -1234,7 +1239,7 @@ def test_film_blur_and_slow():
     assert set(H.FOOTAGE_SLOW) <= set(H.FOOTAGE) and set(H.FILM_BLUR) <= set(H.FILMS)
     for f, tracks in H.FILM_BLUR.items():
         for tr in tracks:
-            assert tr and all(len(p) == 5 for p in tr) and all(a[0] < b[0] for a, b in zip(tr, tr[1:])), f
+            assert tr and all(len(p) == 5 or (len(p) == 6 and p[5] == 1) for p in tr) and all(a[0] < b[0] for a, b in zip(tr, tr[1:])), f
     print("✓ 영상 구간 흐림·느린 채우기 (안 쓰면 예전 그림 그대로) OK")
 
 

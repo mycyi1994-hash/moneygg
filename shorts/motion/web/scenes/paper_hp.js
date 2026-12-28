@@ -8,7 +8,7 @@
   const X = M.PAPER, D = X.D;
   // 이 편의 바탕·자막 띠: 지폐 초록 띠·명조 대신 밤 벽 색 띠에 고딕 (비트 vis.theme = housing.py 가 모든 비트에 닮)
   X.THEMES.hpnight = { paper: '#0f151f', ink: '#f4ecd8', ink2: '#cfd6de', ochre: '#ffc93c', tint: '#6f7f94', pa: '#18212e', pb: '#0a0f17', dark: 1, band: '8,12,20',
-    capBox: 'rgba(9,14,23,0.84)', capText: '#fbf6ea', capFont: 'sans' };
+    capBox: 'rgba(9,14,23,0.84)', capText: '#ffffff', capFont: 'sans', capSize: 56, capMid: 1014, capWeight: 700 };
   X.RAWC = X.RAWC || new Set();
   const RAW = (name, fn, self) => { D[name] = fn; X.RAWC.add(name); if (self != null) X.SELF[name] = self; };
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
@@ -20,6 +20,7 @@
   const bad = new Set();
   function when(bj, v, who) {                                         // 초 | cue 이름 | 'cue+0.3' | [cue, 0.3] → 절대 시각
     if (v == null) return bj.t0;
+    if (v === 'end') return bj.t1;                                    // 엔진(_continuity)이 붙이는 '이 그림 끝까지'
     if (typeof v === 'number') return bj.t0 + v;
     const A = bj.vis.at || {}; let d = 0;
     if (Array.isArray(v)) { d = v[1] || 0; v = v[0]; if (typeof v === 'number') return bj.t0 + v + d; }
@@ -313,11 +314,12 @@
   }
   function nightWall() { return M.cached('hpw-night', GW * SW, GH * SW, (g) => { g.drawImage(albedo(), 0, 0); g.scale(SW, SW); g.translate(-X0, -Y0); paintNight(g); }); }
   function paintNight(g) {                                            // 밤빛을 곱한 벽 + 하늘·먼 동네 (g 에 paintAlbedo 가 그려져 있어야 함)
-      g.globalCompositeOperation = 'multiply'; let q = g.createLinearGradient(0, 20, 0, 880); q.addColorStop(0, '#38496a'); q.addColorStop(0.4, '#2a384f'); q.addColorStop(1, '#1a2331'); g.fillStyle = q; g.fillRect(X0, Y0, GW, GH);
-      q = g.createRadialGradient(1120, 380, 240, 1120, 420, 1250); q.addColorStop(0, '#ffffff'); q.addColorStop(0.55, '#c9d0dc'); q.addColorStop(1, '#6f7a8c'); g.fillStyle = q; g.fillRect(X0, Y0, GW, GH);
+      g.globalCompositeOperation = 'multiply'; let q = g.createLinearGradient(0, 20, 0, 880); q.addColorStop(0, '#465a80'); q.addColorStop(0.4, '#384964'); q.addColorStop(1, '#263347'); g.fillStyle = q; g.fillRect(X0, Y0, GW, GH);
+      q = g.createRadialGradient(1120, 380, 240, 1120, 420, 1250); q.addColorStop(0, '#ffffff'); q.addColorStop(0.55, '#d2d8e2'); q.addColorStop(1, '#8e98a8'); g.fillStyle = q; g.fillRect(X0, Y0, GW, GH);
       g.globalCompositeOperation = 'source-over';
       const sky = (y0, h, x, w) => { const s = g.createLinearGradient(0, Y0, 0, 880); s.addColorStop(0, '#0a1120'); s.addColorStop(0.2, '#101b30'); s.addColorStop(0.75, '#1b2a44'); s.addColorStop(1, '#24334c'); g.fillStyle = s; g.fillRect(x, y0, w, h); };
       sky(Y0, 36 - Y0, X0, GW); sky(Y0, GH, BE + 8, X0 + GW - BE);
+      { const r = R(58); g.save(); g.beginPath(); g.rect(X0, Y0, GW, 36 - Y0); g.clip(); g.filter = 'blur(5px)'; for (let i = 0; i < 54; i++) { const cx = X0 + r() * GW, cy = Y0 + r() * (24 - Y0), L = 90 + r() * 200, up = r() < 0.6; for (let j = 0; j < 9; j++) { const u = (r() + r()) / 2 - 0.5, w = 26 + r() * 52; g.fillStyle = up ? `rgba(92,114,150,${0.03 + r() * 0.05})` : `rgba(5,9,18,${0.05 + r() * 0.08})`; g.beginPath(); g.ellipse(cx + u * L * 2, cy + (r() - 0.5) * 22, w, w * (0.2 + r() * 0.22), (r() - 0.5) * 0.3, 0, TAU); g.fill(); } } g.filter = 'none'; g.restore(); }   // 도시 불빛을 받은 옅은 구름 결
       const r = R(77); g.fillStyle = '#0b111c'; let x = BE + 8; [[0, 60, 470], [44, 58, 560], [92, 70, 420]].forEach(([dx, w, y]) => g.fillRect(x + dx, y, w, 900)); g.fillStyle = '#0e1624'; g.fillRect(x, 640, 200, 400);   // 먼 동네 (불빛 없음)
       g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(BE, 44, 8, 830);
       g.strokeStyle = '#070b12'; g.lineWidth = 3; g.beginPath(); g.moveTo(1716, 36); g.lineTo(1716, -90); g.moveTo(1688, -40); g.lineTo(1744, -40); g.moveTo(1694, -58); g.lineTo(1738, -58); g.moveTo(1700, -24); g.lineTo(1732, -24); g.stroke();   // 안테나 (하늘 글 legend 자리를 비켜 오른쪽 끝에)
@@ -371,7 +373,7 @@
   // ---------------------------------------------------------------- 할 일 → 창마다 밝기 시간표
   function plan(bj, it) {
     const key = bj.gs; if (PLAN.has(key)) return PLAN.get(key);
-    const P = { ev: GU.map(() => []), lab: [], show: [], dim: [], foc: [], quiet: [], breeze: [], sweep: [], hop: [], ring: [], solo: [], leg: [], near: null, size: 44, lx: 240, ly: 208, swap: 0, homeT: Infinity, moon: null, k: 1, ox: 0, t0: Infinity };
+    const P = { ev: GU.map(() => []), lab: [], show: [], dim: [], foc: [], quiet: [], breeze: [], sweep: [], hop: [], ring: [], solo: [], leg: [], tag: [], near: null, size: 44, lx: 240, ly: 208, swap: 0, homeT: Infinity, moon: null, k: 1, ox: 0, t0: Infinity };
     let vals = null, year = null; const who = 'hp_win';
     const bright = (y, floor) => { const v = vals[y]; if (!v) { console.error(`hp_win: ${y} 값이 없음`); return GU.map(() => 0); } const up = v.filter((q) => q >= 0), lo = Math.min(...up), hi = Math.max(...up); return v.map((q) => (q < 0 ? 0 : floor + (1 - floor) * (hi > lo ? (q - lo) / (hi - lo) : 1))); };
     mates(bj, 'hp_win').forEach(([q, b]) => {
@@ -405,7 +407,8 @@
         const t = T(a), i = cell(c), off = t + (dly == null ? 0.3 : dly); if (i < 0) return; P.ev[i].push({ t: off, b: 0, d: 0.12 }); P.ring.push({ t, end: off + (out == null ? 0.38 : out), c: i, mark: 1 }); });
       if (q.last && cell(q.last[1]) >= 0) P.ev[cell(q.last[1])].push({ t: T(q.last[0]), b: 0, d: 0.12 });
       (q.ring || []).forEach(([a, z, c]) => { if (cell(c) >= 0) P.ring.push({ t: T(a), end: z == null ? 1e9 : T(z), c: cell(c) }); });
-      (q.solo || []).forEach(([a, c, up, dn, rest]) => P.solo.push({ t: T(a) <= s0 + 0.02 && first ? T(a) - 9 : T(a), c: c == null ? -1 : cell(c), bare: HOMES.includes(c), up, dn, rest: rest == null ? 0.3 : rest }));
+      (q.tag || []).forEach(([a, z, c]) => { if (cell(c) >= 0) P.tag.push({ t: T(a), end: z == null ? 1e9 : T(z), c: cell(c), s: c }); });
+      (q.solo || []).forEach(([a, c, up, dn, rest]) => P.solo.push({ t: T(a) <= s0 + 0.02 && first ? T(a) - 9 : T(a), cs: c == null ? [] : [].concat(c).map(cell), bare: HOMES.includes(c), up, dn, rest: rest == null ? 0.3 : rest }));
       if (q.legend === false) P.leg.forEach((l) => { l.end = Math.min(l.end, s0); }); else (q.legend || []).forEach(([a, z, str, size]) => P.leg.push({ t: T(a) <= s0 + 0.02 && first ? T(a) - 9 : T(a), end: z == null ? 1e9 : T(z), s: str, size: size || 48 }));
       (q.lit || []).forEach(([a, c, b2, d]) => { const i = cell(c); if (i < 0) return; const at0 = T(a) <= s0 + 0.02 && first; if (HOMES.includes(c)) P.homeT = Math.min(P.homeT, at0 ? T(a) - 9 : T(a)); P.ev[i].push({ t: at0 ? s0 - 0.5 : T(a), b: b2, d: at0 ? 0 : d == null ? 0.16 : d }); });
       (q.dim || []).forEach(([a, v, d], n) => P.dim.push({ t: n === 0 && first && T(a) <= s0 + 0.02 ? T(a) - 9 : T(a), v, d: d == null ? 0.9 : d }));
@@ -414,7 +417,7 @@
       if (q.breeze) P.breeze.push({ t: s0, c: cell(q.breeze) });
       (q.sweep || []).forEach(([a, d, al, dir]) => P.sweep.push({ t: T(a), d: d || 3.2, a: al == null ? 0.42 : al, dir: dir || 1 }));
       if (q.hop) { const h = q.hop.map((v) => (typeof v === 'string' && GU.includes(v) ? v : T(v))); P.hop.push(h); }
-      if (q.label === false) P.show.push({ t: s0, v: 0, d: 0.3 }); else if (Array.isArray(q.label)) { if (q.label[0] != null) P.show.push({ t: T(q.label[0]), v: 1, d: 0.3 }); else if (first) P.show.push({ t: s0 - 1, v: 1, d: 0.3 }); if (q.label[1] != null) P.show.push({ t: T(q.label[1]), v: 0, d: 0.3 }); } else if (first) P.show.push({ t: s0 - 1, v: 1, d: 0.3 });
+      if (q.label === false) P.show.push({ t: s0, v: 0, d: 0.3 }); else if (Array.isArray(q.label)) { if (q.label[0] != null) { if (!first) P.show.push({ t: s0, v: 0, d: 0.3 }); P.show.push({ t: T(q.label[0]), v: 1, d: 0.3 }); } else if (first) P.show.push({ t: s0 - 1, v: 1, d: 0.3 }); if (q.label[1] != null) P.show.push({ t: T(q.label[1]), v: 0, d: 0.3 }); } else if (first) P.show.push({ t: s0 - 1, v: 1, d: 0.3 });
     });
     P.ev.forEach((e) => e.sort((a, b) => a.t - b.t)); ['lab', 'show', 'dim', 'foc', 'hop', 'ring', 'solo', 'leg'].forEach((k) => P[k].sort((a, b) => a.t - b.t));
     P.foc.forEach((f, i) => { const n = P.foc[i + 1]; if (n && (f.end == null || f.end > n.t)) f.end = n.t; });
@@ -425,7 +428,7 @@
   // 창마다 지금 밝기: 시간표 × 벽 전체 밝기(dim) → 한 칸만 남기는 때(solo)에는 나머지가 rest(0.3)로 가라앉고 그 창만 환함
   function brights(P, t) {
     const dimv = track(P.dim, t, 1); let B = P.ev.map((e, i) => track(e, t, 0) * (i === HOMEI ? lerp(dimv, 1, seg(t, P.homeT, P.homeT + 0.2)) : dimv));
-    if (P.solo.length) B = B.map((b, i) => { let mul = 1, up = 0; for (const q of P.solo) { if (t < q.t) break; mul = lerp(mul, q.c < 0 ? 1 : q.rest, io(seg(t, q.t, q.t + 0.3))); up = lerp(up, q.c === i ? 1 : 0, io(seg(t, q.t, q.t + 0.14))); } return lerp(b * mul, 1.06, up); });
+    if (P.solo.length) B = B.map((b, i) => { let mul = 1, up = 0; for (const q of P.solo) { if (t < q.t) break; mul = lerp(mul, !q.cs.length ? 1 : q.rest, io(seg(t, q.t, q.t + 0.3))); up = lerp(up, q.cs.includes(i) ? 1 : 0, io(seg(t, q.t, q.t + 0.14))); } return lerp(b * mul, 1.06, up); });
     return { B, dimv };
   }
   function track(ev, t, v0, f = io) { let v = v0; for (const e of ev) { if (t < e.t) break; const v1 = e.b == null ? e.v : e.b; v = lerp(v, v1, e.d ? f(seg(t, e.t, e.t + e.d)) : 1); } return v; }
@@ -462,6 +465,10 @@
     const top = -100, roof = scr(0, ROOF)[1], h = l.size, need = h * 1.25 + 24, y = (top + roof) / 2 + h * 0.36, a = eo(seg(t, l.t, l.t + 0.3)) * (1 - seg(t, l.end - 0.2, l.end)) * seg(roof - top, need, need + 16);
     if (t > l.t + 2 && t < l.end - 0.3 && roof - top < need && !bad.has('leg' + l.s)) { bad.add('leg' + l.s); console.error(`hp_win legend: 지붕 위 하늘이 모자라 '${l.s}' 가 2초 넘게 못 나옴 (남은 높이 ${Math.round(roof - top)}px) — 비트 cam 을 (y - 36) × 배율 ≤ ${Math.round(540 - need - 16)} 이 되게 위로`); }
     if (a < 0.01) return; ctx.save(); ctx.globalAlpha *= a; X.text(ctx, l.s, 240, y, { ...TXT, size: h, weight: 700 }); ctx.restore();
+  }
+  function tagText(ctx, l, t) {                                       // 창 한가운데의 구 이름표 (벽을 따라다니고 글자 크기는 창에 맞춤)
+    const a = eo(seg(t, l.t, l.t + 0.12)) * (1 - seg(t, l.end - 0.15, l.end)); if (a < 0.01) return; const [x, y, z] = scr(...POS[l.c]), h = clamp(50 * z, 44, 72); ctx.save(); ctx.globalAlpha *= a;
+    X.text(ctx, l.s, x, y + h * 0.36, { ...TXT, size: h, align: 'center', stroke: 'rgba(5,7,12,0.92)', sw: 0.16 }); ctx.restore();
   }
   function soloText(ctx, q, t) {                                      // 한 칸만 남길 때 왼쪽 두 줄 (때 · 누구)
     if (!q.up && !q.dn) return; const a = eo(seg(t, q.t, q.t + 0.25)) * (1 - seg(t, q.end - 0.18, q.end)); if (a < 0.01) return; ctx.save(); ctx.globalAlpha *= a;
@@ -569,12 +576,12 @@
     X.layer(ctx, 0, () => {                                           // 글은 화면에 고정
       const q = [...P.quiet, ...P.solo.filter((f) => f.up || f.dn).map((f) => ({ t: f.t, end: f.end, box: 'left', m: 0.35 })), ...P.foc.map((f, i) => ({ t: f.t - 0.1, end: P.foc[i + 1] && P.foc[i + 1].t <= f.end + 0.3 ? 1e9 : f.end == null ? 1e9 : f.end, box: 'left', m: 0.25, foc: 1 }))]; const lf = q.filter((z) => z.box === 'left').reduce((m, z) => Math.max(m, eo(seg(t, z.t, z.t + 0.5)) * (1 - seg(t, z.end, z.end + 0.4)) * (1 - z.m)), 0); if (lf > 0.01) hush(ctx, 'left', 1 - lf, 1);
       q.filter((z) => z.box !== 'left').forEach((z) => hush(ctx, z.box, z.m, eo(seg(t, z.t, z.t + 0.5)) * (1 - seg(t, z.end, z.end + 0.4))));
-      P.leg.forEach((l) => legend(ctx, l, t)); P.foc.forEach((f) => focusText(ctx, f, t)); P.solo.forEach((f) => soloText(ctx, f, t));
+      P.leg.forEach((l) => legend(ctx, l, t)); P.tag.forEach((l) => tagText(ctx, l, t)); P.foc.forEach((f) => focusText(ctx, f, t)); P.solo.forEach((f) => soloText(ctx, f, t));
       label(ctx, P, t, P.solo.reduce((m, f) => (f.up ? Math.max(m, seg(t, f.t, f.t + 0.2) * (1 - seg(t, f.end, f.end + 0.2))) : m), 0));
     });
     ctx.save(); ctx.translate(P.ox, 440 * (1 - P.k)); ctx.scale(P.k, P.k);
     const inOut = (g) => eo(seg(t, g.t, g.t + (g.mark ? 0.1 : 0.22))) * (g.end == null ? 1 : 1 - seg(t, g.end - 0.2, g.end)), popOf = (g) => 1 - eo(seg(t, g.t, g.t + (g.mark ? 0.14 : 0.28)));
-    P.foc.forEach((f) => goldRing(ctx, f.c, inOut(f), z, popOf(f))); P.ring.forEach((g) => goldRing(ctx, g.c, inOut(g), z, popOf(g))); P.solo.forEach((q) => { if (q.c >= 0 && !q.bare) goldRing(ctx, q.c, inOut(q), z, popOf(q)); });
+    P.foc.forEach((f) => goldRing(ctx, f.c, inOut(f), z, popOf(f))); P.ring.forEach((g) => goldRing(ctx, g.c, inOut(g), z, popOf(g))); P.solo.forEach((q) => { if (!q.bare) q.cs.forEach((c) => goldRing(ctx, c, inOut(q), z, popOf(q))); });
     ctx.restore(); ctx.restore();
   }, 0.01);
 

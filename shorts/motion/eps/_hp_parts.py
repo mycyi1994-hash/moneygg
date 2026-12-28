@@ -17,7 +17,7 @@ from __future__ import annotations
 import csv
 from functools import lru_cache
 
-from ._hp_items import CEN, FULL, N
+from ._hp_items import CEN, FULL, MINUS, N
 from ._kit import DATA, I
 
 # 창 자리 (왼쪽 위 → 오른쪽 아래, 샷표 3.2절). paper_hp.js 의 GU 와 같은 차례
@@ -82,7 +82,7 @@ def order(year: int = 2022) -> list[str]:
 
 def pct(gu: str, year: int) -> str:
     """화면에 쓸 값. pct('송파구', 2025) → '+22.5%'"""
-    return f"{gu_year()[year][gu]:+.1f}%"
+    return f"{gu_year()[year][gu]:+.1f}%".replace("-", MINUS)
 
 
 def _cell(gu: str) -> str:
@@ -156,9 +156,9 @@ def clicks(t0: float, t1: float, slow: float = 2.0, year: int = 2022, *, mark=No
 MARK_OFF = 0.3                                                      # 테가 뜬 뒤 불이 꺼지기까지 (paper_hp.js mark 기본값)
 
 
-def click_sfx(off: tuple, *, mark=None, last=None, year: int = 2022, gain=(0.37, 0.62), pitch=(1.0, 0.84), mark_gain: float = 0.7, last_gain: float = 0.8) -> list[dict]:
+def click_sfx(off: tuple, *, mark=None, last=None, year: int = 2022, gain=(0.85, 1.05), pitch=(1.0, 0.84), mark_gain: float = 1.4, last_gain: float = 1.6) -> list[dict]:
     """비트 sfx 에 그대로 넣는 딸깍 25개. 그림(win 의 off·mark·last)과 같은 값을 주면 저절로 맞음 — mark·last 의 시각은 cue 이름이어도 됨.
-    gain·pitch = (첫 창, 끝 창). 예) OFF, MARK, LAST_AT = …; win_more(off=OFF, mark=MARK, last=LAST_AT) + {'sfx': click_sfx(OFF, mark=MARK, last=LAST_AT)}"""
+    gain·pitch = (첫 창, 끝 창). 이 비트(c3_but)의 음량이 -9dB 라 그만큼 크게 적음. 송파·강남(mark)과 마지막 창(last)이 가장 또렷함. 예) OFF, MARK, LAST_AT = …; win_more(off=OFF, mark=MARK, last=LAST_AT) + {'sfx': click_sfx(OFF, mark=MARK, last=LAST_AT)}"""
     seq = _off_plan(*(off if len(off) > 2 else (*off, 2.0)), year, mark, last)
     n = len(seq) - 1
     out = [{"at": round(t, 3), "type": "m_click", "dur": 0.14, "gain": round(gain[0] + (gain[1] - gain[0]) * i / n, 3),
@@ -188,7 +188,7 @@ _check()
 
 
 def win(year=None, t=0, *, month=None, on=None, off=None, floor=None, lit=None, dim=None, focus=None, label=None, size=None, xy=None,
-        quiet=None, breeze=None, sweep=None, spread=None, legend=None, ring=None, mark=None, last=None, solo=None, first_x=None, moon=None, swap=None, **kw) -> dict:
+        quiet=None, breeze=None, sweep=None, spread=None, legend=None, ring=None, mark=None, last=None, solo=None, tag=None, first_x=None, moon=None, swap=None, **kw) -> dict:
     """밤 아파트 벽 hp_win. 비트의 첫 조각으로 놓고 그 뒤에 air()·글을 놓음. 카메라(cam)는 비트에 주면 벽이 움직이고 연도·구 이름·숫자는 화면에 붙어 있음.
 
     year   2025  또는  [[시각, 2025], ['그때그때', 2026]]. 창 밝기 = 그해 오른 비율(가장 덜 오른 구 = floor, 가장 많이 오른 구 = 1.0), 내린 구 = 꺼짐.
@@ -208,6 +208,8 @@ def win(year=None, t=0, *, month=None, on=None, off=None, floor=None, lit=None, 
     solo   [(시각, '송파구'[, 윗줄, 아랫줄[, 나머지 밝기 0.3]]), (시각, '노원구', …), (시각, None)] 그 창 하나만 환하고 금색 테, 나머지는 30% 로 가라앉음.
            줄을 주면 왼쪽에 윗줄 64px 흰색(때) · 아랫줄 80px 금색(누구)이 함께 바뀌고 왼쪽이 어두워짐, 연도 글자는 저절로 비켜남. None = 모두 제 밝기로.
            창 자리에 HOME 을 주면 테 없이 '내 집' 창만 환함 → 그 창으로 portal 해 들어가기 좋음. 예) [('any', '송파구', '2025년', '집·현금 있던 사람'), ('then', '노원구', '2026년', '첫 집 사는 사람'), (4.6, HOME)]
+           창 자리에 ['송파구', '노원구'] 처럼 여럿을 주면 그 창들이 같이 환함.
+    tag    [(시작, 끝 또는 None, '송파구')] 그 창 한가운데에 구 이름(44px 이상). mark 와 같이 써서 어느 창인지 말해 줄 때.
     first_x 첫 창 줄이 화면 x 어디서 시작할지 (820 = 왼쪽을 글 자리로 비움). 건물을 오른쪽으로 밀고 마지막 줄이 1800 에서 끝나게 조금 작게(820 이면 0.84배) 그림. 그 비트(그림판) 내내 같음.
            왼쪽은 어두운 벽이라 글이 그대로 읽힘. 카메라 1.0 둘레에서 쓸 것. at·cam_to·box·home_box 에도 같은 first_x 를.
     moon   다 꺼진 벽의 윤곽 밝기. 안 주면 저절로(불이 거의 다 꺼지면 1 = 층 띠·창틀·난간이 드러남, 켜진 창이 많으면 0). 숫자를 주면 그 값으로 못박음(0 = 옛날처럼 어둡게).
@@ -247,7 +249,7 @@ def win(year=None, t=0, *, month=None, on=None, off=None, floor=None, lit=None, 
             c, g, s, ts, te, col = (*f, *[None] * (6 - len(f)))
             y = ys[0][1] if ys else 2025
             s = s or pct(g, y)
-            d["focus"].append([c, g, s, ts, te, col or ("#ffc93c" if float(s.strip("%")) >= 5 else "#e9eef5")])
+            d["focus"].append([c, g, s, ts, te, col or ("#ffc93c" if not s.startswith(MINUS) and float(s.strip("%")) >= 5 else "#e9eef5")])
     if xy:
         d["lx"], d["ly"] = xy
     if legend is not None and legend is not False:
@@ -262,9 +264,9 @@ def win(year=None, t=0, *, month=None, on=None, off=None, floor=None, lit=None, 
     assert swap is None or 0 <= swap <= 0.15, "swap 은 0~0.15초"
     d.update({k: ([list(q) if isinstance(q, tuple) else q for q in v] if isinstance(v, (list, tuple)) else v)
               for k, v in dict(on=on, off=off, floor=floor, lit=lit, dim=dim, label=label, size=size, quiet=quiet, breeze=breeze, sweep=sweep, spread=spread,
-                               legend=legend, ring=ring, mark=mark, last=last, solo=solo, moon=moon, swap=swap).items() if v is not None})
+                               legend=legend, ring=ring, mark=mark, last=last, solo=solo, tag=tag, moon=moon, swap=swap).items() if v is not None})
     for q in (*(c for _, c, *_ in d.get("lit", [])), *(f[1] for f in d.get("focus", [])), *([breeze] if breeze else []), *(r[2] for r in ring or []),
-              *(m[1] for m in mark or []), *([last[1]] if last else []), *(q[1] for q in solo or [] if q[1] is not None)):
+              *(m[1] for m in mark or []), *([last[1]] if last else []), *(g for q in solo or [] if q[1] is not None for g in ([q[1]] if isinstance(q[1], str) else q[1])), *(g[2] for g in tag or [])):
         _cell(q)
     assert not (last or mark) or len({_cell(m[1]) for m in mark or []} | ({_cell(last[1])} if last else set())) == len(mark or []) + bool(last), "같은 창을 두 번 끔"
     return I("hp_win", t, **{**FULL, **N, "cont": True, **d, **kw})     # cont = 장면(세트)이라 '글이 늦게 온 빈 상자' 검사에서 뺌
@@ -301,7 +303,7 @@ def lit(t=0, *, dim=None, rect=None, twinkle=None, one=None, on_pass=None, soft=
              stick=True 면 비트 카메라(cam)와 같이 움직임 = 사진에 붙음(e_ask), 아니면 화면에 고정(c4_jan 의 선 끝).
     on_pass  {'y', 'x0', 'x1', 'at', 'dur', 's': 1, 'dir': 1, 'fade': 90, 'water': 58} 다리 위로 지나가는 전철 불빛 여섯 칸 (화면 조각 이름은 pass).
              사진과 같이 움직임(x0·x1·y 는 그림칸 좌표). dir=-1 이면 오른쪽에서 왼쪽. water = 물에 비친 자리까지의 거리(False 면 없음).
-    soft     [[시각, '앞' 또는 '뒤', 흐림 px[, 걸리는 초 1.4]], …] 띠 아래(앞) · 위(뒤)를 흐림. 0 이면 또렷.
+    soft     [[시각, '앞' 또는 '뒤', 흐림 px[, 걸리는 초 1.4]], …] 띠 아래(앞) · 위(뒤)를 흐림. 0 이면 또렷. 사진 바로 다음에 놓을 것 (그 앞에 그린 글·때 표시까지 같이 흐려짐).
     band     [y0, y1] 앞과 뒤가 갈리는 띠 (사진과 같이 움직이는 그림칸 좌표, 기본 [430, 520]).
     좌표     글·one·on_pass·band 는 모두 '그림칸 좌표'(가운데 960,440). portal=[…] 만 1920x1080 '화면 좌표'라 y 에 100 을 더해야 함.
     out      이 시각에 조각 전체가 0.4초에 사라짐.

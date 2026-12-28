@@ -42,6 +42,36 @@ def _north(name: str, nasa_id: str) -> dict:
     return {"north": _ORIG.format(nasa_id), "w": NORTH_W, "h": NORTH_H, **NORTH[name]}
 
 
+# 거리 사진 속 상호·단지 이름·회사 로고를 지운 사본: 바탕 = 아래 IMAGES 의 원본 파일. 흐린 자국이 남지 않게 같은 사진의 이웃 벽·유리를 옮겨 붙임 (clean_jpg).
+# 한 줄 = [방법, 자리(네모 x0,y0,x1,y1 또는 모서리 넷 이상), 값]. 'copy' 값 = 옮겨 올 자리까지 (dx, dy) · 'smear' 값 = 그 y 한 줄을 위아래로 늘임(세로 유리창) · 'flat' = 그 안의 어두운 쪽 색으로 고르게
+CLEAN = {
+    "hp_sanggye_c": ("hp_cm_sanggye.jpg", [
+        ["copy", [434, 826, 457, 984], (24, -3)],                    # 세로로 걸린 교회 이름 → 옆 벽돌
+        ["flat", [147, 720, 209, 734], None],                        # 옥상 파란 간판 글자
+        ["copy", [1198, 402, 1209, 446], (1, 84)], ["copy", [1194, 444, 1210, 482], (1, 52)],    # 아파트 상표와 로고 → 같은 초록 벽 아래쪽
+        ["flat", [875, 1012, 887, 1080], None], ["flat", [1370, 1006, 1384, 1080], None], ["flat", [0, 1052, 64, 1080], None],   # 맨 아래 가게 간판
+        ["flat", [1768, 490, 1812, 508], None], ["flat", [1846, 474, 1910, 486], None], ["flat", [1846, 508, 1912, 524], None],  # 오른쪽 끝 전광판
+        ["flat", [1772, 345, 1802, 366], None], ["flat", [668, 726, 708, 738], None]]),
+    "hp_seoulstn_c": ("hp_seoulstn2025.jpg", [
+        ["smear", [279, 679, 286, 674, 301, 673, 345, 676, 400, 675, 462, 678, 513, 688, 513, 705, 279, 705], 706],                                 # 왼쪽 둥근 건물 큰 간판 → 아래 유리를 위로 이음
+        ["copy", [265, 775, 321, 791], (0, -17)], ["copy", [429, 801, 447, 809], (0, -10)],
+        ["copy", [1046, 687, 1182, 675, 1184, 693, 1047, 703], (0, 23)], ["copy", [965, 690, 1046, 687, 1046, 702, 966, 707], (0, 21)],   # 오른쪽 검은 건물 지붕 간판 둘
+        ["copy", [811, 744, 866, 757], (0, 14)], ["copy", [724, 748, 793, 759], (0, -13)], ["copy", [819, 784, 863, 796], (0, 13)], ["copy", [905, 780, 953, 795], (0, -17)],
+        ["flat", [729, 789, 781, 801], None], ["flat", [740, 831, 780, 843], None], ["copy", [818, 829, 829, 841], (0, -13)], ["copy", [829, 829, 864, 836], (0, -13)],
+        ["flat", [733, 853, 775, 864], None], ["flat", [820, 853, 852, 864], None], ["flat", [796, 855, 814, 864], None],
+        ["copy", [586, 826, 610, 839], (0, -14)], ["flat", [612, 804, 624, 825], None]]),                                        # 통로 뒤 작은 상표 둘
+    "hp_seoul2012_c": ("hp_cm_seoul2012.jpg", [
+        ["copy", [1100, 172, 1142, 216], (-52, 0)],                  # 하늘의 검은 연 → 옆 하늘
+        ["copy", [1542, 475, 1578, 511], (0, 70)], ["copy", [1551, 523, 1573, 542], (0, 24)],                                    # 벽의 단지 로고와 동 번호
+        ["copy", [1306, 551, 1326, 569], (-1, -20)], ["copy", [814, 692, 830, 718], (0, 50)], ["copy", [814, 725, 832, 739], (0, 16)]]),
+    "hp_bok_c": ("hp_cm_bok_museum.jpg", [["copy", [1196, 588, 1210, 577, 1212, 589, 1199, 598], (-17, 12)]]),                                             # 뒤 건물 회사 로고
+}
+
+
+def _clean(name: str) -> dict:
+    return {"clean": CLEAN[name][0], "fix": CLEAN[name][1]}
+
+
 IMAGES = {
     # NASA 우주정거장 밤 사진 (미국 정부 저작물)
     "hp_iss37.jpg": _NASA.format("iss037e005370"),              # A53 한밤의 남한 전체, 수도권만 하얗게 (2013-10-03) — 이 편의 핵심 그림
@@ -69,6 +99,8 @@ IMAGES = {
     "hp_cm_hangang_night.jpg": _WM.format("Hangang_20171020_224204.jpg", 1920),        # A98 아주 어두운 한강 밤 (2017), 예비 → 밝기 올림
     "hp_cm_bok_museum.jpg": _WM.format("Bank_of_Korea_Museum_20240219.jpg", 1920),     # A99 한국은행 화폐박물관 (2024). 번호판 확대 금지
     "hp_cm_bok_2007.jpg": _WM.format("Bank_of_Korea_20070103.jpg", 1920),              # A100 같은 건물 (2007). 현수막 = 2007년 새 돈 안내 → 2008년 화면에 쓸 때 주의
+    # 상호를 지운 사본 (화면에는 이쪽을 씀, 2026-12-28)
+    **{f"{n}.jpg": _clean(n) for n in CLEAN},
 }
 
 FILMS = {
@@ -132,7 +164,8 @@ FILM_VF = {
     "kr52dust": "crop=676:456:24:6," + _SAR + "hue=s=0," + _RESTORE,                    # 둥근 창 모서리·붉은 테두리 잘라 냄
     "kr55assist_market": _LIFT55 + _RESTORE, "kr55assist_build": _LIFT55 + _RESTORE,
     "kr60anniv": "crop=1440:1080:240:0,curves=all='0/0 0.12/0.06 0.3/0.42 0.6/1'," + _RESTORE,   # 가운데 4:3 만, 뿌연 회색 펴기
-    "hp_rimar_sub": "scale=1920:-2:flags=lanczos,unsharp=5:5:0.45", "hp_rimar_day": "scale=1920:-2:flags=lanczos,unsharp=5:5:0.35",
+    # huesaturation: 전조등이 렌즈에 번져 생긴 보라색 얼룩(0:11.4~0:12.5)만 색을 빼고 어둡게. 이 영화의 다른 자주색은 없음
+    "hp_rimar_sub": "huesaturation=colors=m:saturation=-1:intensity=-0.35:strength=10:lightness=1,scale=1920:-2:flags=lanczos,unsharp=5:5:0.45", "hp_rimar_day": "scale=1920:-2:flags=lanczos,unsharp=5:5:0.35",
     "hp_nasa_blackmarble": "crop=1670:940:0:140",                # 왼쪽 위 글·오른쪽 위 NASA 로고 잘라 냄
 }
 
@@ -219,8 +252,8 @@ FOOTAGE = {
     "hp_a_towers_high": ("gl_a_towers", 2.6, 1.7, 1920),              # c6_cash: 고층 건물 위쪽 (샷표 rate 0.62)
     "hp_c_subway_late": ("gl_c_subway_arrive1", 2.6, 4.2, 1920),      # e_right: 들어오는 전철
     # 2009년 7월 서울 지하철 (Peter Rimar) — 서로 겹치지 않는 다섯 구간. 위의 hp_c_subway_* 와는 같은 때라 함께 쓰지 말 것
-    "hp_r_last": ("hp_rimar_sub", 7.4, 4.7, 1920),            # 전동차 오기 전 승강장. 2.6초쯤부터 초록 옷 승객이 뒷모습으로 걸어 들어감
-    "hp_r_arrive": ("hp_rimar_sub", 12.15, 10.4, 1920),       # 굴 속 불빛 → 6.35초에 머리가 화면을 채우고 6.95초부터 창이 흐르며 지나감 (o_buy#3 6.66초 ~ o_say '서울은' 16.99초 = 10.33초)
+    "hp_r_last": ("hp_rimar_sub", 7.4, 4.7, 1920),            # (지금 화면에서는 안 씀 — 끝도 hp_r_arrive 로) 전동차 오기 전 승강장. 2.6초쯤부터 초록 옷 승객이 뒷모습으로 걸어 들어감
+    "hp_r_arrive": ("hp_rimar_sub", 12.15, 10.4, 1920),       # 굴 속 불빛 → 6.35초에 머리가 화면을 채우고 6.95초부터 창이 흐르며 지나감 (o_buy#3 6.66초 ~ o_say '서울은' 16.99초 = 10.33초 · e_right '다시 돌아왔' 은 3.95초부터)
     "hp_r_windows": ("hp_rimar_sub", 22.6, 6.0, 1920),        # 달리는 전동차 창 (오른쪽 절반, 움직임에 번져 얼굴 안 보임)
     "hp_r_people": ("hp_rimar_sub", 28.7, 7.5, 1920),         # 승강장의 뒷모습들. 4.8초부터 꽃무늬 옷 승객이 뒷모습으로 들어감. 전동차 창은 초점을 흐림
     "hp_r_leave": ("hp_rimar_day", 0.1, 5.2, 1920),           # 낮: 역을 빠져나가는 전동차. 4.4초에 꼬리가 지나감
@@ -236,7 +269,7 @@ def _track(s: str) -> list:
     return [tuple(int(v) for v in p.split(",")) for p in s.split()]
 
 
-# 읽히면 안 되는 자리 (assets.FILM_BLUR): '원본 프레임 번호,가운데 x,가운데 y,폭,높이'. 원본에서 물체를 따라가며 잰 값이라 원본 영화를 다시 자르면 못 씀.
+# 읽히면 안 되는 자리 (assets.FILM_BLUR): '원본 프레임 번호,가운데 x,가운데 y,폭,높이'(끝에 1 = 흐리지 않고 고른 색으로 채움). 원본에서 물체를 따라가며 잰 값이라 원본 영화를 다시 자르면 못 씀.
 # 고치면 web/assets/film/<구간>@30 폴더를 지우고 다시 뽑을 것
 def _haze(f0: int, f1: int) -> list:
     """전동차 창 자리(hp_rimar_sub 원본 1280x720)를 작은 상자로 촘촘히 덮어 초점이 나간 것처럼 흐림 — 창 속 얼굴을 하나하나 따라가지 않아도 됨. 화면 가까운 오른쪽일수록 세게."""
@@ -506,6 +539,21 @@ FILM_BLUR = {k: [_track(t) for t in v] for k, v in {
     ],
 }.items()}
 
+# 승강장 가판대 위 광고판(구인 광고 회사 상표)의 왼쪽 위 모서리: '원본 프레임 번호,x,y' — 손떨림을 따라감 (hp_r_last·arrive·windows·people 네 구간이 다 이 영화)
+_SIGN = _track("220,122,224 244,118,227 254,113,227 257,112,229 267,109,230 269,109,231 275,109,229 278,109,232 296,109,233 311,108,227 313,109,232 315,109,234 "
+           "323,110,235 328,110,233 331,109,228 334,109,228 340,107,224 344,106,224 356,102,218 368,99,215 391,97,207 405,97,206 412,96,203 421,96,205 440,96,204 "
+           "448,94,206 464,94,206 468,95,204 478,95,204 482,96,206 486,97,204 497,98,204 500,98,206 520,99,205 535,99,209 558,99,211 571,102,207 585,105,206 "
+           "588,105,206 596,105,201 601,105,201 605,105,198 619,101,193 639,102,187 668,107,187 685,110,192 706,108,201 718,108,204 744,108,205 760,108,200 "
+           "781,110,197 800,110,186 812,108,183 819,108,177 836,108,171 850,107,170 851,108,171 853,114,174 859,116,174 869,115,175 872,113,173 879,110,173 "
+           "897,101,166 908,99,157 919,101,153 935,103,144 950,103,140 956,106,137 963,106,134 980,106,134 998,102,136 1023,98,146 1039,96,149 1071,95,145 "
+           "1075,95,146 1091,93,143 1100,94,141")
+
+
+def _sign(dx: float, dy: float, w: int, h: int) -> list:
+    """광고판 한 면을 글자 없는 빛 간판으로 채우는 자취 (assets.FILM_BLUR 의 끝자리 1)."""
+    return [(f, x + dx + w / 2, y + dy + h / 2, w, h, 1) for f, x, y in _SIGN]
+
+
 _BY4, _BY3, _BY2 = (f"CC BY {v} (creativecommons.org/licenses/by/{v}/)" for v in ("4.0", "3.0", "2.0"))
 FILM_BLUR["hp_rimar_sub"] = [
     # 의자에 앉은 승객 얼굴 (초록 옷 승객이 앞을 가리는 11.2~12.0초는 뺌) → 일어나 옆얼굴이 보이는 데까지
@@ -520,6 +568,7 @@ FILM_BLUR["hp_rimar_sub"] = [
            "960,310,200,22,22 990,309,202,22,22 1005,311,205,22,22 1020,313,207,22,22 1028,317,212,24,24 1042,315,215,24,24 1050,314,211,24,26 1058,316,213,24,26 "
            "1065,322,213,26,28 1072,333,213,26,28 1080,338,215,28,30 1096,338,213,30,32"),
     *_haze(858, 1096),
+    _sign(9, 10, 98, 29), _sign(112, 10, 28, 31),                      # 앞면 · 옆면
 ]
 FILM_BLUR["hp_rimar_day"] = [
     # 부동산 간판의 전화번호
@@ -536,6 +585,7 @@ FILM_BLUR["hp_rimar_day"] = [
 
 _FILE = "commons.wikimedia.org/wiki/File:"
 _CUT = " (잘라내기·색 보정)"
+_WIPE = " (잘라내기·색 보정·간판 글자 지움)"
 _ARMY = "영상: U.S. Army Signal Corps, "
 _BIG = '영상: U.S. Army, The Big Picture "Armed Forces Assistance to Korea", NARA, archive.org/details/gov.archives.arc.2569541 (CC0)'
 _GLC = '영상: Global Lives Project, "Seunghwan Seo - Seoul, Korea" (2013), CC BY 3.0, archive.org (일부 잘라냄·번호판 등 흐림·일부 느리게)'
@@ -564,6 +614,11 @@ CREDIT_OF = {
     "hp_cm_hangang_night.jpg": f"한강 밤(2017): H. Y. Shin, {_BY4}, {_FILE}Hangang_20171020_224204.jpg{_CUT}",
     "hp_cm_bok_museum.jpg": f"한국은행 화폐박물관(2024): Sean Young (@assanges), {_BY4}, {_FILE}Bank_of_Korea_Museum_20240219.jpg{_CUT}",
     "hp_cm_bok_2007.jpg": f"한국은행(2007): Kaflan, 퍼블릭 도메인, {_FILE}Bank_of_Korea_20070103.jpg",
+    "hp_sanggye_c.jpg": f"상계동 전경(2021): Ox1997cow, {_BY3}, {_FILE}Cityscape_of_Sanggye_3,_4,_5_Dong.jpg{_WIPE}",
+    "hp_seoulstn_c.jpg": f"서울역(2025): Striker9498, CC0, {_FILE}20250429_서울역.jpg{_WIPE}",
+    "hp_seoul2012_c.jpg": f"저녁 아파트와 강변 공원(2012): pictures Jettcom, {_BY3}, {_FILE}September_Asia_Backstrike_City_Seoul_Corea_-_"
+                           f"Master_Asia_Photography_2012_-_panoramio_(6).jpg{_WIPE}",
+    "hp_bok_c.jpg": f"한국은행 화폐박물관(2024): Sean Young (@assanges), {_BY4}, {_FILE}Bank_of_Korea_Museum_20240219.jpg{_WIPE}",
     "kr45rail": _ARMY + "1945년 서울, NARA 111-ADC-5440, archive.org/details/gov.archives.arc.19239",
     "kr46rations": _ARMY + "1946년 한국, NARA 111-ADC-6102, archive.org/details/111-adc-6102",
     "kr47indep": _ARMY + "1947년 서울, NARA 111-ADC-6919, archive.org/details/111-adc-6919",
@@ -645,9 +700,45 @@ def north_jpg(spec: dict, src=None) -> bytes:
     return buf.getvalue()
 
 
-if not getattr(assets._master_jpg, "north", False):                  # ensure_images 가 {"north": …} 항목을 만나면 위 함수로 (공용 파일은 그대로, 다른 항목은 원래 길)
+def clean_jpg(spec: dict) -> bytes:
+    """{"clean": 원본 파일 이름, "fix": [CLEAN 의 줄들]} → 글자 자리를 이웃 벽·유리로 메운 JPG."""
+    import io
+
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFilter
+    base = spec["clean"]
+    assets.IMAGES.setdefault(base, IMAGES[base])
+    assets.ensure_images([base])
+    im = Image.open(assets.ASSET_DIR / "img" / base).convert("RGB")
+    src = im.copy()
+    for how, at, v in spec["fix"]:
+        poly = [(at[0], at[1]), (at[2], at[1]), (at[2], at[3]), (at[0], at[3])] if len(at) == 4 else list(zip(at[::2], at[1::2]))
+        x0, y0, x1, y1 = min(p[0] for p in poly), min(p[1] for p in poly), max(p[0] for p in poly), max(p[1] for p in poly)
+        m = 4
+        X0, Y0, X1, Y1 = max(0, x0 - m), max(0, y0 - m), min(im.width, x1 + m), min(im.height, y1 + m)
+        old = np.asarray(src.crop((X0, Y0, X1, Y1)), float)
+        if how == "copy":                                            # 이웃을 옮겨 붙이고 둘레 밝기를 맞춤
+            new = np.asarray(src.crop((X0 + v[0], Y0 + v[1], X1 + v[0], Y1 + v[1])), float)
+            if len(at) == 4:
+                ring = np.ones(old.shape[:2], bool)
+                ring[m:-m, m:-m] = False
+                new = new + np.median(old[ring], 0) - np.median(new[ring], 0)
+        elif how == "smear":
+            row = np.asarray(src.crop((X0, v, X1, v + 2)), float).mean(0, keepdims=True)
+            new = np.repeat(row, Y1 - Y0, 0) + np.random.default_rng(7).normal(0, 2.0, (Y1 - Y0, X1 - X0, 1))
+        else:                                                        # flat: 간판 바탕색만 남김
+            new = np.repeat(np.repeat(np.percentile(old[m:-m, m:-m].reshape(-1, 3), 30, axis=0)[None, None], Y1 - Y0, 0), X1 - X0, 1) + np.random.default_rng(7).normal(0, 2.0, (Y1 - Y0, X1 - X0, 1))
+        mask = Image.new("L", (X1 - X0, Y1 - Y0), 0)
+        ImageDraw.Draw(mask).polygon([(x - X0, y - Y0) for x, y in poly], fill=255)
+        im.paste(Image.fromarray(new.clip(0, 255).astype("uint8")), (X0, Y0), mask.filter(ImageFilter.GaussianBlur(1.0)))
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=93)
+    return buf.getvalue()
+
+
+if not getattr(assets._master_jpg, "north", False):                  # ensure_images 가 {"north": …}·{"clean": …} 항목을 만나면 위 함수로 (공용 파일은 그대로, 다른 항목은 원래 길)
     def _master(spec: dict, _old=assets._master_jpg) -> bytes:
-        return north_jpg(spec) if "north" in spec else _old(spec)
+        return north_jpg(spec) if "north" in spec else clean_jpg(spec) if "clean" in spec else _old(spec)
     _master.north = True
     assets._master_jpg = _master
 

@@ -1,16 +1,17 @@
-"""housing(4편) 화면 가운데 토막 — c6_cap … c4_8y (2:01~4:05, 3장과 정점). 설계 = docs/편/housing/06_샷표.md, 도우미 = _hp_items · _hp_parts*.
+"""housing(4편) 화면 가운데 토막 — c6_cap … c4_8y (2:01~4:04, 3장과 정점). 설계 = docs/편/housing/08_화면고침.md(우선) · 06_샷표.md, 도우미 = _hp_items · _hp_parts*.
 
-그림판(group): cap(유리창 막대) → stack(막대 앞에 집·현금) → wall(창 25개, 켜졌다 꺼짐) → sky(2022년 하늘 + 꺾은선) → kitchen(부엌 통장) → rent(중개소 격자) → sky(돌아옴) → 비탈 골목.
-시각: 조각의 숫자 = 그 그림(샷)이 시작한 때부터. 낱말의 비트 안 시각은 06t_실제시각.md (목소리 다시 합성하면 '못박음' 이라 적은 숫자만 고칠 것).
+그림판(group): river(한강 밤, 숨 → 막대 뒤에 한 번 더) · cap(막대 9억) → stack(막대 앞에 집·현금, 2:47.6 까지 한 장면) → wall(창 25개, 켜졌다 꺼짐 → 한 창으로 → 정적)
+  → 아파트 숲(0:03 과 같은 구도, 회수) → sky(2022년 하늘 + 꺾은선) → kitchen(부엌: 기준금리 → 통장, 통장이 덮이면 그냥 잘라) → rent('팝니다' 종이 벽: 30장 → 물러나 152장, 도장 23) → sky(돌아옴) → 저녁 아파트(8년 2개월).
+시각: 조각의 숫자 = 그 그림(샷)이 시작한 때부터. 낱말에 맞추는 것은 모두 cue. '못박음'이라 적은 숫자만 목소리를 다시 합성하면 고칠 것 (낱말의 비트 안 시각은 06t_실제시각.md).
+막대·통장 비트(c6_*)에는 cam 을 쓰지 않음 — 배율과 자리 옮김이 조각 안에 있음.
 """
 from __future__ import annotations
 
 import csv
 
-from . import _hp_items as H
 from . import _hp_parts3 as P3
-from ._hp_items import RED, WHITE, air, big, photo, put, shade, sky, street, when
-from ._hp_parts import clicks, lit, order, win, win_more
+from ._hp_items import MINUS, RED, WHITE, air, apt_forest, big, note, photo, put, say as _say, shade, sky, when
+from ._hp_parts import LAST, LEGEND25, cam_to, click_sfx, lit, win, win_more
 from ._hp_parts2 import grid, pane
 from ._kit import DATA, I
 
@@ -18,12 +19,19 @@ VIS: dict = {}
 
 
 def say(t, s, x, y, size=52, **kw) -> dict:
-    """글·단서는 종이처럼 튀어 들어오지 않고 옅게 떠오름 (진짜 영상 위에서 기울며 붙으면 스티커처럼 보임)."""
-    return H.say(t, s, x, y, size, **{"enter": "fade", "dur": 0.3, **kw})
+    """글은 종이처럼 튀어 들어오지 않고 옅게 떠오름 (진짜 사진 위에서 기울며 붙으면 스티커처럼 보임)."""
+    return _say(t, s, x, y, size, **{"enter": "fade", "dur": 0.25, **kw})
 
 
-def note(t, s, x, y, size=38, **kw) -> dict:
-    return H.note(t, s, x, y, size, **{"enter": "fade", "dur": 0.3, **kw})
+def hint(t, s, x, y, size=40, **kw) -> dict:
+    """단서 (40px 이상). 뒤로 불빛이 지나가도 읽히게 어두운 테두리."""
+    assert size >= 40, s
+    return note(t, s, x, y, size, **{"enter": "fade", "dur": 0.25, "stroke": "rgba(5,7,12,0.85)", "sw": 0.13, "color": "#eef2f7", **kw})
+
+
+def gone(at, d: float = 0.2, dt: float = 0.0) -> dict:
+    """그때 덩어리째 0.2초에 옅어짐."""
+    return {"out": at, "odt": dt, "odur": d, "outIn": "fade"}
 
 
 # ---------------------------------------------------------------- 셈 (화면 숫자는 모두 여기서 맞는지 봄)
@@ -39,30 +47,38 @@ def _back(top: str) -> tuple[str, int]:
     return MON[j], j - i
 
 
+def _month(m: str) -> str:
+    return f"{m[:4]}년 {int(m[4:])}월"
+
+
 TOP, LOW = "202201", "202304"
 assert SEOUL[TOP] == max(SEOUL[m] for m in MON if m <= TOP) and SEOUL[LOW] == min(SEOUL[m] for m in MON if m > TOP)
 END, N_BACK = _back(TOP)
 assert END == "202510" and divmod(N_BACK, 12) == (3, 9)              # '3년 9개월'
 assert _back("200809")[1] == 8 * 12 + 2                             # '8년 2개월'
-assert round((SEOUL[LOW] / SEOUL[TOP] - 1) * 100) == -11            # 10억 → '-1억 1천만 원'
+AGE = (30, 30 + _back("200809")[1] // 12)                            # 대본 '서른에 샀다면 서른여덟'
+assert AGE == (30, 38)
+BUY = 10                                                            # 대본의 예시 '10억 원'
+LEFT = round(BUY * SEOUL[LOW] / SEOUL[TOP], 1)                       # 가장 낮은 달에 남은 값 (억)
+assert LEFT == 8.9 and round((SEOUL[LOW] / SEOUL[TOP] - 1) * 100) == -11 and round(BUY - LEFT, 1) == 1.1   # '8억 9천' · '-1억 1천만 원'
 UP = (SEOUL["202512"] / SEOUL["202507"] - 1) * 100
 assert 4 < UP < 4.5                                                 # '+4% 넘게'
-assert 575 / 25 == 23 and round(3812 / 25) == 152                   # 2022년 10월 · 2024년 10월 서울 아파트 거래량 ÷ 25개 구 (F93·F117)
+SOLD_N, SOLD_24 = 575 / 25, 3812 // 25                              # 서울 아파트 거래량 ÷ 25개 구: 2022년 10월(역대 최저, F93) · 2024년 10월(같은 기사, F117 — '평소'라고 쓰지 말 것: 기사는 이때도 저조하다고 함)
+assert (SOLD_N, SOLD_24) == (23, 152)
 
-# ---------------------------------------------------------------- 정점 꺾은선 (c4_jan · c4_8y 가 한 틀, 샷표 3.2절)
-GX0, GX1, GY0, GY1, VMAX, BASE = 300, 1700, 230, 640, 14, 80
+# ---------------------------------------------------------------- 정점 꺾은선 (c4_jan · c4_8y 가 한 틀). 바닥 축선·색칠·'세로축' 글 없음 (값이 0 이 된 것처럼 보임)
+GX0, GX1, GY0, GY1, VMAX, BASE = 330, 1690, 240, 620, 14, 80
 SPAN = MON.index(END) - MON.index(TOP)
+CLEAR = "rgba(0,0,0,0)"
+FAT = 3                                                             # 작게 지어 3배로 그림 = 선이 12px 로 굵어짐 (위성 사진의 한강 줄기와 헷갈리지 않게)
 
 
-def _gx(m: str) -> float:
-    return GX0 + (GX1 - GX0) * (MON.index(m) - MON.index(TOP)) / SPAN
+def _pt(m: str) -> tuple[int, int]:
+    """그달 값이 놓이는 그림칸 자리."""
+    return round(GX0 + (GX1 - GX0) * (MON.index(m) - MON.index(TOP)) / SPAN), round(GY1 - (GY1 - GY0) * (SEOUL[m] - BASE) / VMAX)
 
 
-def _gy(m: str) -> float:
-    return GY1 - (GY1 - GY0) * (SEOUL[m] - BASE) / VMAX
-
-
-def curve(t, a: str, b: str, draw: list, color: str, fill: str, **kw) -> dict:
+def curve(t, a: str, b: str, draw: list, color: str, **kw) -> dict:
     """서울 아파트 지수 a~b 달. 달과 달 사이를 잘게 나눠 펜 끝이 뚝뚝 끊기지 않음."""
     i, j, k = MON.index(a), MON.index(b), 14
     pts = []
@@ -72,18 +88,11 @@ def curve(t, a: str, b: str, draw: list, color: str, fill: str, **kw) -> dict:
             u0, v0 = pts[-1]
             pts += [[round(u0 + (u - u0) * q / k, 5), round(v0 + (v - v0) * q / k, 4)] for q in range(1, k)]
         pts.append([round(u, 5), round(v, 4)])
-    return I("gr_line", t, pts=pts, vmax=VMAX, x=(GX0 + GX1) / 2, y=(GY0 + GY1) / 2, w=GX1 - GX0, h=GY1 - GY0, draw=draw, color=color, fill=fill,
+    return I("gr_line", t, pts=pts, vmax=VMAX, x=(GX0 + GX1) / 2, y=(GY0 + GY1) / 2, w=(GX1 - GX0) / FAT, h=(GY1 - GY0) / FAT, zoom=[[0, FAT]], follow=0, draw=draw, color=color, fill=CLEAR,
              light=True, depth=0, **{"in": "none", **kw})
 
 
-TIP = (round(_gx(LOW)), round(_gy(LOW)))
-assert abs(TIP[0] - 767) <= 1 and abs(TIP[1] - 583) <= 1, TIP          # 불빛 하나 = 화면 속으로 들어가는 자리
-
-
-def _axis(t, **kw) -> dict:
-    return I("line", t, pts=[[GX0, GY1], [GX1, GY1]], color="rgba(235,240,248,0.5)", width=2, raw=True, depth=0, **{"in": "fade", **kw})
-
-
+P_TOP, P_LOW, P_END = _pt(TOP), _pt(LOW), _pt(END)
 
 
 def pool(t, x, y, r=560, a=0.62, **kw) -> dict:
@@ -93,105 +102,107 @@ def pool(t, x, y, r=560, a=0.62, **kw) -> dict:
 
 
 # ================================================================ 3장: 2025년, 대출을 묶어도
-# c6_cap 숨(달리는 저녁 거리) → 유리창 막대 9억 → 초록불  · 유리창 rate 0.36 = 원본 3.0초까지만 (그 뒤엔 뒤집힌 편의점·햄버거·전화번호 간판이 크게 읽힘)
+# c6_cap 숨(한강 밤) → 막대 9억 → 같은 한강 밤으로 돌아옴
+# 교체칸: 2:01.8 해 질 녘 한강 영상(20초)이 오면 아래 RIVER 한 줄만 street("구간", push=0) 로 바꾸고 when() 의 해를 고침 (2:18.7 도 같은 그림판이라 저절로 이어짐)
+RIVER = photo("hp_cm_hangang_night", zoom=(1.1, 1.24), fx=0.1, fy=0.25, kb=22, grade="brightness(1.8) contrast(1.16) saturate(1.1)", grainA=0.02)
 put(VIS, "c6_cap", [
-    street("hp_b_tower_dusk", z=1.08, fx=0.5, fy=0.0, push=0), shade("left", 0.55, reach=0.42), when("2013 서울"), air()],
-    {"cue": {"so": "그래서", **P3.CUES["stack_cap"], "but": "그런데", "four": "4%"}, "hook_cue": "so", "hook_sfx": False,
+    RIVER, lit(twinkle=True), when(2017),
+    say("june", "2025년 6월 말부터", 240, 250, 72, align="left", **gone("p_max", 0.01)),
+    big("june", "대출 최대 6억", 236, 385, 130, align="left", enter="fade", dur=0.25, **gone("p_max", 0.01)), air()],
+    {"cue": {"so": "그래서", "june": "그해", **P3.CUES["stack_cap"], "but": "그런데", "year": "연말까지"}, "hook_cue": "so", "hook_sfx": False,
      "sfx": P3.SFX["stack_cap"],
      "shots": [
-         {"at": "p_max", "group": "cap", "items": [pane("c6_cap", rate=0.36), P3.stack_cap(), note("p_nine", "한도까지 다 빌렸을 때", 1240, 640, 40), air()]},
-         {"at": "but", "camera": "push", "items": [
-             street("hp_c_night_avenue1", z=1.2, fx=0.4, fy=0.0, push=0), when("2013 서울"),
-             big("four", "+4% 넘게", 240, 420, 190, align="left"), say("four", "2025년 7월 → 12월, 서울 평균", 250, 500, 48, align="left"), air()]},
+         {"at": "p_max", "group": "cap", "items": [pane("c6_cap", gap=250, handle=0), P3.stack_cap(), hint("p_nine", "한도까지\n다 빌렸을 때", 1610, 600, 40, lh=54), air()]},
+         {"at": "but", "resume": True, "items": [
+             big("year", "+4% 넘게", 236, 330, 200, align="left"), say("year", "2025년 7월 → 12월, 서울 평균", 244, 420, 52, align="left")]},
      ]},
     trans="dissolve", trans_fixed=True, trans_sfx=False)
 
-# c6_move 빈칸 9억에 '내 집'이 들어감
-GLASS_MOVE = [("hp_a_wall_road", 0, 10), ("hp_b_tower_dusk", 2, 6, 1.5, 0.95, 0.0)]   # 둘째 구간은 가로수·건물 쪽으로 (가운데는 빈 하늘이 유리창 절반을 채움)
-put(VIS, "c6_move", [pane("c6_move", seq=GLASS_MOVE), P3.stack_move(), note("p_five", "세금·수수료는 뺀 예시 계산", 1800, 745, 40, align="right", out=14.7, odur=0.3, outIn="fade"), air()],
-    {"cue": {**P3.CUES["stack_move"]}, "sfx": P3.SFX["stack_move"], "pic": -0.5, "hook_sfx": False, "cam": [(9.0, 900, 470, 1.16, 6.0)]},
+# c6_move 빈칸 9억에 '내 집'이 들어감 (배율·자리는 stack_move 안에)
+put(VIS, "c6_move", [pane("c6_move"), P3.stack_move(), hint("p_five", "세금·수수료는\n뺀 예시 계산", 1625, 700, 40, lh=54, **gone(14.2)), air()],
+    {"cue": {**P3.CUES["stack_move"]}, "sfx": P3.SFX["stack_move"], "hook_sfx": False},
     group="stack", trans="cut", hardcut=True)
 
-# c6_cash 전부 현금 → 강남구 → 같은 막대 셋 → 한국은행 → 창 스물다섯이 켜짐
+# c6_cash 현금 막대 한 장면(2:47.6 까지) → 한국은행 → 창 스물다섯이 켜짐
 put(VIS, "c6_cash", [P3.stack_cash()],
-    {"hold": True, "hook_sfx": False, "cam": [(0, 880, 470, 1.09, 3.2)],
-     "cue": {**P3.CUES["stack_copies"], "that": "그해", "bok": "한국은행", "home": "집이"},
-     "sfx": P3.SFX["stack_cash"] + P3.SFX["stack_copies"],
+    {"hold": True, "hook_sfx": False, "cue": {**P3.CUES["stack_cash"], "bok": "한국은행", "old": "전부터", "home": "집이"}, "sfx": P3.SFX["stack_cash"],
      "shots": [
-         {"at": "that", "items": [street("hp_a_towers_high", rate=0.62, crop=(845, 0, 1918, 620), push=0, grade="contrast(1.18) saturate(1.0) brightness(0.94)", grainA=0.02), shade("left", 0.5, reach=0.4), when("2013 강남구"), air()]},
-         {"at": "p_cash", "resume": "stack", "items": [P3.stack_copies(xs=(950, 1550, 350))], "cam": [(0, 960, 440, 1.0, 0.5)]},
          {"at": "bok", "trans": "dissolve", "trans_fixed": True, "trans_sfx": False, "items": [
-             photo("hp_cm_bok_museum", zoom=(1, 1), w=2949, h=2221, x=1284, y=447), shade("bottom", 0.7), when("2024년"),
-             say(0.5, "전부터 쌓여 있던 돈", 960, 640, 76), note(0.5, "한국은행 블로그 2025년 12월", 960, 710, 40), air()],
+             photo("hp_bok_c", zoom=(1, 1), w=2949, h=2221, x=1284, y=447, grade="contrast(1.08) brightness(0.94) saturate(0.9)"), shade("top", 0.8, reach=0.42), shade("bottom", 0.85, reach=0.65), when(2024),
+             say("old", "전부터 쌓여 있던 돈", 960, 700, 88), hint("old", "한국은행 블로그 2025년 12월", 960, 768, 42), air()],
           "cam": [(0, 960, 225, 1.05, 3.5)]},
-         {"at": "home", "group": "wall", "items": [win(2025, on=("home", 2.5, "송파구"), floor=0.5), air()],
-          "cam": [(-1, 1100, 440, 1.3, 0.5), (0, 960, 440, 1.0, 2.8)]},
+         {"at": "home", "group": "wall", "items": [win(2025, on=("home", 2.5, "송파구"), floor=0.5, legend=(0.2, 7.3, LEGEND25)), air()],
+          "cam": [(-1, 1010, 400, 1.1, 0.5), (0, 960, 440, 1.0, 2.8)]},
      ]})
 
-# ================================================================ 4장: 2022년 — 창이 하나씩 꺼지고, 어둠, 쾅
-OFF = (4.5, 8.7, 2.0)                                               # 못박음: '통째로' 4.47 → '하나도' 8.69
-_ck = clicks(*OFF)
-assert len(_ck) == 25 and order(2022)[-1] == "서초구"
-put(VIS, "c3_but", [
-    win_more(year=[("y", 2022)], off=OFF, quiet=[(8.6, 10.2, "left", 0.5)]),
-    big(OFF[1], "버틴 구 0곳", 240, 480, 150, align="left", color=WHITE, enter="fade", dur=0.25, out=10.2, odur=0.5, outIn="fade")],
-    {"hold": True, "hook_sfx": False, "cue": {"y": "2022년에는"}, "cam": [(0, 926, 440, 1.05, 9.5)],     # 아주 천천히 다가감 (연도 글자는 제자리). 딸깍은 비트 음량 -9dB 가 같이 눌러 크게 적음
-     "sfx": [{"at": t, "type": "m_click", "dur": 0.14, "gain": round(0.37 + 0.25 * i / 24, 3), "pitch": round(1.0 - 0.16 * i / 24, 3)} for i, t in enumerate(_ck)]})
+# ================================================================ 4장: 2022년 — 창이 하나씩 꺼지고, 마지막 한 창, 어둠, 쾅
+OFF, MARK, DARK = (4.5, 5.8, 1.2), [("song", "송파구"), ("gang", "강남구")], (8.98, LAST)   # 못박음: '통째로' 4.47 → '송파도' 5.96 앞 · '없었습니다' 8.98 (cue 로 적으면 비트 끝 규칙 cue_tail 이 0.7초 당겨 말보다 먼저 꺼짐)
+TURN = 4.2                                                          # 큰 '2022년'이 내려가고 작은 연도 글자로 바뀌는 때 (그다음 0.3초 뒤 창이 꺼지기 시작)
+put(VIS, "c3_but", [win_more(year=[("y", 2022)], off=OFF, mark=MARK, last=DARK, label=(TURN, 7.0), legend=(TURN + 0.4, 6.95, "불 꺼진 창 = 값이 내린 구"),
+                             tag=[("song", 7.15, "송파구"), ("gang", 7.15, "강남구")]),
+                    pool("y", 960, 400, r=520, a=0.8, **gone(TURN)), big("y", "2022년", 960, 470, 220, color=WHITE, enter="fade", dur=0.15, **gone(TURN))],
+    {"hold": True, "hook_sfx": False, "cue": {"y": "2022년에는", "song": "송파도", "gang": "강남도"},
+     "cam": [(0.2, 960, 440, 1.05, 4.2), cam_to(LAST, 2.0, 7.2, 1.9)], "sfx": click_sfx(OFF, mark=MARK, last=DARK)})   # 딸깍은 비트 음량 -9dB 가 같이 눌러 크게 적음
 
-# c4_jan 정적 3.5초 → 하늘 쾅 → 선이 내려가고 도시가 어두워짐 → 불빛 하나
-SKY_T = 17.1 - 3.47 + 0.9                                                  # 이 하늘이 화면 속으로 넘어가는 때 (c4_bill pic 0.9), 글은 0.3초 앞에 모두 내림
-GONE = dict(out=round(SKY_T - 0.3, 2), odur=0.25, outIn="fade")
+# c4_jan 빈 정적 1.1초 → '버틴 구 0곳' → 그냥 자름 + 쾅: 0:03 의 아파트 숲 → 2022년 하늘에 꺾은선
 HIT = -0.28                                                         # 악보 heart 의 쿵 = '맨' 0.28초 앞 (_hp_sound) — 그림도 같은 순간에
-put(VIS, "c4_jan", [win_more(label=False, breeze="강남구", sweep=[(0.3, 3.4, 0.3)])],
-    {"hold": True, "hook_sfx": False, "cue": {"first": "맨", "y": "2022년", "ten": "10억"}, "hook_cue": "first",
-     "sfx": [{"cue": "first", "at": HIT, "type": "m_sub", "gain": 0.95}, {"at": 15.7, "type": "m_sub", "gain": 0.5}],
+BILL = 1.02                                                         # 다음 비트(부엌) 그림이 늦게 넘어오는 초 = '−1억 1천만 원'을 3:22 까지 붙듦
+OUT = round(7.45 + BILL, 2)                                         # 못박음: 그 넘김 순간 = '서울'(9.75-0.1) 컷에서 잰 초. 이때 지워야 c4_8y 가 이 하늘로 돌아올 때 안 남음
+put(VIS, "c4_jan", [win_more(label=False, breeze="강남구", sweep=[(0.3, 3.4, 0.3)]),
+                    pool(1.1, 960, 440, r=640, a=0.7), big(1.1, "버틴 구 0곳", 960, 510, 230, color=WHITE, enter="fade", dur=0.15)],
+    {"hold": True, "hook_sfx": False, "cam": [(0, 960, 440, 1.0, 1.1)],
+     "cue": {"first": "맨", "seoul": "서울", "ten": "10억", "low": "이듬해", "lost": "1억"}, "hook_cue": "first",
+     "sfx": [{"cue": "first", "at": HIT, "type": "m_sub", "gain": 0.95}, {"cue": "lost", "at": 0.0, "type": "m_sub", "gain": 0.5}],
      "shots": [
-         {"at": "first", "dt": HIT, "group": "sky", "cam": [(0, 1080, 390, 1.14, 13.5)], "items": [
-             sky("hp_iss66", [[0, [0, 0, 1]]]),
-             lit(twinkle=True, dim=[[6.0, .2], [7.4, .28], [8.6, .36], [9.8, .44], [11.1, .5], [12.1, .56]], one={"x": TIP[0], "y": TIP[1], "at": 11.4}),
-             _axis(6.1), curve(6.4, TOP, LOW, [[6.5, 0], [11.1, 1]], RED, "rgba(255,107,94,0.13)"),
-             when("2022년 3월 서울", **GONE),
-             big("y", "2022년 1월", 240, 640, 100, align="left", color=WHITE, enter="fade", out=5.8, odur=0.4, outIn="fade"),
-             note(6.4, "2022년 1월", 240, GY1 + 52, 38, align="left", **GONE), note(11.1, "2023년 4월", TIP[0], GY1 + 52, 38, **GONE),
-             note(6.4, "세로축은 80부터", GX1, GY1 + 52, 36, align="right", **GONE),
-             say("ten", "10억 원에 샀다면", 1300, 330, 60, **GONE), big(12.1, "-1억 1천만 원", 1300, 500, 160, **GONE),
-             note(12.1, "서울 평균", 1300, 575, 42, **GONE), air()]},
+         {"at": "first", "dt": HIT, "items": [
+             *apt_forest(),                                          # 0:03 (_hp_vis_a 의 o_buy)과 똑같은 구도·그늘 = 회수
+             big(0, "2022년 1월에 산 사람", 236, 760, 110, align="left", color=WHITE, enter="none"), air()],
+          "drift": 0.004, "cam": [(-1, 960, 440, 1.0, 0.5), (0, 960, 500, 1.0, 6.2)]},
+         {"at": "seoul", "dt": -0.1, "group": "sky", "cam": [(0, 1010, 420, 1.08, 8.0)], "items": [
+             sky("hp_iss66n", [[0, [0, 0, 1]]], grade="contrast(1.12) brightness(1.18)"),
+             lit(twinkle=True, dim=[[0, .4], [1.4, .45], [2.6, .5], [3.8, .55], [5.0, .6]]),
+             curve(0, TOP, LOW, [[0.5, 0], [4.9, 1]], RED), when(2022, **gone(OUT, 0.01)),
+             hint(0.3, _month(TOP), P_TOP[0] - 90, P_TOP[1] - 96, 40, align="left"), hint("low", _month(LOW), P_LOW[0], P_LOW[1] + 118, 40),
+             I("line", "ten", pts=[[P_TOP[0] + 40, P_TOP[1]], [GX1, P_TOP[1]]], dash=[5, 16], width=5, color="rgba(233,238,245,0.7)", x=0, y=0, depth=0, **{"in": "none"}),   # 산 값(10억) 높이 — 선이 여기로 돌아와야 되찾은 것
+             say("ten", f"{BUY}억", P_TOP[0] - 90, P_TOP[1] - 34, 60, align="left"), say("low", "8억 9천", P_LOW[0], P_LOW[1] + 66, 60),
+             big("lost", f"{MINUS}1억 1천만 원", 1258, 440, 200, color=RED, **gone(OUT, 0.01)), say("lost", "10억에 샀다면, 서울 평균", 1258, 530, 50, **gone(OUT, 0.01)), air()]},
      ]})
 
-# c4_bill 불빛 하나 속 부엌
-put(VIS, "c4_bill", [P3.kitchen(dark="p_dark"), P3.book_interest(), air()],
-    {"cue": {**P3.CUES["book_interest"]}, "sfx": P3.SFX["book_interest"], "pic": 0.9, "hook_sfx": False, "cam": [(1.3, 900, 520, 1.1, 9.5)]},
-    group="kitchen", trans="portal", portal=[TIP[0] - 109, TIP[1] + 50, TIP[0] + 109, TIP[1] + 150])
+# c4_bill 부엌 식탁의 이자 통장 (그냥 자름, 앞 숫자를 2초 넘게 읽게 BILL 초 늦게)
+put(VIS, "c4_bill", [P3.kitchen(dark="p_dark"), P3.book_interest(), *P3.rate_title(), air()],
+    {"cue": {**P3.CUES["book_interest"]}, "sfx": P3.SFX["book_interest"], "pic": BILL, "hook_sfx": False, "cam": P3.BILL_CAM},
+    group="kitchen", trans="cut", hardcut=True)
 
-# c4_why 통장을 덮고 창밖으로 → 23장에서 멈추는 딱지
-SOLD = 2.05                                                         # '10월' 7.49 → '스물세' 9.55
+# c4_why 통장이 덮이면 '팝니다' 종이 벽(30장 크기) → '보도에'에 물러나며 모두 152장(2024년 10월 한 구에서 팔린 수)이 드러나고 → 그 가운데 23장에만 도장.
+# 30장 가운데 23장에 찍으면 '거의 다 팔렸다'로 읽혀서(처음 본 사람 지적) 견줄 수를 벽 크기로 보여 줌
+TXT = [590, 180, 1330, 680]                                         # '23채' 자리 (이 안에는 도장을 안 찍고, 종이를 옅게)
+SOLD0, SOLD = 0.85, 2.05                                            # '10월'(7.49)부터: '서울' 8.3 에 찍기 시작 → '스물세' 9.55 에 멈추며 숫자 (도장만 먼저 1.5초 넘게 있지 않게)
 put(VIS, "c4_why", [P3.book_close()],
-    {"hold": True, "hook_sfx": False, "cam": [(0, 960, 300, 1.24, 3.1)], "cue": {"loan": "대출", "money": "돈", "oct": "10월", "n23": "스물세", "ever": "역대"},
-     "sfx": P3.SFX["book_close"] + [{"cue": "money", "at": 0, "type": "m_stamp", "gain": 0.26}]
-     + [{"cue": "oct", "at": round(SOLD * i / 22, 3), "type": "m_click", "dur": 0.12, "gain": 0.2, "pitch": round(0.92 + 0.05 * (i % 3), 2)} for i in range(23)],
+    {"hold": True, "hook_sfx": False, "cue": {"news": "보도에", "oct": "10월", "n23": "스물세", "most": "역대"},
+     "sfx": P3.SFX["book_close"] + [{"cue": "news", "at": 0.15, "type": "m_slide", "gain": 0.2}]
+     + [{"cue": "oct", "at": round(SOLD0 + (SOLD - SOLD0) * i / 22 + 0.05, 3), "type": "m_tap", "dur": 0.12, "gain": 0.2, "pitch": round(0.92 + 0.05 * (i % 3), 2)} for i in range(23)],
      "shots": [
-         {"at": "loan", "trans": "portal", "trans_sfx": False, "group": "rent", "cam": [(0, 960, 440, 1.06, 10.0)], "items": [
-             pane("c4_why"), grid("팝니다", 10, 6, sold=("oct", f"oct+{SOLD}", 23), quiet=("n23-0.5", [1000, 0, 1920, 880]), split=5),
-             pool("n23", 1420, 500, r=470, a=0.6), big("n23", "23채", 1420, 440, 240), note("n23", "2022년 10월 · 575건 ÷ 25개 구", 1420, 530, 42),
-             note("ever", "2024년 10월에는 152채꼴", 1420, 640, 42, color=WHITE), air()]},
+         {"at": 0.85, "trans": "cut", "hardcut": True, "trans_sfx": False, "group": "rent", "cam": [(0, 960, 440, 1.015, 5.0), ("n23", 960, 440, 1.025, 4.2)], "items": [
+             pane("c4_why", gap=None),
+             grid("팝니다", y=368, w=1700, ts=85, dz=94, sold=(f"oct+{SOLD0}", f"oct+{SOLD}", 23), quiet=("n23-0.4", TXT, 0.12), wall={"cols": 14, "rows": 11, "n": SOLD_24, "at": "news", "d": 1.0, "z": 0.43, "box": TXT}),
+             big("n23", f"{SOLD_N:.0f}채", 960, 440, 300), say("n23", "2022년 10월, 구 하나에", 960, 552, 64), hint("most", f"2024년 10월에는 {SOLD_24}채꼴", 960, 640, 56), air()]},
      ]})
 
-# c4_8y 다시 하늘: 비워 둔 오른쪽 3분의 2를 선이 올라감 → 비탈 골목 8년 2개월
-OLD = dict(out="old", odt=-0.35, odur=0.3, outIn="fade")                # 녹아들기 전에 앞 글을 내림 (두 글이 겹쳐 보이지 않게)
+# c4_8y 다시 하늘: 비워 둔 오른쪽 3분의 2를 선이 올라감 → 저녁 아파트 8년 2개월
+OLD = gone("old", 0.3)                                               # 녹아드는 순간 함께 내림 (두 글은 자리가 달라 겹치지 않음)
 put(VIS, "c4_8y", [
-    lit(dim=[[2.0, .46], [3.3, .38], [4.6, .3], [5.9, .22], [7.5, .12]]), pool("y3", 990, 335, **OLD),
-    curve(1.5, LOW, END, [[1.9, 0], [7.4, 1]], WHITE, "rgba(233,240,250,0.13)"),
-    when("2022년 3월 서울", **OLD),
-    note(0, "2022년 1월", 240, GY1 + 52, 38, align="left", enter="none", **OLD), note(0, "2023년 4월", TIP[0], GY1 + 52, 38, enter="none", **OLD),
-    note(7.2, "2025년 10월", GX1, GY1 + 52, 38, **OLD),
-    say("y3", "산 값을 되찾기까지, 서울 평균 (이자 빼고)", 990, 232, 46, **OLD), big("y3", "3년 9개월", 980, 402, 168, **OLD)],
-    {"cue": {"y3": "3년", "old": "2008년", "y8": "8년", "s30": "서른에"}, "pic": -0.4, "hook_sfx": False, "cam": [(0, 960, 440, 1.0, 9.3)],
+    when(2022, **OLD), lit(dim=[[1.4, .58], [2.7, .55], [4.0, .52], [5.3, .5], [6.9, .48]]),
+    pool("y3", 1400, 695, r=560, a=0.5, **OLD), curve(1.0, LOW, END, [[1.4, 0], [6.6, 1]], WHITE), hint(6.4, _month(END), P_END[0] + 60, P_END[1] - 60, 40, align="right", **OLD),
+    big("y3", "3년 9개월", 1400, 700, 176, **OLD), say("y3", "산 값을 되찾기까지, 서울 평균 (이자 빼고)", 1400, 770, 48, **OLD)],
+    {"cue": {"y3": "3년", "old": "2008년", "y8": "8년", "s30": "서른에"}, "pic": 0.1, "hook_sfx": False, "cam": [(0, 960, 440, 1.0, 9.3)],
      "shots": [
-         {"at": "old", "trans": "dissolve", "trans_fixed": True, "trans_sfx": False, "items": [
-             street("hp_b_hill_alley", z=1.03, fx=0.5, fy=0.5, push=0, grade="contrast(1.06) saturate(0.78) brightness(0.74)"), shade("top", 0.55, reach=0.45),
-             say(0.45, "2013년 = 2008년 가을에 산 사람이 아직 기다리던 해", 960, 235, 52),
-             big("y8", "8년 2개월", 960, 520, 230, out="s30", odt=-0.25, odur=0.2, outIn="fade"),
-             big("s30", "30살 → 38살", 960, 500, 150), air()]},
+         # 교체칸: 3:57.8 구름이 흐르는 낮 서울 영상(13초)이 오면 아래 photo 한 줄만 street("구간", push=0) 로 바꾸고 when() 의 해를 고침
+         {"at": "old", "trans": "dissolve", "trans_fixed": True, "trans_sfx": False, "drift": 0.004, "cam": [(-1, 960, 306, 1.0, 0.5), (0, 960, 286, 1.0, 7.5)], "items": [
+             photo("hp_seoul2012_c", x=1010, y=440, w=2300, h=1715, zoom=(1, 1), grade="brightness(0.74) contrast(1.85) saturate(0.72) brightness(1.05)", vig=False),
+             I("nxthumb_grad", 0, x=820, y=850, w=420, h=420, dir="r", r=210, stops=[[0, "rgba(4,6,10,0.95)"], [0.45, "rgba(4,6,10,0.85)"], [1, "rgba(4,6,10,0)"]], **{"in": "none"}), shade("bottom", 0.9, reach=0.2),   # 공원에 선 사람은 나무 그늘 속으로 ('산 사람'으로 보이지 않게)
+             shade("top", 0.2, reach=0.6), when(2012),
+             say(0.3, "2008년 가을에 산 사람, 산 값 되찾기까지", 960, 250, 60),
+             big("y8", "8년 2개월", 960, 470, 210), big("s30", f"{AGE[0]}살 → {AGE[1]}살", 960, 640, 110, color=WHITE), air()]},
      ]},
     resume="sky")
 

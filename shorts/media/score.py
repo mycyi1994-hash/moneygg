@@ -582,6 +582,7 @@ def check(score: dict) -> list[str]:
 # ---- 장소 소리 가운데 sfxlib.AMB 표에 없던 이름 (2026-12-24: night·birds·room·river 가 조용히 소리 0 이던 것).
 # 녹음(sfx_cc0/amb_<이름>_NN.ogg)이 있으면 그것, 없으면 합성. 크기는 모두 'street' 녹음과 비슷하게 맞춤 → 같은 세기 숫자면 비슷한 크기로 들림.
 PLACES = {"citynight": "밤 찻길", "subway": "다리 위 전철의 덜컹임", "shovel": "눈 치우는 가래", "night": "조용한 밤 공기",      # 요즘 소리
+          "riverside": "큰 강가의 물살과 강바람",                                                                                     # (한강 같은 넓은 강. 'river' 는 물방울 튀는 개울)
           "birds": "새소리", "room": "방 안 공기", "mine": "광산", "bells": "교회 종", "cheer": "환호", "fire": "모닥불", "press": "윤전기",   # docu.py 합성
           "river": "개울", "camp": "바람과 모닥불", "harbor": "잔물결과 나무 배", "server": "데이터센터"}                              # goldmusic.py 합성
 PLACE_LU = -17.0                                                   # 맞추는 크기 (amb_street 두 녹음의 값: −17.9 · −16.3)
@@ -648,6 +649,18 @@ def place_sound(name: str, dur: float, rng):
                      + np.sin(2 * np.pi * 640 * tt) * np.exp(-tt / 0.02) * 0.14)
                 put(x, k * v * (0.85 + 0.3 * rng.random()), at + off + 0.006 * rng.standard_normal())
             at += 0.86 + 0.02 * rng.standard_normal()
+        return x
+    if name == "riverside":                                        # 넓은 강가: 느리게 부푸는 강바람 + 불규칙하게 기슭에 닿는 낮은 물살 ('찰싹'이 아니라 '스르륵')
+        slow = np.interp(t, np.arange(0, dur + 2.5, 2.5), 0.45 + 0.55 * rng.random(len(np.arange(0, dur + 2.5, 2.5))))
+        x = _hp(_lp(rng.standard_normal(n), 380), 70) * 0.42 * slow
+        x += _bp(rng.standard_normal(n), 260, 1500) * 0.045           # 물낯의 고른 바스락거림
+        at = -0.6 * rng.random()
+        while at < dur:
+            m = int((1.1 + 1.2 * rng.random()) * SR)
+            tt = np.arange(m) / m
+            lap = _bp(rng.standard_normal(m), 240 + 120 * rng.random(), 1300 + 900 * rng.random()) * np.sin(np.pi * tt ** 0.55) ** 2.2
+            put(x, (lap * (0.16 + 0.16 * rng.random()))[int(max(0.0, -at) * SR):], max(0.0, at))
+            at += 0.7 + 1.3 * rng.random()
         return x
     if name == "shovel":                                           # 눈 치우는 가래: 1.6초마다 '스으윽' 밀고 '푹' 눈을 던짐
         x = _lp(rng.standard_normal(n), 500) * 0.012                 # 눈 온 날의 거의 없는 바깥 공기

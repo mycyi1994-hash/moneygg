@@ -7,6 +7,8 @@ python -m shorts.motion.sheet housing --beats o_buy   (고른 비트만 그려 �
 """
 from __future__ import annotations
 
+import re
+
 from ..paper import pbeat
 from ._kit import I
 from ._items import V
@@ -40,6 +42,29 @@ def _clips(node, out: set | None = None) -> set:
         for v in node:
             _clips(v, out)
     return out
+
+
+def _pics(node, out: set | None = None) -> set:
+    """화면(items·컷·부품 속 어디든)에 쓰인 사진 이름 (_hp_assets.IMAGES 에 있는 것만)."""
+    out = set() if out is None else out
+    if isinstance(node, str) and node in IMAGES:
+        out.add(node)
+    for v in node.values() if isinstance(node, dict) else node if isinstance(node, (list, tuple)) else ():
+        _pics(v, out)
+    return out
+
+
+def _credits(beats: list) -> list[str]:
+    """설명란 [자료] = 화면에 실제로 쓴 사진·영상만 (대본의 mat 은 화면을 고치기 전 자료라 쓰지 않음). NASA 사진은 번호만 한 줄로,
+    CC BY 조건 주소와 '고쳐 씀' 표시는 끝에 한 줄로 묶음 (설명란 5,000자)."""
+    files = [f for f in _DL if f.rsplit(".", 1)[0] in _pics(beats)] + list(dict.fromkeys(FOOTAGE[c][0] for c in sorted(_clips(beats))))
+    rows = list(dict.fromkeys(CREDIT_OF[f] for f in files))
+    nasa = [r for r in rows if r.startswith("사진: NASA (")]
+    by = re.compile(r" \((creativecommons\.org/licenses/by/[\d.]+/)\)")
+    links = sorted({m for r in rows for m in by.findall(r)})
+    return ["- 사진: NASA (" + "; ".join(sorted(r[len("사진: NASA ("):-1] for r in nasa)) + ")"] \
+        + [f"- {by.sub('', r).replace(' (잘라내기·색 보정)', '').replace('commons.wikimedia.org/wiki/File:', 'File:')}" for r in rows if r not in nasa] \
+        + [f"- 'File:이름' 은 commons.wikimedia.org/wiki/ 뒤에 붙인 주소. 사진은 잘라내고 색을 보정했으며 간판 상호 일부를 흐렸음. CC BY 조건: {' · '.join(links)}"]
 
 
 def _beat_sfx(key: str) -> list[dict]:
@@ -138,13 +163,21 @@ def housing() -> dict:
                       "words": ["서울", "인구"], "fall": keys.index("c4_jan"), "turn": keys.index("c5_gangnam")},
             "peak": ["c4_jan", "c4_8y"],
             "ladder": LADDER,
+            "bar_waive": {                                          # 못 맞춘 합격선과 까닭 (성적표에는 ✗ 로 남음 — 전달할 때 먼저 말함)
+                "움직이는 옛 영상(앞)": "2013년 서울 영상을 권리 문제로 모두 빼서, 쓸 수 있는 움직이는 서울 영상이 2009년 지하철 32초뿐 (전체 6분 44초의 8%)",
+                "풍성함": "점수 = 풍성한 화면 × (1 + 진짜 자료) × (1 + 장소 소리). 숫자를 그려 보여 주는 장면(창 벽·돈 막대·통장·공책)이 시간의 절반이라 진짜 자료가 51% 에 머물고, "
+                       "나머지 둘을 100% 로 채워도 3.0 이 한계 (정적·하늘 장면은 일부러 소리를 비움)"},
             "footage": sorted(_clips(beats)) or sorted(FOOTAGE),    # 화면이 아직 없으면 등록한 구간 전부 (프레임 미리 뽑기)
             "assets": {"films": FILMS, "footage": FOOTAGE, "images": {}, "film_vf": FILM_VF, "cut_films": CUT_FILMS,
                        "film_blur": FILM_BLUR, "footage_slow": FOOTAGE_SLOW},
             "sources": _DL}
     head = DESC_HEAD[:2]
-    ep["desc"] = "\n".join([*head, "", *_chapters({**ep, "desc": ""}), *DESC_HEAD[2:], "", "[주요 출처]", *CREDITS_SRC, "",
+    was = "25개 구로 나누면 23건입니다"
+    plus = was + "(2024년 10월 3,812건은 152건)"                         # 3:44 벽의 152채꼴 (_hp_vis_b SOLD_24, F117 = 같은 보도)
+    assert sum(was in d for d in DESC_HEAD) == 1
+    ep["desc"] = "\n".join([*head, "", *_chapters({**ep, "desc": ""}), *(d.replace(was, plus) for d in DESC_HEAD[2:]), "", "[주요 출처]", *CREDITS_SRC[:CREDITS_SRC.index("[자료]") + 1], *_credits(beats), "",
                             "#서울집값 #인구감소 #아파트값"])
+    assert len(ep["desc"]) <= 5000, f"유튜브 설명란은 5,000자까지 ({len(ep['desc'])}자)"
     return ep
 
 

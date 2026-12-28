@@ -22,7 +22,7 @@ _OLD = {"clip", "seq", "rate", "off", "need", "crop", "alpha", "room", "eave", "
 
 
 def glass(mood: str = "night", t=0, *, seed: int = 0, calm: bool = False, day: str | None = None, gap=None, rail=None, handle: int = 0, lamp: float = 0.5,
-          dim: float | None = None, level: float | None = None, traffic: float = 1.0, **kw) -> dict:
+          dim: float | None = None, level: float | None = None, traffic: float = 1.0, wet: float | None = None, soft: float | None = None, **kw) -> dict:
     """초점 나간 창밖 (비트 items 의 맨 앞에). 자동차 앞·뒷불빛이 두 방향으로 천천히 흐르고 신호등이 바뀜. 영상·사진을 쓰지 않음.
 
     mood    "rain" 비 온 뒤 밤(유리에 물방울, 길에 비친 불빛) · "dusk" 저녁 파랑 · "night" 깊은 밤(차·창이 드묾) · "cloudy" 흐린 낮
@@ -32,6 +32,7 @@ def glass(mood: str = "night", t=0, *, seed: int = 0, calm: bool = False, day: s
     gap     세로 문틀 한 줄의 가운데 x (화면 좌표, None = 없음, 여럿이면 [x, x]) · rail 가로 문틀의 y · handle 문틀 옆 손잡이(1 오른쪽·-1 왼쪽)
     lamp    유리에 비친 가게 안 조명 0~1 (모서리에 번진 따뜻한 빛, flip=True 좌우 바꿈) · traffic 차 수 배수(0 = 없음)
     dim     종이·쪽지가 따뜻하게 어두워지는 만큼 0~1 (안 주면 시간대에 맞춤)
+    wet     유리에 맺힌 물방울 0~1 (안 주면 비 온 뒤 밤만 1). 막대 뒤 조용한 창도 유리로 보이게 · soft 흐림 배수 (1 기본, 0.62 = 덜 흐려 빛망울이 작아짐 — 글자·사람은 여전히 못 알아봄)
 
     예) glass("rain", seed=3, gap=1500)      glass("night", seed=5, calm=True)      glass(day="sanggye", calm=True)
     """
@@ -42,7 +43,7 @@ def glass(mood: str = "night", t=0, *, seed: int = 0, calm: bool = False, day: s
     assert day is None or day in DAYS, f"없는 낮 사진: {day} (쓸 수 있는 것 {DAYS})"
     if isinstance(dim, list):
         dim = None
-    opt = dict(day=day, gap=None if day else gap, rail=None if day else rail, handle=handle or None, dim=dim, level=level, calm=calm or None)
+    opt = dict(day=day, gap=None if day else gap, rail=None if day else rail, handle=handle or None, dim=dim, level=level, calm=calm or None, wet=wet, soft=soft)
     return I("hp_pane", t, mood=mood, seed=seed, lamp=lamp, traffic=traffic, **{k: v for k, v in opt.items() if v is not None}, **{**FULL, **N, **kw})
 
 
@@ -90,19 +91,22 @@ def sheet(title, val=None, x: float = 960, y: float = 440, w: float = 560, t=0, 
 
 
 def grid(title: str = "팝니다", nx: int = 6, ny: int = 5, t=0, *, x: float = 960, y: float = 400, w: float = 1780, h: float = 800, ts: int | None = None, sold=None, deal: str = "계약",
-         quiet=None, seed: int = 0, **kw) -> dict:
+         quiet=None, wall=None, seed: int = 0, **kw) -> dict:
     """종이 nx×ny 장(기본 6×5 = 30)이 유리를 채움 + 빨간 '계약' 도장 (c4_why). 바람이 한 번씩 왼쪽에서 오른쪽으로 훑음.
 
     title   종이마다 같은 글. ts 크기(안 주면 칸에 맞춰 36~64) · pw·ph 종이 크기(기본 칸에 맞춤)
     sold    (시작 시각, 끝 시각, 23) 빨간 '계약' 도장이 왼쪽 위부터 한 줄씩 그 장수만큼 다다닥 찍히고 뚝 멈춤 (도장이 종이 글자를 다 덮음) · dz 도장 글자 크기
             · soldCols 도장을 찍을 칸 수(기본 전부)
     quiet   (시각, [x0, y0, x1, y1][, 0.25]) 그 상자 밑 종이를 0.25배로 (큰 글 자리). 상자 None = 전부
+    wall    {"cols": 14, "rows": 11, "n": 152, "at": 시각, "d": 걸리는 초 1.1, "z": 0.46, "box": [글 자리]} 그때 뒤로 물러나며 같은 크기 종이가 n 장까지 드러남.
+            이때 도장은 줄 차례가 아니라 글 자리 밖에 흩어져 찍힘. 물러난 뒤에도 글자가 36px 이상이게 ts·dz 를 키울 것
     split   몇째 칸 뒤에 문틀 자리를 비움 (splitW 80) — glass(gap=…) 와 맞출 때 (6칸이면 split=3, gap=x)
 
     예) grid(sold=("10월", "스물세", 23), quiet=("스물세-0.5", None))
     """
-    assert (ts is None or ts >= 36) and (not sold or sold[2] <= nx * ny)
-    return I("hp_sheet", t, title=title, grid=[nx, ny], x=x, y=y, w=w, h=h, seed=seed, deal=deal, **{k: v for k, v in (("ts", ts), ("sold", sold), ("quiet", quiet)) if v is not None}, **{**N, **kw})
+    assert (ts is None or ts >= 36) and (not sold or sold[2] <= (wall["n"] if wall else nx * ny))
+    assert not wall or (wall["cols"] * wall["rows"] >= wall["n"] and (ts or 0) * wall["z"] >= 36 and kw.get("dz", 0) * wall["z"] >= 36), "넓은 벽: 물러난 뒤 글자가 36px 보다 작음"
+    return I("hp_sheet", t, title=title, grid=[nx, ny], x=x, y=y, w=w, h=h, seed=seed, deal=deal, **{k: v for k, v in (("ts", ts), ("sold", sold), ("quiet", quiet), ("wall", wall)) if v is not None}, **{**N, **kw})
 
 
 # 비트마다 다른 창: 시간대 · 문틀 자리(gap) · 씨앗. 숫자·막대가 앞에 있으면 calm
@@ -110,11 +114,11 @@ PANES = {
     "o_say": dict(mood="rain", gap=1490, seed=0),
     "c1_ten": dict(mood="dusk", gap=962, seed=1),
     "c2_one": dict(mood="cloudy", gap=1200, seed=2),
-    "c6_cap": dict(mood="night", gap=1660, handle=-1, seed=3, calm=True),
-    "c6_move": dict(mood="night", gap=250, seed=4, calm=True),
+    "c6_cap": dict(mood="night", gap=1660, handle=-1, seed=13, calm=True, wet=1, soft=0.5, traffic=1.2),
+    "c6_move": dict(mood="night", gap=250, seed=4, calm=True, wet=1, soft=0.5),
     "c4_why": dict(mood="night", gap=960, seed=5),
     "c5_gangnam": dict(mood="cloudy", gap=400, seed=6),
-    "c5_first": dict(day="sanggye", calm=True),
+    "c5_first": dict(day="sanggye", calm=True, soft=0.7),
     "c5_oksu": dict(mood="rain", gap=1560, handle=1, seed=8),
     "e_right": dict(mood="dusk", gap=420, seed=9),
 }

@@ -414,6 +414,7 @@ FOOTAGE = {   # 이름: (영화, 시작 초, 길이 초)
 
 
 FILM_BLUR: dict = {}    # {영화: [자취, …]}, 자취 = [(원본 프레임 번호, 가운데 x, 가운데 y, 폭, 높이), …] 원본 화소, 사이 장은 곧게 이음.
+                        # 끝에 1 을 더 적으면(…, 높이, 1) 흐리지 않고 그 상자 안의 색을 고르게 펴서 채움 = 글자 없는 빛 간판. 광고판처럼 글자가 상자를 가득 채워 흐려도 얼룩이 남을 때
                         # 전화번호·번호판·얼굴처럼 읽히면 안 되는 자리가 움직일 때. 그 영화에서 뽑는 모든 구간에 저절로 걸림
 FOOTAGE_SLOW: dict = {}  # {구간: 배속 또는 (배속, "mci"|"blend")}. 뽑을 때 사이 장면을 채워 늘려 저장 → 저장 길이 = 길이 / 배속.
                          # 화면에서는 rate 1.0 으로 틂(배속을 또 주면 두 번 느려짐). "mci" = 움직임을 따라 채움, "blend" = 앞뒤 장을 섞음(일그러질 때)
@@ -464,14 +465,30 @@ def blur_boxes(tracks, i: int) -> list:
         k = next(k for k in range(len(tr)) if tr[k][0] >= i)
         a, b = tr[max(0, k - 1)], tr[k]
         t = 1.0 if b[0] == a[0] else (i - a[0]) / (b[0] - a[0])
-        out.append(tuple(a[j] + (b[j] - a[j]) * t for j in range(1, 5)))
+        out.append(tuple(a[j] + (b[j] - a[j]) * t for j in range(1, 5)) + tuple(b[5:]))
     return out
+
+def _fill_box(im, cx: float, cy: float, w: float, h: float) -> None:
+    """상자 안의 색을 가로 4 × 세로 2 칸으로 평균 낸 뒤 부드럽게 이어 채움 — 글자는 사라지고 간판의 빛깔은 남음. 글자(어두운 획)가 평균을 끌어내리지 않게 밝은 쪽만 봄."""
+    from PIL import Image, ImageDraw, ImageFilter
+    x0, y0, x1, y1 = (round(v) for v in (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2))
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(im.width, x1), min(im.height, y1)
+    if x1 - x0 < 4 or y1 - y0 < 4:
+        return
+    cut = im.crop((x0, y0, x1, y1))
+    flat = cut.filter(ImageFilter.MedianFilter(5)).resize((4, 2), Image.BOX).resize(cut.size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(max(1.0, 0.08 * (y1 - y0))))
+    mask = Image.new("L", cut.size, 0)
+    ImageDraw.Draw(mask).rectangle((1, 1, cut.width - 2, cut.height - 2), fill=255)
+    im.paste(flat, (x0, y0), mask.filter(ImageFilter.GaussianBlur(0.7)))
 
 
 def _blur_plane(im, boxes, k: float):
     """밝기·색 판(L) 하나에서 상자 자리를 흐림. k = 판 크기 비율(색 판은 0.5). 흐림 세기는 상자 짧은 변의 0.3 배 → 글자·얼굴이 남지 않음."""
     from PIL import Image, ImageDraw, ImageFilter
-    for cx, cy, w, h in boxes:
+    for cx, cy, w, h, *fill in boxes:
+        if fill and fill[0]:
+            _fill_box(im, cx * k, cy * k, w * k, h * k)
+            continue
         r = max(3.0, 0.3 * min(w, h)) * k
         soft = max(2.0, 0.08 * min(w, h)) * k                       # 상자 밖으로 번지는 부드러운 가장자리
         x0, y0, x1, y1 = (cx - w / 2) * k, (cy - h / 2) * k, (cx + w / 2) * k, (cy + h / 2) * k

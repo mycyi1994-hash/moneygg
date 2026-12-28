@@ -135,9 +135,9 @@
   }
   const GAIN = 6;                                                     // 빛 그림(8비트) 하나가 담는 가장 센 빛
   const em = (c, I) => `rgb(${L3[c].map((v) => Math.round(255 * Math.pow(Math.min(1, v * I / GAIN), 1 / 2.2))).join(',')})`;
-  function cityPlate(name, seed, calm) {
+  function cityPlate(name, seed, calm, soft) {
     const S = calm ? 0.25 : 0.5, W = Math.round(PW * 2 * S), H = Math.round(PH * 2 * S);
-    return M.cached(`hp-city-${name}-${seed}-${calm ? 1 : 0}`, W, H, (out) => {
+    return M.cached(`hp-city-${name}-${seed}-${calm ? 1 : 0}-${soft || 1}`, W, H, (out) => {
       const m = MOOD[name], r = M.rng(1300 + seed * 37), F = 1500, sg = seed % 2 ? -1 : 1, day = !!m.day;
       const A = M.canvas(W, H), B = M.canvas(W, H), a = A.getContext('2d'), b = B.getContext('2d');              // a = 받은 빛(물건 색), b = 스스로 내는 빛
       [a, b].forEach((g) => { g.setTransform(S * sg, 0, 0, S, W / 2, H / 2); });
@@ -200,7 +200,7 @@
           const v = 0.6 + r() * 0.8; solid(p, day ? `rgb(${Math.round(86 * v)},${Math.round(104 * v)},${Math.round(70 * v)})` : name === 'dusk' ? `rgb(${Math.round(20 * v)},${Math.round(30 * v)},${Math.round(44 * v)})` : `rgb(${Math.round(14 * v)},${Math.round(18 * v)},${Math.round(16 * v)})`, i % 3 ? null : zz); }
       });
       // 빛의 세기로 바꿔 → 점 불빛을 얹고 → 렌즈로 흐림 → 인화
-      const da = a.getImageData(0, 0, W, H).data, db = b.getImageData(0, 0, W, H).data, ch = [0, 1, 2].map(() => new Float32Array(W * H)), R = m.R * S * (calm ? 1.65 : 1);
+      const da = a.getImageData(0, 0, W, H).data, db = b.getImageData(0, 0, W, H).data, ch = [0, 1, 2].map(() => new Float32Array(W * H)), R = m.R * S * (calm ? 1.65 : 1) * (soft || 1);
       for (let i = 0, n = W * H; i < n; i++) for (let k = 0; k < 3; k++) ch[k][i] = LUT[da[i * 4 + k]] * 1.05 + LUT[db[i * 4 + k]] * GAIN;
       const t2 = M.canvas(4, 4).getContext('2d');
       pts.forEach(([x, y, z, c, I, big]) => {
@@ -213,15 +213,15 @@
   }
   // 진짜 사진을 아주 세게 흐린 낮 배경 (유리창틀 없음). key = 사진 이름
   const DAYS = { sanggye: { img: 'hp_cm_sanggye', R: 30, crop: [0.02, 0.10, 0.96, 0.86], ev: 1.0 }, aptrows: { img: 'hp_cm_aptrows', R: 30, crop: [0, 0, 1, 0.78], ev: 1.0 }, seoul2012: { img: 'hp_cm_seoul2012', R: 30, crop: [0, 0.05, 1, 0.75], ev: 1.0 } };
-  function dayPlate(key, calm) {
+  function dayPlate(key, calm, soft) {                                // soft = 흐린 정도 배수 (1 = 기본, 작을수록 또렷)
     const S = 0.25, W = Math.round(PW * 2 * S), H = Math.round(PH * 2 * S);
-    return M.cached(`hp-day-${key}-${calm ? 1 : 0}`, W, H, (out) => {
+    return M.cached(`hp-day-${key}-${calm ? 1 : 0}-${soft || 1}`, W, H, (out) => {
       const q = DAYS[key], im = X.imgs[q.img]; if (!im || !im.width) { console.error(`hp_pane: 사진 ${q.img} 없음`); return; }
       const c0 = M.canvas(W, H), g = c0.getContext('2d'), [x0, y0, w0, h0] = q.crop, sw0 = im.width * w0, sh0 = im.height * h0, k = Math.max(W / sw0, H / sh0), sw = W / k, sh = H / k;
       g.drawImage(im, im.width * x0 + (sw0 - sw) / 2, im.height * y0 + (sh0 - sh) / 2, sw, sh, 0, 0, W, H);
       const d = g.getImageData(0, 0, W, H).data, ch = [0, 1, 2].map(() => new Float32Array(W * H));
       for (let i = 0, n = W * H; i < n; i++) { const l = (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) / 255, up = 1 + 2.4 * Math.pow(clamp((l - 0.72) / 0.28), 2); for (let j = 0; j < 3; j++) ch[j][i] = LUT[d[i * 4 + j]] * up * 1.5; }   // 밝은 벽은 원래 더 밝았던 만큼 되살림
-      const c = develop(lens(ch, W, H, q.R * S * 2 * (calm ? 0.95 : 0.66), 0.18, 0.3), W, H, q.ev, 1.12, 3, 0.0015); out.filter = 'blur(1.2px) contrast(1.28) saturate(1.55)'; out.drawImage(c, 0, 0); out.filter = 'none';
+      const c = develop(lens(ch, W, H, q.R * S * 2 * (calm ? 0.95 : 0.66) * (soft || 1), 0.18, 0.3), W, H, q.ev, 1.12, 3, 0.0015); out.filter = 'blur(1.2px) contrast(1.28) saturate(1.55)'; out.drawImage(c, 0, 0); out.filter = 'none';
     });
   }
   function cloud() { return M.cached('hp-cloud', 350, 40, (g) => { const q = g.createLinearGradient(0, 0, 350, 0); [[0, 0], [0.2, 0.18], [0.42, 0.9], [0.62, 1], [0.84, 0.2], [1, 0]].forEach(([p, a]) => q.addColorStop(p, `rgba(12,18,30,${a})`)); g.fillStyle = q; g.fillRect(0, 0, 350, 40); }); }
@@ -245,8 +245,8 @@
     o.globalAlpha = a * 0.34 * (soft || 1); o.drawImage(halo(c), -R * 3.2, -R * 3.2, R * 6.4, R * 6.4); o.restore();
   }
   const step = (t, per, ph, on) => { const q = ((t + ph) % per + per) % per; return q < on; };
-  function traffic(o, m, seed, T, calm, amount) {
-    const F = 1500, sg = seed % 2 ? -1 : 1, v0 = calm ? 0.5 : 1, tt = T * v0 + 40 + seed * 7.3, R0 = m.R * (calm ? 1.55 : 1), I0 = calm ? 0.5 : 1, day = !!m.day, r = M.rng(4100 + seed * 19);
+  function traffic(o, m, seed, T, calm, amount, soft) {
+    const F = 1500, sg = seed % 2 ? -1 : 1, v0 = calm ? 0.5 : 1, tt = T * v0 + 40 + seed * 7.3, R0 = m.R * (calm ? 1.55 : 1) * (soft || 1), I0 = calm ? 0.5 : 1, day = !!m.day, r = M.rng(4100 + seed * 19);
     const at = (x, h, z) => [sg * (m.vx + F * x / z), m.hz + F * (1.55 - h) / z], cyc = 17, go = ((T * (calm ? 0.6 : 1) + 6 + (seed * 5.3) % 11) % cyc);   // 신호: 0~8 초록 · 8~10 노랑 · 10~17 빨강
     o.globalCompositeOperation = 'source-over';
     const cars = [];
@@ -299,20 +299,20 @@
   RAW('hp_pane', (ctx, it, k, age, info) => {
     const { T } = timer(it, age, info), sd = it.seed || 0, calm = !!it.calm, ga = ctx.globalAlpha, base = ctx.getTransform().inverse(), sway = Math.sin(T * 0.42 + sd) * (calm ? 5 : 9);
     if (it.day) {                                                    // 흐린 낮 사진만 (유리·문틀 없음)
-      const p = dayPlate(it.day, calm), dim = it.dim == null ? 0 : it.dim, z = 1.10 + 0.012 * Math.sin(T * 0.13 + sd), pan = -Math.cos(T * 0.11 + sd) * 130; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      const p = dayPlate(it.day, calm, it.soft), dim = it.dim == null ? 0 : it.dim, z = 1.10 + 0.012 * Math.sin(T * 0.13 + sd), pan = -Math.cos(T * 0.11 + sd) * 130; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(p, -PW * z + pan, -PH * z, PW * 2 * z, PH * 2 * z); const v = it.level == null ? (calm ? 0.74 : 0.92) : it.level; if (v < 1) { ctx.fillStyle = `rgba(9,13,21,${1 - v})`; ctx.fillRect(-FW / 2, -FH / 2, FW, FH); }
       [[-1500, 118, 0.30], [600, 96, 0.22]].forEach(([x0, v1, a]) => {     // 구름 그림자가 동네 위를 천천히 지나감 (멈춘 사진으로 안 보이게)
         const x = (((x0 + sd * 400 + T * v1) % 4200) + 4200) % 4200 - 2100; ctx.save(); ctx.transform(1, 0, -0.3, 1, 0, 0); ctx.globalAlpha = ga * a; ctx.drawImage(cloud(), x - 700, -FH / 2, 1400, FH); ctx.restore(); });
       ctx.globalAlpha = ga * 0.6; ctx.drawImage(vigTex(), -FW / 2, -FH / 2, FW, FH); ctx.globalAlpha = ga; X.HPG = { t: X.S.t, dim }; return;
     }
-    const m = MOOD[it.mood] || MOOD.night, plate = cityPlate(MOOD[it.mood] ? it.mood : 'night', sd, calm), dim = it.dim == null ? m.dim : it.dim, lamp = it.lamp == null ? 0.5 : it.lamp, wetGlass = it.mood === 'rain' && !calm;
+    const m = MOOD[it.mood] || MOOD.night, plate = cityPlate(MOOD[it.mood] ? it.mood : 'night', sd, calm, it.soft), dim = it.dim == null ? m.dim : it.dim, lamp = it.lamp == null ? 0.5 : it.lamp, wetA = it.wet == null ? (it.mood === 'rain' && !calm ? 1 : 0) : it.wet, wetGlass = wetA > 0;   // wet = 유리에 맺힌 물방울 0~1 (조용한 창에도 줄 수 있음)
     if (!OUT) OUT = M.canvas(RW, RH);
     const o = OUT.getContext('2d'), HALF = [0.5, 0, 0, 0.5, RW / 2, RH / 2]; o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.globalAlpha = 1; o.fillStyle = '#05070c'; o.fillRect(0, 0, RW, RH);
     const far = (f, fn) => {                                          // f 가 작을수록 멀리 (카메라를 덜 따라옴)
       ctx.save(); ctx.translate(-(it.x || 0), -(it.y || 0)); let q = null; X.layer(ctx, f, () => { ctx.translate(it.x || 0, it.y || 0); q = base.multiply(ctx.getTransform()); }); ctx.restore();
       o.save(); o.setTransform(...HALF); o.transform(q.a, q.b, q.c, q.d, q.e, q.f); fn(); o.restore();
     };
-    far(it.far == null ? 0.42 : it.far, () => { o.imageSmoothingEnabled = true; o.translate(sway, 0); o.drawImage(plate, -PW, -PH, PW * 2, PH * 2); traffic(o, m, sd, T, calm, it.traffic); });
+    far(it.far == null ? 0.42 : it.far, () => { o.imageSmoothingEnabled = true; o.translate(sway, 0); o.drawImage(plate, -PW, -PH, PW * 2, PH * 2); traffic(o, m, sd, T, calm, it.traffic, it.soft); });
     o.save(); o.setTransform(...HALF);
     if (calm) { o.fillStyle = 'rgba(5,8,14,0.34)'; o.fillRect(-FW / 2, -FH / 2, FW, FH); }
     o.globalCompositeOperation = 'screen';
@@ -328,9 +328,9 @@
     });
     o.restore();
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(OUT, -FW / 2, -FH / 2, FW, FH);
-    if (wetGlass) { ctx.drawImage(drops(sd, plate), -FW / 2, -FH / 2); runner(ctx, sd, T, plate); }
+    if (wetGlass) { ctx.globalAlpha = ga * wetA; ctx.drawImage(drops(sd, plate), -FW / 2, -FH / 2); runner(ctx, sd, T, plate); ctx.globalAlpha = ga; }
     // 유리 겉: 먼지·지문 + 가장자리 어둠을 한 장으로 구워 둠
-    const key = `${sd % 4}|${calm}|${it.mood}`;
+    const key = `${sd % 4}|${calm}|${it.mood}|${wetGlass ? 1 : 0}`;
     if (TOP.key !== key) { if (!TOP.c) TOP.c = M.canvas(FW, FH); TOP.key = key; const g = TOP.c.getContext('2d'); g.globalAlpha = 1; g.clearRect(0, 0, FW, FH); g.globalAlpha = wetGlass ? 0.3 : calm ? 0.45 : 0.7; g.drawImage(dirt(sd % 4), 0, 0); g.globalAlpha = m.day ? 0.55 : 0.8; g.drawImage(vigTex(), 0, 0, FW, FH); }
     ctx.drawImage(TOP.c, -FW / 2, -FH / 2);
     // 문틀 한 줄 (gap = 화면 x) · 가로 문틀(rail = 화면 y) · 손잡이
@@ -464,20 +464,34 @@
     }
   }
 
+  // 넓은 벽(wall)에서 도장을 찍을 칸: 글 자리(box) 밖, 화면 안, 서로 옆에 붙지 않게 흩어 고름 → {칸 번호: 찍히는 차례}
+  const PICKS = {};
+  function wallPicks(it, NX, NY, cw, ch, sn) {
+    const wl = it.wall, key = [NX, NY, wl.n, sn, it.seed, wl.box].join('|'); if (PICKS[key]) return PICKS[key];
+    const r = M.rng(911 + (it.seed || 0)), out = {}, z = wl.z, x0 = it.x || 0, y0 = it.y || 0, b = wl.box, pool = []; let n = 0;
+    for (let i = 0; i < wl.n; i++) { const x = x0 + (i % NX - NX / 2 + 0.5) * cw * z, y = y0 + (Math.floor(i / NX) - NY / 2 + 0.5) * ch * z; const mx = cw * z * 0.45, my = ch * z * 0.45; if ((!b || x < b[0] - mx || x > b[2] + mx || y < b[1] - my || y > b[3] + my) && y < 850 - my && x > 130 && x < 1790) pool.push([r(), i]); }
+    pool.sort((p, q) => p[0] - q[0]);
+    for (const near of [1, 0]) for (const [, i] of pool) { if (n >= sn) break; if (out[i] != null || (near && [i - 1, i + 1, i - NX, i + NX].some((j) => out[j] != null))) continue; out[i] = n++; }
+    if (n < sn) console.error(`hp_sheet grid: 도장 ${sn}개를 찍을 자리가 모자람 (${n})`);
+    return (PICKS[key] = out);
+  }
   function gridSheets(ctx, it, tm, dim) {                             // 작은 종이 여러 장 + 빨간 '계약' 도장
-    const [nx, ny] = it.grid, W = it.w || 1800, H = it.h || 840, cw = W / nx, ch = H / ny, pw = Math.round(it.pw || Math.min(270, cw * 0.88)), ph = Math.round(it.ph || Math.min(150, ch * 0.88)), size = it.ts || Math.round(clamp(pw * 0.27, 36, 64));
+    let [nx, ny] = it.grid, W = it.w || 1800, H = it.h || 840; const cw = W / nx, ch = H / ny, pw = Math.round(it.pw || Math.min(270, cw * 0.88)), ph = Math.round(it.ph || Math.min(150, ch * 0.88)), size = it.ts || Math.round(clamp(pw * 0.27, 36, 64));
     const dz = Math.round(it.dz || clamp(pw * 0.29, 40, 72)), dw = Math.round(Math.min(pw * 1.02, dz * 2.75)), dh = Math.round(dz * 1.55);   // 도장: 종이 글자를 다 덮는 크기
     const gx = it.split ? (it.splitW || 80) : 0;                       // split = 몇째 칸 뒤에 문틀 자리를 비움
     const X0 = (c) => -W / 2 + (c + 0.5) * (W - gx) / nx + (it.split && c >= it.split ? gx : 0);
     const [sc, sc2, sn] = it.sold || [null, null, 0], c0 = it.cont === true ? 30 : 0, s0 = it.sold ? tm.at(sc) : 0, s1 = it.sold ? tm.at(sc2) : 0, sCols = Math.min(nx, it.soldCols || nx);
     const qk = it.quiet ? ease.inOutSine(tm.k(it.quiet[0], 0.45)) : 0, qb = it.quiet && it.quiet[1], ql = it.quiet && it.quiet[2] != null ? it.quiet[2] : 0.25;
+    const wl = it.wall, z = wl ? lerp(1, wl.z, ease.inOutCubic(tm.k(wl.at, wl.d || 1.1))) : 1, picks = wl ? wallPicks(it, wl.cols, wl.rows, cw, ch, sn) : null;   // wall = 뒤로 물러나며 훨씬 많은 종이가 드러남
+    if (wl) { nx = wl.cols; ny = wl.rows; W = cw * nx; H = ch * ny; ctx.scale(z, z); }
     const r = M.rng(613 + (it.seed || 0)), bases = ['#f8f1e0', '#f4ecd8', '#f3ead2', '#eef0ea', '#f7efe6'];
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const a = r(), b = r(), c = r(), d = Math.floor(r() * 5), x = X0(i) + (a - 0.5) * Math.max(8, (cw - pw) * 1.05), y = -H / 2 + (j + 0.5) * ch + (b - 0.5) * Math.max(8, (ch - ph) * 0.95);
+      if (wl && (j * nx + i >= wl.n || Math.abs(x) * z > 1080 + pw * z || Math.abs(y) * z > 640 + ph * z)) continue;
       const gust = Math.pow(Math.max(0, Math.sin(tm.T * 0.9 - i * 0.42 - j * 0.16)), 6) * Math.sin(tm.T * 9 + i * 2 + j) * 0.035;   // 바람이 왼쪽에서 오른쪽으로 한 번씩 훑음
-      const px = (it.x || 0) + x, py = (it.y || 0) + y, inQ = qk > 0 && (!qb || (px + pw * 0.3 > qb[0] && px - pw * 0.3 < qb[2] && py + ph * 0.3 > qb[1] && py - ph * 0.3 < qb[3])) ? qk : 0;
-      ctx.save(); ctx.translate(x, y - ph / 2 + 8); ctx.rotate((c - 0.5) * 0.13 + gust); ctx.translate(0, ph / 2 - 8);
-      const idx = j * sCols + i, soldAt = it.sold ? (sn > 1 ? s0 + (s1 - s0) * idx / (sn - 1) : s0) : 0, sold = it.sold && i < sCols && idx < sn ? seg(soldAt - c0 <= 0.02 ? 9 : tm.T + c0 - soldAt, 0, 0.13) : 0;
+      const px = (it.x || 0) + x * z, py = (it.y || 0) + y * z, hx = pw * 0.3 * z, hy = ph * 0.3 * z, inQ = qk > 0 && (!qb || (px + hx > qb[0] && px - hx < qb[2] && py + hy > qb[1] && py - hy < qb[3])) ? qk : 0, low = wl ? 1 - seg(Math.max(py + ph * z / 2 - 820, -95 - (py - ph * z / 2), Math.abs(px - 960) + pw * z / 2 - 955), -55, 0) : 1; if (low <= 0.01) continue;   // 화면 끝·자막 자리에 걸치는 종이는 물러나며 들어올 때 나타남 (처음엔 30장이 온전히)
+      ctx.save(); ctx.globalAlpha *= low; ctx.translate(x, y - ph / 2 + 8); ctx.rotate((c - 0.5) * 0.13 + gust); ctx.translate(0, ph / 2 - 8);
+      const idx = picks ? (picks[j * nx + i] == null ? 1e9 : picks[j * nx + i]) : j * sCols + i, soldAt = it.sold ? (sn > 1 ? s0 + (s1 - s0) * idx / (sn - 1) : s0) : 0, sold = it.sold && (picks || i < sCols) && idx < sn ? seg(soldAt - c0 <= 0.02 ? 9 : tm.T + c0 - soldAt, 0, 0.13) : 0;
       const live = !!M.RECA, tv = (i * 5 + j * 3 + d) % 3;            // 검사할 땐 글자를 따로 그려 자리를 남기고, 렌더 땐 글까지 구운 그림을 씀
       blit(ctx, tex(`g|${pw}|${ph}|${d}|${tv}|${Math.round(dim * 12)}|${live ? '' : it.title + size}`, pw + 120, ph + 120, 1.3, (g) => {
         shadow(g, pw, ph, 0, 0.9); blit(g, paperTex(pw, ph, { seed: d, base: bases[d], cu: 15, flat: true, S: 1.4, key: 'g', dim }));
@@ -516,7 +530,7 @@
     // ---- 글과 칸 크기
     const tl = Array.isArray(it.title) ? it.title : [[0, it.title]], ts = it.ts || 60, vs = it.vs || 96, vmax = Math.max(vs, it.big ? it.big[1] : 0), fx = it.fix || [], IN = it.row ? 14 : 20;
     const SUB = it.val == null && it.sub, ss = it.ss || Math.round(ts * 0.74), pen = it.pen ? (Array.isArray(it.pen[0]) ? it.pen : [it.pen]) : [], tags = it.tag || [];
-    const w = it.w || 560, HT = it.val != null ? ts * 1.75 : SUB ? ts * 1.95 : 0, HF = fx.reduce((a, f) => a + (f[2] || 110) * 1.02, 0), HO = it.foot ? 58 : 0, HP = pen.length ? (pen[0][2] || 126) * 0.78 : 0, HG = tags.length ? 30 : 0;
+    const w = it.w || 560, HT = it.val != null ? ts * 1.75 : SUB ? ts * 1.95 : 0, HF = fx.reduce((a, f) => a + (f[2] || 110) * 1.02, 0), HO = it.foot ? 58 : 0, HP = pen.length ? (pen[0][2] || 126) * 0.88 + 34 : 0, HG = tags.length ? 30 : 0;
     const h = it.h || Math.round(it.row ? Math.max(ts * 1.9, vmax * 1.32) + IN * 2 : SUB ? IN * 2 + HT + ss * 1.75 + HP + HG : it.val == null ? ts * 3.4 : IN * 2 + HT + vmax * 1.42 + HF + HO + HP + HG + (HF ? 10 : 0));
     const split = it.row ? -w / 2 + (it.cell || 0.4) * w : -h / 2 + IN + HT, band = it.band || '#2d4a66';
     const print = (g) => {                                             // 인쇄: 문서 표 테두리 두 줄 + 제목 칸 색 + 가름줄
@@ -583,8 +597,8 @@
         txt(ctx, s, 0, 0, { css: PEN, weight: 400, size: z, color: RED, stroke: RED, sw: 0.008 + 0.022 * wt, maxW: w - 70 }); ctx.restore();
       } fy += z * 1.02;
     });
-    pen.forEach(([c, s0, z = 126, dx = 0, dy = 0]) => {                 // 빨간 손글씨: 인쇄한 테두리에 걸쳐 비스듬히. 끝의 ↑ 는 손으로 그은 화살표
-      const up = /↑\s*$/.test(s0), s = s0.replace(/\s*↑\s*$/, ''), d1 = 0.16 + 0.05 * s.length, q = tm.k(c, d1), aw = up ? z * 0.8 : 0, room = w - 56, fw0 = measure(ctx, s, z, { css: PEN }), k = Math.min(1, room / (fw0 + aw)), zz = z * k, fw = fw0 * k, x0 = -(fw + aw * k) / 2 + dx, yb = h / 2 - IN - HG - z * 0.04 + dy; keep.push([x0 - 10, yb - zz * 0.8, x0 + fw + aw * k + 10, yb + zz * 0.2]); if (q <= 0) return;
+    pen.forEach(([c, s0, z = 126, dx = 0, dy = 0]) => {                 // 빨간 손글씨: 비스듬히, 인쇄한 테두리에서 24px 안쪽. 끝의 ↑ 는 손으로 그은 화살표
+      const up = /↑\s*$/.test(s0), s = s0.replace(/\s*↑\s*$/, ''), d1 = 0.16 + 0.05 * s.length, q = tm.k(c, d1), aw = up ? z * 0.8 : 0, room = w - 2 * (IN + 32), fw0 = measure(ctx, s, z, { css: PEN }), k = Math.min(1, room / (fw0 + aw)), zz = z * k, fw = fw0 * k, x0 = -(fw + aw * k) / 2 + dx, yb = h / 2 - IN - HG - 30 - (fw + aw * k) * 0.016 - zz * 0.08 + dy; keep.push([x0 - 10, yb - zz * 0.8, x0 + fw + aw * k + 10, yb + zz * 0.2]); if (q <= 0) return;
       ctx.save(); ctx.translate(0, yb); ctx.rotate(-0.032); ctx.save(); if (q < 1) { ctx.beginPath(); ctx.rect(x0 - 20, -zz * 1.2, (fw + 34) * q + 6, zz * 2); ctx.clip(); }
       txt(ctx, s, x0 + fw / 2, 0, { css: PEN, weight: 400, size: zz, color: RED, stroke: RED, sw: 0.034, maxW: fw + 6 }); ctx.restore();
       if (up) { const u = tm.since(c) - d1, ax = x0 + fw + aw * k * 0.56, t0 = -zz * 0.86, lw = zz * 0.1; penLine(ctx, wob(ax - 3, zz * 0.12, ax + 3, t0, 12, 2.4), seg(u, 0, 0.16), lw); penLine(ctx, [[ax - zz * 0.24, t0 + zz * 0.30], [ax - zz * 0.1, t0 + zz * 0.12], [ax + 3, t0 - 2]], seg(u, 0.15, 0.24), lw); penLine(ctx, [[ax + 3, t0 - 2], [ax + zz * 0.15, t0 + zz * 0.15], [ax + zz * 0.27, t0 + zz * 0.29]], seg(u, 0.23, 0.32), lw); }

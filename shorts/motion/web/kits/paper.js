@@ -1041,7 +1041,9 @@ M.PAPER = (() => {
     if (L.mint) {
       Object.assign(C, { paper: MINT.paper, ink: MINT.ink, gold: MINT.ochre, board: MINT.ink, green: MINT.ink });
       MK['*'] = MINT.ochre;
-      if (L.cap) L.cap = { ...L.cap, boxColor: th.capBox || IK(0.92), color: th.capText || (th.dark ? '#1f3a32' : '#f1e9d4'), font: th.capFont || 'serif' };
+      const c0 = L.cap && (L.cap.base || { size: L.cap.size, mid: L.cap.mid });      // 판이 자막 크기·높이를 안 적으면 화면 꼴의 원래 값
+      if (L.cap) L.cap = { ...L.cap, boxColor: th.capBox || IK(0.92), color: th.capText || (th.dark ? '#1f3a32' : '#f1e9d4'), font: th.capFont || 'serif',
+        base: c0, size: th.capSize || c0.size, mid: th.capMid || c0.mid, weight: th.capWeight };
       if (L.cap && th.dark && !th.capBox) L.cap.boxColor = 'rgba(31,58,50,0.93)', L.cap.color = '#f1e9d4';
     }
   }
