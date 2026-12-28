@@ -115,7 +115,7 @@ def grid(title: str = "팝니다", nx: int = 6, ny: int = 5, t=0, *, x: float = 
 # 비트마다 다른 창: 시간대 · 문틀 자리(gap) · 씨앗. 숫자·막대가 앞에 있으면 calm
 PANES = {
     "o_say": dict(mood="rain", gap=1490, seed=0),
-    "c1_ten": dict(mood="dusk", gap=962, seed=1),
+    "c1_ten": dict(day="aptrows", calm=False, soft=0.35, level=0.7),           # 유리창 대신 흐린 아파트 줄 (앞 3분의 1 이 빛망울뿐이라는 지적 2026-12-28)
     "c2_one": dict(mood="cloudy", gap=1200, seed=2),
     "c6_cap": dict(mood="night", gap=1660, handle=-1, seed=13, calm=True, wet=1, soft=0.5, traffic=1.2),
     "c6_move": dict(mood="night", gap=250, seed=4, calm=True, wet=1, soft=0.5),
@@ -130,7 +130,7 @@ PANES = {
 def pane(k: str, t=0, **over) -> dict:
     """그 비트에 맞춰 둔 유리창 (PANES). 바꿀 것만 덧붙임. 값의 뜻은 glass 참고. 영상은 하나도 부르지 않음(옛 인자 rate·seq·need·off·crop 은 버려짐).
 
-    k       o_say(비 온 뒤) · c1_ten(저녁) · c2_one(흐린 낮) · c6_cap·c6_move(밤, 조용히) · c4_why(깊은 밤) · c5_gangnam(흐린 낮) · c5_first(흐린 상계동 낮 — 유리창 아님) · c5_oksu(비 온 뒤) · e_right(저녁)
+    k       o_say(비 온 뒤) · c1_ten(흐린 아파트 줄 — 유리창 아님) · c2_one(흐린 낮) · c6_cap·c6_move(밤, 조용히) · c4_why(깊은 밤) · c5_gangnam(흐린 낮) · c5_first(흐린 상계동 낮 — 유리창 아님) · c5_oksu(비 온 뒤) · e_right(저녁)
     예) pane("c1_ten")            pane("c6_move", gap=1700)            pane("o_say", calm=True)
     """
     return glass(t=t, **{**PANES[k], **over})

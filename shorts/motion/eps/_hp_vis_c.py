@@ -116,7 +116,7 @@ put(VIS, "c5_first", [
     **CUT)
 
 # ---- c5_loan: 막대 둘 (붙들기, 곁글 없음). 카메라는 stall 그림판 30초 내내 아주 천천히만 다가감(1.0 → 1.055)
-put(VIS, "c5_loan", [P3.stack_loan(), H.note_key("p_news", 56, 480, dt=0.3, out="p_buy")], {**QUIET, "hold": True, "cue": P3.CUES["stack_loan"], "sfx": P3.SFX["stack_loan"], "cam": [(-0.4, 960, 452, 1.035, 16.6)]})
+put(VIS, "c5_loan", [P3.stack_loan(), H.note_key("p_news", 56, 480, dt=0.3, out=15.2)], {**QUIET, "hold": True, "cue": P3.CUES["stack_loan"], "sfx": P3.SFX["stack_loan"], "cam": [(-0.4, 960, 452, 1.035, 16.6)]})
 
 # ---- c5_oksu: 반포동 막대가 낮아지고 옥수동 집이 옮겨 가기 시작(붙들기) → '막상'에 바로 밤 유리창의 전단 한 장 (안 팔리는 것은 이 종이가 보여 줌)
 _OKSU = P3.stack_oksu()
@@ -134,7 +134,7 @@ put(VIS, "c5_oksu", [_OKSU, note(1.75, "막대 크기는 예시", 1030, 250, 40,
              sheet("“지금은 집을 팔 수도, 살 수도 없다”", None, 900, 420, 1230, "now", h=262, ts=74, seed=4, stick="now", foot="보도 속 40대의 말", ty=-24, dim=0)]}]})
 
 # ---- c5_tax: 25개 구의 벽 한 장면 (건물은 오른쪽, 글은 왼쪽)
-STEP = 0.4                                                          # 네 달이 '넉 달'(aug+0.7~0.9) 안에 다 넘어감
+STEP = 0.55                                                         # 네 달이 '8월부터 넉 달 내내 내렸습니다' 동안 하나씩 (0.4 면 '8월'을 못 읽음)
 OFF25 = "불 꺼진 창 = 그달 값이 내린 구"                                # 벽의 month 는 그달 월간 지수가 전달보다 내린 구만 끔(_hp_parts.downs) — 2026년 벽에 LEGEND25(켜진 창 = 오른 해)를 달면 꺼지는 뜻이 안 적힘
 assert [downs(m) and set(downs(m)) for m in FALLING] and all(0 < len(downs(m)) < 25 for m in FALLING)
 WEEK = f"{WEEK_1130:+.2f}%".replace("-", MINUS)                      # F100 2026-11-30 주간 조사, 서울 아파트. 월간 지수(11월도 오름)와 다른 통계라 벽(월간)은 물리고 '주간 조사'라고 밝힘

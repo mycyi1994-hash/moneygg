@@ -457,8 +457,10 @@
   const txt = (ctx, s, x, y, o) => X.text(ctx, s, x, y, { font: 'sans', paper: true, color: INK, ...o });
 
   // 빨간 펜 손글씨 한 줄 (가운데 x): 글자 하나씩 통째로 적힘 (글자를 반쪽씩 드러내지 않음). q = 0~1
+  // 금액은 덩어리째: '+900만' 이 '+90' 에서 끊겨 보이면 다른 금액으로 읽힘 → 숫자가 시작되면 단위 한 글자까지 한 번에
+  const whole = (s, n) => { const re = /[+\-−]?\d[\d,.]*[^\d\s]?/g; let m; while ((m = re.exec(s))) { if (n > m.index && n < m.index + m[0].length) return m.index + m[0].length; } return n; };
   function handText(ctx, s, x, y, size, q, o) {
-    const z = size * Math.min(1, (o.maxW || 1e9) / measure(ctx, s, size, { css: PEN })), w = measure(ctx, s, z, { css: PEN }), n = Math.min(s.length, Math.ceil(q * s.length - 1e-6)); if (n <= 0) return;
+    const z = size * Math.min(1, (o.maxW || 1e9) / measure(ctx, s, size, { css: PEN })), w = measure(ctx, s, z, { css: PEN }), n = whole(s, Math.min(s.length, Math.ceil(q * s.length - 1e-6))); if (n <= 0) return;
     txt(ctx, s.slice(0, n), x - w / 2, y, { css: PEN, weight: 400, size: z, color: RED, stroke: RED, sw: o.sw, align: 'left' });
   }
 

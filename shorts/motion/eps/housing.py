@@ -156,6 +156,8 @@ def housing() -> dict:
             "desc": "", "title": ["", ""], "beats": beats, "images": IMAGES, "geo": "assets/geo/world.json", "size": [1920, 1080], "style": "collage",
             "mood": "score", "score": SCORE, "music_vary": True, "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
             "mascot": False, "page": 30, "hook_gap": 60, "hook_shake": 0.2, "workers": 3, "outro": OUTRO, "crf": 22, "tc_silence": 200,
+            "respeak": [("그래서 모자란 돈은 주택담보대출로 메우는데,", 200, 200, {"tempo": 1.5, "keep_silence_ms": 80}),        # '외우는데' 로 들리던 곳 (원래 2.0초 → 2.4초)
+                        ("계획을 접었습니다.", 100, 0)],                                                                      # '저었습니다' 로 들리던 곳
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4, 2.0), "jcut": 0.25, "cue_tail": 1.5,
             "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0},
             "nine": False, "promise": ["서울", "집값"], "hero": HERO, "jargon": JARGON, "keywords": KEYWORDS, "plain_en": [],
@@ -164,7 +166,8 @@ def housing() -> dict:
             "peak": ["c4_jan", "c4_8y"],
             "ladder": LADDER,
             "bar_waive": {                                          # 못 맞춘 합격선과 까닭 (성적표에는 ✗ 로 남음 — 전달할 때 먼저 말함)
-                "움직이는 옛 영상(앞)": "2013년 서울 영상을 권리 문제로 모두 빼서, 쓸 수 있는 움직이는 서울 영상이 2009년 지하철 32초뿐 (전체 6분 44초의 8%)",
+                "움직이는 옛 영상(앞)": "2013년 서울 영상을 권리 문제로 모두 빼서, 쓸 수 있는 움직이는 서울 영상이 2009년 지하철 32초뿐 (전체 6분 45초의 8%)",
+                "붙들기(한 그림에 문장 3개+)": "처음 보는 사람이 '한 화면이 너무 길다'고 짚은 두 곳(2:49 한국은행, 6:25 공책)을 일부러 나눠서 한 곳(4:39 돈 막대)만 남음. 20초 넘는 롱테이크는 세 곳",
                 "풍성함": "점수 = 풍성한 화면 × (1 + 진짜 자료) × (1 + 장소 소리). 숫자를 그려 보여 주는 장면(창 벽·돈 막대·통장·공책)이 시간의 절반이라 진짜 자료가 51% 에 머물고, "
                        "나머지 둘을 100% 로 채워도 3.0 이 한계 (정적·하늘 장면은 일부러 소리를 비움)"},
             "footage": sorted(_clips(beats)) or sorted(FOOTAGE),    # 화면이 아직 없으면 등록한 구간 전부 (프레임 미리 뽑기)
