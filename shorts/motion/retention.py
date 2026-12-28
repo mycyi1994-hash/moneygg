@@ -80,7 +80,7 @@ def pages_of(data: dict) -> list[tuple[float, str, dict]]:
     out = []
     for b in data["beats"]:
         for c in b["caps"]:
-            if len(c) > 2 and c[2]:                                 # 컷을 넘어 이어 붙인 쪽 (샷 시간표) — 한 번만 셈
+            if not c[1] or len(c) > 2 and c[2]:                     # 컷을 넘어 이어 붙인 쪽 (샷 시간표) — 한 번만 셈 · 글 없는 쪽 = 자막을 내리는 자리
                 continue
             out.append((round(b["t0"] + (c[0] or 0), 2), _plain(c[1]), b))
     return out
@@ -92,7 +92,7 @@ def sentences(data: dict) -> list[dict]:
         return data["beats"]
     out = []
     for b in data["beats"]:
-        caps = [[round(b["t0"] + (c[0] or 0), 3), c[1]] for c in b["caps"] if not (len(c) > 2 and c[2])]
+        caps = [[round(b["t0"] + (c[0] or 0), 3), c[1]] for c in b["caps"] if c[1] and not (len(c) > 2 and c[2])]
         if out and "of" in b and out[-1].get("of") == b["of"]:
             out[-1]["t1"] = b["t1"]
             out[-1]["_abs"] += caps
@@ -262,13 +262,19 @@ def _mmss(t: float) -> str:
 
 def thumb_texts(ep: dict) -> list[tuple[str, float]] | None:
     """에피소드 썸네일 설정 → [(글, 글자 크기 px)]. 설정이 없으면 None."""
+    pl = thumb_places(ep)
+    return None if pl is None else [(s, size) for s, size, _ in pl]
+
+
+def thumb_places(ep: dict) -> list[tuple[str, float, float | None]] | None:
+    """썸네일 글 조각마다 (글, 크기 px, 가운데 y). 줄 수는 y 로 셈 (bar41.thumb_lines)."""
     from .eps import load_thumbs
     from .paper_thumb import SPECS
     fn = {**load_thumbs(), **SPECS}.get(ep.get("key"))
     if not fn:
         return None
     spec = fn(ep)
-    return [(_plain(str(it.get("s", "")).replace("[", "").replace("]", "")), float(it.get("size") or 0))
+    return [(_plain(str(it.get("s", "")).replace("[", "").replace("]", "")), float(it.get("size") or 0), it.get("y"))
             for it in spec.get("over", []) + spec.get("art", []) if it.get("type") in ("thumb_big", "nxthumb_text")]   # nxthumb_text = 미주일기식 세리프 글 ([…] = 상자)
 
 

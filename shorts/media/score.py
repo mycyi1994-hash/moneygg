@@ -579,17 +579,140 @@ def check(score: dict) -> list[str]:
     return errs
 
 
+# ---- 장소 소리 가운데 sfxlib.AMB 표에 없던 이름 (2026-12-24: night·birds·room·river 가 조용히 소리 0 이던 것).
+# 녹음(sfx_cc0/amb_<이름>_NN.ogg)이 있으면 그것, 없으면 합성. 크기는 모두 'street' 녹음과 비슷하게 맞춤 → 같은 세기 숫자면 비슷한 크기로 들림.
+PLACES = {"citynight": "밤 찻길", "subway": "다리 위 전철의 덜컹임", "shovel": "눈 치우는 가래", "night": "조용한 밤 공기",      # 요즘 소리
+          "birds": "새소리", "room": "방 안 공기", "mine": "광산", "bells": "교회 종", "cheer": "환호", "fire": "모닥불", "press": "윤전기",   # docu.py 합성
+          "river": "개울", "camp": "바람과 모닥불", "harbor": "잔물결과 나무 배", "server": "데이터센터"}                              # goldmusic.py 합성
+PLACE_LU = -17.0                                                   # 맞추는 크기 (amb_street 두 녹음의 값: −17.9 · −16.3)
+
+
+def _place_lu(x) -> float:
+    """들리는 크기 어림 (dB): 150Hz 위, 0.4초 창마다 재서 조용한 창(가장 큰 창보다 25dB 아래)은 뺌 → 띄엄띄엄한 새소리·가래도 울릴 때 크기로."""
+    import numpy as np
+
+    from .bgm import _hp
+    y, w = _hp(np.asarray(x, dtype=np.float64), 150), int(0.4 * SR)
+    r = np.array([np.mean(y[i:i + w] ** 2) for i in range(0, max(1, len(y) - w + 1), w // 2)])
+    return float(10 * np.log10(r[r >= r.max() * 10 ** -2.5].mean() + 1e-12))
+
+
+def _car(rng, d: float):
+    """차 한 대가 지나감 (d 초): 바퀴 소리가 다가왔다 멀어지고 엔진 음이 살짝 내려감."""
+    import numpy as np
+
+    from .bgm import _bp, _lp
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    u = (t - d * 0.45) / (d * 0.16)
+    near = 1 / (1 + u * u)                                         # 가까울수록 크게
+    tyre = _lp(_bp(rng.standard_normal(n), 250, 1500), 2600) * near ** 1.1 + _bp(rng.standard_normal(n), 1800, 5200) * near ** 2.4 * 0.35
+    f = (58 + 34 * rng.random()) * (1 - 0.05 * np.tanh(u))
+    engine = sum(np.sin(k * 2 * np.pi * np.cumsum(f) / SR + k) / k for k in (1, 2, 3, 4)) * near * 0.12
+    return (tyre + engine) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 0.5
+
+
+def place_sound(name: str, dur: float, rng):
+    """장소 소리 합성 (모노, dur 초). 녹음이 없는 이름만 여기로 옴."""
+    import numpy as np
+
+    from . import docu, goldmusic
+    from .bgm import _bp, _hp, _lp
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+
+    def put(x, sig, at):
+        a = int(at * SR)
+        k = min(len(sig), n - a)
+        if a >= 0 and k > 0:
+            x[a:a + k] += sig[:k]
+    if name == "citynight":                                        # 밤 찻길: 멀리 깔린 도시 웅웅(갈색 잡음) + 지나가는 차 (2~4.5초마다)
+        far = _hp(_lp(np.cumsum(rng.standard_normal(n)) * 0.02, 700), 45)
+        x = far / (np.sqrt(np.mean(far ** 2)) + 1e-9) * 0.10 * (0.85 + 0.15 * np.sin(2 * np.pi * 0.07 * t + rng.random() * 6))
+        at = -1.2 + rng.random()
+        while at < dur:
+            d = 2.6 + 1.8 * rng.random()
+            c = _car(rng, d) * (0.45 + 0.55 * rng.random())
+            put(x, c if at >= 0 else c[int(-at * SR):], max(0.0, at))
+            at += 2.0 + 2.5 * rng.random()
+        return x
+    if name == "subway":                                           # 다리 위 전철: 낮은 우르릉 + 이음매 '덜컹덜컹'(바퀴 두 쌍씩, 0.86초마다) + 쇠 스치는 소리 조금
+        x = _hp(_lp(rng.standard_normal(n), 210), 40) * 1.1 + _bp(rng.standard_normal(n), 300, 900) * 0.16
+        x += _bp(rng.standard_normal(n), 1800, 3400) * 0.035 * (0.6 + 0.4 * np.sin(2 * np.pi * 0.31 * t))
+        at = 0.1 * rng.random()
+        while at < dur:
+            for off, v in ((0.0, 1.0), (0.13, 0.8), (0.36, 0.55), (0.49, 0.45)):
+                m = int(0.16 * SR)
+                tt = np.arange(m) / SR
+                k = (_lp(rng.standard_normal(m), 1100) * np.exp(-tt / 0.012) * 1.5 + np.sin(2 * np.pi * (74 + 8 * rng.random()) * tt) * np.exp(-tt / 0.045) * 0.9
+                     + np.sin(2 * np.pi * 640 * tt) * np.exp(-tt / 0.02) * 0.14)
+                put(x, k * v * (0.85 + 0.3 * rng.random()), at + off + 0.006 * rng.standard_normal())
+            at += 0.86 + 0.02 * rng.standard_normal()
+        return x
+    if name == "shovel":                                           # 눈 치우는 가래: 1.6초마다 '스으윽' 밀고 '푹' 눈을 던짐
+        x = _lp(rng.standard_normal(n), 500) * 0.012                 # 눈 온 날의 거의 없는 바깥 공기
+        at = 0.12
+        while at < dur:
+            d = 0.72 + 0.16 * rng.random()
+            m = int(d * SR)
+            tt = np.arange(m) / SR
+            push = np.sin(np.pi * np.clip(tt / d, 0, 1) ** 0.7) ** 1.3    # 천천히 들어가 끝에 힘이 빠짐
+            grain = 0.55 + 0.45 * np.clip(np.interp(tt, np.arange(0, d + 0.03, 0.03), rng.standard_normal(len(np.arange(0, d + 0.03, 0.03)))), -1, 1.4)
+            grit = (rng.random(m) < 0.006) * rng.standard_normal(m) * 3.2
+            put(x, (_bp(rng.standard_normal(m), 500, 3800) * grain * 0.8 + _bp(rng.standard_normal(m), 2600, 7500) * 0.28 + _bp(grit, 1200, 6500) * 0.5) * push * (0.85 + 0.3 * rng.random()), at)
+            m2 = int(0.3 * SR)
+            t2 = np.arange(m2) / SR
+            put(x, (_lp(rng.standard_normal(m2), 420) * 1.6 + _bp(rng.standard_normal(m2), 800, 3000) * 0.16) * np.minimum(1, t2 / 0.012) * np.exp(-t2 / 0.06) * 0.55, at + d + 0.2 + 0.05 * rng.random())
+            at += 1.6 + 0.05 * rng.standard_normal()
+        return x
+    if name == "night":                                            # (녹음이 없을 때) 밤 공기 + 아주 멀리 풀벌레
+        x = _hp(_lp(rng.standard_normal(n), 420), 60) * 0.5
+        trill = np.sin(2 * np.pi * 4150 * t) * (np.sin(2 * np.pi * 19 * t) > 0.1) * np.clip(np.sin(2 * np.pi * t / 2.7) * 3, 0, 1)
+        return x + _lp(trill, 5000) * 0.02
+    if name in docu.AMB:
+        return docu.AMB[name](rng, n, t)
+    if name in goldmusic.SYNTH_AMB:
+        return np.asarray(goldmusic.amb_sound(name, dur, rng), dtype=np.float64)
+    raise KeyError(name)
+
+
+def _places(N: int, events: list[dict], seed: int):
+    """PLACES 의 장소 소리들 → (2, N)."""
+    import numpy as np
+
+    from .sfxlib import _place, load, names, render as render_fx, shape
+    amb = np.zeros((2, N))
+    rng = np.random.default_rng(seed * 7 + 5)
+    for e in events:
+        k, g, dur = e["type"], float(e.get("gain", 0.2)), float(e.get("dur", 6.0))
+        ns = names(f"amb_{k}")
+        if ns:
+            i = (int(e["clip"]) - 1) % len(ns) if e.get("clip") else int(rng.integers(len(ns)))
+            trim = 10 ** ((PLACE_LU - _place_lu(load(ns[i]))) / 20)
+            render_fx(amb, [{**e, "type": "m_amb", "name": k, "clip": i + 1, "gain": g * trim}], seed=int(rng.integers(1 << 30)), amb=amb)
+        else:
+            sig = place_sound(k, dur + 0.5, rng)
+            top = 10 ** ((PLACE_LU + 13) / 20)                       # 들리는 크기보다 13dB 넘게 튀는 봉우리는 둥글게 누름
+            _place(amb, shape(top * np.tanh(sig * 10 ** ((PLACE_LU - _place_lu(sig)) / 20) / top), e), float(e["t"]), g, 0.0)
+    return amb
+
+
 def _fx(total: float, sfx_list, seed: int, palette: str):
-    """효과음·장소 소리: CC0 녹음(sfxlib) 먼저, 녹음에 없는 이름은 70년대 합성 소리(vkmusic)로. palette 'seventies' 면 70년대 소리 우선."""
+    """효과음·장소 소리: CC0 녹음(sfxlib) 먼저, 녹음에 없는 이름은 장소 소리 표(PLACES) → 70년대 합성 소리(vkmusic)로. palette 'seventies' 면 70년대 소리 우선."""
     import numpy as np
 
     from . import vkmusic
     from .sfxlib import convert, render as render_fx
     N = int(total * SR)
+    here = [e for e in sfx_list or [] if e["type"] in PLACES]
+    sfx_list = [e for e in sfx_list or [] if e["type"] not in PLACES]
+    if here:
+        fx, amb = _fx(total, sfx_list, seed, palette)
+        return fx, (amb + _places(N, here, seed)).astype(np.float32)
     if palette == "seventies":
         _, fx, amb = vkmusic.compose_seventies(total, [], sfx_list, seed=seed, music=False)
         return fx, amb
-    mine, rest = convert(list(sfx_list or []))
+    mine, rest = convert(sfx_list)
     f64, a64 = np.zeros((2, N)), np.zeros((2, N))
     if mine:
         render_fx(f64, mine, seed=seed, amb=a64)

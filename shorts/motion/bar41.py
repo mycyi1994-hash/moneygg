@@ -45,6 +45,7 @@ PEOPLE = {"gr_char", "gr_people"}   # 만화 인물·군중 그림 — 새 편 �
 HAND = re.compile(r"NanumPen|Gaegu", re.I)
 NO_TEXT_OK = {"gr_char", "gr_people", "gr_air", "vk_air", "gr_grade", "vk_grade", "vk_bg", "gr_depth", "mint_raw", "mint_rawoff",
               "mint_print", "mint_etch", "nx_draw", "nx_cine", "gr_flow", "gr_line", "gr_bars", "mint_map", "vk_tv", "vk_tape"}   # 글 없이도 되는 부품
+FILL_TEXT = {"hp_stack", "hp_book", "hp_memo"}   # 말을 따라 칸이 차고·쪽이 넘어가고·손글씨가 써지는 부품: 줄 수가 느는 것이 그림의 내용이라 '줄이 늦게'는 안 셈. 대신 떠 있는데 글이 하나도 없는 때가 1초를 넘으면 빈 상자 (처음뿐 아니라 가운데도)
 ANIM_TEXT = {"vk_flap", "vk_gauge", "vk_tally", "mint_count", "gr_bars", "gr_line"}   # 숫자가 돌거나 차오르는 부품 (칸이 늘어나는 게 아님)
 EDGE_OK = {"mint_raw", "mint_rawoff", "mint_print", "nxh1_doc", "gr_page", "mint_contact", "mint_loupe", "vk_tv"}   # 지면·사진 속 글자는 일부러 걸칠 수 있음
 
@@ -257,6 +258,11 @@ def empty_boxes(scan: dict, data: dict, lead: float = 1.0, late: float = 1.5) ->
             out.append({"kind": "빈 상자", "t0": round(t_draw, 2), "t1": round(t_text, 2), "beat": bi + 1, "a": it.get("type"),
                         "b": f"글이 {t_text - t_draw:.1f}초 늦게 옴"})
             continue
+        if it.get("type") in FILL_TEXT:                              # 처음엔 글이 있었어도 중간에 비면 잡음
+            gone = [t for t in ts if t >= t_text and t not in lt and not any(a <= t < b for a, b in trans_windows(data))]
+            out += [{"kind": "빈 상자", "t0": round(a, 2), "t1": round(b, 2), "beat": bi + 1, "a": it.get("type"), "b": f"글이 {b - a:.1f}초 동안 하나도 없음"}
+                    for a, b in _runs(gone, recs[1]["t"] - recs[0]["t"] if len(recs) > 1 else 0.5) if b - a > lead]
+            continue
         n_max = max(lt.values())
         n_early = max([n for t, n in lt.items() if t <= t_draw + late] or [0])
         if n_max - n_early >= 2:
@@ -389,7 +395,15 @@ def thumb_lines(ep: dict) -> tuple[int, float] | None:
     tt = retention.thumb_texts(ep)
     if not tt:
         return None
-    n = sum(len([x for x in re.split(r"\n|\|", s) if x.strip()]) or 1 for s, _ in tt)
+    n, rows = 0, []                                                # 한 줄에 나란히 놓은 낱말들(색·크기만 다름)은 한 줄로 셈 — 전엔 조각 수를 줄 수로 세어 두 줄짜리가 5줄로 찍힘 (2026-12-24)
+    for s, size, y in sorted(retention.thumb_places(ep), key=lambda x: -x[1]):
+        k = len([x for x in re.split(r"\n|\|", s) if x.strip()]) or 1
+        if k == 1 and y is not None:
+            a, b = y - size / 2, y + size / 2
+            if any(min(b, d) - max(a, c) >= 0.6 * size for c, d in rows):
+                continue
+            rows.append((a, b))
+        n += k
     return n, round(min(size for _, size in tt) * 168 / 1280, 1)
 
 
@@ -425,7 +439,7 @@ def shot_list(data: dict, look: str | None = None) -> list[dict]:
         tr = (b["vis"].get("trans") or "slide") if r and b.get("gs") == t else "cut"
         inside = any(a + 0.05 < t < c - 0.05 for a, c in speech)
         last = max([c for a, c in speech if c <= t + 0.05] or [None]) if speech and not inside else None
-        out.append({"t": t, "trans": tr if r else "-", "sfx": [e["type"] for e in sfxmap.get(tr, [])] if r else [],
+        out.append({"t": t, "trans": tr if r else "-", "sfx": [e["type"] for e in sfxmap.get(tr, [])] if r and b["vis"].get("trans_sfx") is not False else [],   # trans_sfx=False = 넘김 소리를 끈 곳
                     "sent": {b.get("of", r)}, "gap": None if inside or last is None else round(t - last, 2), "mid": inside,
                     "label": b["vis"].get("shot") or b["vis"].get("label") or "", "r": r})
     for k, s in enumerate(out):

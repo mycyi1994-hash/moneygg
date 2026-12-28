@@ -743,9 +743,13 @@ def test_shotline():
     starts = [b["t0"] for b in d0["beats"]]
     for k in range(int(d0["total"] / 0.02)):
         t = round(k * 0.02 + 0.005, 3)
-        if not any(s <= t < s + 0.15 for s in starts):
-            assert shown(d0, t) == shown(d1, t), (t, shown(d0, t), shown(d1, t))
-    pg = lambda d: sorted((round(b["t0"] + c[0], 3), c[1]) for b in d["beats"] for c in b["caps"] if len(c) < 3)   # noqa: E731
+        if any(s <= t < s + 0.15 for s in starts):
+            continue
+        if (shown(d1, t) or ("x",))[0] == "":                                  # 긴 쉼·끝 여운에서 내린 자막 (2026-12-24): 말이 끝나고 0.9초 뒤, 다음 말까지 2.5초 넘게 빈 곳에서만
+            assert t >= max(w["end"] for w in words if w["end"] <= t) + 0.89 and not any(t < w["start"] < t + 1.5 for w in words), t
+            continue
+        assert shown(d0, t) == shown(d1, t), (t, shown(d0, t), shown(d1, t))
+    pg = lambda d: sorted((round(b["t0"] + c[0], 3), c[1]) for b in d["beats"] for c in b["caps"] if len(c) < 3 and c[1])   # noqa: E731
     assert pg(d0) == pg(d1)                                                    # 이어 붙인 쪽 빼면 쪽은 한 번씩
     assert [x["cap"] for x in srt_pages(d1)] == [c for _, c in pg(d0)]
     sh = lambda d: sorted(round(b["t0"] + s["t"], 3) for b in d["beats"] for s in b["shakes"])   # noqa: E731
@@ -1076,11 +1080,210 @@ def test_scriptcraft():
     assert len(vk["jyo"]) >= 10 and len(vk["cause"]) < 0.2 * vk["beats"], (len(vk["jyo"]), len(vk["cause"]))
     print(f"✓ 말맛 검사 (슬롭·연대기 잡음 · 좋은 대본 통과 · 볼커 '~죠' {len(vk['jyo'])} · 끝 질문 꼴 {same:.2f}/{diff:.2f}) OK")
 
+def test_sound_switches():
+    """2026-12-24 (housing): hook_sfx=False · 말 기준 효과음(base="beat") · amb 다듬기 dict · 이어지는 m_click · 소리 0 인 이름을 문장으로 막음 · score 의 장소 소리."""
+    import copy
+    import numpy as np
+    from shorts.media import score, sfxlib
+    from shorts.media.bgm import SR
+    from shorts.motion.paper import build, check, mute_sounds, pbeat
+
+    def I(s, **kw):
+        return {"type": "text", "t": 0, "s": s, "x": 960, "y": 400, "size": 60, **kw}
+
+    def ep(**kw):
+        B = [pbeat(3, "첫 문장은 그냥 갑니다.", {"items": [I("하나")]}, hook=True),
+             pbeat(3, "둘째 문장은 그림이 늦게 넘어옵니다.", {"items": [I("둘")], "trans_sfx": False}, hook=True, **kw),
+             pbeat(3, "셋째 문장은 한 번 자릅니다.", {"items": [I("셋")], "trans_sfx": False}, cue={"c": "한"}, shots=[{"at": "c", "items": [I("컷")]}], hook=True, **kw)]
+        return {"title": "소리 시험", "beats": B, "hook_gap": 1e9, "page": 18, "look": "mint", "size": [1920, 1080]}
+    words, t = [], 0.3
+    for b in ep()["beats"]:
+        for w in b["say"].split():
+            words.append({"start": round(t, 3), "end": round(t + 0.3, 3), "text": w})
+            t += 0.38
+        t += 0.9
+    take = {"words": words, "end": round(t, 3), "path": "x.wav"}
+
+    def sfx(**kw):
+        d = build(copy.deepcopy(ep(**kw)), take)[0]
+        return d["sfx"], d
+    (s0, d0), (s1, _) = sfx(), sfx(hook_sfx=False)
+    subs = [[e["t"] for e in s if e["type"] == "m_sub"] for s in (s0, s1)]
+    assert len(subs[0]) == 2 and not subs[1], subs                       # 켜고 끄기, 컷으로 나뉜 비트도
+    assert [e for e in s0 if e["type"] != "m_sub"] == s1                 # 다른 소리는 그대로
+    T = [b["t0"] for b in d0["beats"] if not b.get("caps") or b["caps"][0][0] >= 0]
+    own = [{"type": "m_click", "at": 1.0, "base": "beat", "gain": 0.2, "pitch": 0.85}, {"type": "citynight", "at": 0.5, "base": "beat", "dur": 2.0, "gain": 0.2, "lp": 700}]
+    got = [[(e["type"], e["t"]) for e in sfx(sfx=own, pic=p)[0] if e["type"] in ("m_click", "citynight")] for p in (0, 0.8, -0.4)]
+    assert len(got[0]) == 4 and got[0] == got[1] == got[2], got          # 그림 넘김을 옮겨도 말 기준 소리는 제자리
+    e = next(e for e in sfx(sfx=own)[0] if e["type"] == "citynight")
+    assert e["lp"] == 700 and "base" not in e and "at" not in e, e
+    far = [e["t"] for e in sfx(sfx=[{"type": "m_click", "at": 1.0}], pic=0.8)[0] if e["type"] == "m_click"]
+    near = [t for k, t in got[0] if k == "m_click"]
+    assert abs(far[0] - near[0] - 0.8) < 0.02, (far, near)         # base 가 없으면 예전대로 그림 시작 기준
+    a = next(e for e in sfx(amb=("street", 0.3, {"lp": 700, "clip": 2}))[0] if e["type"] == "street")
+    b = next(e for e in sfx(amb=("street", 0.3))[0] if e["type"] == "street")
+    assert a == {**b, "lp": 700, "clip": 2}, (a, b)
+
+    row = [{"type": "m_click", "at": round(0.05 * i, 2), "gain": 0.2} for i in range(25)]
+    clicks = [e for e in sfx(sfx=row)[0] if e["type"] == "m_click"]
+    assert len(clicks) == 50 and len(sfxlib.convert(clicks)[0]) == 50    # 25번 이어져도 안 줄어듦 (비트 둘)
+    old = [{"t": round(0.05 * i, 2), "type": "m_type", "gain": 0.2} for i in range(25)]
+    assert len(sfxlib.convert(old)[0]) < 5
+    buf = np.zeros((2, 2 * SR))
+    assert sfxlib.render(buf, [{"t": 0.5, "type": "m_click", "gain": 0.5}]) == 1
+    hot = np.where(np.abs(buf).max(0) > 1e-3)[0] / SR
+    assert 0.45 < hot[0] and hot[-1] < 0.75 and 0.1 < np.abs(buf).max() < 0.6, (hot[0], hot[-1], np.abs(buf).max())
+
+    lu = {}
+    for name in ("citynight", "subway", "shovel", "night", "birds", "room", "river"):   # 조용히 소리 0 이던 이름들
+        fx, amb = score._fx(6.0, [{"t": 0.0, "type": name, "gain": 0.3, "dur": 5.0}], 5, "cc0")
+        assert amb.shape == (2, 6 * SR) and not np.any(fx) and np.isfinite(amb).all()
+        lu[name] = score._place_lu(amb[0, SR:4 * SR]) - 20 * np.log10(0.3)
+        assert np.abs(amb).max() < 0.35 and np.abs(amb[:, -SR // 4:]).max() < 0.01, (name, np.abs(amb).max())   # 튀는 봉우리 없음 · 끝에서 사라짐
+    assert all(abs(v - score.PLACE_LU) < 7 for v in lu.values()), lu
+    one = [{"t": 0.0, "type": "citynight", "gain": 0.3, "dur": 5.0}]
+    raw, cut = score._fx(6.0, one, 5, "cc0")[1], score._fx(6.0, [{**one[0], "lp": 500}], 5, "cc0")[1]
+    hi = [np.sum(np.abs(np.fft.rfft(x[0]))[int(2000 * 6):] ** 2) for x in (raw, cut)]
+    assert hi[1] < 0.02 * hi[0], hi                                      # 유리 너머 = 고음이 깎임
+    env = score._fx(6.0, [{**one[0], "env": [[0, 0], [2.4, 0], [2.6, 1]]}], 5, "cc0")[1]
+    assert np.abs(env[:, :2 * SR]).max() == 0 < np.abs(env[:, 3 * SR:4 * SR]).max()
+
+    ev = [{"t": 1.0, "type": "street"}, {"t": 3.0, "type": "m_clik"}, {"t": 4.0, "type": "birds"}]
+    assert sfxlib.silent(ev, "score") == {"m_clik": 3.0} and sfxlib.silent(ev, "seventies") == {"m_clik": 3.0, "birds": 4.0}
+    assert sfxlib.silent([{"t": 0, "type": k} for k in ("bell3", "telegraph", "shiphorn", "clock", "whoosh")], "noir") == {}
+    data = {"sfx": ev, "beats": [{"t0": 0.0, "k": "a"}, {"t0": 2.0, "k": "b"}]}
+    msg = mute_sounds(data, "score")
+    assert len(msg) == 1 and "m_clik" in msg[0] and "비트 b" in msg[0] and "3.0초" in msg[0], msg
+    try:
+        check(data, strict=True, ep={"mood": "score"})
+        raise SystemExit("모르는 소리 이름을 그냥 넘어감")
+    except RuntimeError as e:
+        assert "소리가 안 나는 이름" in str(e) and "m_clik" in str(e)
+    print("✓ 소리 스위치 (훅 쿵 끔·말 기준 효과음·amb 다듬기·딸깍 25번·장소 소리 7가지·모르는 이름 막음) OK")
+
+
+def test_housing_sound_table():
+    """housing 의 소리 표 _hp_sound.SFX 를 비트에 잇기 · 유리창 seq 속 구간 이름 모으기."""
+    from shorts.motion.eps import _hp_sound, housing as H
+    assert H._clips({"type": "hp_glass", "seq": [["hp_a_blvd", 0, 3.2, 1.6], ["hp_b_tower_dusk", 2]], "s": ["서울", 1]}) == {"hp_a_blvd", "hp_b_tower_dusk"}
+    old = getattr(_hp_sound, "SFX", None)
+    try:
+        _hp_sound.SFX = {"o_say": [{"type": "m_click", "at": 1.5, "gain": 0.1}, {"type": "train", "at": 0, "dur": 3, "gain": 0.2, "base": "pic"}]}
+        ep = H.housing()
+        b = next(b for b in ep["beats"] if b["k"] == "o_say")
+        assert b["sfx"][-2:] == [{"base": "beat", "type": "m_click", "at": 1.5, "gain": 0.1}, {"base": "pic", "type": "train", "at": 0, "dur": 3, "gain": 0.2}], b["sfx"]
+        _hp_sound.SFX = {"없는비트": [{"type": "m_click", "at": 0}]}
+        try:
+            H.housing()
+            raise SystemExit("대본에 없는 비트 이름을 그냥 넘어감")
+        except AssertionError as e:
+            assert "없는비트" in str(e)
+    finally:
+        if old is None:
+            del _hp_sound.SFX
+        else:
+            _hp_sound.SFX = old
+    print("✓ housing 소리 표·유리창 구간 이름 OK")
+
+
+def test_film_blur_and_slow():
+    """영상 구간 뽑기: 움직이는 자리 흐림(film_blur) · 사이 장면 채운 느린 구간(footage_slow) · 둘 다 안 쓰는 구간은 예전 명령과 같은 그림."""
+    import hashlib
+    import shutil
+    import subprocess
+    import tempfile
+
+    import numpy as np
+    from PIL import Image
+
+    from shorts.motion import assets as A
+    assert A.blur_boxes([[(10, 0, 0, 10, 10), (20, 100, 50, 20, 10)]], 15) == [(50.0, 25.0, 15.0, 10.0)] and A.blur_boxes([[(10, 0, 0, 10, 10), (20, 1, 1, 1, 1)]], 21) == []
+    assert [A.blur_boxes([[(7, 5, 6, 8, 9)]], i) for i in (6, 7, 8)] == [[], [(5, 6, 8, 9)], []]      # 한 장만 가리는 자취
+    if not shutil.which("ffmpeg"):
+        return
+    keep, tables = A.ASSET_DIR, [dict(t) for t in (A.FILMS, A.FOOTAGE, A.FILM_BLUR, A.FOOTAGE_SLOW)]
+    with tempfile.TemporaryDirectory() as td:
+        try:
+            A.ASSET_DIR = Path(td)
+            (Path(td) / "film").mkdir()
+            for f in ("t_a", "t_b"):                                     # 체크무늬가 있는 시험 영상 3초
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                                "nullsrc=s=320x180:r=24:d=3,geq=lum='if(mod(floor((X+N)/5)+floor(Y/5),2),210,50)':cb=128:cr=128", "-pix_fmt", "yuv420p", "-c:v", "mpeg4", "-q:v", "2",
+                                str(Path(td) / "film" / f"_{f}.mp4")], check=True)
+            A.register({"films": {"t_a": "", "t_b": ""}, "film_blur": {"t_b": [[(24, 80, 90, 60, 60), (47, 240, 90, 60, 60)]]}, "footage_slow": {"t_slow": 0.5},
+                        "footage": {"t_plain": ("t_a", 1.0, 1.0, 320), "t_hide": ("t_b", 1.0, 1.0, 320), "t_slow": ("t_a", 1.0, 0.5, 320)}})
+            got = A.ensure_footage(["t_plain", "t_hide", "t_slow"], fps=30, width=320)
+            assert got["t_plain"]["n"] in (30, 31) and abs(got["t_hide"]["n"] - got["t_plain"]["n"]) <= 1 and got["t_slow"]["n"] == 30, got   # 0.5초를 0.5 배속 = 1초
+            film = Path(td) / "film"
+            assert sorted(p.name for p in film.iterdir() if p.is_dir()) == ["t_hide@30", "t_plain@30", "t_slow@30"]    # 덜 뽑힌 임시 폴더가 안 남음
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "1.0", "-t", "1.0", "-i", str(film / "_t_a.mp4"), "-vf", "fps=30,scale=320:-2", "-q:v", "3", f"{td}/%04d.jpg"], check=True)
+            sha = lambda p: hashlib.sha1(p.read_bytes()).hexdigest()     # noqa: E731
+            assert [sha(p) for p in sorted((film / "t_plain@30").glob("*.jpg"))] == [sha(p) for p in sorted(Path(td).glob("0*.jpg"))]          # 예전 명령 그대로
+            im = lambda n, k: np.asarray(Image.open(sorted((film / f"{n}@30").glob("*.jpg"))[k]).convert("L"), dtype=float)                  # noqa: E731
+            rough = lambda x, cx: np.abs(np.diff(x[70:110, cx - 20:cx + 20], axis=1)).mean()                                                 # noqa: E731
+            for k, cx in ((0, 80), (-1, 238)):                           # 첫 장 = 왼쪽, 끝 장 = 오른쪽 상자
+                far = 240 if k == 0 else 80
+                assert rough(im("t_hide", k), cx) < 0.25 * rough(im("t_plain", k), cx) + 0.3, (k, rough(im("t_hide", k), cx), rough(im("t_plain", k), cx))
+                assert np.abs(im("t_hide", k)[60:120, far - 20:far + 20] - im("t_plain", k)[60:120, far - 20:far + 20]).mean() < 6               # 상자 밖은 그대로
+        finally:
+            A.ASSET_DIR = keep
+            for t, o in zip((A.FILMS, A.FOOTAGE, A.FILM_BLUR, A.FOOTAGE_SLOW), tables):
+                t.clear()
+                t.update(o)
+    from shorts.motion.eps import _hp_assets as H
+    assert set(H.FOOTAGE_SLOW) <= set(H.FOOTAGE) and set(H.FILM_BLUR) <= set(H.FILMS)
+    for f, tracks in H.FILM_BLUR.items():
+        for tr in tracks:
+            assert tr and all(len(p) == 5 for p in tr) and all(a[0] < b[0] for a, b in zip(tr, tr[1:])), f
+    print("✓ 영상 구간 흐림·느린 채우기 (안 쓰면 예전 그림 그대로) OK")
+
+
+def test_shot_captions_and_levels():
+    """2026-12-24 (housing 조립): 긴 쉼에서 자막 내리기 · 컷 있는 비트의 음량(lvl)이 문장 전체에 · 첫 비트 hook_sfx=False · 샷 표의 trans_sfx=False · 썸네일 줄 수 · 말을 따라 차는 부품."""
+    from shorts.motion import bar41, retention
+    from shorts.motion.paper import _sfx, build, pbeat, srt_pages
+
+    def I(t, s, **kw):
+        return {"type": "text", "t": t, "s": s, "x": 960, "y": 400, "size": 60, **kw}
+    B = [pbeat(3, "첫 문장입니다.", {"kind": "items", "items": [I(0, "하나")]}, hook=True, hook_sfx=False),
+         pbeat(3, "둘째 문장은 중간에 컷이 있습니다.", {"kind": "items", "items": [I(0, "둘")]}, lvl=-6, cue={"c": "중간에"},
+               shots=[{"at": "c", "items": [I(0, "컷")], "trans_sfx": False}]),
+         pbeat(3, "셋째 문장입니다.", {"kind": "items", "items": [I(0, "셋")]})]
+    words, t = [], 0.3
+    for i, b in enumerate(B):
+        for w in b["say"].split():
+            words.append({"start": round(t, 3), "end": round(t + 0.3, 3), "text": w})
+            t += 0.38
+        t += 5.0 if i == 1 else 0.9                                  # 둘째 문장 뒤 5초 쉼
+    d, _ = build({"title": "쉼 시험", "look": "mint", "beats": B, "hook_gap": 1e9, "page": 18}, {"words": words, "end": round(t, 3), "path": "x.wav"})
+    end2 = [w["end"] for w in words][len(B[0]["say"].split()) + len(B[1]["say"].split()) - 1]
+    blank = [b["t0"] + c[0] for b in d["beats"] for c in b["caps"] if not c[1]]
+    assert any(abs(x - end2 - 0.9) < 0.02 for x in blank) and all(x >= end2 for x in blank), (blank, end2)   # 말 끝 0.9초 뒤에 내림
+    pages = srt_pages(d)
+    assert all(p["cap"] for p in pages) and all(c for _, c, _ in retention.pages_of(d))
+    two = [b for b in d["beats"] if b["of"] == 1]
+    assert len(two) == 2 and d["levels"] == [[two[0]["t0"], two[-1]["t1"], -6.0]]                          # 컷이 아니라 문장 전체
+    assert not [e for e in _sfx(d["beats"], look="mint") if e["t"] < 0.3 and e["type"] in ("m_stamp", "m_sub", "thud")]
+    assert all(not x["sfx"] for x in bar41.shot_list(d, "mint") if x["mid"])                              # 끈 넘김 소리는 샷 표에도 없음
+    # 썸네일: 같은 높이에 나란히 놓인 조각은 한 줄, 높이가 다르면 다른 줄
+    keep = retention.thumb_places
+    try:
+        retention.thumb_places = lambda ep: [("서울만", 160, 300), ("오른", 120, 310), ("이유", 160, 500)]
+        assert bar41.thumb_lines({"key": "x"})[0] == 2
+        retention.thumb_places = lambda ep: [("하나", 100, 200), ("둘", 100, 320), ("셋|넷", 100, 440)]
+        assert bar41.thumb_lines({"key": "x"})[0] == 4
+    finally:
+        retention.thumb_places = keep
+    # 말을 따라 차는 부품: 줄이 느는 것은 넘어가되, 떠 있는데 글이 하나도 없는 때는 가운데라도 잡음
+    assert bar41.FILL_TEXT.isdisjoint(bar41.NO_TEXT_OK)
+    print("✓ 쉬는 곳 자막 내리기 · 컷 비트의 음량 · 끈 소리 · 썸네일 줄 수 OK")
+
+
 if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
-           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_score_studio, test_repro, test_parts, test_plan_check, test_scriptcraft]
+           test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_score_studio, test_repro, test_parts, test_plan_check, test_scriptcraft, test_sound_switches, test_housing_sound_table, test_film_blur_and_slow, test_shot_captions_and_levels]
     failed = 0
     for fn in fns:
         try:

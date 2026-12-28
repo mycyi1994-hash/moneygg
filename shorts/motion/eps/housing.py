@@ -10,9 +10,10 @@ from __future__ import annotations
 from ..paper import pbeat
 from ._kit import I
 from ._items import V
-from ._hp_assets import CREDIT_OF, CUT_FILMS, FILM_VF, FILMS, FOOTAGE, IMAGES as _DL
+from ._hp_assets import CREDIT_OF, CUT_FILMS, FILM_BLUR, FILM_VF, FILMS, FOOTAGE, FOOTAGE_SLOW, IMAGES as _DL
 from ._hp_script import CREDITS_SRC, DESC_HEAD, LADDER, S, YT
 
+from . import _hp_sound as _snd
 from ._hp_sound import AMB, LVL, MUS, SCORE
 from ._hp_thumb import thumb
 from ._hp_vis import HOOKS, VIS
@@ -22,10 +23,11 @@ JARGON = ["기준금리", "대출금리", "주민등록 인구", "똘똘한 한 
 IMAGES = {k.rsplit(".", 1)[0]: f"assets/img/{k}" for k in _DL}
 KEYWORDS = ["서울 집값", "인구 감소", "집값", "아파트값", "부동산", "내 집 마련"]
 STALE: list = []
+OUTRO = 6.0                                                          # 말이 끝난 뒤 여운 (초)
 
 
 def _clips(node, out: set | None = None) -> set:
-    """화면 어디에 있든(조각·컷·세트 속 화면) 쓰인 옛 영상 구간 이름."""
+    """화면 어디에 있든(조각·컷·세트 속 화면·유리창 seq) 쓰인 영상 구간 이름. seq 처럼 [구간, 시작, 길이 …] 꼴 목록은 첫 칸이 구간 이름."""
     out = set() if out is None else out
     if isinstance(node, dict):
         if isinstance(node.get("clip"), str) and node["clip"] in FOOTAGE:
@@ -33,8 +35,20 @@ def _clips(node, out: set | None = None) -> set:
         for v in node.values():
             _clips(v, out)
     elif isinstance(node, (list, tuple)):
+        if node and isinstance(node[0], str) and node[0] in FOOTAGE:
+            out.add(node[0])
         for v in node:
             _clips(v, out)
+    return out
+
+
+def _beat_sfx(key: str) -> list[dict]:
+    """음악감독의 소리 표 _hp_sound.SFX = {비트: [{"type", "at", "dur", "gain", …}]} (없어도 됨) → 비트 sfx. at = 말(비트) 시작부터 초(base="beat"),
+    그림 시작에 맞추려면 그 줄에 base="pic", 낱말에 맞추려면 cue="이름"(화면 쪽 cue 에 있는 이름)."""
+    out = []
+    for e in (getattr(_snd, "SFX", None) or {}).get(key, []):
+        assert e.get("type"), f"_hp_sound.SFX['{key}']: type(소리 이름)이 없음 {e}"
+        out.append({"base": "beat", **e})
     return out
 
 
@@ -76,9 +90,12 @@ def _chapters(ep: dict) -> list[str]:
 def housing() -> dict:
     from ._kit import cues_ok as _cues_ok
     from ._kit import fill_boxes, script_meta
+    from ..retention import _syl
     beats = []
     keys = [kw["k"] for _, _, kw in S]
     assert len(set(keys)) == len(keys), "비트 이름(k)이 겹침"
+    lost = set(getattr(_snd, "SFX", None) or {}) - set(keys)
+    assert not lost, f"_hp_sound.SFX 에 대본에 없는 비트: {sorted(lost)}"
     for i, (cap, note, kw) in enumerate(S):
         key = kw["k"]
         v = VIS.get(key)
@@ -97,9 +114,15 @@ def housing() -> dict:
             meta["lvl"] = LVL[key]
         meta.update(v.get("kw") or {})
         fill_boxes(v["vis"])
+        v["vis"].setdefault("theme", "hpnight")                      # 자막 띠·바탕색 = 밤 벽 (paper_hp.js). 컷은 이어받음
+        if (more := _beat_sfx(key)):                                 # 장소 소리·새 효과음: 화면 쪽 sfx 뒤에
+            meta["sfx"] = [*(meta.get("sfx") or []), *more]
         if key in AMB and "amb" not in meta:
             meta["amb"] = AMB[key]
-        beats.append(pbeat(5, cap, v["vis"], k=key, **meta))
+        b = pbeat(5, cap, v["vis"], k=key, **meta)
+        b["dur"] = round(_syl(b["say"]) / 6.2 + 0.35, 2)             # 목소리 전 길이 = 음절 수 어림 (retention.estimate 와 같은 셈 — 한 비트가 5~20초로 고르지 않아 5초로 두면 컷·cue 자리가 어긋남)
+        beats.append(b)
+    beats[-1]["dur"] += OUTRO                                         # 끝 여운도 마지막 비트의 화면 시간 (안 넣으면 어림 시간표에서 하늘 컷이 빠짐)
     from ._mint_back import pin_edges, strip_src
     strip_src(beats)
     pin_edges(beats)
@@ -107,7 +130,7 @@ def housing() -> dict:
             "file": "ECON_04_population_housing", "yt_title": YT,
             "desc": "", "title": ["", ""], "beats": beats, "images": IMAGES, "geo": "assets/geo/world.json", "size": [1920, 1080], "style": "collage",
             "mood": "score", "score": SCORE, "music_vary": True, "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
-            "mascot": False, "page": 30, "hook_gap": 60, "hook_shake": 0.2, "workers": 3, "outro": 6.0, "crf": 22, "tc_silence": 200,
+            "mascot": False, "page": 30, "hook_gap": 60, "hook_shake": 0.2, "workers": 3, "outro": OUTRO, "crf": 22, "tc_silence": 200,
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
             "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0},
             "nine": False, "promise": ["서울", "집값"], "hero": HERO, "jargon": JARGON, "keywords": KEYWORDS, "plain_en": [],
@@ -116,7 +139,8 @@ def housing() -> dict:
             "peak": ["c4_jan", "c4_8y"],
             "ladder": LADDER,
             "footage": sorted(_clips(beats)) or sorted(FOOTAGE),    # 화면이 아직 없으면 등록한 구간 전부 (프레임 미리 뽑기)
-            "assets": {"films": FILMS, "footage": FOOTAGE, "images": {}, "film_vf": FILM_VF, "cut_films": CUT_FILMS},
+            "assets": {"films": FILMS, "footage": FOOTAGE, "images": {}, "film_vf": FILM_VF, "cut_films": CUT_FILMS,
+                       "film_blur": FILM_BLUR, "footage_slow": FOOTAGE_SLOW},
             "sources": _DL}
     head = DESC_HEAD[:2]
     ep["desc"] = "\n".join([*head, "", *_chapters({**ep, "desc": ""}), *DESC_HEAD[2:], "", "[주요 출처]", *CREDITS_SRC, "",
