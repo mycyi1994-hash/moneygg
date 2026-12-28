@@ -99,10 +99,10 @@ put(VIS, "c5_rent", [
 NX, NY = spot("hp_iss62n", "노원")
 _NUM, _WHO, _REG = dict(x=240, y=330, size=190, align="left"), dict(x=240, y=480, size=64, align="left"), dict(x=240, y=606, size=48, align="left", lh=66)
 put(VIS, "c5_first", [
-    photo("hp_cm_lwt_seongsu", x=960, y=310, w=2280, h=1710, zoom=(1, 1), grade="brightness(0.86) contrast(1.4) saturate(0.85) brightness(0.92)", vig=False),   # 성수대교 낮(2020): 타워 쪽으로 다가가지 않고 옆으로만 훑음
-    shade("left", 0.86, 0, 0.72), when(2020),
+    photo("hp_cm_lwt_seongsu", x=960, y=250, w=2280, h=1710, zoom=(1, 1), grade="brightness(0.86) contrast(1.4) saturate(0.85) brightness(0.92)", vig=False),   # 성수대교 낮(2020): 타워 쪽으로 다가가지 않고 옆으로만 훑음
+    shade("left", 0.72, 0, 0.66), when(2020),
     note(0, REG, **_REG, enter="none", out="that", odt=-0.3),            # 무엇을 센 값인지부터 0초에 (값·이름표는 '절반'에 함께)
-    big("half", FIRST, **_NUM, out="that", odt=-0.3), say("half", "서울, 첫 집 산 사람", **_WHO, out="that", odt=-0.3), air()],
+    big("half", FIRST, **{**_NUM, "y": 296}, out="that", odt=-0.3), say("half", "서울, 첫 집 산 사람", **_WHO, out="that", odt=-0.3), air()],
     {**QUIET, "pic": -0.15, "cue": {"half": "절반", "that": "비중은", "nw": "노원구가", "talk": "기사에는", "live": "생존", **P3.CUES["stack_first"]},
      "cam": [(-1, 1125, 440, 1.0, 0.5), (0, 795, 440, 1.0, 9.0)],
      "sfx": [sfx("m_place", 0.02, 0.36, "half"), sfx("m_place", 0.02, 0.36, "nw"), *P3.SFX["stack_first"]],
@@ -112,7 +112,7 @@ put(VIS, "c5_first", [
              lit(twinkle=0.5, one={"x": NX, "y": NY, "at": "nw-0.2", "stick": True, "r": 36}, page="first"), shade("left", 0.8, 0, 0.68), when(2020),
              say(0, "노원구, 첫 집 산 사람", **_WHO, enter="none", out="talk", odt=-0.1), big("nw", FIRST_NW, **_NUM, dt=-0.1, out="talk", odt=-0.1),
              big("live", "“생존 매수”", 240, 380, 150, align="left", dt=-0.2, enter="fade", out="p_first", odt=-0.2), note("live", "기사에 나온 말", 240, 500, 48, align="left", dt=-0.2, out="p_first", odt=-0.2), air()]},
-         {"at": "p_first", "group": "stall", "cam": [(0, 960, 442, 1.008, 3.8)], "items": [pane("c5_first", lamp=0, calm=False, level=0.7), P3.stack_first(), air()]}]},
+         {"at": "p_first", "group": "stall", "cam": [(0, 960, 442, 1.008, 3.8)], "items": [pane("c5_first", lamp=0, calm=False, level=0.7, soft=0.35), P3.stack_first(), air()]}]},
     **CUT)
 
 # ---- c5_loan: 막대 둘 (붙들기, 곁글 없음). 카메라는 stall 그림판 30초 내내 아주 천천히만 다가감(1.0 → 1.055)
@@ -197,5 +197,5 @@ put(VIS, "e_ask", [P3.memo_ask()],
     {**QUIET, "hold": True, "cue": {"left": "얼마가"}, "sfx": P3.SFX["memo_ask"], "cam": [(0, 880, 590, 1.42, 4.8)],
      "shots": [{"at": "left", "dt": 0.25, "trans": "unportal", "group": "wall4", "items": [
          win(2022, label=False, first_x=WALL_X, lit=[(0, HOME, 1.1)], sweep=[(3.0, 3.4)],
-             tag=[(1.0, None, HOME, None, "below", 60)]),              # 켜진 한 칸은 25개 구의 창이 아니라 '내 집' (이름표가 없으면 '버틴 구 0곳'과 어긋나 보임). 벽이 흐르므로 창에 붙은 이름표로
+             tag=[(1.45, None, HOME, None, "below", 60)]),              # 켜진 한 칸은 25개 구의 창이 아니라 '내 집' (이름표가 없으면 '버틴 구 0곳'과 어긋나 보임). 벽이 흐르므로 창에 붙은 이름표로
          *[say(1.2 + 0.12 * i, s, 240, (300, 440, 600)[i], (96, 96, 140)[i], align="left", weight=900, color=GOLD if i == 2 else WHITE) for i, s in enumerate(SUM)], air()]}]})

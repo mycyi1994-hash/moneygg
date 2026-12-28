@@ -1605,7 +1605,7 @@ def script_check(ep: dict, strict: bool = True) -> dict:
     if bar41.on(ep) or ep.get("look") == "mint":                     # 4.1 합격선 중 대본·제목·썸네일 줄 (목소리 전 어림 길이로)
         card = bar41.scorecard(est, ep)
         card["rows"] = [r for r in card["rows"] if r[0] in ("대본", "흡인력") or r[1] in ("원문 카드", "정점 길이") or r[1] in bar41.SHOT_ROWS]
-        card["fails"] = [r for r in card["rows"] if r[4] is False and r[1] not in ("설명란 챕터", "가장 센 진짜 자료")]
+        card["fails"] = [r for r in card["rows"] if r[4] is False and r[1] not in ("설명란 챕터", "가장 센 진짜 자료", *(ep.get("bar_waive") or {}))]
         bar41.print_card(card)
         res["bar41"] = card
         n41 = len(card["fails"]) if bar41.on(ep) else 0

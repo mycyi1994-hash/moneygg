@@ -125,7 +125,7 @@ put(VIS, "c6_cap", [
      "shots": [
          {"at": "p_max", "group": "cap", "items": [pane("c6_cap", gap=250, handle=0), P3.stack_cap(), say("p_nine", "한도까지\n다 빌렸을 때", 1620, 590, 52, lh=68, weight=800), air()]},
          {"at": "but", "trans": "dissolve", "trans_fixed": True, "trans_sfx": False, "drift": 0.004, "cam": [(-1, 1090, 440, 1.0, 0.5), (0, 950, 440, 1.0, 6.2)], "items": [
-             photo("hp_iss37", x=1070, y=560, w=2400, h=1596, zoom=(1, 1), grade="contrast(1.08) brightness(1.02)", vig=False, grainA=0.02), lit(twinkle=0.8), shade("right", 0.5, reach=0.7), when(2013),
+             photo("hp_iss37", x=1070, y=560, w=2400, h=1596, zoom=(1, 1), grade="contrast(1.02) brightness(1.5)", vig=False, grainA=0.05), lit(twinkle=0.8), shade("right", 0.3, reach=0.6), when(2013),
              big("year", "+4% 넘게", 1790, 380, 200, align="right"), say("year", "2025년 7월 → 12월, 서울 평균", 1780, 470, 56, align="right"), air()]},
      ]},
     trans="dissolve", trans_fixed=True, trans_sfx=False)
@@ -172,8 +172,8 @@ put(VIS, "c4_jan", [win_more(label=False, breeze="강남구", sweep=[(0.3, 3.4, 
              big(0, "2022년 1월에 산 사람", 236, 760, 110, align="left", color=WHITE, enter="none"), air()],
           "drift": 0.004, "cam": apt_cam(6.7, 0, 0.8)},
          {"at": "seoul", "dt": -0.1, "group": "sky", "cam": [(0, 1010, 420, 1.08, 9.0)], "items": [
-             backdrop("aptrows", level=0.62, flow=0.9, soft=0.4),     # flow 0.9 = 이 판이 쓰이는 두 동안(0~8.5초 · 35~44초)에 흐름이 돌아서지 않는 빠르기. 알아볼 수 없게 흐린 바탕이라 때 표시 없음 (다른 비트의 흐린 판과 같음)
-             lit(dim=[[0, .26], [1.4, .3], [2.6, .34], [3.8, .38], [5.0, .42]]),
+             backdrop("aptrows", level=0.72, flow=0.9, soft=0.24),     # flow 0.9 = 이 판이 쓰이는 두 동안(0~8.5초 · 35~44초)에 흐름이 돌아서지 않는 빠르기. 간판 글자는 못 읽게 흐린 바탕이라 때 표시 없음 (다른 비트의 흐린 판과 같음)
+             lit(dim=[[0, .14], [1.4, .18], [2.6, .22], [3.8, .26], [5.0, .3]]),
              curve(0, TOP, LOW, [[0.5, 0], [4.9, 1]], RED),
              hint(0.3, _month(TOP), P_TOP[0] - 90, P_TOP[1] - 100, DAY, align="left"), hint("low", _month(LOW), P_LOW[0], P_LOW[1] + 132, DAY),
              I("line", "ten", pts=[[P_TOP[0] + 40, P_TOP[1]], [GX1, P_TOP[1]]], dash=[5, 16], width=5, color="rgba(233,238,245,0.7)", x=0, y=0, depth=0, **{"in": "none"}),   # 산 값(10억) 높이 — 선이 여기로 돌아와야 되찾은 것
@@ -207,7 +207,7 @@ put(VIS, "c4_why", [P3.book_close()],
 # c4_8y 다시 꺾은선 판: 비워 둔 오른쪽 3분의 2를 선이 올라감 → 저녁 아파트 8년 2개월 (전경 그대로 왼쪽으로 훑음)
 OLD = gone("old", 0.3)                                               # 녹아드는 순간 함께 내림 (두 글은 자리가 달라 겹치지 않음)
 put(VIS, "c4_8y", [
-    lit(dim=[[0.3, .4], [2.7, .36], [4.0, .33], [5.3, .3], [6.9, .27]]),
+    lit(dim=[[0.3, .28], [2.7, .25], [4.0, .22], [5.3, .19], [6.9, .17]]),
     pool("y3", 1400, 695, r=560, a=0.5, **OLD), curve(1.0, LOW, END, [[1.4, 0], [6.6, 1]], WHITE), hint(6.4, _month(END), P_END[0] + 60, P_END[1] - 62, DAY, align="right", **OLD),
     big("y3", "3년 9개월", 1400, 700, 176, **OLD), say("y3", "산 값을 되찾기까지, 서울 평균 (이자 빼고)", 1400, 770, 48, **OLD)],
     {"cue": {"y3": "3년", "old": "2008년", "y8": "8년", "s30": "서른에"}, "pic": 0.1, "hook_sfx": False, "cam": [(0, 960, 440, 1.0, 9.3)],
@@ -218,7 +218,7 @@ put(VIS, "c4_8y", [
              I("nxthumb_grad", 0, x=820, y=850, w=420, h=420, dir="r", r=210, stops=[[0, "rgba(4,6,10,0.95)"], [0.45, "rgba(4,6,10,0.85)"], [1, "rgba(4,6,10,0)"]], **{"in": "none"}), shade("bottom", 0.9, reach=0.2),   # 공원에 선 사람은 나무 그늘 속으로 ('산 사람'으로 보이지 않게)
              shade("top", 0.2, reach=0.6), when(2012),
              say(0.3, "2008년 가을 꼭대기에 산 사람, 산 값 되찾기까지", 960, 250, 60),
-             big("y8", "8년 2개월", 960, 470, 210), say("y8", "서울 평균 (이자 빼고)", 960, 558, 48, stroke="rgba(5,7,12,0.85)", sw=0.13), big("s30", f"{AGE[0]}살 → {AGE[1]}살", 960, 694, 110, color=WHITE, dt=-0.3), air()]},
+             big("y8", "8년 2개월", 960, 470, 210), say("y8", "서울 평균 (이자 빼고)", 960, 558, 48, dt=0.6, stroke="rgba(5,7,12,0.85)", sw=0.13), big("s30", f"{AGE[0]}살 → {AGE[1]}살", 960, 694, 110, color=WHITE, dt=-0.3), air()]},
      ]},
     resume="sky")
 
