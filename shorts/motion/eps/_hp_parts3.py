@@ -72,7 +72,7 @@ _words_ok()
 SFX = {                                                              # 그림이 부딪히는 순간에 맞춘 소리 (비트 kw["sfx"] 에 더함, 크기는 음악감독이 고침)
     "stack_cap": [{"cue": "p_six", "at": 0.42, "type": "m_stamp", "gain": 0.38}],
     "stack_move": [{"cue": "p_own", "at": 0.3, "type": "m_slide", "gain": 0.3}, {"cue": "p_sell", "at": 0.1, "type": "m_slide", "gain": 0.34}, {"cue": "p_sell", "at": 0.96, "type": "m_place", "gain": 0.5}, {"cue": "p_limit", "at": 0.7, "type": "m_place", "gain": 0.3}],
-    "stack_cash": [{"at": 0.3, "type": "m_slide", "gain": 0.3}, {"at": 1.25, "type": "m_sub", "gain": 0.3}, {"cue": "p_cash", "at": 0.85, "type": "m_place", "gain": 0.42}, {"cue": "p_cash", "at": 1.45, "type": "m_place", "gain": 0.36}],
+    "stack_cash": [{"at": 0.3, "type": "m_slide", "gain": 0.3}, {"at": 1.25, "type": "m_sub", "gain": 0.3}, {"cue": "p_cash", "at": 0.85, "type": "m_place", "gain": 0.28}, {"cue": "p_cash", "at": 1.45, "type": "m_place", "gain": 0.36}],
     "stack_copies": [{"cue": "p_cash", "at": 0.55, "type": "m_place", "gain": 0.42}, {"cue": "p_cash", "at": 1.25, "type": "m_place", "gain": 0.36}],
     "stack_first": [{"cue": "p_none", "at": 0.0, "type": "m_slide", "gain": 0.2}],
     "stack_loan": [{"cue": "p_four", "at": 0.0, "type": "m_stamp", "gain": 0.65}, {"cue": "p_four", "at": 0.06, "type": "m_slide", "gain": 0.26}, {"cue": "p_news", "at": -0.4, "type": "m_slide", "gain": 0.24}] +
@@ -208,20 +208,20 @@ def stack_loan(t=0, *, flow_end=14.4, old=True, when=f"{CAP4_FROM[0]}년 {CAP4_F
     return stack(t, names=[[0.35, 1, NAME_R, 56]], bars=[_bar(-760, NAME_L, PRICE, [_LOAN6, _CASH9S], size=56, lid=CAP6), _bar(LEFT, **_FIRST)],
                  zoom=[PAIR, [["p_news", -0.6], DUO, 1.0]], floor=floor, piece={**_GHOST, "in": -9, "out": 0.1}, move=[[0.35, 1, MID, 1.1], [["p_news", -0.6], 1, DUO_R, 1.0], [["p_news", -0.45], 0, DUO_L, 1.0]],
                  at=[[0.35, 1, [_LOAN6, c0], 0.9], [["p_four", -0.02], 1, [[f"대출 최대 {CAP4}억", CAP4, "loan", 53], [f"들고 올 돈|{CASH2}억", CASH2, "cash", 150, 54]], 0.6]],
-                 lid=[["p_four", 1, CAP4]], over=[[1.6, 1, f"{when[:-2]} 전", 58, "#cdd6e2", ["p_four", -0.24]], [["p_four", 0.02], 1, when, 58, None, "p_buy"]] if when else [], notes=[[["p_news", 0.75], 0, HALF], [["p_news", 0.6], 1, NOTES - HALF]], flow=["p_buy", flow_end, 1, 0, UNDER - HALF], **kw)
+                 lid=[["p_four", 1, CAP4]], over=[[1.6, 1, f"{when[:-2]} 직전", 58, "#cdd6e2", ["p_four", -0.24]], [["p_four", 0.02], 1, when, 58, None, "p_buy"]] if when else [], notes=[[["p_news", 0.75], 0, HALF], [["p_news", 0.6], 1, NOTES - HALF]], flow=["p_buy", flow_end, 1, 0, UNDER - HALF], **kw)
 
 
 FELL = 0.72                                                          # '강남 집값이 떨어졌으니'에 반포동 막대가 낮아지는 만큼 (폰에서도 보이게. 값은 기사에 없어 숫자 없이 '내림'만, 화면에 '막대 크기는 예시')
 
 
-def stack_oksu(t=0, *, floor=FLOOR, hole="옥수동 집 판 돈", stop=1190, **kw) -> dict:
+def stack_oksu(t=0, *, floor=FLOOR, hole="옥수동 집 팔아 낼 돈", stop=1190, **kw) -> dict:
     """c5_oksu 앞 10.9초를 한 장면으로(hold, 처음 = stack_loan 의 끝, 다리 컷 없음): 쪽지는 앞 장면 끝과 같은 9 대 3 으로 시작. 왼쪽 막대가 쪽지 아홉 장과 함께 물러가고 16억 막대의 쪽지 셋은 0.35초에 옅어지며, 그 막대가 왼쪽 가운데로 와 '반포동 집'(값 글 없음, 빈칸 글 '옥수동 집 판 돈') · 오른쪽에 '옥수동 집' 한 동이 들어와 섬
     → '떨어졌으니'에 반포동 막대가 눈에 띄게 낮아지고(FELL) 이름 위에 붉은 '내림 ↓' → '옮기려'에 집이 창턱을 따라 빈칸 쪽으로 미끄러지기 시작함(허공에 뜨지 않음). 다 가기 전에 다음 컷('막상' = 유리창의 '팝니다')으로 자름 — 안 팔리는 것은 그 종이가 보여 줌(옛 테이프 두 조각은 뺌).
     cam 은 아주 느린 것만."""
     return stack(t, bars=[_bar(DUO_L, NAME_L, PRICE, [_LOAN6, _CASH9S], size=56, lid=CAP6, notes=UNDER),
                           _bar(DUO_R, NAME_R, PRICE2, [[f"대출 최대 {CAP4}억", CAP4, "loan", 53], [f"들고 올 돈|{CASH2}억", CASH2, "cash", 150, 54]], size=56, lid=CAP4, notes=NOTES - UNDER)],
                  zoom=DUO, floor=floor, move=[[0.05, 0, -760, 1.1], [0.15, 1, 540, 1.2]], names=[[0.35, 1, "반포동 집", 62]], notesOff=[[0.05, 1, 0.35]],
-                 at=[[0.1, 1, [["대출", CAP4, "loan", 56], [hole, CASH2, "cash", 68]], 0.7]],
+                 at=[[0.1, 1, [["대출", CAP4, "loan", 56], [hole, CASH2, "cash", 56]], 0.7]],
                  piece={"s": "옥수동 집", "v": OWN, "x": 1440, "z": 76, "in": 0.7, "from": "right", "go": ["p_move", stop, 0, 2.6], "tapes": False, "bar": 1},
                  low=["p_fell", 1, FELL], over=[["p_fell", 1, "내림 ↓", 72, "#ff6b5e"]], **kw)
 
@@ -317,7 +317,7 @@ ROWS = [(f"{PRICE}억까지", CAP6), (f"{LOAN['steps'][1][0]}억까지", CAP4), 
 assert [c for _, c in ROWS] == [c for _, c in LOAN["steps"]]
 _CAPX, _CAPY, CAPZ = (_X0 + 165, -30, 341), -112, 84                   # 한도 셋의 왼쪽 끝 x · y · 크기. 맨 앞에 AREA_CAP (어디 한도인지 — 없으면 지방 사람도 이 숫자로 셈함)
 AREA_CAP = "수도권"                                                    # F89·F94 수도권·규제지역 한도
-RATE40 = f"서울, 집 없거나 팔고 옮기면 집값의 {LTV['그 밖']}%까지"         # 40% 가 누구 이야기인지 (집을 두고 더 사면 0% 라 빼놓고 적으면 틀림)
+RATE40 = f"그중 서울은 집 없거나 팔고 옮기면 {LTV['그 밖']}%까지"         # 40% 가 누구 이야기인지 (집을 두고 더 사면 0% 라 빼놓고 적으면 틀림)
 WHO = f"생애 첫 집이면 집값의 {LTV['생애 첫 집']}%까지"                        # 두 줄이 같은 꼴·같은 크기 — 한 줄에 두 조건을 붙이면 어느 % 에 붙는 말인지 헷갈림 (2026-12-28 두 번째 확인)
 LESS = "→ 위 금액과 견줘 적은 쪽"                                          # '둘 중 적은 쪽'은 40%와 70% 가운데로 읽혔음 → 무엇과 견주는지 적음
 assert LTV["안 팔고 더 삼"] == 0
@@ -380,7 +380,7 @@ def memo_mean(t=0, **kw) -> dict:
     return memo(t, lines=lines, bar={**_BAR, "t": ["p_nine", -0.15], "hs": [["p_nine", HIGH, 0.7], ["p_less", LOW, 0.8]], "out": hid}, under=[[-9, *_LESSLINE, gone], [["p_you", 2.5], 300, -188, 240]], **kw)
 
 
-ASK_HINT = (f"서울 {PRICE}억까지는 {CAP6}억과 집값의 {LTV['그 밖']}% 중 적은 쪽", f"생애 첫 집은 {LTV['생애 첫 집']}%, 지방은 한도가 다름")       # 말에는 없는 두 조건: 빼면 8억 집을 8-6=2억으로 셈함(실제로는 40%·70% 가 먼저 걸림), 지방 사람은 답을 못 함 (F94·F114)
+ASK_HINT = (f"서울 {PRICE}억까지는 {CAP6}억과 집값의 {LTV['그 밖']}% 중 적은 쪽", f"생애 첫 집은 {LTV['그 밖']}% 대신 {LTV['생애 첫 집']}%, 지방은 다름")       # 말에는 없는 두 조건: 빼면 8억 집을 8-6=2억으로 셈함(실제로는 40%·70% 가 먼저 걸림), 지방 사람은 답을 못 함 (F94·F114)
 
 
 def memo_ask(t=0, *, out=None, **kw) -> dict:

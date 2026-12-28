@@ -140,7 +140,7 @@ CAPITAL = (795, 179)                                                 # hp_iss61n
 put(VIS, "c1_split", [
     sky("hp_iss61n", [[0, [0, 0, 1]]], grade="contrast(1.08) brightness(1.95)"), lit(twinkle=0.6),
     _hole("local", *CAPITAL, 105, 190, 0.5, **FADE, dur=0.7), when(2020),
-    say("local", f"지방, 2025년까지 {LOCAL_DOWN}년 연속 하락", 1800, 650, 72, align="right", weight=800, out="seoul", **GONE, **FADE),
+    say("local", f"지방 아파트값, 2025년까지 {LOCAL_DOWN}년 연속 하락", 1800, 650, 72, align="right", weight=800, out="seoul", **GONE, **FADE),
     big("p9", R25, 1800, 430, 190, align="right", **STAMP), say("p9", "2025년 서울 평균", 1800, 525, 60, align="right", **FADE), air()],
     {"cue": {"local": "아파트값이", "seoul": "서울은", "p9": "9%"}, "pic": 0.4, **QUIET, "cam": [(-1, 935, 470, 1.36, 0.5), (0, 945, 470, 1.42, 3.8), ("seoul", 940, 270, 1.9, 3.0)],
      "sfx": [{"cue": "p9", "at": 0.0, "type": "m_place", "gain": 0.3}]}, drift=0.004, **SOFT)

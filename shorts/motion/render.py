@@ -117,6 +117,8 @@ def _render_range(scene: str, data: dict, a: int, b: int, fps: int, crf: int, pa
             k, done, fails = a, 0, 0
             while k < b:
                 try:
+                    if not done:                                     # 새로 연 브라우저의 첫 장은 글 그늘이 다르게 나옴(한 장만 어두워 깜빡임) → 같은 장을 한 번 그려 버리고 시작
+                        page.evaluate("async ([t, f]) => { let u = window.__frame(t, f); for (let i = 0; i < 4 && window.__pendingLoads && window.__pendingLoads.length; i++) { await Promise.all(window.__pendingLoads.splice(0)); u = window.__frame(t, f); } return u; }", [k / fps, "jpeg"])
                     url = page.evaluate("async ([t, f]) => { let u = window.__frame(t, f); for (let i = 0; i < 4 && window.__pendingLoads && window.__pendingLoads.length; i++) { await Promise.all(window.__pendingLoads.splice(0)); u = window.__frame(t, f); } return u; }", [k / fps, "jpeg"])
                 except Exception as e:                                # 렌더러가 죽음 → 새 브라우저로 같은 프레임부터
                     fails += 1
