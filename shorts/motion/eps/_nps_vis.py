@@ -162,7 +162,7 @@ put("f_100", "전경(1969년 거리, 사람들)", "vault", [
     num(0.3, "문제는 사람 수", 960, 380, size=150, plate=DARKP, z=6, out="w"),
     txt(0.3, "1969년 서울", 960, 180, size=52, plate=DARKP, z=6, out="w"),
     piece("np_crowd", 0, x=960, y=480, old=[[0, 0], ["a", 29, 1.2], ["b", 150, 3.2]]),
-    txt(0.3, "내는 사람 100명", 500, 110, size=60, color=YEL),
+    txt("w", "내는 사람 100명", 500, 110, size=60, color=YEL),
     txt("a", "받는 어르신 29명", 1370, 110, size=60, color=MINT, out="b"),
     num("b", "2070년 150명", 1370, 105, size=92, color="#ffffff", plate=REDP),
 ], {"cue": {"w": "지금은", "a": "29명을", "b": "2070년에는"}, "amb": ("n_vault", 0.12), "sfx": [sfx("m_sub", "b", 0.4)]}, bg="dark")
@@ -294,7 +294,7 @@ put("r_must", "중간(통장)", "night", [
 # ================================================================ 4장 — 1982년 미국 (정점)
 put("e_ask", "전경(빈 저수조)", "vault", [
     piece("np_tank", 0, x=960, y=470, w=980, h=540, lvl=[[0, 0.5], [0.2, 0.0, 3.0]], flo=[[0, 1], ["z", 0]], labs=["", "", "연금"], z=0),
-    num("z", "0원", 960, 470, size=280, color="#ffffff", z=1, out="u"),
+    num("z", "0원", 960, 440, size=260, color="#ffffff", plate=REDP, z=1, out="u"),
     film("np_39_crowd", t="u", z=2),
     txt("u", "1939년 미국 정부 영화", 960, 100, size=48, plate=DARKP, z=3),
     num("u", "먼저 겪을 뻔한 나라", 960, 440, size=120, plate=DARKP, z=3),
@@ -313,7 +313,7 @@ put("e_nov", "초근접(빈 항아리)", "us82", [
     txt(0.2, "1962년 미국 정부 영화", 960, 100, size=48, plate=DARKP, z=3, out="a"),
     txt(0.2, "이틀 뒤", 960, 250, size=80, plate=DARKP, z=3, out="a"),
     piece("np_jars", "a", x=960, y=700, W=520, w=560, h=500, jars=[{"s": "노령연금 기금", "lvl": [["a", 0.03]]}], z=0),
-    num("a", "모자란다", 960, 380, size=240, color="#ffffff", z=3, out="c"),
+    num("a", "모자란다", 960, 400, size=240, color="#ffffff", plate=REDP, z=3, out="c"),
     piece("np_check", "c", x=960, y=430, n=16, z=1),
     txt("c", "수표는 이미 다 뿌려졌다", 960, 120, size=72, plate=REDP, z=3),
 ], {"cue": {"a": "잔액이", "c": "수표는"}, "amb": ("n_vault", 0.05), "sfx": [sfx("n_door", "a", 2.6), sfx("rustle", "c", 0.4)]}, bg="office82", drift=0.10)
@@ -390,7 +390,7 @@ put("h_two", "중간(빈 달 채우기)", "now", [
 
 put("h_three", "전경(받는 나이)", "now", [
     piece("np_phone", 0, x=560, y=430, w=880, h=660, title="국민연금공단 앱", rows=_ROWS(-9, -9, "a")),
-    piece("np_bars", 0.2, x=1440, y=700, items=[{"s": "60세", "v": 70, "lab": "-30%", "t": "b", "c": CORAL, "lc": RED}, {"s": "65세", "v": 100, "lab": "100%", "t": "s", "c": TEAL}, {"s": "70세", "v": 136, "lab": "+36%", "t": "c", "c": "#e0a526"}], h=430, bw=170, gap=100, vmax=136, size=54),
+    piece("np_bars", 0.2, x=1440, y=700, items=[{"s": "60세", "v": 70, "lab": "-30%", "t": "b", "c": CORAL, "lc": RED}, {"s": "65세", "v": 100, "lab": "100%", "t": "s", "c": TEAL}, {"s": "70세", "v": 136, "lab": "+36%", "t": "c", "c": "#e0a526"}], h=430, bw=140, gap=150, vmax=136, size=50),
 ], {"cue": {"a": "언제부터", "s": "65세가", "b": "30%가", "c": "36%가"}, "amb": ("n_bank", 0.10), "sfx": [sfx("n_ding", "a", 0.4), sfx("n_coin", "b", 0.4), sfx("n_coins", "c", 0.4)]}, bg="desk", group="phone")
 
 # ================================================================ 끝
