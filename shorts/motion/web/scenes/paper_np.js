@@ -207,7 +207,7 @@
     ln(ctx, x0 - bw * 0.8, 0, -x0 + bw * 0.8, 0, 6, ink);
     a.forEach((b, i) => { const t0 = at(info, b.t || 0) + (b.t ? 0 : i * 0.14), q = eo(seg(age, t0, t0 + 0.9)), h = Math.max(2, (H * b.v) / mx) * q, x = x0 + i * (bw + gap), c = b.c || TEAL;
       if (q > 0) { const n = Math.max(1, Math.round(h / 24)), hh = h / n; for (let j = 0; j < n; j++) { const dx = Math.sin(j * 2.3 + i) * 3; box(ctx, x - bw / 2 + dx, -(j + 1) * hh, bw, hh, Math.min(10, hh / 2), j % 2 ? c : (b.c2 || c), 2.5, 'rgba(12,28,32,0.65)'); ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(x - bw / 2 + dx + 12, -(j + 1) * hh + 4, bw * 0.16, hh - 8); } }
-      if (b.lab && q > 0.4) { ctx.save(); ctx.globalAlpha *= seg(q, 0.4, 0.9); T(ctx, b.lab, x, -h - 58, b.size || 80, b.lc || ink, { font: SERIF, tag: 'np_bar', plate: it.plate || 'rgba(255,253,243,0.88)' }); ctx.restore(); }
+      if (b.lab && q > 0.4) { ctx.save(); ctx.globalAlpha *= seg(q, 0.4, 0.9); T(ctx, b.lab, x, -h - 58, b.size || it.lsz || 80, b.lc || ink, { font: SERIF, tag: 'np_bar', plate: it.plate || 'rgba(255,253,243,0.88)' }); ctx.restore(); }
       if (b.s) T(ctx, b.s, x, 50, it.ls || 46, ink, { tag: 'np_bar', plate: 'rgba(255,253,243,0.88)' }); recM(ctx, x - bw / 2, -h, x + bw / 2, 0, 'np_bars'); });
   }, 0.1);
 
