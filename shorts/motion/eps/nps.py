@@ -1,4 +1,4 @@
-"""경제 롱폼 9편 '국민연금, 나는 얼마 받을까' (2026-12-28, 대본 허락 전).
+"""경제 롱폼 9편 '국민연금, 나는 얼마 받을까' (2026-12-28, 사용자 대본 3판).
 
 대본 = _nps_script.py (원문 대조 scratchpad/nps/*.md), 화면 = _nps_vis.py(없으면 임시 화면), 자료표 = _nps_assets.py.
 python -m shorts paper nps
@@ -10,7 +10,7 @@ from ._kit import I
 from ._oa import V
 from ._nps_script import S, YT, say
 
-HERO = ["어머니", "남편", "예순 살 가입자", "그 가입자", "직장인", "노인들", "레이건", "재무부 장관"]   # 어머니 = 신문 칼럼 속 83세 (이 편의 보통 사람, a_mom → b_43 → h_mom)
+HERO = ["어머니", "어르신", "직장인", "1990년생", "노인들", "레이건", "재무부 장관"]   # 어머니 = 신문 칼럼 속 83세 (이 편의 보통 사람, a_mom → b_43 → h_mom)
 JARGON = ["보험료율", "유족연금", "기금"]
 PLAIN_EN: list = []
 
@@ -61,15 +61,15 @@ def nps() -> dict:
     pin_edges(beats)
     return {"key": "nps", "series": "econ", "length": (8, 10), "look": "mint", "still": True, "file": "ECON_09_nps", "yt_title": YT,
             "desc": "", "title": ["", ""], "beats": beats, "images": IMAGES, "size": [1920, 1080], "style": "collage",
-            "mood": "calm", "music_vary": True, "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
+            "mood": "pension", "music_vary": True, "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
             "mascot": False, "page": 30, "hook_gap": 60, "workers": 3, "outro": 6.0, "crf": 22, "tc_silence": 200,
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
             "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0, "gap_lift": 7.0},
             "nine": False, "thumb_by_user": True,
-            "r85_rules": {"fall": (0.35, 0.68), "first_num": 12.0}, "promise": ["연금"],
+            "r85_rules": {"fall": (0.35, 0.72), "first_num": 12.0}, "promise": ["연금"],
             "hero": HERO, "jargon": JARGON, "plain_en": PLAIN_EN,
             "story": {"claim": "매달 받는 돈은 1990년대생부터 거의 같고 내는 돈과 낸 기간이 달라진다, 기금이 비어도 끊긴다기보다 법이 다시 바뀐다",
-                      "words": ["연금", "내"], "fall": keys.index("e_nov"), "turn": keys.index("f_law")},
+                      "words": ["연금", "내"], "fall": keys.index("e_nov"), "turn": keys.index("g_law")},
             "next": "", "footage": sorted({it["clip"] for b in beats for it in b["vis"].get("items", []) if it.get("clip")}),
             "assets": {"films": FILMS, "footage": FOOTAGE, "images": dict(_DL), "film_vf": FILM_VF}}
 

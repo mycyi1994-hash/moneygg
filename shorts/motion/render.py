@@ -334,7 +334,7 @@ def _compose_music(meta: dict, duration: float, out_path: Path, mood: str, seed:
         from ..media.mystery import compose_mystery, hit_times
         audio = compose_mystery(duration, meta.get("plan"), meta.get("sfx", []), seed=seed)
         protect = hit_times(meta.get("plan"), meta.get("sfx", []))
-    elif mood in ("calm", "noir", "ai", "mint", "docfilm", "mintnoir", "goldrush", "seventies", "walton", "jung", "mcap", "aimid", "depr"):  # 롱폼: calm 편안한 · noir 실화 다큐 · ai 현대 AI 채널 (모두 아주 작게) — 효과음·환경음은 따로 또렷하게
+    elif mood in ("calm", "noir", "ai", "mint", "docfilm", "mintnoir", "goldrush", "seventies", "walton", "jung", "mcap", "aimid", "depr", "pension"):  # 롱폼: calm 편안한 · noir 실화 다큐 · ai 현대 AI 채널 (모두 아주 작게) — 효과음·환경음은 따로 또렷하게
         from ..media.mystery import hit_times
         import numpy as np
         if mood == "calm":
@@ -361,6 +361,8 @@ def _compose_music(meta: dict, duration: float, out_path: Path, mood: str, seed:
             from ..media.ammusic import compose_aimid as compose
         elif mood == "depr":                                        # 경제 롱폼 8편 대공황 전 먼저 무너진 산업: 마림바·우드블록 · 클라리넷·밴조·튜바 · 비올라·하프 (2026-12-23)
             from ..media.dpmusic import compose_depr as compose
+        elif mood == "pension":                                     # 경제 롱폼 9편 국민연금: 멜로디카·보사 기타 · 신스 아르페지오 · 풍금 · 호른과 첼로 (2026-12-29)
+            from ..media.npmusic import compose_pension as compose
         else:
             from ..media.noir import compose_noir as compose
         res = compose(duration, meta.get("plan"), meta.get("sfx", []), seed=seed, music=bool(meta.get("bgm", True)),
