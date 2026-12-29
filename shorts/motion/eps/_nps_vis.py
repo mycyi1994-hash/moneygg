@@ -27,6 +27,9 @@ AIR = {"now": ("dust", 0.25), "vault": ("dust", 0.3), "warm": ("dust", 0.5), "us
 
 
 def put(k, shot, era, items, kw=None, bg=None, **vk):
+    for _it in items:                                                  # 다음 글이 뜨기 전에 다 사라지게 (겹침 방지)
+        if isinstance(_it.get("out"), str) and _it["out"] != "end":
+            _it.setdefault("odt", -0.32)
     assert k in CAP, k
     its = ([I("np_bg", 0, kind=bg, **CEN, z=-3, **N)] if bg else []) + items
     vk.setdefault("dark", True)
@@ -113,6 +116,9 @@ put("o_q", "분할(세 장면 예고)", "vault", [
     film("np_60_wall", t="b", z=2, zoom=[1.05, 1.1]),
     num("b", "몇 년생이 얼마를?", 960, 440, size=110, plate=DARKP, z=3, out="c"),
     film("np_39_letter", t="c", z=2),
+    txt("b", "1960년 서울", 960, 100, size=48, plate=DARKP, z=3, out="c"),
+    txt("c", "1939년 미국 정부 영화", 330, 100, size=48, plate=DARKP, z=3, out="u"),
+    txt("u", "1962년 미국 정부 영화", 960, 100, size=48, plate=DARKP, z=3),
     num("c", "기금이 비면?", 960, 440, size=130, plate=DARKP, z=3, out="u"),
     film("np_62_reel", t="u", z=2),
     num("u", "1982년 미국", 960, 440, size=170, z=3, plate=DARKP),
@@ -231,6 +237,7 @@ put("c_164", "중간(세 세대)", "now", [
 put("c_pay", "근접(명세서)", "now", [
     piece("np_slip", 0, x=510, y=430, w=800, title="2026년 월급 300만 원", rows=[["국민연금", "142,500원"], ["보험료율", "9.5%"]], hot={"row": 0, "t": "a"}, z=1),
     piece("np_slip", "b", x=1410, y=430, w=800, title="2033년 월급 300만 원", rows=[["국민연금", "195,000원"], ["보험료율", "13%"]], hot={"row": 0, "t": "c"}, z=2),
+    num(0.2, "내는 돈이 오른다", 1430, 430, size=96, plate=DARKP, out="b"),
     num("c", "매달 +52,500원", 960, 745, size=80, plate=REDP, z=3),
 ], {"cue": {"a": "14만", "b": "13%가", "c": "19만"}, "amb": ("n_bank", 0.10), "sfx": [sfx("n_print", 0.1, 0.4), sfx("n_print", "b", 0.4)]}, bg="desk")
 
@@ -289,6 +296,7 @@ put("e_ask", "전경(빈 저수조)", "vault", [
     piece("np_tank", 0, x=960, y=470, w=980, h=540, lvl=[[0, 0.5], [0.2, 0.0, 3.0]], flo=[[0, 1], ["z", 0]], labs=["", "", "연금"], z=0),
     num("z", "0원", 960, 470, size=280, color="#ffffff", z=1, out="u"),
     film("np_39_crowd", t="u", z=2),
+    txt("u", "1939년 미국 정부 영화", 960, 100, size=48, plate=DARKP, z=3),
     num("u", "먼저 겪을 뻔한 나라", 960, 440, size=120, plate=DARKP, z=3),
 ], {"cue": {"z": "0원이", "u": "우리보다"}, "amb": ("n_vault", 0.12), "sfx": [sfx("n_coins", 0.2, 0.35), sfx("m_sub", "z", 0.45)]}, bg="dark")
 
@@ -302,7 +310,8 @@ put("e_open", "중간(우편함)", "us82", [
 
 put("e_nov", "초근접(빈 항아리)", "us82", [
     film("np_62_cards", z=2, out="a"),
-    txt(0.2, "이틀 뒤", 960, 130, size=80, plate=DARKP, z=3, out="a"),
+    txt(0.2, "1962년 미국 정부 영화", 960, 100, size=48, plate=DARKP, z=3, out="a"),
+    txt(0.2, "이틀 뒤", 960, 250, size=80, plate=DARKP, z=3, out="a"),
     piece("np_jars", "a", x=960, y=700, W=520, w=560, h=500, jars=[{"s": "노령연금 기금", "lvl": [["a", 0.03]]}], z=0),
     num("a", "모자란다", 960, 380, size=240, color="#ffffff", z=3, out="c"),
     piece("np_check", "c", x=960, y=430, n=16, z=1),
@@ -315,19 +324,21 @@ put("e_loan", "중간(재무부 방)", "us82", [
     piece("np_jars", 0, x=1210, y=700, gx=560, w=360, h=420, jars=_J1, flow=[{"a": 1, "b": 0, "t": "m", "d": 3.4}]),
     num("m", "5억 8,100만 달러", 1210, 90, size=96, plate=GOLDP, out="s"),
     film("np_39_letter", t="s", z=2),
+    txt("s", "1939년 미국 정부 영화", 330, 100, size=48, plate=DARKP, z=3),
     txt("s", "간신히 부도를 면함", 960, 600, size=80, plate=GOLDP, z=3),
 ], {"cue": {"f": "급히", "m": "5억", "s": "노인들이"}, "amb": ("rain", 0.16), "sfx": [sfx("n_coins", "m", 0.6)]}, bg="office82")
 
 put("e_june", "전경(항아리 셋)", "us82", [
     piece("np_jars", 0, x=960, y=700, gx=560, w=350, h=400, jars=[{"s": "노령연금", "lvl": [[0, 0.30], [0.4, 0.03, 1.2], ["h", 0.36, 2.2]]}, {"s": "장애연금", "lvl": [[0, 0.34], ["h", 0.14, 2.2]]}, {"s": "노인 병원비", "lvl": [[0, 0.72], ["h", 0.42, 2.2]]}], flow=[{"a": 2, "b": 0, "t": "h", "d": 3.2}], out="n"),
     film("np_62_print", t="n", z=2),
+    txt("n", "1962년 미국 정부 영화", 960, 100, size=48, plate=DARKP, z=3),
     num("n", "175억 달러", 960, 330, size=200, plate=DARKP, z=3),
     txt("j", "이듬해 6월까지만 버틸 돈", 960, 560, size=72, plate=REDP, z=3),
 ], {"cue": {"h": "병원비를", "n": "두", "j": "이듬해"}, "amb": ("rain", 0.14), "sfx": [sfx("n_coins", "h", 0.5), sfx("n_print", "n", 0.5)]}, bg="office82")
 
 put("e_sign", "삽입(연설 원문)", "us82", [
     num(0.3, "1983년 4월 20일", 960, 330, size=130, plate=DARKP, z=3, out="q"),
-    txt(1.0, "레이건 대통령, 백악관 잔디밭", 960, 520, size=60, plate=DARKP, z=3, out="q"),
+    txt(1.0, "레이건 대통령, 새 연금법 서명", 960, 520, size=60, plate=DARKP, z=3, out="q"),
     I("gr_dual", "q", x=960, y=400, w=1640, lines=[{"en": "Just a few months ago, there was legitimate alarm", "ko": "", "t": "q", "hl": [31, 49]}, {"en": "that social security would soon run out of money.", "ko": "", "t": "r", "hl": [27, 48]}], size=64, paper=True, head="레이건 대통령 서명식 연설, 1983년 4월 20일", z=3, **N),
 ], {"cue": {"q": '"불과', "r": "바닥날"}, "amb": ("wind", 0.12), "sfx": [sfx("rustle", "q", 0.35)]}, bg="street82")
 
@@ -335,7 +346,8 @@ put("e_cost", "중간(새 규칙)", "us82", [
     ch("np_usold", 360, 560, 0.72, moods=[[0, "calm"], ["a", "worry"]], look=0.5, seed=9),
     piece("np_slip", 0, x=1230, y=420, w=1080, rh=128, title="1983년 미국 새 연금법", rows=[["보험료", "앞당겨 올림"], ["다 받는 나이", "65 → 67세"], ["연금에", "세금"]], hot={"row": 1, "t": "a"}, out="s"),
     film("np_39_couple", t="s", z=2, zoom=[1.0, 1.08]),
-    txt("s", "지급은 멈추지 않음", 960, 150, size=72, plate=DARKP, z=3),
+    txt("s", "1939년 미국 정부 영화", 960, 100, size=48, plate=DARKP, z=3),
+    txt("s", "지급은 멈추지 않음", 960, 450, size=72, plate=DARKP, z=3),
     num("z", "조건이 나빠짐", 960, 640, size=120, plate=REDP, z=3),
 ], {"cue": {"s": "지급은", "a": "67세로", "z": "조건이"}, "amb": ("wind", 0.14), "sfx": [sfx("n_print", 0.1, 0.4), sfx("m_stamp", "z", 0.5)]}, bg="street82")
 
@@ -378,7 +390,7 @@ put("h_two", "중간(빈 달 채우기)", "now", [
 
 put("h_three", "전경(받는 나이)", "now", [
     piece("np_phone", 0, x=560, y=430, w=880, h=660, title="국민연금공단 앱", rows=_ROWS(-9, -9, "a")),
-    piece("np_bars", "s", x=1440, y=700, items=[{"s": "60세", "v": 70, "lab": "-30%", "t": "b", "c": CORAL, "lc": RED}, {"s": "65세", "v": 100, "lab": "100%", "t": "s", "c": TEAL}, {"s": "70세", "v": 136, "lab": "+36%", "t": "c", "c": "#e0a526"}], h=430, bw=170, gap=90, vmax=136, size=66),
+    piece("np_bars", 0.2, x=1440, y=700, items=[{"s": "60세", "v": 70, "lab": "-30%", "t": "b", "c": CORAL, "lc": RED}, {"s": "65세", "v": 100, "lab": "100%", "t": "s", "c": TEAL}, {"s": "70세", "v": 136, "lab": "+36%", "t": "c", "c": "#e0a526"}], h=430, bw=170, gap=100, vmax=136, size=54),
 ], {"cue": {"a": "언제부터", "s": "65세가", "b": "30%가", "c": "36%가"}, "amb": ("n_bank", 0.10), "sfx": [sfx("n_ding", "a", 0.4), sfx("n_coin", "b", 0.4), sfx("n_coins", "c", 0.4)]}, bg="desk", group="phone")
 
 # ================================================================ 끝
