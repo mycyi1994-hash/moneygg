@@ -131,8 +131,8 @@
     ctx.fillStyle = TEAL; ctx.beginPath(); ctx.roundRect(x0, y0, W, 100, [16, 16, 0, 0]); ctx.fill(); T(ctx, it.title || '', x0 + 46, y0 + 52, 50, '#fff', { align: 'left', tag: 'np_book' });
     for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(-x0 - 60 - i * 34, y0 + 50, 9, 0, TAU); ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.3 * Math.sin(age * 2 - i)})`; ctx.fill(); }
     rows.forEach((r, i) => { const y = y0 + 120 + i * rh; ctx.fillStyle = i % 2 ? 'rgba(15,127,120,0.05)' : 'rgba(15,127,120,0.12)'; ctx.fillRect(x0 + 16, y, W - 32, rh - 8);
-      const t0 = at(info, r.t || 0), q = seg(age, t0, t0 + 0.55); if (q <= 0) return; ctx.save(); ctx.beginPath(); ctx.rect(x0, y - 10, W * q, rh + 10); ctx.clip();
-      T(ctx, r.a, x0 + 56, y + rh / 2 - 4, r.as || 48, '#33474a', { align: 'left', weight: 700, tag: 'np_book' }); T(ctx, r.b, -x0 - 56, y + rh / 2 - 4, r.size || 66, r.c || INK, { align: 'right', font: SERIF, tag: 'np_book' }); ctx.restore();
+      const t0 = at(info, r.t || 0), q = seg(age, t0, t0 + 0.55); T(ctx, r.a, x0 + 56, y + rh / 2 - 4, r.as || 48, '#33474a', { align: 'left', weight: 700, tag: 'np_book' }); if (q <= 0) return; ctx.save(); ctx.beginPath(); ctx.rect(x0, y - 10, W * q, rh + 10); ctx.clip();
+      T(ctx, r.b, -x0 - 56, y + rh / 2 - 4, r.size || 66, r.c || INK, { align: 'right', font: SERIF, tag: 'np_book' }); ctx.restore();
       if (q < 1) { ctx.fillStyle = '#26363a'; ctx.fillRect(x0 + W * q - 10, y - 4, 20, rh); } });
     recM(ctx, x0, y0, -x0, -y0, 'np_book'); ctx.restore();
   }, 0.1);
@@ -218,7 +218,7 @@
     for (let i = 0; i < H / 40; i++) { [x0 + 18, -x0 - 18].forEach((x) => { ctx.beginPath(); ctx.arc(x, y0 + 24 + i * 40, 7, 0, TAU); ctx.fillStyle = 'rgba(30,50,60,0.22)'; ctx.fill(); }); }
     T(ctx, it.title || '급여명세서', 0, y0 + 66, 54, INK, { tag: 'np_slip' }); ln(ctx, x0 + 50, y0 + 112, -x0 - 50, y0 + 112, 5, INK);
     rows.forEach(([a, b], i) => { const y = y0 + 130 + i * rh, t0 = it.hot && it.hot.row === i ? at(info, it.hot.t) : 1e9, q = eo(seg(age, t0, t0 + 0.5)); if (q > 0) { ctx.fillStyle = 'rgba(255,200,61,0.75)'; ctx.fillRect(x0 + 44, y + 12, (W - 88) * q, rh - 20); } if (b) { T(ctx, a, x0 + 66, y + rh / 2 + 2, 46, '#3a4d54', { align: 'left', weight: 700, tag: 'np_slip' }); T(ctx, b, -x0 - 66, y + rh / 2 + 2, 60, INK, { align: 'right', font: SERIF, tag: 'np_slip' }); } else T(ctx, a, 0, y + rh / 2 + 2, it.ts || 58, INK, { font: SERIF, tag: 'np_slip' }); ln(ctx, x0 + 50, y + rh, -x0 - 50, y + rh, 2, 'rgba(30,50,60,0.22)'); });
-    if (it.gap) { const t0 = at(info, it.gap.t), q = eo(seg(age, t0, t0 + 0.5)); if (q > 0) { ctx.save(); ctx.globalAlpha *= q; ctx.translate(0, H / 2 - (it.gap.dy || 80)); ctx.rotate(-0.05); box(ctx, -360, -58, 720, 116, 12, 'rgba(255,255,255,0.95)', 9, '#c8361f'); T(ctx, it.gap.s, 0, 2, 58, '#c8361f', { tag: 'np_stamp' }); ctx.restore(); } }
+    if (it.gap) { const t0 = at(info, it.gap.t), q = eo(seg(age, t0, t0 + 0.5)); if (q > 0) { ctx.save(); ctx.globalAlpha *= q; ctx.translate(it.gap.dx || 0, H / 2 - (it.gap.dy || 80)); ctx.rotate(-0.05); box(ctx, -(it.gap.w || 720) / 2, -58, it.gap.w || 720, 116, 12, 'rgba(255,255,255,0.95)', 9, '#c8361f'); T(ctx, it.gap.s, 0, 2, 58, '#c8361f', { tag: 'np_stamp' }); ctx.restore(); } }
     recM(ctx, x0, y0, -x0, -y0, 'np_slip'); ctx.restore();
   }, 0.1);
 
