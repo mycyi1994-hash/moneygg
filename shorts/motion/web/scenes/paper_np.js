@@ -160,7 +160,7 @@
 
   // ============================================================ 기금 저수조 {lvl:[[t, 0~1]], inn, inv, out (흐름 0~1 또는 [[t,v]]), labs, w, h}
   RAW('np_tank', (ctx, it, k, age, info) => {
-    const W = it.w || 760, H = it.h || 560, v = keyv(info, it.lvl, age, 0.7, it.dur || 2.4), f = (q) => (Array.isArray(q) ? keyv(info, q, age, 0, 1.2) : q || 0), inn = f(it.inn), inv = f(it.inv), out = f(it.out), x0 = -W / 2, y0 = -H / 2;
+    const W = it.w || 760, H = it.h || 560, v = keyv(info, it.lvl, age, 0.7, it.dur || 2.4), f = (q) => (Array.isArray(q) ? keyv(info, q, age, 0, 1.2) : q || 0), inn = f(it.inn), inv = f(it.inv), out = f(it.flo), x0 = -W / 2, y0 = -H / 2;
     const flow = (x, y, w, h, q, c) => { if (q <= 0.01) return; const ww = w * q; ctx.fillStyle = c; ctx.fillRect(x - ww / 2, y, ww, h); ctx.fillStyle = 'rgba(255,255,255,0.45)'; for (let i = 0; i < 5; i++) { const yy = y + ((age * 420 + i * (h / 5)) % h); ctx.fillRect(x - ww * 0.3, yy, ww * 0.18, Math.min(34, y + h - yy)); } };
     const pipe = (x, y, dir, lab) => { box(ctx, x - 60, y - 130, 120, 96, 6, '#5d747a', 5); box(ctx, x - 74, y - 48, 148, 34, 6, '#7b949a', 5); if (lab) T(ctx, lab, x + dir * 0, y - 172, 46, '#fff', { tag: 'np_tank', plate: 'rgba(6,37,43,0.9)' }); };
     const surf = y0 + H - (H - 24) * clamp(v);
@@ -170,7 +170,7 @@
     ctx.save(); ctx.beginPath(); ctx.moveTo(x0, y0 + H); ctx.lineTo(x0, surf); for (let x = x0; x <= -x0; x += 16) ctx.lineTo(x, surf + Math.sin(x * 0.02 + age * 2.6) * 7 + Math.sin(x * 0.045 - age * 1.9) * 4); ctx.lineTo(-x0, y0 + H); ctx.closePath(); ctx.fillStyle = grad(ctx, y0, y0 + H, ['#ffd968', '#f0b42e', '#c98a1c']); ctx.fill(); ctx.clip();
     for (let i = 0; i < 40; i++) { const r = M.rng(i + 7), cx = x0 + r() * W, cy = y0 + H - r() * H * 0.95 + Math.sin(age * 0.9 + i) * 8, s = 17 + r() * 10; ctx.beginPath(); ctx.ellipse(cx, cy, s, s * (0.5 + 0.45 * Math.abs(Math.sin(age * 0.8 + i))), 0, 0, TAU); ctx.fillStyle = 'rgba(255,240,170,0.55)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(140,90,10,0.45)'; ctx.stroke(); } ctx.restore();
     ctx.lineWidth = 12; ctx.strokeStyle = '#d8efec'; ctx.beginPath(); ctx.moveTo(x0, y0 - 6); ctx.lineTo(x0, y0 + H); ctx.lineTo(-x0, y0 + H); ctx.lineTo(-x0, y0 - 6); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x0 + 26, y0 + 20, 26, H - 50);
-    if (it.out != null) { box(ctx, -x0 + 4, y0 + H - 92, 110, 62, 6, '#5d747a', 5); flow(-x0 + 104, y0 + H - 30, 64, 170, out * clamp(v * 12), '#f0b42e'); if ((it.labs || [])[2]) T(ctx, it.labs[2], -x0 + 130, y0 + H - 142, 46, '#fff', { tag: 'np_tank', plate: 'rgba(150,40,24,0.92)' }); }
+    if (it.flo != null) { box(ctx, -x0 + 4, y0 + H - 92, 110, 62, 6, '#5d747a', 5); flow(-x0 + 104, y0 + H - 30, 64, 170, out * clamp(v * 12), '#f0b42e'); if ((it.labs || [])[2]) T(ctx, it.labs[2], -x0 + 130, y0 + H - 142, 46, '#fff', { tag: 'np_tank', plate: 'rgba(150,40,24,0.92)' }); }
     recM(ctx, x0, y0, -x0, y0 + H, 'np_tank');
   }, 0.1);
 
@@ -186,7 +186,7 @@
   // ============================================================ 100명이 몇 명을 맡나 {old:[[t, n]]}
   function dude(ctx, x, y, s, c, cane) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y - s * 0.62, s * 0.25, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.roundRect(x - s * 0.27, y - s * 0.34, s * 0.54, s * 0.72, s * 0.2); ctx.fill(); if (cane) ln(ctx, x + s * 0.42, y - s * 0.12, x + s * 0.42, y + s * 0.38, s * 0.09, c); }
   RAW('np_crowd', (ctx, it, k, age, info) => {
-    const v = keyv(info, it.old, age, 29, it.dur || 2.4), n1 = it.pay || 100, C = 10, g = 58, ps = 46, hop = (i) => Math.max(0, Math.sin(age * 2 + i * 0.7)) * 4;
+    const v = keyv(info, it.old, age, 29, it.dur || 2.4), n1 = it.pay || 100, C = 10, g = 58, ps = 40, hop = (i) => Math.max(0, Math.sin(age * 2 + i * 0.7)) * 4;
     for (let i = 0; i < n1; i++) dude(ctx, -720 + (i % C) * g, -250 + Math.floor(i / C) * g, ps, `rgba(255,208,90,${0.8 + 0.2 * Math.sin(age * 1.4 + i)})`, 0);
     const n2 = Math.ceil(v), C2 = 15; for (let i = 0; i < n2; i++) { const q = clamp(v - i); ctx.save(); ctx.globalAlpha *= q; dude(ctx, 0 + (i % C2) * g, -250 + Math.floor(i / C2) * g - hop(i) - (1 - q) * 30, ps, i < 29 ? '#7ee8d6' : '#ff8d6a', 1); ctx.restore(); }
     recM(ctx, -750, -300, -170, 310, 'np_crowd'); recM(ctx, -30, -300, 30 + C2 * g, -250 + Math.ceil(n2 / C2) * g, 'np_crowd');
@@ -208,7 +208,7 @@
     a.forEach((b, i) => { const t0 = at(info, b.t || 0) + (b.t ? 0 : i * 0.14), q = eo(seg(age, t0, t0 + 0.9)), h = Math.max(2, (H * b.v) / mx) * q, x = x0 + i * (bw + gap), c = b.c || TEAL;
       if (q > 0) { const n = Math.max(1, Math.round(h / 24)), hh = h / n; for (let j = 0; j < n; j++) { const dx = Math.sin(j * 2.3 + i) * 3; box(ctx, x - bw / 2 + dx, -(j + 1) * hh, bw, hh, Math.min(10, hh / 2), j % 2 ? c : (b.c2 || c), 2.5, 'rgba(12,28,32,0.65)'); ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(x - bw / 2 + dx + 12, -(j + 1) * hh + 4, bw * 0.16, hh - 8); } }
       if (b.lab && q > 0.4) { ctx.save(); ctx.globalAlpha *= seg(q, 0.4, 0.9); T(ctx, b.lab, x, -h - 58, b.size || 80, b.lc || ink, { font: SERIF, tag: 'np_bar', plate: it.plate || 'rgba(255,253,243,0.88)' }); ctx.restore(); }
-      T(ctx, b.s, x, 50, it.ls || 46, ink, { tag: 'np_bar', plate: 'rgba(255,253,243,0.88)' }); recM(ctx, x - bw / 2, -h, x + bw / 2, 0, 'np_bars'); });
+      if (b.s) T(ctx, b.s, x, 50, it.ls || 46, ink, { tag: 'np_bar', plate: 'rgba(255,253,243,0.88)' }); recM(ctx, x - bw / 2, -h, x + bw / 2, 0, 'np_bars'); });
   }, 0.1);
 
   // ============================================================ 급여명세서 {rows:[[이름, 값]], hot:{row, t}}  /  법 조문도 같은 종이

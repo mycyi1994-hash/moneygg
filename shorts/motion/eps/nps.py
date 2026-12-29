@@ -64,7 +64,7 @@ def nps() -> dict:
             "mood": "pension", "music_vary": True, "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05,
             "mascot": False, "page": 30, "hook_gap": 60, "workers": 3, "outro": 6.0, "crf": 22, "tc_silence": 200,
             "tight": (0.9, 0.7), "breathe": (0.6, 0.85, 1.4), "jcut": 0.25, "cue_tail": 1.5,
-            "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0, "gap_lift": 7.0},
+            "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 11.0, "gap_lift": 7.0, "fx_free": ["n_door"]},
             "nine": False, "thumb_by_user": True,
             "r85_rules": {"fall": (0.35, 0.72), "first_num": 12.0}, "promise": ["연금"],
             "hero": HERO, "jargon": JARGON, "plain_en": PLAIN_EN,
