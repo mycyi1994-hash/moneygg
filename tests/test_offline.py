@@ -1045,6 +1045,7 @@ def test_plan_check():
 
 def _script_room_sim(root):
     """script-room 을 가짜 일꾼으로 단계마다 돌림: 한 단계만 하고 멈춤 · 다리는 앞·현 책임자 둘이 놓고 총 파트장이 고름 · 튀면 다시 둘이 ·
+    (2026-12-31 검증 뒤: 다리는 새 파트 책임자 혼자 세 안 → 독자 둘이 순서를 뒤집어 들음 · 전체 단계에 한 목소리 손질과 다시 세기)
     두 번에도 안 되면 통과라고 하지 않음 · 지도 문제는 지도로 돌려보냄 · 첫 독자에게 사용자 말·지도가 새지 않음."""
     import json
     import shutil
@@ -1057,16 +1058,16 @@ const src = require('fs').readFileSync(process.argv[1], 'utf8').replace('export 
 const AF = Object.getPrototypeOf(async function () {}).constructor
 const P = (n, part, o = {}) => ({ n, part, kind: '새것', note: 'x', moved: true, jump: false, ...o })
 const BASE = [P(1, '기'), P(2, '승'), P(3, '승'), P(4, '전'), P(5, '전'), P(6, '결')]
-const R = (paras = BASE, o = {}) => ({ paras, swap_ok: false, turn: 4, leave_at: '', leave_why: '', retell: 'r', best: [], dull: [], ...o })
+const R = (paras = BASE, o = {}) => ({ paras, swap_ok: false, turn: 4, leave_at: '', leave_why: '', retell: 'r', best: [], dull: [], voice: 4, voice_breaks: [], ...o })
 const JUMP = R([P(1, '기'), P(2, '승', { jump: true }), P(3, '승', { kind: '되풀이' })])
 async function run(a, o = {}) {
   const calls = [], reads = [...(o.reads || [])], verdicts = [...(o.verdicts || [])], picks = [...(o.picks || [])]
   const agent = async (p, q) => { calls.push({ role: q.agentType, label: q.label, prompt: p }); const k = Object.keys(q.schema.properties), has = (x) => k.includes(x)
     if (has('retell')) return reads.shift() || R()
     if (has('fixes')) return verdicts.shift() || { ok: true, why: '', fixes: [] }
-    if (has('worry')) return { worry: 'w', cannot: o.cannot || '', items: o.cannot ? [] : ['결과', '궁금증'].map(way => ({ way, tail: 'T', link: '', head: 'H' + q.label, screen: '' })) }
+    if (has('worry')) return { worry: 'w', cannot: o.cannot || '', items: o.cannot ? [] : ['결과', '궁금증'].map(way => ({ way, tail: 'T', link: '', head: 'H ' + way, screen: '' })) }
     if (has('edit')) return picks.length ? picks.shift() : { id: '나', why: '', edit: '' }
-    if (has('ranking')) return { ranking: [], per: [] }
+    if (has('ranking')) return { ranking: [], per: o.heard || [] }
     if (has('stop')) return { stop: [2, 1], per: [] }
     if (has('top')) return { top: [2, 1, 3], why: '' }
     if (has('order')) return { order: [], why: '', per: [] }
@@ -1086,7 +1087,9 @@ const NO = { ok: false, why: '', fixes: [{ owner: '다리', where: 'w', problem:
   stuck: await run({ step: 'seung' }, { verdicts: [NO, NO, NO] }), flat: await run({ step: 'jeon' }, { reads: [R(BASE, { turn: 0 }), R(BASE, { turn: 0 }), R(BASE, { turn: 0 })] }),
   tomap: await run({ step: 'jeon' }, { verdicts: [{ ok: false, why: '', fixes: [{ owner: '지도', where: 'w', problem: 'p', fix: 'f' }] }] }),
   nobridge: await run({ step: 'gyeol' }, { cannot: '이어지지 않음' }), nopick2: await run({ step: 'gyeol' }, { picks: [{ id: '', why: '다 이상', edit: '' }, { id: '', why: '또', edit: '' }] }),
-  whole: await run({ step: 'whole' }, { must: ['F1 틀림'] }), wholebad: await run({ step: 'whole' }, { fails: ['✗ 길이'] }),
+  whole: await run({ step: 'whole' }, { must: ['F1 틀림'], reads: [R(BASE, { voice: 3, voice_breaks: [5] })] }), wholebad: await run({ step: 'whole' }, { fails: ['✗ 길이'] }),
+  wholeworse: await run({ step: 'whole' }, { reads: [R(), R([...BASE.slice(0, 5), P(6, '결', { kind: '되풀이' })])] }),
+  bothjump: await run({ step: 'seung' }, { heard: [{ id: '안 가', jump: true, where: 'w', wonder: 'x' }, { id: '나', jump: false, where: '', wonder: 'y' }] }),
   nostep: await run({}), nopick: await run({ step: 'map' }) })))()
 """
     r = subprocess.run(["node", "-e", js, str(root / ".claude" / "workflows" / "script-room.js")], capture_output=True, text=True, timeout=60)
@@ -1100,23 +1103,31 @@ const NO = { ok: false, why: '', fixes: [{ owner: '다리', where: 'w', problem:
     assert X["gi"]["out"]["passed"] and [h["text"] for h in X["gi"]["out"]["hooks"]] == ["짧은 후킹 둘", "짧은 후킹 하나", "짧은 후킹 셋"]
     assert "가" * 40 not in X["gi"]["calls"][1]["prompt"] and "짧은 후킹 둘" in X["gi"]["calls"][5]["prompt"]                              # 5초 넘는 후킹은 뺌
     assert who("gi2") == ["part-writer", "audience-panel", "chief-editor"] and "3번" in X["gi2"]["calls"][0]["prompt"]
-    assert labels("seung") == ["승 책임자", "기 책임자: 다리", "승 책임자: 다리", "첫 독자: 다리", "총 파트장: 기→승 다리", "승 책임자: 합치기", "첫 독자", "총 파트장: 승 판정"], labels("seung")
+    assert labels("seung") == ["승 책임자", "승 책임자: 다리", "첫 독자: 다리 1", "첫 독자: 다리 2", "총 파트장: 기→승 다리", "승 책임자: 합치기", "첫 독자", "총 파트장: 승 판정"], labels("seung")
+    b1, b2 = (next(c["prompt"] for c in X["seung"]["calls"] if c["label"] == f"첫 독자: 다리 {i}") for i in (1, 2))
+    assert b1.index("[안 가]") < b1.index("[안 나]") and b2.index("[안 나]") < b2.index("[안 가]"), "독자 둘은 순서를 뒤집어 들음"
+    tally = next(c["prompt"] for c in X["bothjump"]["calls"] if c["label"] == "총 파트장: 기→승 다리")
+    assert '"id":"가","way":"결과","튄다고_한_독자":2' in tally and '"id":"나","way":"궁금증","튄다고_한_독자":0' in tally, tally[-400:]
     assert X["seung"]["out"]["passed"] and X["seung"]["out"]["bridge"]["from_to"] == "기→승"
     for k in X:                                                            # 첫 독자에게는 사용자 말·지도·근거·누구 안인지가 새지 않음
         for c in X[k]["calls"]:
             if c["role"] == "audience-panel":
-                assert not any(w in c["prompt"] for w in ("더 짧게", "05_지도", "05b_근거", "_script.py", "책임자의 안")), c["prompt"]
+                assert not any(w in c["prompt"] for w in ("더 짧게", "05_지도", "05b_근거", "_script.py", "책임자", "way", "worry")), c["prompt"]
             elif k == "seung":
                 assert "더 짧게" in c["prompt"], c["label"]
     j = labels("jump")                                                     # 넘어가는 문단이 튀면 두 책임자가 다시, 되풀이는 현 책임자가
-    assert j.count("기 책임자: 다리") == 2 and "승 책임자: 다리 바꿈" in j and "승 책임자: 고침 1" in j and X["jump"]["out"]["passed"], j
+    assert j.count("승 책임자: 다리") == 2 and "기 책임자: 다리" not in j and "승 책임자: 다리 바꿈" in j and "승 책임자: 고침 1" in j and X["jump"]["out"]["passed"], j
     assert "3번 문단은 되풀이" in next(c["prompt"] for c in X["jump"]["calls"] if c["label"] == "승 책임자: 고침 1")
     assert not X["stuck"]["out"]["passed"] and X["stuck"]["out"]["left"] and "먼저 말할 것" in X["stuck"]["out"]["next"] and labels("stuck").count("첫 독자") == 1
     assert not X["flat"]["out"]["passed"] and any("뒤집히지 않음" in x for x in X["flat"]["out"]["left"])                                   # 총 파트장이 통과시켜도 전이 안 뒤집히면 ✗
     for k in ("tomap", "nobridge", "nopick2"):
         assert X[k]["out"]["map_problem"] and not X[k]["out"]["passed"], k
-    assert who("whole") == ["audience-panel", "fact-checker", "chief-editor", "part-writer", "chief-editor", "writer"] and "F1 틀림" in X["whole"]["calls"][3]["prompt"] and X["whole"]["out"]["passed"]
-    assert X["wholebad"]["out"]["fails"] == ["✗ 길이"] and not X["wholebad"]["out"]["passed"] and who("wholebad").count("writer") == 2
+    assert who("whole") == ["audience-panel", "fact-checker", "chief-editor", "writer", "chief-editor", "audience-panel", "writer"], who("whole")
+    voice = X["whole"]["calls"][3]
+    assert voice["label"] == "작가: 한 목소리 손질" and "F1 틀림" in voice["prompt"] and "5번 문단은 다른 사람이 말하는 것처럼" in voice["prompt"] and X["whole"]["out"]["passed"]
+    assert X["whole"]["out"]["story"]["before"]["한_목소리_5점"] == 3 and X["whole"]["out"]["story"]["after"]["한_목소리_5점"] == 4
+    assert labels("wholebad").count("작가: 한 목소리 손질") == 1 and X["wholebad"]["out"]["fails"] == ["✗ 길이"] and not X["wholebad"]["out"]["passed"] and who("wholebad").count("writer") == 3
+    assert not X["wholeworse"]["out"]["passed"] and any("6번 문단은 되풀이" in x for x in X["wholeworse"]["out"]["left"])               # 손질이 새 되풀이를 만들면 통과 아님
     assert "step" in X["nostep"]["error"] and "pick" in X["nopick"]["error"] and not X["nostep"]["calls"] + X["nopick"]["calls"]
     print("  부르는 횟수(한 번에 통과): " + " · ".join(f"{k} {len(X[k]['calls'])}" for k in ("story", "map", "gi", "seung", "whole")) + f" / 두 번 다 돌려보낸 승 {len(X['stuck']['calls'])}")
 
