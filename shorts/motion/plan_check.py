@@ -80,7 +80,7 @@ def meta(key: str) -> dict:
     t = p.read_text(encoding="utf-8") if p.exists() else ""
     m1 = re.search(r"약칭\s*[:：]\s*([a-z][a-z0-9]{1,5})", t)
     m2 = re.search(r"목표\s*[:：]\s*(\d+(?:\.\d+)?)\s*분", t)
-    n = _d(key) / "05a_논지.md"
+    n = next((f for f in (_d(key) / "05_지도.md", _d(key) / "05a_논지.md") if f.exists()), _d(key) / "05a_논지.md")   # 새 편 = 지도
     nt = n.read_text(encoding="utf-8") if n.exists() else ""
     m5 = re.search(r"논지 낱말\s*[:：]\s*(.+)", nt)
     m8 = re.search(r"질문 낱말\s*[:：]\s*(.+)", nt)
@@ -128,7 +128,7 @@ BACK_YEARS = 5                                                          # 이보
 def one_line(S, qwords: list[str], hook_ids: list[str] | None = None) -> list[tuple]:
     """한 줄기 검사 (2026-12-20 사용자 '이야기가 중구난방' — 시총 1위 2판: 0초 질문 '왜 바뀌나' ≠ 끝 답 '돌아오나',
     중간 다리가 삼성 26년·한국 돈 따위 질문 밖으로 4번 왕복). 장 표시(chap=)가 셋 이상인 대본에만.
-    ① 0초 질문(ask 첫 비트)의 '질문 낱말'이 마지막 장에서 답해짐 ② 콜드 오픈과 마지막 장 사이 과거 비트(me 아님)의 해는 한 방향 — 지금까지 나온 가장 늦은 해보다 5년 넘게 뒤로 가지 않음. ①과 훅은 05a 에 그 줄이 있을 때만 봄."""
+    ① 0초 질문(ask 첫 비트)의 '질문 낱말'이 마지막 장에서 답해짐 ② 콜드 오픈과 마지막 장 사이 과거 비트(me 아님)의 해는 한 방향 — 지금까지 나온 가장 늦은 해보다 5년 넘게 뒤로 가지 않음. ①과 훅은 지도에 그 줄이 있을 때만 봄."""
     plain = [re.sub(r"[|*~_]", "", c) for c, _, _ in S]
     kws = [kw for _, _, kw in S]
     starts = [i for i, kw in enumerate(kws) if kw.get("chap")]
@@ -142,7 +142,7 @@ def one_line(S, qwords: list[str], hook_ids: list[str] | None = None) -> list[tu
         t += float(kw.get("pre") or 0) + len(re.findall(r"[가-힣0-9]", txt)) / 6.2
     if hook_ids:
         miss = [h for h in hook_ids if h not in early]
-        out.append(("가장 센 사실이 첫 15초 안 (05a '가장 센 사실:' — 뉴스 전달 문장으로 열지 않음)", not miss,
+        out.append(("가장 센 사실이 첫 15초 안 (지도 '가장 센 사실:' — 뉴스 전달 문장으로 열지 않음)", not miss,
                     f"{' · '.join(hook_ids)} {'15초 안' if not miss else '없음: ' + ' · '.join(miss)}"))
     body0 = starts[1] if starts[0] == 0 else starts[0]
     last = starts[-1]

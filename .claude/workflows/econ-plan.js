@@ -1,9 +1,8 @@
 export const meta = {
   name: 'econ-plan',
-  description: '대본 앞뒤 기획. step "prep" = 약속 → 조사 셋 동시, step "stage" = 샷표 → 소리 → 권리 검수. 대본은 그 사이에 script-room',
+  description: '대본 앞뒤 기획. step "prep" = 기본 조사 셋 동시, step "stage" = 샷표 → 소리 → 권리 검수. 대본은 그 사이에 script-room',
   whenToUse: '새 편을 준비할 때(prep: 00_주제.md 를 만든 뒤)와, 사용자가 대본을 확인한 뒤(stage). args = {key: "편 키", short: "약칭", step: "prep" | "stage", root: "이 저장소가 아닌 폴더에서 연 세션이면 이 저장소의 절대 경로"}',
   phases: [
-    { title: '기획팀', detail: 'prep — 패키저: 제목 3·썸네일 시안·첫 30초 약속' },
     { title: '조사팀', detail: 'prep — 사실 조사원·자료 사냥꾼·한국 다리 조사원 동시에 → research 관문' },
     { title: '연출팀', detail: 'stage — 연출가: 샷표 → 음악감독: 악보·음량·장소 소리 → shots 관문' },
     { title: '검수팀', detail: 'stage — 권리 검수원 (결과물만 봄) → 반드시 고칠 것만 고침 → 마지막 관문' },
@@ -28,7 +27,7 @@ const KEY = args && args.key
 const SHORT = args && args.short
 if (!KEY || !SHORT) throw new Error('args = {key, short} 가 필요함 (docs/편/<키>/00_주제.md 먼저)')
 const STEP = args.step
-if (!['prep', 'stage'].includes(STEP)) throw new Error('step 은 prep(약속·조사) 또는 stage(샷표·소리·권리 — 사용자가 대본을 확인한 뒤)')
+if (!['prep', 'stage'].includes(STEP)) throw new Error('step 은 prep(기본 조사) 또는 stage(샷표·소리·권리 — 사용자가 대본을 확인한 뒤)')
 const D = `docs/편/${KEY}`
 const MAXR = 2
 
@@ -42,16 +41,6 @@ const DONE = {
     summary: { type: 'string' },
   },
   required: ['files', 'gate_ok', 'fails', 'summary'],
-}
-const PROMISE = {
-  type: 'object',
-  properties: {
-    titles: { type: 'array', items: { type: 'string' } },
-    thumbs: { type: 'array', items: { type: 'object', properties: { lines: { type: 'array', items: { type: 'string' } }, photo: { type: 'string' } }, required: ['lines'] } },
-    keywords: { type: 'array', items: { type: 'string' } },
-    summary: { type: 'string' },
-  },
-  required: ['titles', 'thumbs', 'keywords', 'summary'],
 }
 const FINDINGS = {
   type: 'object',
@@ -100,16 +89,6 @@ async function make(role, phaseName, prompt, stage) {
 }
 
 if (STEP === 'prep') {
-// ---------------------------------------------------------------- 기획팀
-phase('기획팀')
-let promise = await ag(`편 키 ${KEY} (약칭 ${SHORT}). ${D}/00_주제.md 를 읽고 ${D}/01_약속.md 를 써라.`,
-  { agentType: 'packager', phase: '기획팀', label: 'packager', schema: PROMISE })
-const badPromise = (p) => !p || p.thumbs.some(t => t.lines.length > 2) || !p.keywords.length || p.titles.some(t => !p.keywords.some(k => t.includes(k)))
-if (badPromise(promise)) {
-  promise = await ag(`${D}/01_약속.md 를 고쳐라: 썸네일 글은 2줄 이하, 제목 3개 모두 검색어(${(promise && promise.keywords || []).join(', ') || '인물·기관'}) 하나 이상.`,
-    { agentType: 'packager', phase: '기획팀', label: 'packager 반려', schema: PROMISE })
-}
-
 // ---------------------------------------------------------------- 조사팀 (동시에, 서로 다른 파일)
 phase('조사팀')
 const RES = [
@@ -118,13 +97,12 @@ const RES = [
   ['korea-bridge', `${D}/04_한국다리.md`],
 ]
 const research = await parallel(RES.map(([role, file]) => () =>
-  make(role, '조사팀', `편 키 ${KEY} (약칭 ${SHORT}). ${D}/00_주제.md 와 01_약속.md 를 읽고 ${file} 를 써라. 다른 조사원의 파일은 건드리지 마라.`, 'research')))
+  make(role, '조사팀', `편 키 ${KEY} (약칭 ${SHORT}). ${D}/00_주제.md 를 읽고 ${file} 를 써라. 다른 조사원의 파일은 건드리지 마라.`, 'research')))
 
 return {
   key: KEY, step: STEP,
-  promise: promise && { titles: promise.titles, thumbs: promise.thumbs.map(t => t.lines.join(' / ')) },
   research: research.map((r, i) => ({ role: RES[i][0], ok: passed(r), fails: r ? r.fails : ['실패'], asks: r && r.asks })),
-  next: 'script-room part: "intro"',
+  next: 'script-room step: "story"',
 }
 }
 

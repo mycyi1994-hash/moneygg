@@ -930,7 +930,7 @@ def test_parts():
 
 def test_plan_check():
     """제작팀 3판 (2026-12-31): 기획 관문(plan_check research·script·shots) 이 좋은 기획은 통과·나쁜 기획은 막음 ·
-    대본 세 토막(인트로·중반부 핵심·끝맺음)이 토막마다 멈춤 · 역할 파일·워크플로 둘·스킬·문서가 서로 맞음."""
+    대본이 한 단계씩 멈춤(줄거리·지도·기·승·전·결·전체) · 역할 파일·워크플로 둘·스킬·문서가 서로 맞음."""
     import re as _re
     import tempfile
     import types
@@ -1010,8 +1010,8 @@ def test_plan_check():
         fm = {k.strip(): v.strip() for k, v in (ln.split(":", 1) for ln in m.group(1).splitlines() if ":" in ln)}
         assert fm.get("name") == f.stem and fm.get("model") in ("opus", "sonnet", "haiku") and fm.get("tools") and fm.get("description"), (f.name, fm)
         roles[f.stem] = fm["model"]
-    assert len(roles) == 15, sorted(roles)
-    script_team = ("writer", "audience-panel")
+    assert len(roles) == 18, sorted(roles)
+    script_team = ("chief-editor", "hook-writer", "part-writer", "writer", "audience-panel")
     assert all(roles[r] == "opus" for r in script_team), {r: roles[r] for r in script_team}
     for name, gates in (("econ-plan", ("research", "shots")), ("script-room", ("script",))):
         wf = (root / ".claude" / "workflows" / f"{name}.js").read_text(encoding="utf-8")
@@ -1028,22 +1028,24 @@ def test_plan_check():
         rm = dict(_re.findall(r"'?([a-z-]+)'?: '(sonnet|opus)'", wf.split("function ag(")[0].split("const ROLE_MODEL = ")[1]))
         assert all(roles[r] == m for r, m in rm.items()) and {r for r in used if roles[r] != "opus"} <= set(rm), (name, rm)
     ep = (root / ".claude" / "workflows" / "econ-plan.js").read_text(encoding="utf-8")
-    assert "workflow(" not in ep and "['prep', 'stage'].includes(STEP)" in ep, "대본은 econ-plan 밖에서 토막마다"
+    assert "workflow(" not in ep and "['prep', 'stage'].includes(STEP)" in ep, "대본은 econ-plan 밖에서 한 단계씩"
     _script_room_sim(root)
     team = (root / "docs" / "제작팀.md").read_text(encoding="utf-8")
     assert all(f"`{r}`" in team for r in roles), [r for r in roles if f"`{r}`" not in team]
-    for head in ("| 번호 | 사실 | 원문 인용 | 출처 URL | 기준일 | 신뢰도 |", "| 비트 | 시각 | 샷 | 카메라 | 전환 | 그림 | 소리 | 장소 소리 | 음량 | 메모 |", "| 문장 앞머리 | 번호 | 자료 |"):
+    for head in ("| 번호 | 사실 | 원문 인용 | 출처 URL | 기준일 | 신뢰도 |", "| 비트 | 시각 | 샷 | 카메라 | 전환 | 그림 | 소리 | 장소 소리 | 음량 | 메모 |", "| 문장 앞머리 | 번호 | 자료 |", "| 사실 | 파트 | 왜 거기 |",
+                 "| 다리 | 앞 파트가 남기는 궁금증 | 뒤 파트가 받는 첫 장면 | 잇는 방법 |"):
         assert head in team, head
     sk = (root / ".claude" / "skills" / "new-episode" / "SKILL.md").read_text(encoding="utf-8")
     assert sk.startswith("---\nname: new-episode\n") and "econ-plan" in sk and "script-room" in sk and "05c_원고.md" in sk
     cl = (root / "CLAUDE.md").read_text(encoding="utf-8")
     assert "new-episode" in cl and "docs/대본법.md" in cl and "script-room" in cl
-    assert all(f'part: "{x}"' in sk for x in ("intro", "middle", "end")) and '"step": "prep"' in sk and 'step: "stage"' in sk
-    print(f"✓ 제작팀 3판 (관문 3단계 · 역할 {len(roles)} · 대본 세 토막 · 워크플로 둘·스킬·문서 맞음) OK")
+    assert all(f'step: "{x}"' in sk for x in ("story", "map", "gi", "seung", "jeon", "gyeol", "whole")) and '"step": "prep"' in sk and 'step: "stage"' in sk
+    print(f"✓ 제작팀 3판 (관문 3단계 · 역할 {len(roles)} · 대본 여덟 단계 · 워크플로 둘·스킬·문서 맞음) OK")
 
 
 def _script_room_sim(root):
-    """script-room 을 가짜 일꾼으로 토막마다 돌림: 부르는 순서 · 토막 하나만 하고 멈춤 · 첫 독자는 원고 경로만 받음 · 사용자 말이 작가에게 그대로 감."""
+    """script-room 을 가짜 일꾼으로 단계마다 돌림: 한 단계만 하고 멈춤 · 다리는 앞·현 책임자 둘이 놓고 총 파트장이 고름 · 튀면 다시 둘이 ·
+    두 번에도 안 되면 통과라고 하지 않음 · 지도 문제는 지도로 돌려보냄 · 첫 독자에게 사용자 말·지도가 새지 않음."""
     import json
     import shutil
     import subprocess
@@ -1053,42 +1055,70 @@ def _script_room_sim(root):
     js = r"""
 const src = require('fs').readFileSync(process.argv[1], 'utf8').replace('export const meta', 'const meta')
 const AF = Object.getPrototypeOf(async function () {}).constructor
-const P = (n, kind, moved) => ({ n, kind, note: 'x', moved })
-const GOOD = { paras: [P(1, '새것', true), P(2, '새것', true)], swap_ok: false, turn: 2, leave_at: '', retell: 'r', best: [], dull: [] }
-let READER = GOOD
-async function run(a, fails) {
-  const calls = []
-  const agent = async (p, o) => { calls.push({ role: o.agentType, prompt: p }); const k = Object.keys(o.schema.properties)
-    if (k.includes('retell')) return /다시/.test(o.label) ? GOOD : READER
-    if (k.includes('must')) return { must: ['F1 틀림'], file: 'f' }
-    return { files: [], summary: 's', fails: /남은 ✗ 줄을 fails/.test(p) ? fails : [] } }
-  try { const out = await new AF('args', 'agent', 'parallel', 'phase', 'log', src)(a, agent, fs => Promise.all(fs.map(f => f())), () => {}, () => {}); return { calls, out } }
+const P = (n, part, o = {}) => ({ n, part, kind: '새것', note: 'x', moved: true, jump: false, ...o })
+const BASE = [P(1, '기'), P(2, '승'), P(3, '승'), P(4, '전'), P(5, '전'), P(6, '결')]
+const R = (paras = BASE, o = {}) => ({ paras, swap_ok: false, turn: 4, leave_at: '', leave_why: '', retell: 'r', best: [], dull: [], ...o })
+const JUMP = R([P(1, '기'), P(2, '승', { jump: true }), P(3, '승', { kind: '되풀이' })])
+async function run(a, o = {}) {
+  const calls = [], reads = [...(o.reads || [])], verdicts = [...(o.verdicts || [])], picks = [...(o.picks || [])]
+  const agent = async (p, q) => { calls.push({ role: q.agentType, label: q.label, prompt: p }); const k = Object.keys(q.schema.properties), has = (x) => k.includes(x)
+    if (has('retell')) return reads.shift() || R()
+    if (has('fixes')) return verdicts.shift() || { ok: true, why: '', fixes: [] }
+    if (has('worry')) return { worry: 'w', cannot: o.cannot || '', items: o.cannot ? [] : ['결과', '궁금증'].map(way => ({ way, tail: 'T', link: '', head: 'H' + q.label, screen: '' })) }
+    if (has('edit')) return picks.length ? picks.shift() : { id: '나', why: '', edit: '' }
+    if (has('ranking')) return { ranking: [], per: [] }
+    if (has('stop')) return { stop: [2, 1], per: [] }
+    if (has('top')) return { top: [2, 1, 3], why: '' }
+    if (has('order')) return { order: [], why: '', per: [] }
+    if (has('titles')) return { titles: ['엔비디아'], thumbs: [{ lines: ['x'] }], keywords: ['엔비디아'], summary: '' }
+    if (has('can')) return { can: true, problems: [], asks: o.asks || [] }
+    if (has('per')) return { per: [{ file: 'docs/편/k/05_줄거리_2.md', ok: [], broken: ['F9 틀림'], unknown: [] }] }
+    if (has('must')) return { must: o.must || [], file: 'f' }
+    if (has('items')) return { items: ['짧은 후킹 하나', '짧은 후킹 둘', '짧은 후킹 셋', '가'.repeat(40)].map(text => ({ text, kind: 'x', ids: 'F1', screen: '', sound: '' })) }
+    return { files: [], summary: 's', changed: [], asks: [], fails: /남은 ✗ 줄을 fails/.test(p) ? (o.fails || []) : [] } }
+  try { const out = await new AF('args', 'agent', 'parallel', 'phase', 'log', src)({ key: 'k', short: 'zz', ...a }, agent, fs => Promise.all(fs.map(f => f())), () => {}, () => {}); return { calls, out } }
   catch (e) { return { calls, error: e.message } }
 }
-(async () => { const b = { key: 'k', short: 'zz' }; console.log(JSON.stringify([
-  await run({ ...b, part: 'intro' }, []), await run({ ...b, part: 'middle', pick: 2, say: '더 짧게' }, []),
-  await run({ ...b, part: 'end' }, []), await run({ ...b, part: 'end' }, ['✗ 길이']),
-  await run(b, []), await run({ ...b, part: 'middle' }, []),
-  (READER = { ...GOOD, swap_ok: true, turn: 0, paras: [P(1, '새것', true), P(2, '새것', false), P(3, '되풀이', false), P(4, '곁길', false), P(5, '새것', false)] },
-   await run({ ...b, part: 'middle', pick: 1 }, []))])) })()
+const NO = { ok: false, why: '', fixes: [{ owner: '다리', where: 'w', problem: 'p', fix: 'f' }] }
+;(async () => console.log(JSON.stringify({
+  story: await run({ step: 'story' }), map: await run({ step: 'map', pick: 2 }, { asks: ['x'] }), gi: await run({ step: 'gi' }), gi2: await run({ step: 'gi', pick: 3 }),
+  seung: await run({ step: 'seung', say: '더 짧게' }), jump: await run({ step: 'seung' }, { reads: [JUMP] }),
+  stuck: await run({ step: 'seung' }, { verdicts: [NO, NO, NO] }), flat: await run({ step: 'jeon' }, { reads: [R(BASE, { turn: 0 }), R(BASE, { turn: 0 }), R(BASE, { turn: 0 })] }),
+  tomap: await run({ step: 'jeon' }, { verdicts: [{ ok: false, why: '', fixes: [{ owner: '지도', where: 'w', problem: 'p', fix: 'f' }] }] }),
+  nobridge: await run({ step: 'gyeol' }, { cannot: '이어지지 않음' }), nopick2: await run({ step: 'gyeol' }, { picks: [{ id: '', why: '다 이상', edit: '' }, { id: '', why: '또', edit: '' }] }),
+  whole: await run({ step: 'whole' }, { must: ['F1 틀림'] }), wholebad: await run({ step: 'whole' }, { fails: ['✗ 길이'] }),
+  nostep: await run({}), nopick: await run({ step: 'map' }) })))()
 """
     r = subprocess.run(["node", "-e", js, str(root / ".claude" / "workflows" / "script-room.js")], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr[-800:]
-    intro, mid, end, stuck, nopart, nopick, flat = json.loads(r.stdout)
-    who = lambda x: [c["role"] for c in x["calls"]]
-    assert who(intro) == ["writer"] * 3 and len(intro["out"]["show_user"]) == 3
-    assert who(mid) == ["writer", "audience-panel", "writer", "audience-panel"] and "05_인트로_2.md" in mid["calls"][0]["prompt"]
-    assert all("더 짧게" in c["prompt"] for c in mid["calls"] if c["role"] == "writer")
-    fx = flat["calls"][2]["prompt"]                                       # 목록·뒤집힘 없음 → 문장이 아니라 지도부터, 되풀이·곁길·멈춘 구간을 집어 줌
-    assert "이야기 지도" in fx and "3번 문단은 되풀이" in fx and "4번 문단은 곁길" in fx and "2~5번 문단" in fx, fx
-    assert "이야기 지도에서" not in mid["calls"][2]["prompt"]
-    assert flat["out"]["story"]["before"]["되풀이"] == 1 and flat["out"]["story"]["after"]["되풀이"] == 0
-    assert who(end) == ["writer", "audience-panel", "fact-checker", "writer"] and "F1 틀림" in end["calls"][-1]["prompt"] and not end["out"]["fails"]
-    assert len(stuck["calls"]) == 5 and stuck["out"]["fails"] == ["✗ 길이"] and "먼저 말할 것" in stuck["out"]["next"]     # 한 번만 더, 남으면 숨기지 않음
-    for x in (mid, end):                                                  # 첫 독자에게는 논지·대본 코드·사용자 말이 새지 않음
-        rd = next(c["prompt"] for c in x["calls"] if c["role"] == "audience-panel")
-        assert "05c_원고.md" in rd and "05a" not in rd and "_script.py" not in rd and "더 짧게" not in rd, rd
-    assert "part" in nopart["error"] and "pick" in nopick["error"] and not nopart["calls"] + nopick["calls"]
+    X = json.loads(r.stdout)
+    who = lambda k: [c["role"] for c in X[k]["calls"]]
+    labels = lambda k: [c["label"] for c in X[k]["calls"]]
+    assert who("story") == ["writer"] * 3 + ["fact-researcher", "writer", "chief-editor"] and "F9 틀림" in X["story"]["calls"][4]["prompt"]        # 틀린 기둥은 보여 주기 전에 고침
+    assert who("map") == ["chief-editor"] + ["part-writer"] * 4 + ["fact-researcher", "chief-editor", "packager"]
+    assert who("gi") == ["hook-writer"] + ["audience-panel"] * 3 + ["chief-editor", "part-writer", "audience-panel", "chief-editor"]
+    assert X["gi"]["out"]["passed"] and [h["text"] for h in X["gi"]["out"]["hooks"]] == ["짧은 후킹 둘", "짧은 후킹 하나", "짧은 후킹 셋"]
+    assert "가" * 40 not in X["gi"]["calls"][1]["prompt"] and "짧은 후킹 둘" in X["gi"]["calls"][5]["prompt"]                              # 5초 넘는 후킹은 뺌
+    assert who("gi2") == ["part-writer", "audience-panel", "chief-editor"] and "3번" in X["gi2"]["calls"][0]["prompt"]
+    assert labels("seung") == ["승 책임자", "기 책임자: 다리", "승 책임자: 다리", "첫 독자: 다리", "총 파트장: 기→승 다리", "승 책임자: 합치기", "첫 독자", "총 파트장: 승 판정"], labels("seung")
+    assert X["seung"]["out"]["passed"] and X["seung"]["out"]["bridge"]["from_to"] == "기→승"
+    for k in X:                                                            # 첫 독자에게는 사용자 말·지도·근거·누구 안인지가 새지 않음
+        for c in X[k]["calls"]:
+            if c["role"] == "audience-panel":
+                assert not any(w in c["prompt"] for w in ("더 짧게", "05_지도", "05b_근거", "_script.py", "책임자의 안")), c["prompt"]
+            elif k == "seung":
+                assert "더 짧게" in c["prompt"], c["label"]
+    j = labels("jump")                                                     # 넘어가는 문단이 튀면 두 책임자가 다시, 되풀이는 현 책임자가
+    assert j.count("기 책임자: 다리") == 2 and "승 책임자: 다리 바꿈" in j and "승 책임자: 고침 1" in j and X["jump"]["out"]["passed"], j
+    assert "3번 문단은 되풀이" in next(c["prompt"] for c in X["jump"]["calls"] if c["label"] == "승 책임자: 고침 1")
+    assert not X["stuck"]["out"]["passed"] and X["stuck"]["out"]["left"] and "먼저 말할 것" in X["stuck"]["out"]["next"] and labels("stuck").count("첫 독자") == 1
+    assert not X["flat"]["out"]["passed"] and any("뒤집히지 않음" in x for x in X["flat"]["out"]["left"])                                   # 총 파트장이 통과시켜도 전이 안 뒤집히면 ✗
+    for k in ("tomap", "nobridge", "nopick2"):
+        assert X[k]["out"]["map_problem"] and not X[k]["out"]["passed"], k
+    assert who("whole") == ["audience-panel", "fact-checker", "chief-editor", "part-writer", "chief-editor", "writer"] and "F1 틀림" in X["whole"]["calls"][3]["prompt"] and X["whole"]["out"]["passed"]
+    assert X["wholebad"]["out"]["fails"] == ["✗ 길이"] and not X["wholebad"]["out"]["passed"] and who("wholebad").count("writer") == 2
+    assert "step" in X["nostep"]["error"] and "pick" in X["nopick"]["error"] and not X["nostep"]["calls"] + X["nopick"]["calls"]
+    print("  부르는 횟수(한 번에 통과): " + " · ".join(f"{k} {len(X[k]['calls'])}" for k in ("story", "map", "gi", "seung", "whole")) + f" / 두 번 다 돌려보낸 승 {len(X['stuck']['calls'])}")
 
 
 def test_one_line():
