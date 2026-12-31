@@ -39,6 +39,8 @@ BAR = {
     "long_take": 20.0,      # 롱테이크: 20초+ 컷 없는 장면 ≥ 1곳 (4.4)
     "same_gap": 0.6,        # 말 끝 0.2~0.6초 뒤에 넘기는 컷 ≤ 60% (볼커 편: 거의 다 0.36초 — 기계적 넘김)
     "same_sfx": 0.4,        # 같은 넘김 소리 ≤ 넘김의 40% (볼커 편 111번)
+    "new_plate": 0.5,       # 5초 뒤 새 판 ≤ 50% (bar "4.2"부터 막음) — 렌더 전 방식으로 집값 편 57%, 완성본 방식으로 올라간 세 편 82~99% (docs/화면법.md)
+    "echo": 0.20,           # 말하는 구절을 그대로 옮긴 큰 글이 떠 있는 시간 ≤ 20% (bar "4.2"부터 막음) — 집값 편 22%, AI 중산층 편 40%(목소리 없이 어림)
 }
 PEOPLE = {"gr_char", "gr_people"}   # 만화 인물·군중 그림 — 새 편 금지 (2026-12-19 사용자 "인물은 아예 빼버려야지"), 사람은 진짜 사진·영상으로만
 HAND = re.compile(r"NanumPen|Gaegu", re.I)
@@ -519,6 +521,16 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
         row("영상미", "손글씨 크기", "없음" if hm is None else f"최소 {hm:.0f}px", f"≥ {R['min_px']}px", hm is None or hm >= R["min_px"])
     else:
         row("영상미", "빈 칸·진짜 자료·옛 영상", "화면 검사 때 잼", "", None)
+    if scan:                                                        # 겉모습 (2026-12-31, look.py · docs/화면법.md): bar "4.2" 편만 막고 그 전 편은 값만 보임
+        from . import look
+        v42 = str(ep.get("bar", "")) >= "4.2"
+        lk = look.from_samples(scan.get("samples") or [])
+        if lk:
+            row("영상미", "5초 뒤 새 판(한 장면 오래)", f"{lk['new']:.0%} (같은 장면 길이 가운데 {lk['run']:.0f}초, 가장 긴 {lk['longest']:.0f}초)",
+                f"≤ {R['new_plate']:.0%}", lk["new"] <= R["new_plate"] if v42 else None)
+        ec = look.echo(scan, data)
+        row("영상미", "말을 받아 적은 큰 글", f"{ec['share']:.0%} ({len(ec['list'])}줄" + (f": {ec['list'][0][1][:18]}…" if ec["list"] else "") + ")",
+            f"≤ {R['echo']:.0%}", ec["share"] <= R["echo"] if v42 else None)
     nc = cards(data)
     row("영상미", "원문 카드", f"{nc}장", f"≤ {R['cards']}", nc <= R["cards"])
     pp = people(data)
@@ -599,7 +611,7 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
 
 def on(ep: dict | None) -> bool:
     """4.1 표를 막는 기준으로 쓸지: 에피소드 bar='4.1' (4편부터). 그 밖의 지폐 판 편은 표만 보여 줌."""
-    return bool(ep) and str(ep.get("bar", "")) == "4.1"
+    return bool(ep) and str(ep.get("bar", "")) in ("4.1", "4.2")     # 4.2 = 4.1 + 겉모습 두 줄(5초 뒤 새 판 · 말을 받아 적은 큰 글)
 
 
 def print_card(card: dict) -> None:

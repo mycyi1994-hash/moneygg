@@ -31,15 +31,19 @@ Workflow `name: "script-room"` 을 **한 단계씩** 돌리고, 단계가 끝날
 - 사용자가 "알아서 해"라고 하면 총 파트장 추천대로 가되, 무엇을 왜 골랐는지 말한다.
 - 단계마다 `docs/편/<키>/` 를 커밋·푸시한다. `whole` 뒤에는 PD 가 직접 `python -m shorts.motion.plan_check <키> script` · `python -m shorts paper <키> --check` 를 돌려 확인한다(보고를 그대로 믿지 않음).
 - 원고 전체를 사용자가 본 뒤 `econ-plan` 을 `step: "stage"` 로 돌린다(샷표 → 소리 → 권리 검수).
+  샷표가 오면 맨 위의 `## 판`(바탕 둘·색 셋)과 `## 장면` 표를 **사용자에게 먼저 보인다** — 판이 마음에 안 들면 여기서 바꾸는 것이 가장 싸다.
 
 ## 4. 제작 (제작팀 = 조립가 + PD)
-1. 화면: Agent `builder` — `06_샷표.md` 를 `eps/_<약칭>_vis.py` 로, 소리 `_<약칭>_sound.py` 연결(mood `score`, bar `"4.1"`), 대본 표시는 `_kit.script_meta`.
+화면도 대본처럼 **한 파트씩** 만든다(기준서 `docs/화면법.md`): 기 → 사용자에게 파일럿 → 승 → 전 → 결. 한꺼번에 다 짓고 끝에서 보이지 않는다.
+1. 화면: Agent `builder` — `06_샷표.md` 의 **기 파트만** `eps/_<약칭>_vis.py` 로(나머지 비트는 임시 화면), 소리 `_<약칭>_sound.py` 연결(mood `score`, bar `"4.2"`), 대본 표시는 `_kit.script_meta`(part 포함).
 2. 목소리: 사용자가 대본을 본 뒤 `python -m shorts paper <키>` 의 narrate 단계 한 번. 캐시는 `voice-cache-<키>` 브랜치로 백업(CLAUDE.md 2절).
 3. `python -m shorts paper <키> --shots` 로 실제 샷 수치를 샷표와 대조.
-4. 30초 파일럿(콜드 오픈) → 눈으로 → 전체 검사(성적표 4.1 ✗ 0) → 렌더(run_in_background, workers 3) → `python -m shorts.motion.qa <mp4>`.
+4. 파트 파일럿 `python -m shorts.motion.pilot <키> --part 기` → `python -m shorts.motion.look <파일럿.mp4>`(5초 뒤 새 판·첫 말) → 눈으로 본 뒤 **사용자에게 보냄**(캡션 "파일럿(기 파트, 완본 아님)" + 잰 값).
+   사용자가 본 뒤 승·전·결을 같은 순서로(1 → 3 → 4). 지적은 `docs/화면법.md` 의 규칙으로 남긴다.
+   네 파트가 다 되면 전체 검사(성적표 4.1 + 겉모습 두 줄 ✗ 0) → 렌더(run_in_background, workers 3) → `python -m shorts.motion.qa <mp4>` · `python -m shorts.motion.look <mp4>`.
 5. 화면 검수: 비트마다 0.35·0.85 시트를 만들고 Agent `screen-inspector` 에 시트 경로만 준다 → `08_화면검수.md`.
    결함은 `python -m shorts paper <키> --redo <구간들>` 로만 고친다(전체 재렌더 금지).
-6. 배포팀: Agent `shorts-editor` → `09_쇼츠.md`(쇼츠 3편 + 설명란), `packager` 가 최종 제목·썸네일(`THUMBS`)·설명란을 영상에 맞춤. 올린 뒤 48시간 수치가 오면 Agent `analyst` → `docs/배운점.md`.
+6. 배포팀: Agent `shorts-editor` → `09_쇼츠.md`(쇼츠 3편 + 설명란), `packager` 가 최종 제목·설명란을 영상에 맞춤(썸네일은 사용자가 직접 만듦 — `thumb_by_user: True`). 올린 뒤 48시간 수치가 오면 Agent `analyst` → `docs/배운점.md`.
 7. 전달: 드라이브(`python -m shorts.drive env …`) + 채팅으로도 완본(CLAUDE.md 2절). 못 맞춘 합격선은 먼저 말한다.
 
 ## 5. 하지 않는 것

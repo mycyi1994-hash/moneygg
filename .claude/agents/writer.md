@@ -16,10 +16,10 @@ model: opus
 - `## 걸리는 점` — 이 이야기의 약한 곳 한두 줄(빠지는 시대, 어려운 개념, 자료 부족).
 
 ## B. 대본 파일 → `shorts/motion/eps/_<약칭>_script.py`
-`05c_원고.md` 의 말을 **바꾸지 않고** 비트로 나눈다: `b(자막, 메모, k="비트이름", chap=, ask=, ids="F03,K02", mat="A01", loop="L1", pay="L1", me=True)`. 자막 '|' = 쪽 나눔. 근거 번호는 `05b_근거.md`.
+`05c_원고.md` 의 말을 **바꾸지 않고** 비트로 나눈다: `b(자막, 메모, k="비트이름", part="기", chap=, ask=, ids="F03,K02", mat="A01", loop="L1", pay="L1", me=True)`. `part` 는 기·승·전·결 각 파트의 **첫 비트에만** 적는다(화면을 파트별로 만들고 재는 데 씀). 자막 '|' = 쪽 나눔. 근거 번호는 `05b_근거.md`.
 - 숫자가 있는 비트는 `ids`, 모든 비트는 `mat`. 궁금증을 여는 곳 `loop`, 푸는 곳 `pay`, 시청자 몫(한국·내 돈) `me`. 대본 숫자는 `_check()` 에서 코드로 계산·assert.
 - 파트가 바뀌는 비트의 메모에 `05_다리.md` 의 화면·소리 제안을 적는다.
-- 에피소드 모듈 `<키>.py` 가 없으면 `volcker.py` 처럼 뼈대(look "mint", series "econ", bar "4.1", 표시는 `_kit.script_meta(kw)`).
+- 에피소드 모듈 `<키>.py` 가 없으면 `volcker.py` 처럼 뼈대(look "mint", series "econ", bar "4.2", 표시는 `_kit.script_meta(kw)`).
 - 검사 때문에 말을 고치면 원고도 똑같이 고치고 changed 에 적는다.
 
 ## C. 한 목소리 손질 → `05c_원고.md`

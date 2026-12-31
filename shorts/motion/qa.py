@@ -98,12 +98,14 @@ def stats(gray, keep) -> dict:
 
 def _scan_arrays(frames, dt: float, lay, sc, mode: str) -> list[dict]:
     import numpy as np
+    from . import look
     out, prev, keep = [], None, None
     for k, g in enumerate(frames):
         if keep is None:
             keep = _mask_skip(g.shape, lay, sc)
         s = stats(g, keep)
         s["t"], s["m"] = round(k * dt, 3), mode
+        s["sg"] = look.sig(g).round().astype(np.int16)                 # 밝기 지문 (5초 뒤 새 판인지 — look.py)
         s["mot"] = round(float(np.mean(np.abs(g.astype(float) - prev))) if prev is not None else 99.0, 3)
         prev = g.astype(float)
         out.append(s)
@@ -716,9 +718,11 @@ def scan_full(scene: str, data: dict, step: float = 0.5, t0: float = 0.0, t1: fl
             browser.close()
             httpd.shutdown()
     out = _scan_arrays(frames, step, lay, sc, "probe") if frames else []
-    for s, tb in zip(out, boxes):
+    from . import look
+    for s, tb, rc in zip(out, boxes, recs):
         s["t"] = round(s["t"] + t0, 3)
         s["edge"] = _edge_boxes(tb, pw, ph)
+        s["base"] = look.base_of(rc, (pw, ph))                                # 맨 밑에 그린 조각 — 같은 조각이 이어지면 같은 장면 (look.stats)
     return {"samples": out, "recs": recs, "errors": list(errors), "missing": missing, "panel": (pw, ph)}
 
 

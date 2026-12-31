@@ -29,7 +29,7 @@ CLICHE = ("끝까지 보시면",       # 2026-12-20 시총 3판 패널 셋 다 "
           "말 그대로", "그야말로", "다름 아닌")
 ADD = ("그리고", "다음은", "그다음은", "그다음", "또 ", "또한", "같은 때", "한편", "이어서", "이번엔", "이번에는")
 CAUSE = ("그런데", "하지만", "그러나", "그래서", "그러자", "그 바람에", "덕분에", "때문에", "그러니", "문제는", "그 결과", "결과는",
-         "대신", "오히려", "그런데도", "그래도", "그 뒤로", "그러면", "탓에", "바람에", "그 대가로", "그 돈으로")
+         "대신", "오히려", "그런데도", "그래도", "그 뒤로", "그러면", "탓에", "바람에", "그 대가로", "그 돈으로", "그럼", "물론")   # 그럼(그렇다면)·물론(반론을 받는 자리) — 사용자 대본의 말투
 DATE_START = re.compile(r"^\s*(?:\d{3,4}년|\d{1,2}월|지난해|올해|그해|이듬해|그 이듬해|\d+년 뒤|\d+년 전)")
 YEAR = re.compile(r"(?<!\d)(1[5-9]\d\d|20\d\d)년")
 NUM = re.compile(r"\d[\d,.]*\s*(?:%|퍼센트|배|조|억|만|천|달러|원|엔|길더|위|명|개|대|척|마리|년|월|일|주|분|초)?")
@@ -104,7 +104,7 @@ def measure(S) -> dict:
     jyo = [s for s in ends if re.search(r"(죠|지요)[.?!]?$", s)]
     notbut = [s for s in ends if re.search(r"(?:이|가) 아니라\b|아니라,", s)]
     notbut += [a for _, a in sents if re.search(r"(?:이|가|도) 아닙니다[.]?$", a)]                  # "석유도, 반도체도, 은행도 아닙니다." 뒤에 답
-    triple = [s for s in ends if re.search(r"(\S+도,?\s+){2,}\S+도\b", s) or s.count(",") >= 4 or re.search(r"첫째|둘째|셋째", s)]
+    triple = [s for s in ends if re.search(r"(\S+도,?\s+){2,}\S+도\b", s) or s.count(",") >= 4]     # '첫째·둘째·셋째'는 세지 않음: 사용자가 직접 쓴 국민연금 편이 답을 차례로 세는 데 씀 (2026-12-31, '첫째 아이'도 잘못 잡혔음)
     # 수사 질문: 0초 질문(ask 비트)·끝 질문·인용 속 '?' 는 빼고
     rq = [s for i, s in sents if (s.endswith("?") or re.search(r"(까요|나요|ㄹ까|을까|는가)[.?]?$", s))
           and i not in asks and i < len(beats) - 2 and not _in_quote(s)]
@@ -138,15 +138,15 @@ def measure(S) -> dict:
 # 기준 (docs/대본법.md 2절) — 볼커·버핏·골드·월튼·정주영·시총 6편을 재서 사용자 지적이 나온 편을 막는 선으로 정함
 RULES = {
     "jyo": 0.03,          # '~죠' 문장 비율 ≤ 3%
-    "notbut": 1,          # '~가 아니라 ~' 뒤집기 ≤ 1번
+    "notbut": 2,          # '~가 아니라 ~' 뒤집기 ≤ 2번 (사용자가 직접 쓴 국민연금 편 2번)
     "triple": 2,          # 셋 나열·목록 쏟기(쉼표 4개+) ≤ 2번
     "rq": 2,              # 수사 질문(0초·끝 질문·인용 제외) ≤ 2번
     "cliche": 0,          # 판에 박힌 말 0
     "date_start": 0.20,   # 날짜로 시작하는 비트 ≤ 20%
     "chrono": 0.85,       # 연대기 순서 비율 ≤ 85% (해 4개 이상일 때)
-    "cause": 0.20,        # 인과·반전 말로 여는 비트 ≥ 20%
+    "cause": 0.15,        # 인과·반전 말로 여는 비트 ≥ 15% (2026-12-31: 20% → 사용자가 직접 쓴 국민연금 편 18% 에 맞춤)
     "add_over_cause": 1.0,  # '그리고·다음은' 으로 여는 비트 ≤ 인과 비트
-    "heavy": 3,           # 한 문장에 숫자 3개+ ≤ 3번
+    "heavy": 7,           # 한 문장에 숫자 3개+ ≤ 7번 (2026-12-31: 3 → 사용자가 직접 쓴 국민연금 편 7번. 시총 2판은 16번)
     "long": 0.08,         # 55음절 넘는 문장 ≤ 8%
 }
 
@@ -159,15 +159,15 @@ def check(S, rules: dict | None = None, others: dict | None = None) -> list[tupl
     ex = lambda xs: " · ".join(f"「{x[:26]}」" for x in xs[:2])  # noqa: E731
     out = [
         ("'~죠' 끝 ≤ 3%", len(m["jyo"]) <= R["jyo"] * ns, f"{len(m['jyo'])}문장 {ex(m['jyo'])}"),
-        ("'~가 아니라 ~' 뒤집기 ≤ 1", len(m["notbut"]) <= R["notbut"], f"{len(m['notbut'])} {ex(m['notbut'])}"),
+        (f"'~가 아니라 ~' 뒤집기 ≤ {R['notbut']}", len(m["notbut"]) <= R["notbut"], f"{len(m['notbut'])} {ex(m['notbut'])}"),
         ("셋 나열·목록 쏟기 ≤ 2", len(m["triple"]) <= R["triple"], f"{len(m['triple'])} {ex(m['triple'])}"),
         ("수사 질문 ≤ 2 (0초·끝 질문 제외)", len(m["rq"]) <= R["rq"], f"{len(m['rq'])} {ex(m['rq'])}"),
         ("판에 박힌 말 0", len(m["cliche"]) <= R["cliche"], ", ".join(sorted({c for c, _ in m["cliche"]}))[:60] or "0"),
         ("날짜로 시작하는 비트 ≤ 20%", len(m["date_start"]) <= R["date_start"] * nb, f"{len(m['date_start']) / nb:.0%}"),
         ("연대기 나열 아님 (해 순서 비율 ≤ 85%)", m["years"] < 4 or m["chrono"] <= R["chrono"], f"{m['chrono']:.0%} ({m['years']}비트에 해)"),
-        ("인과·반전으로 여는 비트 ≥ 20%", len(m["cause"]) >= R["cause"] * nb, f"{len(m['cause']) / nb:.0%}"),
+        (f"인과·반전으로 여는 비트 ≥ {R['cause']:.0%}", len(m["cause"]) >= R["cause"] * nb, f"{len(m['cause']) / nb:.0%}"),
         ("'그리고·다음은' ≤ 인과 비트", len(m["add"]) <= R["add_over_cause"] * max(1, len(m["cause"])), f"그리고 {len(m['add'])} · 인과 {len(m['cause'])}"),
-        ("숫자 3개+ 문장 ≤ 3", len(m["heavy"]) <= R["heavy"], f"{len(m['heavy'])} {ex(m['heavy'])}"),
+        (f"숫자 3개+ 문장 ≤ {R['heavy']}", len(m["heavy"]) <= R["heavy"], f"{len(m['heavy'])} {ex(m['heavy'])}"),
         ("55음절 넘는 문장 ≤ 8%", len(m["long"]) <= R["long"] * ns, f"{len(m['long']) / ns:.0%}"),
     ]
     if others:

@@ -998,7 +998,10 @@ def test_plan_check():
         trs = ["컷", "녹아들기", "매치컷"]
         S = [[f"b{i}", "0:00", kinds[i % 10], cams[i % 6], trs[i % 3], "gr_char 인물" if (bad and i == 3) else f"A{i + 1:02d}",
               "효과", "70년대 은행", [0, -10, 3][i % 3], ""] for i in range(32)]
-        (d / "06_샷표.md").write_text(tbl(["비트", "시각", "샷", "카메라", "전환", "그림", "소리", "장소 소리", "음량", "메모"], S), encoding="utf-8")
+        SC = [[f"s{i}", "기승전결"[i // 2], f"장소{i // 2}", f"b{i * 4}~b{i * 4 + 3}", "0:05" if bad else "0:20", "카메라 다가감 · 새 조각 하나", "매치컷" if i % 2 == 0 else "이어짐"] for i in range(8)]
+        head = "" if bad else "## 판\n- 바탕: 밤 창 벽 + 진짜 자료\n- 색: 남색 · 흰 글 · 노랑 강조\n\n"
+        (d / "06_샷표.md").write_text(head + "## 장면\n" + tbl(["장면", "파트", "장소", "비트", "길이", "그 안에서 달라지는 것", "들어오는 길"], SC) + "\n## 샷\n"
+                                     + tbl(["비트", "시각", "샷", "카메라", "전환", "그림", "소리", "장소 소리", "음량", "메모"], S), encoding="utf-8")
 
     mod = types.ModuleType("shorts.motion.eps._zz_script")
     mod.S = [("1981년 미국 주택담보대출 금리는 18.63%였습니다.", "", {"k": "a", "ids": "F01", "mat": "A01", "loop": "L1"}),
@@ -1022,7 +1025,7 @@ def test_plan_check():
             good_S = list(mod.S)
             mod.S = good_S + [("2026년 금리는 4%", "", {"k": "g"}), ("이제 따라가 보겠습니다", "", {"k": "h", "mat": "A99"})]
             f = " / ".join(pc.run("bad", quiet=True)["fails"])
-            for need in ("자료 권리", "사실 번호", "자료 번호(mat=)", "mat 이 자료표", "강의 예고", "만화 인물"):
+            for need in ("자료 권리", "사실 번호", "자료 번호(mat=)", "mat 이 자료표", "강의 예고", "만화 인물", "판 약속", "한 장면 평균"):
                 assert need in f, (need, f)
             mod.S = good_S + [("그럼 그 돈은 어디로 갔을까요?", "", {"k": "g", "mat": "A07"}), ("놀랍게도 답은 바로 은행이었죠.", "", {"k": "h", "mat": "A08"}),
                               ("마지막 질문입니다.", "", {"k": "i", "mat": "A09"}), ("끝.", "", {"k": "j", "mat": "A10"})]
@@ -1208,10 +1211,10 @@ def test_scriptcraft():
     slop = [("1950년 미국에서 첫 가게가 열렸죠.", "", {"k": "a"}), ("1951년 그리고 두 번째 가게가 열렸죠.", "", {"k": "b"}),
             ("1952년 석유도, 반도체도, 은행도 아닙니다.", "", {"k": "c"}), ("1953년 이상하지 않나요? 왜 그랬을까요?", "", {"k": "d"}),
             ("1954년 답은 계산대가 아니라 종이였습니다.", "", {"k": "e"}), ("1955년 놀랍게도 그 값은 3배, 4배, 5배가 됐습니다. 왜 그럴까요?", "", {"k": "f"}),
-            ("1956년 그리고 다음은 마트였습니다.", "", {"k": "g"}), ("여러분은 몇 주나 갖고 계신가요?", "", {"k": "h", "ask": "Q2"})]
+            ("1956년 그리고 다음은 마트가 아니라 창고였습니다.", "", {"k": "g"}), ("여러분은 몇 주나 갖고 계신가요?", "", {"k": "h", "ask": "Q2"})]
     bad = {n for n, ok, _ in sc.check(slop) if not ok}
-    for need in ("'~죠' 끝 ≤ 3%", "'~가 아니라 ~' 뒤집기 ≤ 1", "수사 질문 ≤ 2 (0초·끝 질문 제외)", "판에 박힌 말 0", "날짜로 시작하는 비트 ≤ 20%",
-                 "연대기 나열 아님 (해 순서 비율 ≤ 85%)", "인과·반전으로 여는 비트 ≥ 20%"):
+    for need in ("'~죠' 끝 ≤ 3%", "'~가 아니라 ~' 뒤집기 ≤ 2", "수사 질문 ≤ 2 (0초·끝 질문 제외)", "판에 박힌 말 0", "날짜로 시작하는 비트 ≤ 20%",
+                 "연대기 나열 아님 (해 순서 비율 ≤ 85%)", "인과·반전으로 여는 비트 ≥ 15%"):
         assert need in bad, (need, bad)
     good = [("월마트를 만든 샘 월튼은 첫 가게를 집주인 아들에게 뺏겼습니다.", "", {"k": "a"}),
             ("그래서 그는 남의 땅 대신 아무도 안 가는 작은 마을을 골랐습니다.", "", {"k": "b"}),
@@ -1634,6 +1637,50 @@ def test_housing_material():
     print("✓ housing 때 표시 · 북쪽이 위인 위성 사진 · 쓰지 않는 영상 목록 OK")
 
 
+def test_look():
+    """겉모습 재기 (2026-12-31, 채널 세 편을 보고): 5초 뒤 새 판 · 같은 바탕 조각이면 같은 장면 · 말을 받아 적은 큰 글 · 파트 나누기 · 성적표 4.2 줄."""
+    import numpy as np
+    from shorts.motion import bar41, look
+    from shorts.motion.paper import build, pbeat
+    rng = np.random.default_rng(3)
+    dark, light = np.full((220, 480), 20.0), np.full((220, 480), 235.0)
+    photo = np.kron(rng.choice([15.0, 120.0, 240.0], (11, 24)), np.ones((20, 20)))   # 밝고 어두운 덩어리가 섞인 그림
+    assert look.plate_key(look.sig(dark)) == "어두운 판" and look.plate_key(look.sig(light)) == "밝은 판" and look.plate_key(look.sig(photo)) == "자료"
+    held = dark.copy()
+    held[150:190, 60:300] = 230                                                  # 같은 판에 글 한 줄이 더 뜸 → 같은 판
+    assert look.dist(look.sig(dark), look.sig(held)) < look.NEW_D < look.dist(look.sig(dark), look.sig(light))
+    deck = look.stats([look.sig(x) for x in (dark, light, photo, dark, light, photo)])   # 5초마다 다른 판
+    calm = look.stats([look.sig(x) for x in (dark, held, held, dark, light, light)])
+    assert deck["new"] == 1.0 and deck["run"] == 5.0 and calm["new"] == 0.2 and calm["longest"] == 20.0, (deck, calm)
+    moved = look.stats([look.sig(dark), look.sig(light)], bases=["3.0", "3.0"])          # 지문은 달라도 같은 바탕 조각이 이어지면 같은 장면 (카메라가 크게 움직임)
+    assert moved["new"] == 0.0 and look.base_of({"dr": [{"id": "1.4", "ty": "gr_air", "a": 1}, {"id": "1.0", "ty": "mint_raw", "a": 1}]}) == "1.0"
+    B = [pbeat(5, "서울 아파트값이 19년 만에 가장 많이 올랐습니다.", {"kind": "items", "items": []}, hook=True, part="기"),
+         pbeat(5, "그런데 인구는 줄고 있었습니다.", {"kind": "items", "items": []}),
+         pbeat(5, "산 사람은 누구였을까요.", {"kind": "items", "items": []}, part="승")]
+    d, _ = build({"title": "겉모습 시험", "beats": B, "hook_gap": 1e9, "page": 18}, None)
+    assert look.part_spans(d) == {"기": (0.0, 10.0), "승": (10.0, 15.0)}, look.part_spans(d)
+
+    def gl(s, x, y, px=80, i="0.1"):
+        return {"s": s, "b": [x, y, x + px * len(s) * 0.6, y + px], "px": px, "a": 1, "f": "sans", "id": i, "ty": "text"}
+    recs = [{"t": float(t), "gl": g, "dr": []} for t, g in (
+        (0, [gl("19년 만에 가장 많이", 200, 300), gl("19년 만에 가장 많이", 203, 303)]),      # 말하는 문장을 그대로 (그림자까지 두 번 그림 → 한 줄)
+        (1, [gl("19년", 200, 300, 160)]),                                                  # 숫자 하나 = 강조, 안 셈
+        (2, [gl("2025년 한국부동산원 조사", 200, 300)]),                                    # 말에 없는 것 = 더한 정보, 안 셈
+        (3, [gl("19년", 200, 300), gl("만에", 420, 300), gl("가장", 560, 300), gl("많이", 700, 300)]),   # 낱말을 하나씩 그려도 한 줄로
+        (12, [gl("19년 만에 가장 많이", 200, 300)]))]                                       # 그 말을 한 지 한참 뒤 → 받아 적은 것이 아님
+    ec = look.echo({"recs": recs, "panel": (1920, 880)}, d)
+    assert ec["share"] == 0.4 and [s for _, s in ec["list"]] == ["19년 만에 가장 많이"], ec
+    samples = [{"t": float(i), "sg": look.sig(x)} for i, x in enumerate((dark, light, photo) * 5)]
+    for bar, want in (("4.1", None), ("4.2", False)):
+        card = bar41.scorecard(d, {"title": "x", "bar": bar}, scan={"samples": samples, "recs": recs, "panel": (1920, 880)})
+        rows = {r[1]: r for r in card["rows"]}
+        assert rows["5초 뒤 새 판(한 장면 오래)"][4] is want and rows["말을 받아 적은 큰 글"][4] is want, (bar, rows)
+    assert bar41.on({"bar": "4.2"}) and bar41.on({"bar": "4.1"}) and not bar41.on({})
+    from shorts.motion.eps._kit import script_meta
+    assert script_meta({"part": "전", "k": "x", "ids": "F01"}) == {"part": "전"}
+    print("✓ 겉모습 (5초 뒤 새 판 · 같은 바탕 조각 · 말을 받아 적은 큰 글 · 파트 나누기 · 성적표 4.2) OK")
+
+
 def test_mcap_music():
     """경제 롱폼 6편 시총 1위 편 음악 mood 'mcap' (2026-12-16): 구간 7개가 저마다 다른 진행·BPM, 장소 소리 5종 등록, 짧은 곡이 실제로 만들어짐."""
     import shutil
@@ -1668,7 +1715,7 @@ if __name__ == "__main__":
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
            test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_score_studio, test_repro, test_parts, test_plan_check, test_scriptcraft, test_sound_switches, test_housing_sound_table, test_film_blur_and_slow, test_shot_captions_and_levels,
-           test_caption_ends_with_speech, test_housing_material, test_film_still, test_one_line, test_mcap_music]
+           test_caption_ends_with_speech, test_housing_material, test_film_still, test_one_line, test_mcap_music, test_look]
     failed = 0
     for fn in fns:
         try:

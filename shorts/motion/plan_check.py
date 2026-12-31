@@ -268,6 +268,37 @@ def shots(key: str) -> list[tuple]:
     out.append(("음량 흐름 설계: 가장 조용한 곳과 큰 곳 차이 ≥ 8dB", bool(lv) and max(lv) - min(lv) >= 8, f"{(max(lv) - min(lv)):.0f}dB" if lv else "음량 칸 없음"))
     people = [r.get("비트") for r in T if re.search(r"캐릭터|만화 인물|gr_char|gr_people|마스코트", r.get("그림", ""))]
     out.append(("만화 인물·군중 그림·마스코트 없음 (사람은 진짜 자료로만)", not people, str(people[:4]) if people else "-"))
+    out += scenes(key)
+    return out
+
+
+PARTS = ("기", "승", "전", "결")
+SCENE_MEAN = 12.0        # 한 장면 평균 길이(초) — 올라간 편들은 5초마다 새 판이었음 (docs/화면법.md)
+
+
+def scenes(key: str) -> list[tuple]:
+    """샷표 맨 위의 판 약속(## 판)과 장면 표(## 장면) — 문장마다 새 판을 짜지 않고 장면으로 설계했나 (2026-12-31, docs/화면법.md)."""
+    path = _d(key) / "06_샷표.md"
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    m = re.search(r"(?ms)^##[^\n]*판[^\n]*\n(.*?)(?=^## |\Z)", text)
+    lines = [x for x in (m.group(1).splitlines() if m else []) if x.strip()]
+    out = [("판 약속이 있음 (## 판: 바탕 둘·색 셋을 한 줄씩)", len(lines) >= 2, f"{len(lines)}줄" if m else "없음")]
+    SC = _table(path, "장면")
+    if not SC:
+        return out + [("장면 표가 있음 (## 장면: 장면·파트·장소·비트·길이·달라지는 것·들어오는 길)", False, "없음")]
+    lens = [sec(r.get("길이", "").replace("초", "")) for r in SC]
+    known = [x for x in lens if x is not None]
+    mean = sum(known) / len(known) if known else 0.0
+    out.append((f"한 장면 평균 ≥ {SCENE_MEAN:.0f}초 (문장마다 새 판 금지)", len(known) == len(SC) and mean >= SCENE_MEAN, f"장면 {len(SC)}개 · 평균 {mean:.0f}초"))
+    place: dict = {}
+    for r in SC:
+        place.setdefault(r.get("파트", "").strip(), set()).add(re.sub(r"\s", "", r.get("장소", "")))
+    over = {p: len(s) for p, s in place.items() if len(s) > 2}
+    miss = [p for p in PARTS if p not in place]
+    out.append(("파트(기·승·전·결)마다 장소 ≤ 2곳", not over and not miss, (f"없는 파트 {miss} " if miss else "") + (f"넘는 파트 {over}" if over else "") or "기·승·전·결 모두"))
+    cross = [r for a, r in zip(SC, SC[1:]) if a.get("파트", "").strip() != r.get("파트", "").strip()]
+    bare = [r.get("장면") for r in cross if r.get("들어오는 길", "").strip() in ("", "-", "없음")]
+    out.append(("파트가 바뀌는 장면마다 들어오는 길(05_다리의 그림)이 적힘", not bare, str(bare) if bare else f"{len(cross)}곳"))
     return out
 
 

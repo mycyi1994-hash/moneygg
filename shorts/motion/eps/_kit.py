@@ -168,7 +168,7 @@ def B(cap: str, vis: dict, **kw) -> dict:
 
 
 # ---- 편 만들 때 공용 (2026-12-19 부품 정리: 버핏·골드 편에 있던 것을 다른 편이 빌려 쓰던 것)
-SCRIPT_META = ("hook", "chap", "ask", "pre", "tape", "me", "loop", "pay")   # 대본 b(…) 의 표시 중 비트로 넘길 것 (me = 시청자 몫, loop/pay = 궁금증 고리 열기/풀기 — docs/대본법.md 1.5)
+SCRIPT_META = ("hook", "chap", "ask", "pre", "tape", "me", "loop", "pay", "part")   # 대본 b(…) 의 표시 중 비트로 넘길 것 (me = 시청자 몫, loop/pay = 궁금증 고리 열기/풀기 — docs/대본법.md 1.5)
 
 
 def script_meta(kw: dict) -> dict:

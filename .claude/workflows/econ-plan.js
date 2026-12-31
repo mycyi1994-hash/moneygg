@@ -109,7 +109,7 @@ return {
 // ---------------------------------------------------------------- 연출팀 (샷표가 있어야 소리를 짬 → 차례로)
 phase('연출팀')
 const shots = await make('director', '연출팀',
-  `편 키 ${KEY} (약칭 ${SHORT}). ${D}/01_약속.md · 03_자료표.md 와 대본 shorts/motion/eps/_${SHORT}_script.py 를 읽고 ${D}/06_샷표.md 를 써라.`, 'shots')
+  `편 키 ${KEY} (약칭 ${SHORT}). docs/화면법.md 를 먼저 읽고, ${D}/01_약속.md · 03_자료표.md · 05_지도.md · 05_후킹.md · 05_다리.md 와 대본 shorts/motion/eps/_${SHORT}_script.py 를 읽고 ${D}/06_샷표.md 를 써라. 맨 위에 '## 판'(바탕 둘·색 셋)과 '## 장면' 표(파트마다 장소 한두 곳, 한 장면이 문장 여럿을 붙듦)를 먼저 쓰고 그 아래 비트 표를 쓴다.`, 'shots')
 const sound = await make('sound-designer', '연출팀',
   `편 키 ${KEY} (약칭 ${SHORT}). ${D}/06_샷표.md 와 대본을 읽고 shorts/motion/eps/_${SHORT}_sound.py 를 써라.`, 'shots')
 
