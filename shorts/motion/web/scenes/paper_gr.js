@@ -279,7 +279,14 @@
     ctx.translate(0, (1 - ein) * 520); ctx.globalAlpha *= clamp(ein * 2);
     if (it.flip) ctx.scale(-1, 1);
     // 바닥 그림자
-    if (it.ground) { ctx.save(); ctx.globalAlpha *= 0.25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(0, 430, 260, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    if (it.ground || it.legs) { ctx.save(); ctx.globalAlpha *= 0.25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(0, it.legs ? 832 : 430, it.legs ? 220 : 260, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    if (it.legs) {                                                   // 다리 (바지 + 구두) — 걸을 때 번갈아 흔듦 (2026-12-15 정주영 편: 허리에서 끊겨 떠 보이던 것)
+      const pc = p.pants || '#3a3632', sw = moving ? Math.sin(tt * 9) * 0.12 : 0;
+      [[-1, sw], [1, -sw]].forEach(([sd, o]) => { ctx.save(); ctx.translate(sd * 82, 380); ctx.rotate(o);
+        ctx.beginPath(); ctx.roundRect(-60, 0, 120, 420, 18); ctx.fillStyle = pc; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(sd * 20 - 6, 30, 12, 360);
+        ctx.beginPath(); ctx.ellipse(sd * 22, 424, 84, 32, 0, 0, Math.PI * 2); ctx.fillStyle = '#26201c'; ctx.fill(); ctx.stroke(); ctx.restore(); });
+    }
     ctx.scale(1, 1 + breath); ctx.translate(0, -breath * 400);
     const nod = talking ? Math.sin(tt * 7.5) * 0.025 : Math.sin(tt * 0.9) * 0.012;
     P._skin = p.skin;
@@ -289,7 +296,7 @@
     ctx.restore();
     ctx.restore();
     if (M.RECA) { const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b), dx = (mx / sc0) * m.a;   // 걷기(move)만큼 옮김 (2026-12-19: 전엔 처음 자리에 남아 걸어 나간 인물을 못 봄)
-      M.RECA.push({ k: 'm', t: 'gr_char', b: [m.e + dx - 230 * sc, m.f - 400 * sc, m.e + dx + 230 * sc, m.f + 430 * sc].map(Math.round) }); }
+      M.RECA.push({ k: 'm', t: 'gr_char', b: [m.e + dx - 230 * sc, m.f - 400 * sc, m.e + dx + 230 * sc, m.f + (it.legs ? 850 : 430) * sc].map(Math.round) }); }
     // 말풍선 (조각 좌표 기준, 캐릭터 크기와 무관하게 글자 크기 유지)
     const BL = [...(it.say ? [it.say] : []), ...(it.bubbles || [])];   // 말(인용 = 말풍선) · 생각(구름)
     BL.forEach((sy, bi) => {
@@ -326,7 +333,7 @@
       ctx.restore();
       if (wide > W) size *= W / wide;
     }
-    const lh = size * 2.85;
+    const lh = size * (ls.some((ln) => ln.ko) ? 2.85 : 1.55);   // 해석이 없으면(자막이 맡음) 빈 줄·화살표 없이
     const H = ls.length * lh + (it.head ? size * 1.6 : 0) + size * 1.4;
     ctx.save();
     if (it.paper !== false) {                                        // 종이 한 장 (오래된 신문지 색)
@@ -337,7 +344,7 @@
     }
     let y = -H / 2 + size * 1.1;
     if (it.head) {
-      ctx.font = `600 ${Math.round(size * 0.6)}px "Pretendard", sans-serif`; ctx.fillStyle = '#7a6a52'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.font = `600 ${Math.max(36, Math.round(size * 0.6))}px "Pretendard", sans-serif`; ctx.fillStyle = '#7a6a52'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(it.head, x0, y); y += size * 1.6;
     }
     ls.forEach((ln, i) => {
@@ -359,11 +366,11 @@
       ctx.fillStyle = '#2a2420'; ctx.fillText(shown, x0, y);
       // 한글 해석
       const kk = seg(a, (ln.typ || 0.6) + 0.2, (ln.typ || 0.6) + 0.6);
-      if (kk > 0) {
+      if (kk > 0 && ln.ko) {
         ctx.save(); ctx.globalAlpha *= kk; ctx.font = `700 ${Math.round(size * 0.92)}px "Hahmlet", "Myeongjo", serif`; ctx.fillStyle = ln.kc || '#9a3a1a';
         ctx.fillText('→ ' + ln.ko, x0 + 8, y + size * 1.22 + (1 - eo(kk)) * 14); ctx.restore();
       }
-      if (M.RECA) { const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b); M.RECA.push({ k: 't', t: 'gr_dual', s: 'dual', plate: 1, b: [m.e + x0 * sc, m.f + (y - size * 0.6) * sc, m.e + (x0 + W) * sc, m.f + (y + size * 1.8) * sc].map(Math.round) }); }
+      if (M.RECA) { const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b); M.RECA.push({ k: 't', t: 'gr_dual', s: 'dual', plate: 1, b: [m.e + x0 * sc, m.f + (y - size * 0.6) * sc, m.e + (x0 + W) * sc, m.f + (y + size * (ln.ko ? 1.8 : 0.7)) * sc].map(Math.round) }); }
       y += lh;
     });
     ctx.restore();
@@ -634,7 +641,7 @@
   const RAW = (name, fn, self) => { D[name] = fn; X.RAWC.add(name); if (self != null) X.SELF[name] = self; };
   RAW('gr_air', (ctx, it, k, age) => {
     const W = 2100, H = 1000, n = it.n || 60, kind = it.kind || 'dust', r = M.rng(it.seed || 11);
-    ctx.save(); ctx.translate(-960, -440);
+    ctx.save(); if (it.cover) ctx.scale(it.cover, it.cover); ctx.translate(-960, -440);   // cover: 세로 쇼츠에서 가로 판을 키워 덮음
     if (it.beam) {                                                  // 비스듬한 빛줄기 두 갈래 (천천히 흔들림)
       ctx.save(); ctx.globalCompositeOperation = 'screen';
       [[0.28, 0.0], [0.62, 1.7]].forEach(([u, ph]) => {

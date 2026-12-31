@@ -1,0 +1,210 @@
+
+Salesforce CEO Marc Benioff says AI cut 4,000 customer service jobs: ‘I need less heads’ | Fortune
+Search
+Subscribe
+Home
+Latest
+Fortune 500
+Finance
+Tech
+Leadership
+Lifestyle
+Rankings
+Multimedia
+For Subscribers
+Trending
+now
+1
+Military services are holding back power from Pete Hegseth's new Pentagon weapons portfolio chiefs, GAO finds
+2
+Anthropic billionaire cofounder warns people to ‘get some sleep over Christmas’ because 2027 will be 10 times as hard thanks to AI
+3
+Mark Zuckerberg passes Larry Page to become the world's third-richest person, worth $232.7 billion
+1
+Military services are holding back power from Pete Hegseth's new Pentagon weapons portfolio chiefs, GAO finds
+2
+Anthropic billionaire cofounder warns people to ‘get some sleep over Christmas’ because 2027 will be 10 times as hard thanks to AI
+3
+Mark Zuckerberg passes Larry Page to become the world's third-richest person, worth $232.7 billion
+Success
+Salesforce
+Salesforce CEO Marc Benioff says his company has cut 4,000 customer service jobs as AI steps in: ‘I need less heads’
+By
+Emma Burleigh
+Emma Burleigh
+Reporter, Success
+Down Arrow Button Icon
+By
+Emma Burleigh
+Emma Burleigh
+Reporter, Success
+Down Arrow Button Icon
+September 2, 2025, 10:53 AM ET
+Billionaire tech boss Marc Benioff isn’t the only one replacing customer service and sales roles with AI—Klarna and Microsoft have also slashed the departments.
+Bloomberg / Contributor / Getty Images
+Google source logo
+Add Fortune on Google for similar content.
+Add us on Google
+Add us on Google
+Billionaire CEO 
+Marc Benioff
+ said his $248 billion 
+Salesforce
+ has cut about 4,000 customer service roles as AI agents
+ step in to do the work. Just like 
+Klarna
+ and 
+Microsoft
+, the Silicon Valley mogul revealed he just “needs less heads” now that the technology can handle over a million consumer conversations and has reduced support costs by 17% since around the start of 2025. It’s a change of tune from Benioff’s previous comments that AI wouldn’t lead to a white-collar wipeout.
+ChatGPT launched only three years ago. Since then, leaders including Marc Benioff and Jensen Huang 
+have been adamant
+ that cheaper alternatives to labor won’t cause mass unemployment. 
+Recommended Video
+But in reality, the technology is slashing human headcounts at major companies—including 
+Salesforce
+, which has cut 4,000 of its customer support roles for AI agents to pick up the work.
+“I was able to rebalance my headcount on my support,” Marc Benioff, CEO of the $248 billion computer software company, 
+recently revealed on
+ the podcast 
+The Logan Bartlett Show
+. “I’ve reduced it from 9,000 heads to about 5,000, because I need less heads.
+“If we were having this conversation a year ago and you were calling 
+Salesforce
+, there would be 9,000 people that you would be interacting with globally on our service cloud, and they would be managing, creating, reading, updating, deleting data,” he added. Today, those same interactions are happening, but “50% are with agents, 50% are with humans.”
+And he doesn’t see his hybrid AI-human workforce as an otherworldly future. “I don’t think it’s dystopian at all,” he added. “This is reality, at least for me.
+“At the start of this year we deployed 
+help.agentforce.com
+. Because of the benefits and efficiencies of Agentforce, we’ve seen the number of support cases we handle decline, and we no longer need to actively backfill support engineer roles,” a Salesforce spokesperson tells 
+Fortune.
+ “We’ve successfully redeployed hundreds of employees into other areas like professional services, sales, and customer success.”
+A change of tune from months ago
+The tech titan has shown an interest in automating customer support jobs for some months now, previously telling 
+Fortune
+ that AI agents have completed over a million conversations with customers over the past six to nine months. But at the time, he said that mass layoffs weren’t on the table. 
+“I keep looking around, talking to CEOs, asking, What AI are they using for these big layoffs? I think AI augments people, but I don’t know if it necessarily replaces them,” Benioff 
+revealed
+. “The reason is because a lot of this is still built on word models. Maybe there’s a future AI model that will be more accurate, but that’s not where we are right now. This is about humans and AI working together.”
+And while the customer service department gets heavily slashed, he’s still adamant that it’s an “exciting” time for the wider company—and that humans will remain at the core of the function.
+“There’s also an omni-channel supervisor now that’s helping those agents and those humans work together,” Benioff said on the podcast. “And this is the most exciting thing that’s happened in the last nine months for Salesforce.”
+Plus, Salesforce’s elimination of support roles in particular should come as no surprise. The tech CEO has said that agents are already doing 
+30% to 50% of work
+ within the company and that two roles in particular had the potential to be automated by AI agents: support and sales. By pushing humans out in favor of the advanced technology, Benioff said Salesforce has reduced its support cost by 17% so far. 
+But further automation beyond sales and support could be on the cards as the Salesforce boss revealed he’s looking at “every single function” to see how it can become an agentic business. 
+Other companies slashing staff in favor of AI workers
+CEOs once denied the fact that rapid AI adoption will slash staffers across organizations, but now leaders are openly sharing their plans to replace humans with bots. More than 64,000 have been laid off across the tech sector this year as industry heavyweights lead the charge in job automation.
+In early July, 
+Microsoft
+announced that it will cut
+ about 9,000 roles—its largest round of layoffs since 2023. That plan brings the $3.74 trillion company’s total layoffs this year to a whopping 15,000 jobs, despite the company doing well financially; 
+Microsoft
+ posted a 18% year-to-year increase in net income last quarter. However, not all workers get to stick around after bringing home the bacon: The latest round of cuts is expected to hit sales and customer-facing roles, alongside the Xbox gaming division. 
+Meta
+joined in on
+ the automation push, laying off 3,600 employees in February, and CEO Mark Zuckerberg even said that AI could be “effectively be a sort of mid-level engineer” sometime this year, with the ability to code. 
+Google
+ also wasn’t shy about reducing hundreds of roles across its Android, Pixel, and Chrome sectors. In reasoning about the mass firings, both Silicon Valley giants claimed the need to streamline human operations and invest more in AI.
+And Benioff is far from being the first leader to cut down specifically customer service jobs; fintech company 
+Klarna
+’s AI agents 
+are doing the work
+ of 700 customer service employees. And among the professions 
+most impacted by
+ generative AI, sales representatives rank fourth and customer service agents rank sixth. 
+“We have so many leads that we can’t follow up on them all. Salespeople basically cherry-pick what leads they want to call back. Thousands of leads, tens of thousands of leads, hundreds of thousands of leads have never been called back,” Benioff 
+told 
+Fortune
+earlier this year. “But in the agentic world, there’s no excuse for that. Every lead can be followed up on.”
+Fortune Daily
+ breaks the traditional barrier between audience and newsroom. The show transforms 
+Fortune
+’s trusted reporting into actionable, conversational, and entertaining insights for an emerging class of business leaders. 
+Watch here.
+About the Author
+By 
+Emma Burleigh
+Reporter, Success
+Emma Burleigh is a reporter at Fortune, covering success, careers, entrepreneurship, and personal finance. Before joining the Success desk, she co-authored Fortune’s CHRO Daily newsletter, extensively covering the workplace and the future of jobs. Emma has also written for publications including the Observer and The China Project, publishing long-form stories on culture, entertainment, and geopolitics. She has a joint-master’s degree from New York University in Global Journalism and East Asian Studies.
+See full bio
+Right Arrow Button Icon
+Google source logo
+Add Fortune on Google for similar content.
+Add us on Google
+Latest in Success
+Most Popular
+Fortune Secondary Logo
+Rankings
+100 Best Companies
+Fortune 500
+Global 500
+Fortune 500 Europe
+Most Powerful Women
+World's Most Admired Companies
+See All Rankings
+Lists Calendar
+Sections
+Finance
+Fortune Crypto
+Features
+Leadership
+Health
+Commentary
+Success
+Retail
+Mpw
+Tech
+Lifestyle
+CEO Initiative
+Asia
+Politics
+Conferences
+Europe
+Newsletters
+Personal Finance
+Environment
+Magazine
+Education
+Customer Support
+Frequently Asked Questions
+Customer Service Portal
+Privacy Policy
+Terms Of Use
+Single Issues For Purchase
+International Print
+Commercial Services
+Advertising
+Fortune Brand Studio
+Fortune Analytics
+Fortune Conferences
+Business Development
+Group Subscriptions
+About Us
+About Us
+Press Center
+Work At Fortune
+Terms And Conditions
+Site Map
+Rankings
+Sections
+Customer Support
+Commercial Services
+About Us
+Press Center
+Work At Fortune
+Terms And Conditions
+Site Map
+Facebook icon
+Twitter icon
+LinkedIn icon
+Instagram icon
+TikTok icon
+YouTube icon
+Recommended For You
+© 2026 Fortune Media IP Limited. All Rights Reserved. Use of this site constitutes acceptance of our 
+Terms of Use
+ and 
+Privacy Policy
+ | 
+CA Notice at Collection and Privacy Notice
+ | 
+Do Not Sell/Share My Personal Information
+FORTUNE is a trademark of Fortune Media IP Limited, registered in the U.S. and other countries. FORTUNE may receive compensation for some links to products and services on this website. Offers may be subject to change without notice.

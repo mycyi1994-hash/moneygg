@@ -1536,7 +1536,9 @@ def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7
             cut_at.append(words[k]["end"] + late.pop(k) if k in late else None)
     assert not late, "목소리 손질 'cut': 쉼을 넣는 자리가 아님 — 문장 끝 구절을 적을 것"
     src = Path(take["path"])
-    out = src.with_name(src.stem + f"_br{round(sent * 100)}_{round(beat * 100)}_{round(chap * 100)}q{f'e{round(even * 10)}' if even else ''}{f'_fix{zlib.crc32(repr(fix).encode()):08x}' if fix else ''}.wav")
+    import hashlib
+    sig = hashlib.md5(repr([(round(a, 3), n) for a, n in ins]).encode()).hexdigest()[:8]     # 쉼 자리가 바뀌면(pre 등) 새 파일 — 옛 파일을 다시 쓰면 말과 화면이 어긋남
+    out = src.with_name(src.stem + f"_br{round(sent * 100)}_{round(beat * 100)}_{round(chap * 100)}q{f'e{round(even * 10)}' if even else ''}{f'_fix{zlib.crc32(repr(fix).encode()):08x}' if fix else ''}_{sig}.wav")
     if not out.exists():
         x = _decode(str(src), SR)
         qs = [_quiet_cut(x, SR, t) if c is None else _quiet_cut(x, SR, c, back=0.03, ahead=0.03) for (t, _), c in zip(ins, cut_at)]   # 자르는 자리만 옮김: 뒤 낱말의 시각·전체 길이는 그대로

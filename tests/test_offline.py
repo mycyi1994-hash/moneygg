@@ -334,15 +334,17 @@ def test_paper_long():
             lo, hi = e.get("length", (25, 40))
             assert lo * 60 * 0.8 <= est <= hi * 60, (key, est, (lo, hi))
         else:
-            assert 240 <= d["total"] <= 560, (key, d["total"])                 # 5~9분 (목소리 없이 글자 수로 잰 길이)
+            est = retention.estimate(e)["total"]                               # 5~11분, 목소리 없이 글자 수로 어림 (비트 길이는 목소리 전엔 자리표 5초라 비트 수 × 5 가 됨 — 2026-12-31 갈래를 합치며 바로잡음)
+            assert 240 <= est <= 660, (key, est)
         hooks = [b["t0"] + b.get("hook_at", 0) for b in d["beats"] if b.get("hook")]
         lp = retention.loop_stats(d)                                           # 궁금증 고리를 단 편(제작팀 2판): 훅 간격 대신 고리 공백 ≤ 2분
         assert hooks[0] == 0 and (lp["gap"] <= e.get("loop_gap", 120) if lp else
                                   all(b - a <= e["hook_gap"] for a, b in zip(hooks, hooks[1:] + [d["total"]]))), (key, hooks, lp)
         open_end = e.get("series") in ("only-AI", "econ")                      # only-AI·경제 손그림 롱폼: 참여 유도 없이 열린 질문으로 끝
         tail = e["beats"][-5:] if open_end else e["beats"][-1:]                 # only-AI 롱폼: 질문 뒤 첫 장면 회수·다음 편 예고
-        if open_end:                                                           # 참여 유도 없음: 끝은 열린 질문만
-            assert "댓글" not in e["desc"] + " ".join(b["cap"] for b in e["beats"]) and any("?" in b["cap"] for b in tail), key
+        if open_end:                                                           # 끝은 시청자에게 묻는 질문. 경제 롱폼은 댓글로 답해 달라는 말을 써도 됨
+            assert any("?" in b["cap"] for b in tail), key                         # (사용자가 직접 쓴 국민연금 편의 끝: "여러분은 어느 쪽인가요? … 몇 년생이신지와 함께 댓글로 남겨 주세요")
+            assert e.get("series") == "econ" or "댓글" not in e["desc"] + " ".join(b["cap"] for b in e["beats"]), key
         else:
             assert "댓글" in e["desc"] and any("댓글" in b["cap"] for b in tail), key
         assert "?" not in e["yt_title"], key
@@ -1632,12 +1634,41 @@ def test_housing_material():
     print("✓ housing 때 표시 · 북쪽이 위인 위성 사진 · 쓰지 않는 영상 목록 OK")
 
 
+def test_mcap_music():
+    """경제 롱폼 6편 시총 1위 편 음악 mood 'mcap' (2026-12-16): 구간 7개가 저마다 다른 진행·BPM, 장소 소리 5종 등록, 짧은 곡이 실제로 만들어짐."""
+    import shutil
+    import numpy as np
+    from shorts.media import mcmusic as M
+    from shorts.media.bgm import SR
+    from shorts.motion.qa import AMBIENT
+    assert set(M.KINDS) == {"voc", "oil", "phone", "tokyo", "net", "now", "end"}
+    progs = [tuple(M.PROG[k][0]) for k in M.KINDS]
+    assert len(set(progs)) == len(progs), "구간끼리 같은 화음 진행"
+    assert len({M.KINDS[k][0] for k in M.KINDS}) == len(M.KINDS), "구간끼리 같은 BPM"
+    assert M.SYNTH_AMB <= AMBIENT
+    rng = np.random.default_rng(1)
+    for a in M.SYNTH_AMB:
+        x = M.amb_sound(a, 3.0, rng)
+        assert x.shape == (3 * SR,) and np.isfinite(x).all() and np.abs(x).max() > 1e-3, a
+    if not shutil.which("fluidsynth"):
+        print("ℹ  fluidsynth 없음 → mcap 곡 연주 시험은 건너뜀")
+        return
+    plan = [{"t": 0.0, "kind": "voc"}, {"t": 4.0, "kind": "stop"}, {"t": 5.5, "kind": "net"}]
+    bed, fx, amb = M.compose_mcap(10.0, plan, [{"t": 1.0, "type": "dock", "dur": 3.0, "gain": 0.3}], seed=3)
+    assert bed.shape == fx.shape == amb.shape == (2, 10 * SR)
+    rms = lambda a, b: float(np.sqrt(np.mean(bed[:, int(a * SR):int(b * SR)] ** 2)))   # noqa: E731
+    assert rms(1, 3.5) > 1e-3 and rms(6.5, 9) > 1e-3, "음악이 비어 있음"
+    assert rms(4.4, 5.1) < rms(1, 3.5) * 0.2, "정적(stop) 구간이 조용하지 않음"
+    assert np.abs(amb[:, int(1.5 * SR):int(3.5 * SR)]).max() > 1e-3, "항구 소리 없음"
+    print("✓ 시총 1위 편 음악 mcap (구간 7개 · 진행·BPM 다름 · 장소 소리 5종 · 정적) OK")
+
+
 if __name__ == "__main__":
     fns = [test_rss_parse, test_cluster_and_rank, test_script_and_srt, test_brief,
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
            test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_score_studio, test_repro, test_parts, test_plan_check, test_scriptcraft, test_sound_switches, test_housing_sound_table, test_film_blur_and_slow, test_shot_captions_and_levels,
-           test_caption_ends_with_speech, test_housing_material, test_film_still, test_one_line]
+           test_caption_ends_with_speech, test_housing_material, test_film_still, test_one_line, test_mcap_music]
     failed = 0
     for fn in fns:
         try:
