@@ -282,8 +282,8 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
   `shotline` = 샷 시간표(shots·pic·hold·resume → 그림 비트, 자막 따로, 비트에 `of` = 문장 번호), `srt_pages` = 자막 파일, `shot_table` = 샷 표.
 - `shorts/motion/render.py` — 크로미움 캔버스 → ffmpeg, `workers` 갈래 나눠 그리기, `--part` 부분 렌더, 음악 섞기(`_compose_music` mood 목록).
 - `shorts/motion/qa.py` — 화면 검사(움직임·채움·빈 칸 `flat`·빈 화면·반쪽 빔·멈춤·겹침·끝 닿음, 환경음 이름 `AMBIENT`), `scan_full`(한 번 그리며 표본·겹침 상자·모든 글자·오류),
-- `shorts/motion/look.py` — 겉모습 재기(5초 뒤 새 판 · 말을 받아 적은 큰 글 · 파트 나누기 `part_spans` · 완성본·미리보기 시트). `pilot.py` — 토막·파트 파일럿(`--part 기`).
   완성 mp4 검사(+ 음량 폭). `retention.py` — 대본 검사(질문·날짜·시청자 몫, `sentences` = 컷으로 나뉜 그림 비트를 문장으로). `bar41.py` — 글자 자동 검사·빈 칸·4.1 성적표·샷 표(`shot_stats`).
+- `shorts/motion/look.py` — 겉모습 재기(5초 뒤 새 판 · 말을 받아 적은 큰 글 · 파트 나누기 `part_spans` · 완성본·미리보기 시트). `pilot.py` — 토막·파트 파일럿(`--part 기`).
 - `shorts/motion/eps/` — 편 모듈(`EPISODE`·`THUMBS` 자동 등록), 데이터 `eps/data/*.csv`. **공용 도우미만 서로 가져다 씀**(편끼리 의존 0, `kinds.eps_deps`):
   `_kit.py`(I·kin·film·chapter·cues_ok·fill_boxes) · `_items.py`(V·num·text·card·date·icon·credit·full·tv·win·pic·lower·quote·word·label·prt·src·vspace·vcredit) ·
   `_nx.py`(어두운 판: space·net·flow·cine·dicon·dpath·const·qmark…) · `_mint_back.py`. 옛 이름 `_oa`·`_oa_nx` 는 다시 내보내기만 함(새 편은 쓰지 않음).
