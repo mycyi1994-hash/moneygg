@@ -4,7 +4,7 @@ export const meta = {
   whenToUse: '조사(02~04)와 약속(01)이 끝난 편의 대본을 쓰거나 고칠 때. args = {key: "편 키", short: "약칭", part: "intro" | "middle" | "end", pick: 고른 인트로 번호 1~3 (middle 에서만), say: "사용자가 한 말 그대로 (없으면 뺌)", root: "다른 폴더에서 연 세션이면 이 저장소의 절대 경로"}',
   phases: [
     { title: '인트로', detail: '작가 셋이 서로 다른 이야기로 인트로를 하나씩 → 사용자가 고름' },
-    { title: '중반부 핵심', detail: '작가가 핵심 세 덩어리를 씀 → 첫 독자 → 한 번 고침' },
+    { title: '중반부 핵심', detail: '작가가 승 1 → 승 2 → 전을 씀 → 첫 독자가 되풀이·곁길·멈춘 곳을 셈 → 한 번 고침 → 다시 읽음' },
     { title: '끝맺음', detail: '작가가 끝을 씀 → 첫 독자(전체)와 사실 검증 동시에 → 한 번 고치고 대본 파일로 나눔' },
   ],
 }
@@ -45,13 +45,20 @@ const WROTE = {
 const READ = {
   type: 'object',
   properties: {
+    paras: { type: 'array', description: '문단마다 하나, 빠짐없이 차례로', items: { type: 'object', properties: {
+      n: { type: 'integer' }, kind: { type: 'string', enum: ['새것', '되풀이', '곁길'] },
+      note: { type: 'string', description: '새로 안 것 / 몇 번 문단과 같은 말인지 / 왜 곁길인지' },
+      moved: { type: 'boolean', description: '이 문단에서 상황이 바뀌었나' } }, required: ['n', 'kind', 'note', 'moved'] } },
+    swap_ok: { type: 'boolean', description: '가운데 걸음의 순서를 바꿔도 이야기가 되나' },
+    turn: { type: 'integer', description: '앞에서 믿은 것이 뒤집힌 문단 번호 (없으면 0)' },
+    turn_what: { type: 'string', description: '무엇이 뒤집혔나' },
     leave_at: { type: 'string', description: '그만 볼 곳의 문장 그대로 (끝까지 보면 빈 문자열)' },
     leave_why: { type: 'string' },
     retell: { type: 'string', description: '친구에게 옮길 한 줄 (모르겠으면 "모르겠다")' },
     best: { type: 'array', items: { type: 'string' } },
     dull: { type: 'array', items: { type: 'string' }, description: '지루하거나 AI 같은 문장 그대로 — 까닭' },
   },
-  required: ['leave_at', 'retell', 'best', 'dull'],
+  required: ['paras', 'swap_ok', 'turn', 'leave_at', 'retell', 'best', 'dull'],
 }
 const FACTS = {
   type: 'object',
@@ -62,9 +69,30 @@ const FACTS = {
 const write = (label, phase, prompt) => ag(HEAD + prompt, { agentType: 'writer', phase, label, schema: WROTE })
 const need = (r, who) => { if (!r) throw new Error(`${who}: 결과가 없음 — 이 토막을 다시 돌릴 것`); return r }
 // 첫 독자는 원고(말만 있는 글)만 받는다. 논지·대본 파일·만든 사람 설명은 경로도 주지 않는다.
-const read = (phase) => ag(`${TEXT} 하나만 처음부터 끝까지 읽어라. 다른 파일은 열지 마라.`,
-  { agentType: 'audience-panel', phase, label: '첫 독자', schema: READ })
-const notes = (r) => r ? `첫 독자: ${r.leave_at ? `「${r.leave_at}」에서 나감 — ${r.leave_why || ''}` : '끝까지 봄'}\n옮긴 한 줄: ${r.retell}\n` +
+const read = (phase, label = '첫 독자') => ag(`${TEXT} 하나만 처음부터 끝까지 읽어라. 다른 파일은 열지 마라.`,
+  { agentType: 'audience-panel', phase, label, schema: READ })
+// 이야기가 나아가는지는 코드가 셈 (대본법 1.9 — 사용자: "했던 말을 또 하고, 너무 깊게 파고, 기승전결이 없어")
+const STUCK_MAX = 3
+function story(r) {
+  if (!r) return null
+  const stuck = []
+  let run = []
+  for (const p of [...r.paras, { moved: true }]) {
+    if (!p.moved) { run.push(p.n); continue }
+    if (run.length > STUCK_MAX) stuck.push([run[0], run[run.length - 1]])
+    run = []
+  }
+  return { paras: r.paras.length, again: r.paras.filter(p => p.kind === '되풀이'), aside: r.paras.filter(p => p.kind === '곁길'), stuck,
+    list: r.swap_ok, turn: r.turn }
+}
+const count = (s) => s && { 문단: s.paras, 되풀이: s.again.length, 곁길: s.aside.length, 멈춘_구간: s.stuck.map(([a, b]) => `${a}~${b}`),
+  순서를_바꿔도_됨: s.list, 뒤집힌_문단: s.turn || '없음' }
+const storyNotes = (s) => [
+  ...s.again.map(p => `${p.n}번 문단은 되풀이 — ${p.note} → 지우거나 앞 문단에 합칠 것`),
+  ...s.aside.map(p => `${p.n}번 문단은 곁길 — ${p.note} → 뺄 것`),
+  ...s.stuck.map(([a, b]) => `${a}~${b}번 문단 동안 상황이 그대로 → 가장 센 것만 남기고 ${STUCK_MAX}문단 안으로`),
+].map(x => '- ' + x).join('\n')
+const notes = (r) => r ? `${storyNotes(story(r)) || '- 되풀이·곁길·멈춘 곳 없음'}\n첫 독자: ${r.leave_at ? `「${r.leave_at}」에서 나감 — ${r.leave_why || ''}` : '끝까지 봄'}\n옮긴 한 줄: ${r.retell}\n` +
   `지루한 문장:\n${r.dull.map(x => '- ' + x).join('\n') || '- 없음'}\n좋은 문장(남길 것):\n${r.best.map(x => '- ' + x).join('\n') || '- 없음'}` : '첫 독자: 결과 없음'
 
 // ---------------------------------------------------------------- 1 인트로: 이야기 셋 → 사용자가 고름
@@ -90,10 +118,17 @@ if (PART === 'middle') {
     `B(중반부 핵심)를 하라. 고른 인트로: ${D}/05_인트로_${Number(PICK)}.md. ${TEXT} 에 '## 인트로'와 '## 중반'을 쓰고, 근거는 ${D}/05a_논지.md 에 적어라. ` +
     `'## 중반'이 이미 있고 사용자가 한 말이 있으면 그 말대로 고쳐라.`), '작가')
   const r = await read('중반부 핵심')
-  const fixed = await write('작가: 고침', '중반부 핵심',
-    `${TEXT} 의 인트로와 중반을 아래 의견으로 한 번만 고쳐라. 걸린 곳만 고치고 나머지 문장은 그대로 둔다. ${D}/05a_논지.md 의 근거도 맞춘다.\n${notes(r)}`)
+  const s = story(r)
+  // 목록이거나 뒤집힘이 없으면 문장 고치기로는 안 됨 → 지도부터
+  const deep = s && (s.list || !s.turn)
+  if (deep) log(`가운데를 지도부터 다시: ${s.list ? '순서를 바꿔도 되는 목록' : ''}${s.list && !s.turn ? ' · ' : ''}${s.turn ? '' : '뒤집힘(전)이 없음'}`)
+  const fixed = await write(deep ? '작가: 지도부터 다시' : '작가: 고침', '중반부 핵심', (deep
+    ? `처음 읽은 사람에게 ${TEXT} 의 중반은 ${s.list ? '순서를 바꿔도 되는 목록' : ''}${s.list && !s.turn ? '이고, ' : ''}${s.turn ? '' : '뒤집힘(전)이 없는 글'}이었다. ` +
+      `${D}/05a_논지.md 의 이야기 지도에서 승 1·승 2·전을 다시 짠 뒤(앞의 끝이 다음의 시작, 전은 믿게 한 답을 뒤집는 사실) '## 중반' 을 새로 써라. 인트로는 그대로 둔다.`
+    : `${TEXT} 의 인트로와 중반을 아래로 한 번만 고쳐라. 빼라는 것은 빼고 채우지 않는다. 나머지 문장은 그대로 둔다.`) + ` ${D}/05a_논지.md 의 근거도 맞춘다.\n${notes(r)}`)
+  const again = fixed ? await read('중반부 핵심', '첫 독자: 다시') : null          // 앞 결과는 주지 않음 — 처음 읽는 사람으로
   if (!fixed) log('고침 단계가 끝나지 않음 — 첫 원고가 그대로 남아 있음')
-  return { key: KEY, part: PART, show_user: [TEXT], reader: r, fixed: !!fixed, changed: (fixed && fixed.changed) || [],
+  return { key: KEY, part: PART, show_user: [TEXT], reader: again || r, story: { before: count(s), after: count(story(again)) }, fixed: !!fixed, changed: (fixed && fixed.changed) || [],
     asks: [...(first.asks || []), ...((fixed && fixed.asks) || [])], next: '사용자가 보면 part: "end" (고칠 말이 있으면 say 를 넣어 middle 을 다시)' }
 }
 
@@ -116,6 +151,6 @@ if (done.fails.length) {
   done = (await write('작가: 검사 고침', '끝맺음', `${SCRIPT} 와 ${TEXT} 에서 아래 ✗ 만 고쳐라(둘의 말이 같아야 함):\n${done.fails.map(x => '- ' + x).join('\n')}\n` +
     `끝나면 \`${GATE}\` 를 다시 돌리고 남은 ✗ 줄을 fails 에 그대로 옮겨라.`)) || done
 }
-return { key: KEY, part: PART, show_user: [TEXT], reader: r, facts: fc ? { must, file: fc.file } : '사실 검증이 끝나지 않음 — 다시 돌릴 것',
+return { key: KEY, part: PART, show_user: [TEXT], reader: r, story: count(story(r)), facts: fc ? { must, file: fc.file } : '사실 검증이 끝나지 않음 — 다시 돌릴 것',
   changed: done.changed || [], fails: done.fails, asks: [...(last.asks || []), ...(done.asks || [])],
   next: done.fails.length ? '남은 ✗ 를 사용자에게 먼저 말할 것' : '사용자가 원고를 확인하면 econ-plan step: "stage"' }

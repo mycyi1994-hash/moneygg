@@ -1053,10 +1053,13 @@ def _script_room_sim(root):
     js = r"""
 const src = require('fs').readFileSync(process.argv[1], 'utf8').replace('export const meta', 'const meta')
 const AF = Object.getPrototypeOf(async function () {}).constructor
+const P = (n, kind, moved) => ({ n, kind, note: 'x', moved })
+const GOOD = { paras: [P(1, '새것', true), P(2, '새것', true)], swap_ok: false, turn: 2, leave_at: '', retell: 'r', best: [], dull: [] }
+let READER = GOOD
 async function run(a, fails) {
   const calls = []
   const agent = async (p, o) => { calls.push({ role: o.agentType, prompt: p }); const k = Object.keys(o.schema.properties)
-    if (k.includes('retell')) return { leave_at: '', retell: 'r', best: [], dull: [] }
+    if (k.includes('retell')) return /다시/.test(o.label) ? GOOD : READER
     if (k.includes('must')) return { must: ['F1 틀림'], file: 'f' }
     return { files: [], summary: 's', fails: /남은 ✗ 줄을 fails/.test(p) ? fails : [] } }
   try { const out = await new AF('args', 'agent', 'parallel', 'phase', 'log', src)(a, agent, fs => Promise.all(fs.map(f => f())), () => {}, () => {}); return { calls, out } }
@@ -1065,15 +1068,21 @@ async function run(a, fails) {
 (async () => { const b = { key: 'k', short: 'zz' }; console.log(JSON.stringify([
   await run({ ...b, part: 'intro' }, []), await run({ ...b, part: 'middle', pick: 2, say: '더 짧게' }, []),
   await run({ ...b, part: 'end' }, []), await run({ ...b, part: 'end' }, ['✗ 길이']),
-  await run(b, []), await run({ ...b, part: 'middle' }, [])])) })()
+  await run(b, []), await run({ ...b, part: 'middle' }, []),
+  (READER = { ...GOOD, swap_ok: true, turn: 0, paras: [P(1, '새것', true), P(2, '새것', false), P(3, '되풀이', false), P(4, '곁길', false), P(5, '새것', false)] },
+   await run({ ...b, part: 'middle', pick: 1 }, []))])) })()
 """
     r = subprocess.run(["node", "-e", js, str(root / ".claude" / "workflows" / "script-room.js")], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr[-800:]
-    intro, mid, end, stuck, nopart, nopick = json.loads(r.stdout)
+    intro, mid, end, stuck, nopart, nopick, flat = json.loads(r.stdout)
     who = lambda x: [c["role"] for c in x["calls"]]
     assert who(intro) == ["writer"] * 3 and len(intro["out"]["show_user"]) == 3
-    assert who(mid) == ["writer", "audience-panel", "writer"] and "05_인트로_2.md" in mid["calls"][0]["prompt"]
+    assert who(mid) == ["writer", "audience-panel", "writer", "audience-panel"] and "05_인트로_2.md" in mid["calls"][0]["prompt"]
     assert all("더 짧게" in c["prompt"] for c in mid["calls"] if c["role"] == "writer")
+    fx = flat["calls"][2]["prompt"]                                       # 목록·뒤집힘 없음 → 문장이 아니라 지도부터, 되풀이·곁길·멈춘 구간을 집어 줌
+    assert "이야기 지도" in fx and "3번 문단은 되풀이" in fx and "4번 문단은 곁길" in fx and "2~5번 문단" in fx, fx
+    assert "이야기 지도에서" not in mid["calls"][2]["prompt"]
+    assert flat["out"]["story"]["before"]["되풀이"] == 1 and flat["out"]["story"]["after"]["되풀이"] == 0
     assert who(end) == ["writer", "audience-panel", "fact-checker", "writer"] and "F1 틀림" in end["calls"][-1]["prompt"] and not end["out"]["fails"]
     assert len(stuck["calls"]) == 5 and stuck["out"]["fails"] == ["✗ 길이"] and "먼저 말할 것" in stuck["out"]["next"]     # 한 번만 더, 남으면 숨기지 않음
     for x in (mid, end):                                                  # 첫 독자에게는 논지·대본 코드·사용자 말이 새지 않음
@@ -1099,18 +1108,17 @@ def test_one_line():
             b("1987년 도쿄의 NTT입니다.", "g1", chap="bubble", ids="F27"),
             b("2019년 아람코가 1위가 됩니다.", "l1", chap="oil", ids="F49"),
             b("한때의 사정이면 1년 안에 돌아왔습니다.", "e2", chap="end")]
-    ok = pc.one_line(good, ["엔비디아"], ["돌아올", "돌아왔"], ["F37"])
-    assert len(ok) == 4 and all(x[1] for x in ok), ok
+    ok = pc.one_line(good, ["돌아올", "돌아왔"], ["F37"])
+    assert len(ok) == 3 and all(x[1] for x in ok), ok
     bad = list(good)
     bad[0] = b("오늘 밤 뉴욕 장 마감, 엔비디아가 내려오고 애플이 올라섭니다.", "o1", chap="open", ids="F68")   # 뉴스 전달로 엶
     bad[2] = b("왜 자꾸 주인이 바뀔까요?", "o3", ask="Q0", me=True)                                   # 질문 ≠ 끝 답
-    bad[4] = b("삼성전자는 26년째 한국 1위입니다.", "k5", me=True)                                   # 질문 밖 다리
     bad[8] = b("1911년 스탠더드오일이 쪼개집니다.", "l1", chap="oil", ids="F05")                      # 뒤로 튐
-    f = " / ".join(n for n, okk, _ in pc.one_line(bad, ["엔비디아"], ["돌아올", "돌아왔"], ["F37"]) if not okk)
-    for need in ("첫 15초", "끝 답", "질문 주어", "한 방향"):
+    f = " / ".join(n for n, okk, _ in pc.one_line(bad, ["돌아올", "돌아왔"], ["F37"]) if not okk)
+    for need in ("첫 15초", "끝 답", "한 방향"):
         assert need in f, (need, f)
-    assert not pc.one_line(good[:3], ["엔비디아"], ["돌아올"], ["F37"])                               # 장 표시 셋 미만 → 건너뜀
-    assert [n[:8] for n, _, _ in pc.one_line(good, [], [], [])] == ["콜드 오픈 뒤 "]                     # 05a 에 줄이 없으면 그 검사만 건너뜀
+    assert not pc.one_line(good[:3], ["돌아올"], ["F37"])                               # 장 표시 셋 미만 → 건너뜀
+    assert [n[:8] for n, _, _ in pc.one_line(good, [], [])] == ["콜드 오픈 뒤 "]                     # 05a 에 줄이 없으면 그 검사만 건너뜀
 
 
 def test_scriptcraft():

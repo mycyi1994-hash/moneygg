@@ -20,10 +20,9 @@ BAR = {
     "film_area": 0.12,      # 앞에 또렷이 (패널의 12% 넘게, 불투명도 0.5 넘게)
     "cards": 8,             # 원문 카드 ≤ 8장
     "min_px": 36,           # 글자·손글씨 ≥ 36px
-    "me": 0.25,             # 시청자 몫 ≥ 25% (고리를 단 새 편은 20~35% — 대본법 1.2, 주제를 덮지 않게)
-    "me_band": (0.20, 0.35),
+    "me": 0.25,             # 시청자 몫 ≥ 25% (고리를 단 새 편은 35% 이하 — 대본법 1.2)
+    "me_band": (0.0, 0.35),  # 2026-12-31: 아래 한도와 '다리 공백 ≤ 3분' 을 없앰 — 채우려고 장마다 지금으로 돌아와 같은 말을 되풀이함(대본법 1.9)
     "loop_gap": 120,        # 궁금증 고리가 하나도 안 열린 구간 ≤ 2분 (대본법 1.5)
-    "me_gap": 180,          # '지금으로' 다리 공백 ≤ 3분
     "dates": 2.0,           # 날짜 30초에 ≤ 2개
     "ask_gap": 300,         # 시청자 질문 공백 ≤ 5분
     "peak": 40.0,           # 정점 ≥ 40초
@@ -518,9 +517,8 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
     else:
         lo, hi = R["me_band"]
         row("대본", "시청자 몫(내 돈·한국)", f"{me['share']:.0%}" + ("" if me["tagged"] else " (낱말로 어림 — 비트에 me=True)"),
-            f"{lo:.0%}~{hi:.0%}", lo <= me["share"] <= hi)
-    row("대본", "'지금으로' 다리 공백", f"{me['gap'] / 60:.1f}분 ({_mmss(me['gap_at'][0])}–{_mmss(me['gap_at'][1])})", f"≤ {R['me_gap'] / 60:.0f}분",
-        me["gap"] <= R["me_gap"])
+            f"≤ {hi:.0%}", lo <= me["share"] <= hi)
+    row("대본", "'지금으로' 다리 공백", f"{me['gap'] / 60:.1f}분 ({_mmss(me['gap_at'][0])}–{_mmss(me['gap_at'][1])})", "참고 (채우려고 끼우지 않음)", None)
     ds = retention.date_stats(data)
     row("대본", "날짜 (30초당)", f"{ds['per30']:.1f}개 (모두 {ds['n']}, 가장 빽빽한 30초 {ds['worst']}개 {_mmss(ds['worst_at'])}, 날짜로 시작하는 비트 {ds['starts']})",
         f"≤ {R['dates']:.0f}", ds["per30"] <= R["dates"])

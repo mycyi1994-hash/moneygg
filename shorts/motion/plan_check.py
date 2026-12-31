@@ -22,7 +22,7 @@ OK_RIGHTS = ("퍼블릭 도메인", "public domain", "no known restrictions", "�
 BAD_RIGHTS = ("ap ", "associated press", "getty", "reuters", "로이터", "wide world", "cc by-sa", "cc-by-sa", "게티", "연합뉴스", "유튜브")
 # 길이: 볼커 편 실측 4.94음절/초(숨 포함). 시총 1위 편 첫 시험(2026-12-20)에서 목표 9분에 3,146음절(10.6분)을 써 패널이 10:20 에 나감
 SYL_PER_SEC = 4.94
-LEN_BAND = (0.8, 1.1)
+LEN_BAND = (0.6, 1.1)     # 2026-12-31: 아래 한도 0.8 → 0.6. 모자란 길이를 채우려고 되풀이·예를 더하지 않게(대본법 1.9 의 6)
 CLAIM_MAX = 4          # 논지 낱말이 든 비트 수 상한 (시총 1위 시험: 6비트 → 패널 "같은 말 다섯 번째", 설교로 들림)
 SHOT_KINDS = ("초근접", "근접", "중간", "전경", "삽입", "분할", "롱테이크", "매치컷", "세트", "화면가득")
 
@@ -83,13 +83,12 @@ def meta(key: str) -> dict:
     n = _d(key) / "05a_논지.md"
     nt = n.read_text(encoding="utf-8") if n.exists() else ""
     m5 = re.search(r"논지 낱말\s*[:：]\s*(.+)", nt)
-    m7 = re.search(r"질문 주어\s*[:：]\s*(.+)", nt)
     m8 = re.search(r"질문 낱말\s*[:：]\s*(.+)", nt)
     m9 = re.search(r"가장 센 사실\s*[:：]\s*(.+)", nt)
     words = lambda mm: [w.strip() for w in re.split(r"[,·/]", mm.group(1)) if w.strip()] if mm else []
     return {"short": m1.group(1) if m1 else None, "minutes": float(m2.group(1)) if m2 else 11.0,
             "claim_words": [w.strip() for w in re.split(r"[,·/]", m5.group(1)) if w.strip()] if m5 else [],
-            "subject": words(m7), "qwords": words(m8),
+            "qwords": words(m8),
             "hook_ids": re.findall(r"\b[FK]\d+[a-z]?\b", m9.group(1)) if m9 else []}
 
 
@@ -126,11 +125,10 @@ YEAR = re.compile(r"(?<!\d)(1[5-9]\d\d|20\d\d)년")
 BACK_YEARS = 5                                                          # 이보다 크게 뒤로 가면 '왔다 갔다'
 
 
-def one_line(S, subject: list[str], qwords: list[str], hook_ids: list[str] | None = None) -> list[tuple]:
+def one_line(S, qwords: list[str], hook_ids: list[str] | None = None) -> list[tuple]:
     """한 줄기 검사 (2026-12-20 사용자 '이야기가 중구난방' — 시총 1위 2판: 0초 질문 '왜 바뀌나' ≠ 끝 답 '돌아오나',
     중간 다리가 삼성 26년·한국 돈 따위 질문 밖으로 4번 왕복). 장 표시(chap=)가 셋 이상인 대본에만.
-    ① 0초 질문(ask 첫 비트)의 '질문 낱말'이 마지막 장에서 답해짐 ② 콜드 오픈과 마지막 장 사이의 시청자 몫·다리(me=True) 비트는
-    '질문 주어'를 말함 ③ 그 사이 과거 비트(me 아님)의 해는 한 방향 — 지금까지 나온 가장 늦은 해보다 5년 넘게 뒤로 가지 않음. ①②와 훅은 05a 에 그 줄이 있을 때만 봄."""
+    ① 0초 질문(ask 첫 비트)의 '질문 낱말'이 마지막 장에서 답해짐 ② 콜드 오픈과 마지막 장 사이 과거 비트(me 아님)의 해는 한 방향 — 지금까지 나온 가장 늦은 해보다 5년 넘게 뒤로 가지 않음. ①과 훅은 05a 에 그 줄이 있을 때만 봄."""
     plain = [re.sub(r"[|*~_]", "", c) for c, _, _ in S]
     kws = [kw for _, _, kw in S]
     starts = [i for i, kw in enumerate(kws) if kw.get("chap")]
@@ -154,9 +152,6 @@ def one_line(S, subject: list[str], qwords: list[str], hook_ids: list[str] | Non
         a_ok = any(w in plain[i] for i in range(last, len(S)) for w in qwords)
         out.append(("0초 질문 = 끝 답 ('질문 낱말'이 0초 질문과 마지막 장에 다 있음)", q_ok and a_ok,
                     f"0초 질문 {'✓' if q_ok else '없음'} · 끝 {'✓' if a_ok else '없음'} ({' · '.join(qwords)})"))
-    off = [] if not subject else [kws[i].get("k", str(i)) for i in range(body0, last) if kws[i].get("me") and not any(w in plain[i] for w in subject)]
-    if subject:
-        out.append(("중간 다리는 질문 주어 이야기 (me 비트에 '질문 주어')", not off, f"{len(off)}곳 {off[:5]}" if off else "다 있음"))
     hi, back = 0, []
     for i in range(body0, last):
         if kws[i].get("me"):
@@ -218,7 +213,7 @@ def script(key: str) -> list[tuple]:
     out.append(("대본에 고리 표시 loop=/pay= ≥ 3, 모두 풀림", len(lo) >= 3 and lo <= pa, f"{len(lo)}개 · 안 풀림 {sorted(lo - pa)[:4]}"))
     syl = sum(len(re.findall(r"[가-힣0-9]", re.sub(r"[|*~_]", "", c))) for c, _, _ in S)
     est, mins = syl / SYL_PER_SEC / 60, meta(key)["minutes"]
-    out.append((f"길이 어림 = 목표 −20%~+10% (음절 ÷ {SYL_PER_SEC:g}/초)", LEN_BAND[0] * mins <= est <= LEN_BAND[1] * mins,
+    out.append((f"길이 어림 = 목표 −40%~+10% (음절 ÷ {SYL_PER_SEC:g}/초)", LEN_BAND[0] * mins <= est <= LEN_BAND[1] * mins,
                 f"{est:.1f}분 · {syl}음절 / 목표 {mins:g}분 = 최대 {int(LEN_BAND[1] * mins * 60 * SYL_PER_SEC)}음절"))
     cw = meta(key)["claim_words"]
     if cw:                                                                # 같은 결론은 세 번까지(열기·가운데·끝) + 한 번 여유
@@ -226,7 +221,7 @@ def script(key: str) -> list[tuple]:
         out.append((f"논지 되풀이: '{'·'.join(cw)}' 가 든 비트 ≤ {CLAIM_MAX} (대본법 1.9 — 장마다 새 까닭)", len(said) <= CLAIM_MAX,
                     f"{len(said)}비트 {said[:8]}"))
     m = meta(key)
-    out += one_line(S, m["subject"], m["qwords"], m["hook_ids"])
+    out += one_line(S, m["qwords"], m["hook_ids"])
     from . import scriptcraft
     out += [(f"말맛: {n}", ok, v) for n, ok, v in scriptcraft.check(S, others=ending_others(meta(key)["short"]))]
     return out
