@@ -303,12 +303,13 @@ def scenes(key: str) -> list[tuple]:
 
 
 STAGES = {"research": research, "script": script, "shots": shots}
+EXTRA = {"scenes": scenes}       # 판·장면만 따로 (econ-plan step "look" 의 관문). all 에는 안 들어감 — shots 가 같은 줄을 이미 셈
 
 
 def run(key: str, stages=("research", "script", "shots"), quiet: bool = False) -> dict:
     res = {}
     for st in stages:
-        rows = STAGES[st](key)
+        rows = (STAGES.get(st) or EXTRA[st])(key)
         res[st] = rows
         if not quiet:
             print(f"── {st}")
@@ -327,7 +328,7 @@ def main(argv: list[str]) -> int:
         print(f"❌ 기획 폴더가 없음: docs/편/{key} (00_주제.md 부터)")
         return 1
     stages = tuple(STAGES) if st == "all" else (st,)
-    assert all(s in STAGES for s in stages), f"단계는 {', '.join(STAGES)} 또는 all"
+    assert all(s in STAGES or s in EXTRA for s in stages), f"단계는 {', '.join(STAGES)}, {', '.join(EXTRA)} 또는 all"
     r = run(key, stages)
     n = len(r["fails"])
     print("\n✅ 통과" if not n else f"\n✗ {n}건 — 고친 뒤 다시")

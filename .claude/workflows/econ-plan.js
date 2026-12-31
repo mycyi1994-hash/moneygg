@@ -1,9 +1,10 @@
 export const meta = {
   name: 'econ-plan',
-  description: '대본 앞뒤 기획. step "prep" = 기본 조사 셋 동시, step "stage" = 샷표 → 소리 → 권리 검수. 대본은 그 사이에 script-room',
-  whenToUse: '새 편을 준비할 때(prep: 00_주제.md 를 만든 뒤)와, 사용자가 대본을 확인한 뒤(stage). args = {key: "편 키", short: "약칭", step: "prep" | "stage", root: "이 저장소가 아닌 폴더에서 연 세션이면 이 저장소의 절대 경로"}',
+  description: '대본 앞뒤 기획. step "prep" = 기본 조사 셋 동시, step "look" = 판·장면 표만(사용자에게 보임), step "stage" = 샷표 → 소리 → 권리 검수. 대본은 prep 과 look 사이에 script-room',
+  whenToUse: '새 편을 준비할 때(prep: 00_주제.md 를 만든 뒤)와, 사용자가 대본을 확인한 뒤(look → 사용자가 판·장면을 본 뒤 stage). args = {key: "편 키", short: "약칭", step: "prep" | "look" | "stage", root: "이 저장소가 아닌 폴더에서 연 세션이면 이 저장소의 절대 경로"}',
   phases: [
     { title: '조사팀', detail: 'prep — 사실 조사원·자료 사냥꾼·한국 다리 조사원 동시에 → research 관문' },
+    { title: '판·장면', detail: 'look — 연출가: 판(바탕 둘·색 셋)과 장면 표만 → 멈춰서 사용자에게 보임' },
     { title: '연출팀', detail: 'stage — 연출가: 샷표 → 음악감독: 악보·음량·장소 소리 → shots 관문' },
     { title: '검수팀', detail: 'stage — 권리 검수원 (결과물만 봄) → 반드시 고칠 것만 고침 → 마지막 관문' },
   ],
@@ -27,7 +28,7 @@ const KEY = args && args.key
 const SHORT = args && args.short
 if (!KEY || !SHORT) throw new Error('args = {key, short} 가 필요함 (docs/편/<키>/00_주제.md 먼저)')
 const STEP = args.step
-if (!['prep', 'stage'].includes(STEP)) throw new Error('step 은 prep(기본 조사) 또는 stage(샷표·소리·권리 — 사용자가 대본을 확인한 뒤)')
+if (!['prep', 'look', 'stage'].includes(STEP)) throw new Error('step 은 prep(기본 조사) · look(판·장면 표 — 사용자가 대본을 확인한 뒤) · stage(샷표·소리·권리 — 사용자가 판·장면을 본 뒤)')
 const D = `docs/편/${KEY}`
 const MAXR = 2
 
@@ -73,6 +74,7 @@ const gateCmd = {
   research: `python -m shorts.motion.plan_check ${KEY} research`,
   script: `python -m shorts.motion.plan_check ${KEY} script && python -m shorts paper ${KEY} --check`,
   shots: `python -m shorts.motion.plan_check ${KEY} shots`,
+  scenes: `python -m shorts.motion.plan_check ${KEY} scenes`,
 }
 const tail = (stage) => `\n\n끝나면 관문 명령을 직접 돌려라: \`${gateCmd[stage]}\`\n✗ 가 남으면 고치고 다시 돌린다(최대 3번). 마지막 결과의 ✗ 줄을 fails 에 그대로, ✗ 가 없으면 gate_ok=true.`
 
@@ -106,10 +108,25 @@ return {
 }
 }
 
+// ---------------------------------------------------------------- 판·장면 (한 단계씩: 소리·권리를 돌리기 전에 사용자가 판을 봄 — 2026-12-31)
+if (STEP === 'look') {
+phase('판·장면')
+const plan = await make('director', '판·장면',
+  `편 키 ${KEY} (약칭 ${SHORT}). docs/화면법.md 를 먼저 읽고, ${D}/01_약속.md · 03_자료표.md · 05_지도.md · 05_후킹.md · 05_다리.md 와 대본 shorts/motion/eps/_${SHORT}_script.py 를 읽어라. ` +
+  `${D}/06_샷표.md 에 **'## 판'(바탕 둘·색 셋·앞 편과 다른 점)과 '## 장면' 표만** 써라(형식: docs/제작팀.md 4절). 비트 표는 아직 쓰지 않는다 — 사용자가 판과 장면을 본 뒤 다음 단계에서 쓴다. ` +
+  `summary 에는 사용자가 읽을 말로: 이 편의 판 한 줄, 파트(기·승·전·결)마다 장소와 장면 수, 첫 화면, 뒤집히는 순간의 그림.`, 'scenes')
+return {
+  key: KEY, step: STEP,
+  look: plan && { ok: passed(plan), fails: plan.fails, summary: plan.summary },
+  show_user: `${D}/06_샷표.md 의 '## 판' · '## 장면'`,
+  next: '사용자가 판과 장면을 보면 step: "stage"',
+}
+}
+
 // ---------------------------------------------------------------- 연출팀 (샷표가 있어야 소리를 짬 → 차례로)
 phase('연출팀')
 const shots = await make('director', '연출팀',
-  `편 키 ${KEY} (약칭 ${SHORT}). docs/화면법.md 를 먼저 읽고, ${D}/01_약속.md · 03_자료표.md · 05_지도.md · 05_후킹.md · 05_다리.md 와 대본 shorts/motion/eps/_${SHORT}_script.py 를 읽고 ${D}/06_샷표.md 를 써라. 맨 위에 '## 판'(바탕 둘·색 셋)과 '## 장면' 표(파트마다 장소 한두 곳, 한 장면이 문장 여럿을 붙듦)를 먼저 쓰고 그 아래 비트 표를 쓴다.`, 'shots')
+  `편 키 ${KEY} (약칭 ${SHORT}). docs/화면법.md 를 먼저 읽고, ${D}/01_약속.md · 03_자료표.md · 05_지도.md · 05_후킹.md · 05_다리.md 와 대본 shorts/motion/eps/_${SHORT}_script.py 를 읽고 ${D}/06_샷표.md 를 써라. 맨 위의 '## 판'·'## 장면'(look 단계에서 쓰고 사용자가 본 것)은 그대로 두고 그 아래 비트 표를 쓴다. 판·장면이 아직 없으면 먼저 쓰되, 사용자가 보지 않은 것이라고 asks 에 적는다.`, 'shots')
 const sound = await make('sound-designer', '연출팀',
   `편 키 ${KEY} (약칭 ${SHORT}). ${D}/06_샷표.md 와 대본을 읽고 shorts/motion/eps/_${SHORT}_sound.py 를 써라.`, 'shots')
 
@@ -141,4 +158,5 @@ return {
   rights: { must: must.length, file: rights && rights.file },
   fixed,
   final: final && { ...final, ok: passed(final) },
+  next: '사용자에게 샷표·소리 요약과 권리 검수를 보인 뒤 제작(기 파트부터)',
 }
