@@ -1,0 +1,436 @@
+The American Middle Class - Key Facts, Data and Trends Since 1970 | Pew Research Center
+Numbers, Facts and Trends Shaping Your World
+Newsletters
+Press
+My Account
+Donate
+Contacted By Us?
+Read our research on:
+Artificial Intelligence
+Beliefs & Practices
+Social Media
+Search
+Research Topics
+Topics
+Politics & Policy
+International Affairs
+Immigration & Migration
+Race & Ethnicity
+Religion
+Age & Generations
+Gender & LGBTQ
+Family & Relationships
+Economy & Work
+Science
+Internet & Technology
+News Habits & Media
+Methodological Research
+Full Topic List
+Regions & Countries
+Asia & the Pacific
+Europe & Russia
+Latin America
+Middle East & North Africa
+North America
+Sub-Saharan Africa
+Multiple Regions / Worldwide
+Formats
+Feature
+Fact Sheet
+Video
+Data Essay
+Publications
+Our Methods
+Short Reads
+Tools & Datasets
+Experts
+About Us
+Research Topics
+Publications
+Short Reads
+Tools & Datasets
+About Pew Research Center
+Newsletters
+Press
+My Account
+Contacted By Us?
+Search
+Read Our Research On:
+Artificial Intelligence
+Beliefs & Practices
+Social Media
+Home
+>
+Research Topics
+>
+Economy & Work
+>
+Income, Wealth & Poverty
+>
+Middle Class
+Report
+|
+May 31, 2024
+The State of the American Middle Class
+Who is in it and key trends from 1970 to 2023
+X
+Facebook
+Threads
+LinkedIn
+WhatsApp
+Mail
+Add us to favorites
+By
+Rakesh Kochhar
+Table of Contents
+The State of the American Middle Class
+Acknowledgments
+How we did this
+This report examines key changes in the economic status of the American middle class from 1970 to 2023 and its demographic attributes in 2022. The historical analysis is based on U.S. Census Bureau data from the
+Annual Social and Economic Supplements
+(ASEC) of the
+Current Population Survey
+(CPS). The demographic analysis is based on data from the
+American Community Survey
+(ACS). The data is sourced from
+IPUMS CPS
+and
+IPUMS USA
+, respectively.
+The CPS, a survey of about 60,000 households, is the U.S. government’s official source for
+monthly estimates of unemployment
+. The CPS ASEC, conducted in March each year, is the official source of U.S. government
+estimates of income and poverty
+. Our analysis of CPS data starts with the 1971 CPS ASEC, which records the incomes of households in 1970. It is also the first year for which data on race and ethnicity is available. The latest available CPS ASEC file is for 2023, which reports on household incomes in 2022.
+The public-use version of the ACS is a 1% sample of the U.S. population, or more than 3 million people. This allows for a detailed study of the demographic characteristics of the middle class, including its status in U.S. metropolitan areas. But ACS data is
+available only from 2005 onward
+and is less suitable for long-term historical analyses. The latest available ACS data is for 2022.
+Terminology
+Middle-income households
+are defined as those with an income that is two-thirds to double that of the U.S. median household income, after incomes have been adjusted for household size.
+Lower-income households
+have incomes less than two-thirds of the median, and
+upper-income households
+have incomes that are more than double the median. When using American Community Survey (ACS) data, incomes are also adjusted for cost of living in the areas in which households are located.
+Estimates of
+household income
+are scaled to reflect a household size of three and expressed in 2023 dollars. In the Current Population Survey (CPS), household income refers to the calendar year prior to the survey year. Thus, the income data in the report refers to the 1970-2022 period, and the share of Americans in each income tier from the CPS refers to the 1971-2023 period.
+The
+demographic attributes
+of Americans living in lower-, middle- or upper-income tiers are derived from ACS data. Except as noted, estimates pertain to the U.S. household population, excluding people living in group quarters.
+The terms
+middle class
+and
+middle income
+are used interchangeably in this report.
+White, Black, Asian, American Indian or Alaska Native,
+and
+Native Hawaiian or Pacific Islander
+include people who identified with a single major racial group and who are not Hispanic.
+Multiracial
+includes people who identified with more than one major racial group and are not Hispanic.
+Hispanics
+are of any race.
+U.S. born
+refers to individuals who are U.S. citizens at birth, including people born in the 50 U.S. states, the District of Columbia, Puerto Rico or other U.S. territories, as well as those born elsewhere to at least one parent who is a U.S. citizen. The terms
+foreign born
+and
+immigrant
+are used interchangeably in this report. They refer to people who are not U.S. citizens at birth.
+Occupations
+describe the broad kinds of work people do on their job. For example, health care occupations include doctors, nurses, pharmacists and others who are directly engaged in the provision of health care.
+Industries
+describe the broad type of products companies produce. Each industry encompasses a variety of occupations. For example, the health care and social assistance industry provides services that are produced by a combination of doctors, managers, technology and administrative staff, food preparation workers, and workers in other occupations.
+The share of Americans who are in the middle class is smaller than it used to be.
+In 1971, 61% of Americans lived in middle-class households. By 2023, the share had fallen to 51%, according to a new Pew Research Center analysis of government data.
+As a result,
+Americans are more apart than before financially.
+From 1971 to 2023, the share of Americans who live in lower-income households increased from 27% to 30%,
+and
+the share in upper-income households increased from 11% to 19%.
+Notably,
+the increase in the share who are upper income was greater than the increase in the share who are lower income.
+In that sense, these changes are also a sign of economic progress overall.
+But the middle class has fallen behind on two key counts.
+The
+growth in income
+for the middle class since 1970 has not kept pace with the growth in income for the upper-income tier. And the
+share of total U.S. household income held by the middle class
+has plunged.
+Moreover,
+many groups still lag in their presence in the middle- and upper-income tiers.
+For instance, American Indians or Alaska Natives, Black and Hispanic Americans, and people who are not married are more likely than average to be in the lower-income tier.
+Several metro areas in the U.S. Southwest also have high shares of residents who are in the lower-income tier,
+after adjusting for differences in cost of living across areas.
+Jump to:
+Change in income
+Share of total U.S. household income
+Race and ethnicity
+Age
+Gender
+Marital status
+Veteran status
+Place of birth
+Ancestry
+Education
+Employment status
+Occupation
+Industry
+Metropolitan area of residence
+Our report focuses on the current state of the American middle class. First, we examine changes in the financial well-being of the middle class and other income tiers since 1970. This is based on data from the
+Annual Social and Economic Supplements
+(ASEC) of the
+Current Population Survey
+(CPS), conducted from 1971 to 2023.
+Then, we report on the attributes of people who were more or less likely to be middle class in 2022. Our focus is on their
+race and ethnicity
+,
+age
+,
+gender, marital and veteran status
+,
+place of birth
+,
+ancestry
+,
+education
+,
+occupation
+,
+industry
+, and
+metropolitan area of residence
+. These estimates are derived from
+American Community Survey (ACS) data
+and differ slightly from the CPS-based estimates. In part, that is because incomes can be adjusted for the local area cost of living only with the ACS data. (Refer to
+the methodology for details
+on these two data sources.)
+This analysis and an
+accompanying report on the Asian American middle class
+are, in part, updates of
+previous work by the Center
+. But they offer much greater detail on the demographic attributes of the American middle class.
+Following are some key facts about the state of the American middle class:
+Who is middle income or middle class?
+In our analysis, “middle-income” Americans are those living in households with an annual income that is two-thirds to double the national median household income. The income it takes to be middle income varies by household size, with smaller households requiring less to support the same lifestyle as larger households. It also varies by the local cost of living, with households in a more expensive area, such as Honolulu, needing a higher income than those in a less expensive area, such as Wichita, Kansas.
+We don’t always know the area in which a household is located. In our two data sources – the
+Current Population Survey, Annual Social and Economic Supplement (CPS ASEC)
+and the
+American Community Survey (ACS)
+– only the latter provides that information, specifically the metropolitan area of a household. Thus, we aren’t able to adjust for the local cost of living when using the CPS to track changes in the status of the middle class over time. But we do adjust for the metropolitan area cost of living when using the ACS to determine the demographic attributes of the middle class in 2022.
+In the
+2023 CPS ASEC data
+, which reports income for 2022, middle-income households with three people have incomes ranging from about $61,000 to $183,000 annually. “Lower-income” households have incomes less than $61,000, and “upper-income” households have incomes greater than $183,000.
+In the
+2022 ACS data
+, middle-income households with three people have incomes ranging from about $62,000 to $187,000 annually, with incomes also adjusted for the local area cost of living. (Incomes are expressed in 2023 dollars.)
+The boundaries of the income tiers also vary across years as the national median income changes.
+The terms “middle income” and “middle class” are used interchangeably in this report for the sake of exposition. But being middle class can
+refer to more than just income
+, be it education level, type of profession, economic security, home ownership or social and political values. Class also could simply be a
+matter of self-identification
+.
+Households in all income tiers had much higher incomes in 2022 than in 1970, after adjusting for inflation. But the gains for middle- and lower-income households were less than the gains for upper-income households
+.
+The median income of middle-class households increased from about $66,400 in 1970 to $106,100 in 2022, or 60%. Over this period, the median income of upper-income households increased 78%, from about $144,100 to $256,900. (Incomes are scaled to a three-person household and expressed in 2023 dollars.)
+The median income of lower-income households grew more slowly than that of other households, increasing from about $22,800 in 1970 to $35,300 in 2022, or 55%.
+Consequently, there is now a larger gap between the incomes of upper-income households and other households. In 2022, the median income of upper-income households was 7.3 times that of lower-income households, up from 6.3 in 1970. It was 2.4 times the median income of middle-income households in 2022, up from 2.2 in 1970.
+The share of total U.S. household income held by the middle class has fallen almost without fail in each decade since 1970
+.
+In that year, middle-income households accounted for 62% of the aggregate income of all U.S. households, about the same as the share of people who lived in middle-class households.
+By 2022, the middle-class share in overall household income had fallen to 43%, less than the share of the population in middle-class households (51%). Not only do a smaller share of people live in the middle class today, the incomes of middle-class households have also not risen as quickly as the incomes of upper-income households.
+Over the same period, the share of total U.S. household income held by upper-income households increased from 29% in 1970 to 48% in 2022. In part, this is because of the increase in the share of people who are in the upper-income tier.
+The share of overall income held by lower-income households edged down from 10% in 1970 to 8% in 2022. This happened even though the share of people living in lower-income households
+increased
+over this period.
+The share of people in the U.S. middle class varied from 46% to 55% across racial and ethnic groups in 2022. Black and Hispanic Americans, Native Hawaiians or Pacific Islanders, and American Indians or Alaska Natives were more likely than others to be in lower-income households
+.
+In 2022, 39% to 47% of Americans in these four groups lived in lower-income households. In contrast, only 24% of White and Asian Americans and 31% of multiracial Americans were in the lower-income tier.
+At the other end of the economic spectrum, 27% of Asian and 21% of White Americans lived in upper-income households in 2022, compared with about 10% or less of Black and Hispanic Americans, Native Hawaiians or Pacific Islanders, and American Indians or Alaska Natives.
+Not surprisingly, lower-income status is correlated with the likelihood of living in poverty.
+According to the Census Bureau
+, the poverty rate among Black (17.1%) and Hispanic (16.9%) Americans and American Indians or Alaska Natives (25%) was greater than the rate among White and Asian Americans (8.6% for each). (The Census Bureau did not report the poverty rate for Native Hawaiians or Pacific Islanders.)
+Children and adults 65 and older were more likely to live in lower-income households in 2022. Adults in the peak of their working years – ages 30 to 64 – were more likely to be upper income.
+In 2022, 38% of children (including teens) and 35% of adults 65 and older were lower income, compared with 26% of adults ages 30 to 44 and 23% of adults 45 to 64.
+The share of people living in upper-income households ranged from 13% among children and young adults (up to age 29) to 24% among those 45 to 64. In each age group, about half or a little more were middle class in 2022.
+Men were slightly more likely than women to live in middle-income households in 2022
+, 53% vs. 51%. Their share in upper-income households (18%) was also somewhat greater than the share of women (16%) in upper-income households.
+Marriage appears to boost the economic status of Americans.
+Among those who were married in 2022, eight-in-ten lived either in middle-income households (56%) or upper-income households (24%). In contrast, only about six-in-ten of those who were separated, divorced, widowed or never married were either middle class or upper income, while 37% lived in lower-income households.
+Veterans were more likely than nonveterans to be middle income in 2022,
+57% vs. 53%. Conversely, a higher share of nonveterans (29%) than veterans (24%) lived in lower-income households.
+Immigrants – about 14% of the U.S. population in 2022 – were less likely than the U.S. born to be in the middle class and more likely to live in lower-income households.
+In 2022, more than a third of immigrants (36%) lived in lower-income households, compared with 29% of the U.S. born. Immigrants also trailed the U.S. born in the shares who were in the middle class, 48% vs. 53%.
+There are large gaps in the economic status of American residents by their region of birth.
+Among people born in Asia, Europe or Oceania, 25% lived in upper-income households in 2022. People from these regions represented 7% of the U.S. population.
+By comparison, only 14% of people born in Africa or South America and 6% of those born in Central America and the Caribbean were in the upper-income tier in 2022. Together they accounted for 8% of the U.S. population.
+The likelihood of being in the middle class or the upper-income tier varies considerably with the ancestry of Americans.
+In 2022, Americans reporting South Asian ancestry were about as likely to be upper income (38%) as they were to be middle income (42%). Only 20% of Americans of South Asian origin lived in lower-income households. South Asians accounted for about 2% of the U.S. population of known origin groups in 2022.
+At least with respect to the share who were lower income, this was about matched by those with Soviet, Eastern European, other Asian or Western European origins. These groups represented the majority (54%) of the population of Americans whose ancestry was known in 2022.
+On the other hand,
+only 7% of Americans with Central and South American or other Hispanic ancestry were in the upper-income tier, and 44% were lower income.
+The economic statuses of Americans with Caribbean, sub-Saharan African or North American ancestry were not very different from this.
+Education matters for moving into the middle class and beyond, and so do jobs.
+Among Americans ages 25 and older in 2022, 52% of those with a bachelor’s degree or higher level of education lived in middle-class households and another 35% lived in upper-income households.
+In sharp contrast, 42% of Americans who did not graduate from high school were in the middle class, and only 5% were in the upper-income tier. Further, only 12% of college graduates were lower income, compared with 54% of those who did not complete high school.
+Not surprisingly,
+having a job is strongly linked to movement from the lower-income tier to the middle- and upper-income tiers.
+Among employed American workers ages 16 and older, 58% were in the middle-income tier in 2022 and 23% were in the upper-income tier. Only 19% of employed workers were lower income, compared with 49% of unemployed Americans.
+In some occupations, about nine-in-ten U.S. workers are either in the middle class or in the upper-income tier, but in some other occupations almost four-in-ten workers are lower income.
+More than a third (36% to 39%) of workers in computer, science and engineering, management, and business and finance occupations lived in upper-income households in 2022. About half or more were in the middle class.
+But many workers – about one-third or more – in construction, transportation, food preparation and serving, and personal care and other services were in the lower-income tier in 2022.
+About six-in-ten workers or more in education; protective and building maintenance services; office and administrative support; the armed forces; and maintenance, repair and production were in the middle class.
+Depending on the industrial sector, anywhere from half to two-thirds of U.S. workers were in the middle class, and the share who are upper income or lower income varied greatly.
+About a third of workers in the finance, insurance and real estate, information, and professional services sectors were in the upper-income tier in 2022. Nearly nine-in-ten workers (87%) in public administration – largely filling legislative functions and providing federal, state or local government services – were either in the middle class or the upper-income tier.
+But nearly four-in-ten workers (38%) in accommodation and food services were lower income in 2022, along with three-in-ten workers in the retail trade and other services sectors.
+The share of Americans who are in the middle class or in the upper- or lower-income tier differs across U.S. metropolitan areas.
+But a pattern emerges when it comes to which metro areas have the highest shares of people living in lower-, middle- or upper-income households. (We first adjust household incomes for differences in the cost of living across areas.)
+The 10 metropolitan areas with the greatest shares of middle-income residents are small to midsize in population and are located mostly in the northern half of the U.S.
+About six-in-ten residents in these metro areas were in the middle class.
+Several of these areas are in the
+so-called Rust Belt
+, namely, Wausau and Oshkosh-Neenah, both in Wisconsin; Grand Rapids-Wyoming, Michigan; and Lancaster, Pennsylvania. Two others – Dover and Olympia-Tumwater – include state capitals (Delaware and Washington, respectively).
+In four of these areas – Bismarck, North Dakota, Ogden-Clearfield, Utah, Lancaster and Wausau – the share of residents in the upper-income tier ranged from 18% to 20%, about on par with the share nationally.
+The 10 U.S. metropolitan areas with the highest shares of residents in the upper-income tier are mostly large, coastal communities.
+Topping the list is San Jose-Sunnyvale-Santa Clara, California, a technology-driven economy, in which 40% of the population lived in upper-income households in 2022. Other tech-focused areas on this list include San Francisco-Oakland-Hayward; Seattle-Tacoma-Bellevue; and Raleigh, North Carolina.
+Bridgeport-Stamford-Norwalk, Connecticut, is a financial hub. Several areas, including Washington, D.C.-Arlington-Alexandria and Boston-Cambridge-Newton, are home to major universities, leading research facilities and the government sector.
+Notably, many of these metro areas also have sizable lower-income populations. For instance, about a quarter of the populations in Bridgeport-Stamford-Norwalk; Trenton, New Jersey; Boston-Cambridge-Newton; and Santa Cruz-Watsonville, California, were in the lower-income tier in 2022.
+Most of the 10 U.S. metropolitan areas with the highest shares of residents in the lower-income tier are in the Southwest,
+either on the southern border of Texas or in California’s Central Valley. The shares of people living in lower-income residents were largely similar across these areas, ranging from about 45% to 50%.
+About 40% to 50% of residents in these metro areas were in the middle class, and only about one-in-ten or fewer lived in upper-income households.
+Compared with the nation overall, the lower-income metro areas in Texas and California have disproportionately large Hispanic populations. The two metro areas in Louisiana – Monroe and Shreveport-Bossier City – have disproportionately large Black populations.
+Note: For details on how this analysis was conducted,
+refer to the methodology
+.
+Next: Acknowledgments
+← Prev Page
+1
+2
+Next Page →
+Report PDF
+Methodology
+Sign up for our weekly newsletter
+Fresh data delivered Saturday mornings
+Go back to previous question
+Reset
+Thank you for subscribing!
+Weekly Roundup
+Processing…
+Topics
+Income, Wealth & Poverty
+Middle Class
+Share This Link:
+X
+Facebook
+Threads
+LinkedIn
+WhatsApp
+Related
+report
+May 31, 2024
+The State of the Asian American Middle Class
+short reads
+Jul 16, 2021
+Protected: EMBARGO: Are you in the global middle class? Find out with our income calculator
+feature
+Apr 24, 2017
+Are you in the British middle class?
+feature
+Apr 24, 2017
+Rientri nella classe media italiana?
+feature
+Apr 24, 2017
+Tilhører du den danske middelklasse?
+Most Popular
+1
+About 1 in 5 U.S. Mothers Living With a Partner Are Stay-at-Home Moms
+2
+The Future of World Religions: Population Growth Projections, 2020-2070
+3
+Americans’ Use of Social Media in 2026
+4
+Americans’ Views of AI Turned More Negative in 2026
+5
+Americans’ Use of Mobile Devices in 2026
+Report Materials
+Report PDF
+Methodology
+Table of Contents
+The State of the American Middle Class
+Acknowledgments
+901 E St. NW, Suite 300
+Washington, DC 20004
+USA
+(+1) 202-419-4300
+Research Topics
+Politics & Policy
+International Affairs
+Immigration & Migration
+Race & Ethnicity
+Religion
+Age & Generations
+Gender & LGBTQ
+Family & Relationships
+Economy & Work
+Science
+Internet & Technology
+News Habits & Media
+Methodological Research
+Follow Us
+Email Newsletters
+YouTube
+Instagram
+Facebook
+LinkedIn
+X
+Bluesky
+Threads
+RSS Feed
+ABOUT PEW RESEARCH CENTER
+Pew Research Center is a nonpartisan, nonadvocacy fact tank that informs the public about the issues, attitudes and trends shaping the world. It does not take policy positions. The Center conducts public opinion polling, demographic research, computational social science research and other data-driven research. Pew Research Center is a subsidiary of
+The Pew Charitable Trusts
+, its primary funder.
+© 2026 Pew Research Center
+About
+Terms & Conditions
+Privacy Policy
+Cookie Policy
+Feedback
+Careers
+Contact Us
+Privacy Notice
+We use cookies and other technologies to help improve your experience; some are necessary for the site to work, and some are optional. Learn more in our
+privacy policy
+.
+Essential Cookies
+These cookies are required for the website to function and cannot be switched off.
+Analytics Cookies
+These cookies are used to collect information about how you use our website.
+Marketing Cookies
+These cookies are used to track your activity and show you personalized content.
+Meta (Facebook) Pixel
+Pinterest Tag
+LinkedIn Insight Tag
+Reddit Pixel
+Preferences
+These cookies allow the website to remember choices you make.
+Accept All Cookies
+Accept only necessary cookies
+Cookie Settings
+Save Preferences
+Resume
+Ready to play. Tap play to listen.
+15
+15
+Speed
+−
++
+Queue
+Saved
+History
+Queue is empty
+No saved articles
+No listening history
+Clear History
+Voice is AI-generated. Inconsistencies may occur.
+Go to article you're listening to

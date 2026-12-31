@@ -660,6 +660,15 @@ TAPES = {   # 이름: (녹음 mp3, 시작초, 끝초, 화면 영어 줄) — 시
                  "...to further economic expansion. / Good, good, good."),                    # 1971-12-10 번스 → 닉슨 전화 (Conv. 016-082)
     "nix_kick": (NARA + "17412458/6116902/37-wht-conversation-016-082-pa.mp3", 74.85, 81.55,
                  "Well, you can lead them, you can lead them... / just kick them in the rump a little."),
+    # 1935년 연방주택청 후원 영화 〈Better Housing News Flashes〉 해설 (Prelinger, archive.org 'Public Domain') — 대공황 편 (2026-12-23)
+    "dp_1929": ("https://archive.org/download/BetterHo1935/BetterHo1935.mp4", 14.55, 21.10,
+                "But in 1929, even before the depression became general, / building dropped off to slightly under two billion."),
+    "dp_laidoff": ("https://archive.org/download/BetterHo1935/BetterHo1935.mp4", 24.98, 29.70,
+                   "Each succeeding drop meaning thousands more men laid off / in the building and allied industries."),
+    # 레이건 1983-04-20 사회보장법 서명식 실제 연설 (국립문서보관소 NAID 74627732, Unrestricted) — 국민연금 편 (2026-12-29)
+    "np_alarm": ("https://catalog.archives.gov/medialz/presidential-libraries/reagan/video-5730544/4-20-1983-804.mp4", 98.70, 104.55,
+                 "Just a few months ago, there was legitimate alarm / that Social Security would soon run out of money."),
+    "np_clap": ("https://catalog.archives.gov/medialz/presidential-libraries/reagan/video-5730544/4-20-1983-804.mp4", 760.80, 765.60, "(박수)"),
 }
 TAPE_CACHE = Path(__file__).resolve().parents[2] / "output" / "cache" / "vk_tapes"
 

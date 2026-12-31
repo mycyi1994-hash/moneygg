@@ -20,10 +20,9 @@ BAR = {
     "film_area": 0.12,      # 앞에 또렷이 (패널의 12% 넘게, 불투명도 0.5 넘게)
     "cards": 8,             # 원문 카드 ≤ 8장
     "min_px": 36,           # 글자·손글씨 ≥ 36px
-    "me": 0.25,             # 시청자 몫 ≥ 25% (고리를 단 새 편은 20~35% — 대본법 1.2, 주제를 덮지 않게)
-    "me_band": (0.20, 0.35),
+    "me": 0.25,             # 시청자 몫 ≥ 25% (고리를 단 새 편은 35% 이하 — 대본법 1.2)
+    "me_band": (0.0, 0.35),  # 2026-12-31: 아래 한도와 '다리 공백 ≤ 3분' 을 없앰 — 채우려고 장마다 지금으로 돌아와 같은 말을 되풀이함(대본법 1.9)
     "loop_gap": 120,        # 궁금증 고리가 하나도 안 열린 구간 ≤ 2분 (대본법 1.5)
-    "me_gap": 180,          # '지금으로' 다리 공백 ≤ 3분
     "dates": 2.0,           # 날짜 30초에 ≤ 2개
     "ask_gap": 300,         # 시청자 질문 공백 ≤ 5분
     "peak": 40.0,           # 정점 ≥ 40초
@@ -40,11 +39,14 @@ BAR = {
     "long_take": 20.0,      # 롱테이크: 20초+ 컷 없는 장면 ≥ 1곳 (4.4)
     "same_gap": 0.6,        # 말 끝 0.2~0.6초 뒤에 넘기는 컷 ≤ 60% (볼커 편: 거의 다 0.36초 — 기계적 넘김)
     "same_sfx": 0.4,        # 같은 넘김 소리 ≤ 넘김의 40% (볼커 편 111번)
+    "new_plate": 0.5,       # 5초 뒤 새 판 ≤ 50% (bar "4.2"부터 막음) — 렌더 전 방식으로 집값 편 57%, 완성본 방식으로 올라간 세 편 82~99% (docs/화면법.md)
+    "echo": 0.20,           # 말하는 구절을 그대로 옮긴 큰 글이 떠 있는 시간 ≤ 20% (bar "4.2"부터 막음) — 집값 편 22%, AI 중산층 편 40%(목소리 없이 어림)
 }
 PEOPLE = {"gr_char", "gr_people"}   # 만화 인물·군중 그림 — 새 편 금지 (2026-12-19 사용자 "인물은 아예 빼버려야지"), 사람은 진짜 사진·영상으로만
 HAND = re.compile(r"NanumPen|Gaegu", re.I)
 NO_TEXT_OK = {"gr_char", "gr_people", "gr_air", "vk_air", "gr_grade", "vk_grade", "vk_bg", "gr_depth", "mint_raw", "mint_rawoff",
               "mint_print", "mint_etch", "nx_draw", "nx_cine", "gr_flow", "gr_line", "gr_bars", "mint_map", "vk_tv", "vk_tape"}   # 글 없이도 되는 부품
+FILL_TEXT = {"hp_stack", "hp_book", "hp_memo"}   # 말을 따라 칸이 차고·쪽이 넘어가고·손글씨가 써지는 부품: 줄 수가 느는 것이 그림의 내용이라 '줄이 늦게'는 안 셈. 대신 떠 있는데 글이 하나도 없는 때가 1초를 넘으면 빈 상자 (처음뿐 아니라 가운데도)
 ANIM_TEXT = {"vk_flap", "vk_gauge", "vk_tally", "mint_count", "gr_bars", "gr_line"}   # 숫자가 돌거나 차오르는 부품 (칸이 늘어나는 게 아님)
 EDGE_OK = {"mint_raw", "mint_rawoff", "mint_print", "nxh1_doc", "gr_page", "mint_contact", "mint_loupe", "vk_tv"}   # 지면·사진 속 글자는 일부러 걸칠 수 있음
 
@@ -257,6 +259,11 @@ def empty_boxes(scan: dict, data: dict, lead: float = 1.0, late: float = 1.5) ->
             out.append({"kind": "빈 상자", "t0": round(t_draw, 2), "t1": round(t_text, 2), "beat": bi + 1, "a": it.get("type"),
                         "b": f"글이 {t_text - t_draw:.1f}초 늦게 옴"})
             continue
+        if it.get("type") in FILL_TEXT:                              # 처음엔 글이 있었어도 중간에 비면 잡음
+            gone = [t for t in ts if t >= t_text and t not in lt and not any(a <= t < b for a, b in trans_windows(data))]
+            out += [{"kind": "빈 상자", "t0": round(a, 2), "t1": round(b, 2), "beat": bi + 1, "a": it.get("type"), "b": f"글이 {b - a:.1f}초 동안 하나도 없음"}
+                    for a, b in _runs(gone, recs[1]["t"] - recs[0]["t"] if len(recs) > 1 else 0.5) if b - a > lead]
+            continue
         n_max = max(lt.values())
         n_early = max([n for t, n in lt.items() if t <= t_draw + late] or [0])
         if n_max - n_early >= 2:
@@ -405,7 +412,15 @@ def thumb_lines(ep: dict) -> tuple[int, float] | None:
     tt = retention.thumb_texts(ep)
     if not tt:
         return None
-    n = sum(len([x for x in re.split(r"\n|\|", s) if x.strip()]) or 1 for s, _ in tt)
+    n, rows = 0, []                                                # 한 줄에 나란히 놓은 낱말들(색·크기만 다름)은 한 줄로 셈 — 전엔 조각 수를 줄 수로 세어 두 줄짜리가 5줄로 찍힘 (2026-12-24)
+    for s, size, y in sorted(retention.thumb_places(ep), key=lambda x: -x[1]):
+        k = len([x for x in re.split(r"\n|\|", s) if x.strip()]) or 1
+        if k == 1 and y is not None:
+            a, b = y - size / 2, y + size / 2
+            if any(min(b, d) - max(a, c) >= 0.6 * size for c, d in rows):
+                continue
+            rows.append((a, b))
+        n += k
     w, h = (ep.get("size") or [1280, 720])[:2]
     return n, round(min(size for _, size in tt) * 168 / (w if w > h else 1280), 1)
 
@@ -442,7 +457,7 @@ def shot_list(data: dict, look: str | None = None) -> list[dict]:
         tr = (b["vis"].get("trans") or "slide") if r and b.get("gs") == t else "cut"
         inside = any(a + 0.05 < t < c - 0.05 for a, c in speech)
         last = max([c for a, c in speech if c <= t + 0.05] or [None]) if speech and not inside else None
-        out.append({"t": t, "trans": tr if r else "-", "sfx": [e["type"] for e in sfxmap.get(tr, [])] if r else [],
+        out.append({"t": t, "trans": tr if r else "-", "sfx": [e["type"] for e in sfxmap.get(tr, [])] if r and b["vis"].get("trans_sfx") is not False else [],   # trans_sfx=False = 넘김 소리를 끈 곳
                     "sent": {b.get("of", r)}, "gap": None if inside or last is None else round(t - last, 2), "mid": inside,
                     "label": b["vis"].get("shot") or b["vis"].get("label") or "", "r": r})
     for k, s in enumerate(out):
@@ -506,6 +521,16 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
         row("영상미", "손글씨 크기", "없음" if hm is None else f"최소 {hm:.0f}px", f"≥ {R['min_px']}px", hm is None or hm >= R["min_px"])
     else:
         row("영상미", "빈 칸·진짜 자료·옛 영상", "화면 검사 때 잼", "", None)
+    if scan:                                                        # 겉모습 (2026-12-31, look.py · docs/화면법.md): bar "4.2" 편만 막고 그 전 편은 값만 보임
+        from . import look
+        v42 = str(ep.get("bar", "")) >= "4.2"
+        lk = look.from_samples(scan.get("samples") or [])
+        if lk:
+            row("영상미", "5초 뒤 새 판(한 장면 오래)", f"{lk['new']:.0%} (같은 장면 길이 가운데 {lk['run']:.0f}초, 가장 긴 {lk['longest']:.0f}초)",
+                f"≤ {R['new_plate']:.0%}", lk["new"] <= R["new_plate"] if v42 else None)
+        ec = look.echo(scan, data)
+        row("영상미", "말을 받아 적은 큰 글", f"{ec['share']:.0%} ({len(ec['list'])}줄" + (f": {ec['list'][0][1][:18]}…" if ec["list"] else "") + ")",
+            f"≤ {R['echo']:.0%}", ec["share"] <= R["echo"] if v42 else None)
     nc = cards(data)
     row("영상미", "원문 카드", f"{nc}장", f"≤ {R['cards']}", nc <= R["cards"])
     pp = people(data)
@@ -518,9 +543,8 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
     else:
         lo, hi = R["me_band"]
         row("대본", "시청자 몫(내 돈·한국)", f"{me['share']:.0%}" + ("" if me["tagged"] else " (낱말로 어림 — 비트에 me=True)"),
-            f"{lo:.0%}~{hi:.0%}", lo <= me["share"] <= hi)
-    row("대본", "'지금으로' 다리 공백", f"{me['gap'] / 60:.1f}분 ({_mmss(me['gap_at'][0])}–{_mmss(me['gap_at'][1])})", f"≤ {R['me_gap'] / 60:.0f}분",
-        me["gap"] <= R["me_gap"])
+            f"≤ {hi:.0%}", lo <= me["share"] <= hi)
+    row("대본", "'지금으로' 다리 공백", f"{me['gap'] / 60:.1f}분 ({_mmss(me['gap_at'][0])}–{_mmss(me['gap_at'][1])})", "참고 (채우려고 끼우지 않음)", None)
     ds = retention.date_stats(data)
     row("대본", "날짜 (30초당)", f"{ds['per30']:.1f}개 (모두 {ds['n']}, 가장 빽빽한 30초 {ds['worst']}개 {_mmss(ds['worst_at'])}, 날짜로 시작하는 비트 {ds['starts']})",
         f"≤ {R['dates']:.0f}", ds["per30"] <= R["dates"])
@@ -559,8 +583,11 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
     st = strongest(data, scan)
     plan = planned_strongest(data) if st is None and not scan else None      # 화면 검사 전: 화면 계획 속 화면 가득 옛 영상 (렌더 전 검사에서 다시 잼)
     st = st if plan is None else plan
-    row("흡인력", "가장 센 진짜 자료", "없음" if st is None else _mmss(st) + (" (화면 계획: 화면 가득 옛 영상, 화면 검사에서 다시 잼)" if plan is not None else ""),
-        f"≤ 0:{R['strong']:02.0f}", st is not None and st <= R["strong"])
+    if st is None and scan is None:     # 목소리·렌더 전(대본 검사)이고 화면 계획에도 없으면 판정하지 않음 — 렌더 검사 기록으로 잼
+        row("흡인력", "가장 센 진짜 자료", "렌더에서 잼 (대본에 녹음 tape 없음 — 화면 가득 옛 영상은 검사 기록으로)", f"≤ 0:{R['strong']:02.0f}", None)
+    else:
+        row("흡인력", "가장 센 진짜 자료", "없음" if st is None else _mmss(st) + (" (화면 계획: 화면 가득 옛 영상, 화면 검사에서 다시 잼)" if plan is not None else ""),
+            f"≤ 0:{R['strong']:02.0f}", st is not None and st <= R["strong"])
     tl = thumb_lines(ep)
     row("흡인력", "썸네일 글", "설정 없음" if not tl else f"{tl[0]}줄, 168px 에서 글자 {tl[1]:.0f}px", f"≤ {R['thumb_lines']}줄 · ≥ {R['thumb_168']:.0f}px",
         bool(tl) and tl[0] <= R["thumb_lines"] and tl[1] >= R["thumb_168"])
@@ -578,12 +605,13 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
         row("공통", "겹침·잘림·빈 상자", f"{overlaps}곳", "0", overlaps == 0)
     if rich is not None:
         row("공통", "풍성함", f"{rich:.2f}", "≥ 3.5", rich >= 3.5)
-    return {"rows": rows, "fails": [r for r in rows if r[4] is False]}
+    waive = ep.get("bar_waive") or {}                               # {기준 이름: 까닭} 못 맞춘 것을 알고 넘어감: 표에는 그대로 ✗ + 까닭, 렌더만 막지 않음 (전달할 때 사용자에게 먼저 말할 것)
+    return {"rows": rows, "fails": [r for r in rows if r[4] is False and r[1] not in waive], "waived": {r[1]: waive[r[1]] for r in rows if r[4] is False and r[1] in waive}}
 
 
 def on(ep: dict | None) -> bool:
     """4.1 표를 막는 기준으로 쓸지: 에피소드 bar='4.1' (4편부터). 그 밖의 지폐 판 편은 표만 보여 줌."""
-    return bool(ep) and str(ep.get("bar", "")) == "4.1"
+    return bool(ep) and str(ep.get("bar", "")) in ("4.1", "4.2")     # 4.2 = 4.1 + 겉모습 두 줄(5초 뒤 새 판 · 말을 받아 적은 큰 글)
 
 
 def print_card(card: dict) -> None:
@@ -591,7 +619,9 @@ def print_card(card: dict) -> None:
     for part, name, val, goal, ok in card["rows"]:
         mark = "✓" if ok else ("–" if ok is None else "✗")
         print(f"   {mark} [{part}] {name}: {val}" + (f"  (기준 {goal})" if goal else ""))
-    print(f"   4.1 미달 {len(card['fails'])}개")
+    for name, why in (card.get("waived") or {}).items():
+        print(f"   ✗ 못 맞춘 채 넘어감 — {name}: {why}")
+    print(f"   4.1 미달 {len(card['fails']) + len(card.get('waived') or {})}개" + (f" (그 가운데 까닭을 적고 넘어간 것 {len(card['waived'])}개)" if card.get("waived") else ""))
 
 
 def print_issues(found: list[dict], limit: int = 40) -> None:

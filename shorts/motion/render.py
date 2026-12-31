@@ -117,6 +117,8 @@ def _render_range(scene: str, data: dict, a: int, b: int, fps: int, crf: int, pa
             k, done, fails = a, 0, 0
             while k < b:
                 try:
+                    if not done:                                     # 새로 연 브라우저의 첫 장은 글 그늘이 다르게 나옴(한 장만 어두워 깜빡임) → 같은 장을 한 번 그려 버리고 시작
+                        page.evaluate("async ([t, f]) => { let u = window.__frame(t, f); for (let i = 0; i < 4 && window.__pendingLoads && window.__pendingLoads.length; i++) { await Promise.all(window.__pendingLoads.splice(0)); u = window.__frame(t, f); } return u; }", [k / fps, "jpeg"])
                     url = page.evaluate("async ([t, f]) => { let u = window.__frame(t, f); for (let i = 0; i < 4 && window.__pendingLoads && window.__pendingLoads.length; i++) { await Promise.all(window.__pendingLoads.splice(0)); u = window.__frame(t, f); } return u; }", [k / fps, "jpeg"])
                 except Exception as e:                                # 렌더러가 죽음 → 새 브라우저로 같은 프레임부터
                     fails += 1
@@ -304,6 +306,20 @@ def redo(scene: str, data: dict, src, a: float, b: float, out_path: Path, fps: i
     return {"mp4": str(out_path), "a": ka, "b": fb / fps, "frames": fb - fa}
 
 
+def put_sound(src, wav, out_path) -> str:
+    """영상 src 의 그림은 그대로 복사하고 소리만 wav(마지막 음량 맞춤까지 끝난 것)로 바꿔 out_path 에 씀. 프레임 수가 그대로인지 확인."""
+    src, out_path = Path(src), Path(out_path)
+    n, tmp = _frames(src), out_path.with_suffix(".snd.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(tmp)], check=True)
+    m = _frames(tmp)
+    if m != n:
+        raise RuntimeError(f"소리 끼우기 실패 (원본 그대로 둠): 프레임 {m}/{n}")
+    tmp.replace(out_path)
+    fix_loudness(out_path)
+    return str(out_path)
+
+
 def master_af(wav, mode: str | None = None) -> str:
     """마지막 음량 맞춤 필터.
     기본(옛 편 그대로): 한 번에 맞추는 loudnorm — 조용한 곳은 키우고 큰 곳은 눌러 음량 폭(LRA)이 납작해짐 (볼커 편 3.7 LU).
@@ -386,7 +402,7 @@ def fix_peak(path, max_tp: float = -1.0) -> float | None:
     lim = 10 ** ((max_tp - 1.2) / 20)                     # AAC 가 다시 1dB 안팎 올리므로 여유를 둠
     tmp = path.with_suffix(".tp.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-c:v", "copy",
-                    "-af", f"alimiter=limit={lim:.3f}:attack=1:release=60:level=false:latency=true",
+                    "-af", f"aresample=176400,alimiter=limit={lim:.3f}:attack=1:release=60:level=false:latency=true,aresample=44100",
                     "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(tmp)], check=True)
     tmp.replace(path)
     tp2 = measure_tp(path)
@@ -416,7 +432,7 @@ def _compose_music(meta: dict, duration: float, out_path: Path, mood: str, seed:
         from ..media.mystery import compose_mystery, hit_times
         audio = compose_mystery(duration, meta.get("plan"), meta.get("sfx", []), seed=seed)
         protect = hit_times(meta.get("plan"), meta.get("sfx", []))
-    elif mood in ("calm", "noir", "ai", "mint", "docfilm", "mintnoir", "goldrush", "seventies", "score"):  # 롱폼: calm 편안한 · noir 실화 다큐 · ai 현대 AI 채널 (모두 아주 작게) — 효과음·환경음은 따로 또렷하게
+    elif mood in ("calm", "noir", "ai", "mint", "docfilm", "mintnoir", "goldrush", "seventies", "score", "walton", "jung", "mcap", "aimid", "depr", "pension"):  # 롱폼: calm 편안한 · noir 실화 다큐 · ai 현대 AI 채널 (모두 아주 작게) — 효과음·환경음은 따로 또렷하게
         from ..media.mystery import hit_times
         import numpy as np
         if mood == "calm":
@@ -438,6 +454,18 @@ def _compose_music(meta: dict, duration: float, out_path: Path, mood: str, seed:
 
             from ..media.score import compose_score
             compose = partial(compose_score, score=meta.get("score"))
+        elif mood == "walton":                                      # 경제 롱폼 4편 월튼 가문: 잡화점 홍키통크·컨트리 길·한국 매장 음악 (2026-12-14)
+            from ..media.wtmusic import compose_walton as compose
+        elif mood == "jung":                                        # 경제 롱폼 5편 정주영: 단소·가야금 5음계 · 건설 행진 · 조선소 쇳소리 · 사막 · 지금 (2026-12-15)
+            from ..media.jymusic import compose_jung as compose
+        elif mood == "mcap":                                        # 경제 롱폼 6편 시총 1위의 역사: 바로크 · 래그타임 · 스윙→오르간 · 시티팝 · 브레이크비트 · 피아노 (2026-12-16)
+            from ..media.mcmusic import compose_mcap as compose
+        elif mood == "aimid":                                       # 경제 롱폼 7편 AI 중산층: 로즈·808 · 피치카토·클라비넷 · 쿨 재즈 비브라폰 · 통기타 · 폴리신스 (2026-12-21)
+            from ..media.ammusic import compose_aimid as compose
+        elif mood == "depr":                                        # 경제 롱폼 8편 대공황 전 먼저 무너진 산업: 마림바·우드블록 · 클라리넷·밴조·튜바 · 비올라·하프 (2026-12-23)
+            from ..media.dpmusic import compose_depr as compose
+        elif mood == "pension":                                     # 경제 롱폼 9편 국민연금: 멜로디카·보사 기타 · 신스 아르페지오 · 풍금 · 호른과 첼로 (2026-12-29)
+            from ..media.npmusic import compose_pension as compose
         else:
             from ..media.noir import compose_noir as compose
         res = compose(duration, meta.get("plan"), meta.get("sfx", []), seed=seed, music=bool(meta.get("bgm", True)),
@@ -453,7 +481,9 @@ def _compose_music(meta: dict, duration: float, out_path: Path, mood: str, seed:
             mx = meta.get("mix") or {}                                   # 음악 크기: 말하는 동안 폰 대역에서 목소리보다 phone_db 작게 · 전체로 min_lu 작게
             audio = _mix_voice(bed, voice, protect=hit_times(meta.get("plan"), meta.get("sfx", [])),
                                phone_db=mx.get("phone_db", 13.0 if mood == "noir" else 17.0), min_lu=mx.get("min_lu", 10.0 if mood == "noir" else 14.0),
-                               fx=fx, fx_lu=mx.get("fx_lu", 8.0), amb=amb, amb_lu=mx.get("amb_lu", 19.0))
+                               fx=fx, fx_lu=mx.get("fx_lu", 8.0), amb=amb, amb_lu=mx.get("amb_lu", 19.0),
+                               gap_lift=mx.get("gap_lift", 0.0),
+                               fx_free=[(e["t"], e["t"] + 5) for e in meta.get("sfx", []) if e.get("type") in (mx.get("fx_free") or ())])
         else:
             mix = bed * 0.35 + fx + (amb if amb is not None else 0)
             audio = (mix / (np.max(np.abs(mix)) + 1e-9) * 0.95).astype(np.float32)
@@ -516,7 +546,8 @@ def headroom(vo, mus, speech, sr: int, win: float = 2.0) -> dict | None:
 
 
 def _mix_voice(music, clips: list[dict], protect=(), phone_db: float = 10.0, min_lu: float = 6.0,
-               duck_db: float = 3.0, mid_duck_db: float = 4.0, fx=None, fx_lu: float = 8.0, amb=None, amb_lu: float = 19.0):
+               duck_db: float = 3.0, mid_duck_db: float = 4.0, fx=None, fx_lu: float = 8.0, amb=None, amb_lu: float = 19.0,
+               gap_lift: float = 0.0, fx_free=()):
     """내레이션을 얹고 음악 크기를 '측정해서' 맞춤 (BS.1770 LUFS, pyloudnorm).
 
     - 말하는 동안, 폰이 내는 대역(400Hz~6kHz)에서 음악이 목소리보다 phone_db 만큼 작게 (덕킹 포함).
@@ -574,6 +605,10 @@ def _mix_voice(music, clips: list[dict], protect=(), phone_db: float = 10.0, min
         g = min(g_phone, g_cap)
     else:
         g = 0.5
+    if gap_lift:                                                  # 1.6초 넘게 말이 없는 곳(숨 쉬는 곳·끝)에서만 음악을 gap_lift dB 올림
+        talk = maximum_filter1d((env > 0.05).astype(np.float32), int(1.6 * SR))
+        talk = -maximum_filter1d(-talk, int(1.6 * SR))             # 짧은 틈은 메우고 긴 틈만 남김
+        shaped = shaped * (10 ** (gap_lift * uniform_filter1d(1 - talk, int(0.5 * SR)) / 20)).astype(np.float32)
     mix = shaped * g + vo
     global MIX_STATS
     MIX_STATS = headroom(vo, shaped.mean(axis=0) * g, env > 0.5, SR)   # 4.1: 2초 구간마다 목소리 대비 음악 여유 (2026-12-11 '초반 음악이 커서 목소리가 안 들림')
@@ -581,7 +616,10 @@ def _mix_voice(music, clips: list[dict], protect=(), phone_db: float = 10.0, min
         print(f"   음악 여유(말하는 2초 구간 {MIX_STATS['n']}개): 가운데 {MIX_STATS['median']:.1f}dB · 12dB 미만 {MIX_STATS['under12']:.0%}"
               f" (기준 15dB 안팎, 12dB 미만 10% 이하){'' if MIX_STATS['under12'] <= 0.10 else ' ✗ — 가장 좁은 곳 ' + ', '.join(f'{int(t) // 60}:{int(t) % 60:02d}' for t in MIX_STATS['worst'])}")
     if fx is not None and np.any(fx):
-        L_fx = loud(fx.T)
+        ref = fx.copy() if fx_free else fx                        # 정점의 '쾅'은 평균 크기 계산에서 뺌 (넣으면 키운 만큼 전체가 도로 작아짐)
+        for a0, b0 in fx_free:
+            ref[:, max(0, int(a0 * SR)): int(b0 * SR)] = 0
+        L_fx = loud(ref.T)
         g_fx = 10 ** ((L_voice - fx_lu - L_fx) / 20) if (L_voice is not None and np.isfinite(L_fx)) else 0.5
         mix = mix + fx[:, :n] * g_fx
     if amb is not None and np.any(amb):                               # 장소 소리: 깔린 동안의 음량이 목소리보다 amb_lu 만큼 작게 (비트마다 준 크기 차이는 그대로)

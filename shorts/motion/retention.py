@@ -80,7 +80,7 @@ def pages_of(data: dict) -> list[tuple[float, str, dict]]:
     out = []
     for b in data["beats"]:
         for c in b["caps"]:
-            if len(c) > 2 and c[2]:                                 # 컷을 넘어 이어 붙인 쪽 (샷 시간표) — 한 번만 셈
+            if not c[1] or len(c) > 2 and c[2]:                     # 컷을 넘어 이어 붙인 쪽 (샷 시간표) — 한 번만 셈 · 글 없는 쪽 = 자막을 내리는 자리
                 continue
             out.append((round(b["t0"] + (c[0] or 0), 2), _plain(c[1]), b))
     return out
@@ -92,7 +92,7 @@ def sentences(data: dict) -> list[dict]:
         return data["beats"]
     out = []
     for b in data["beats"]:
-        caps = [[round(b["t0"] + (c[0] or 0), 3), c[1]] for c in b["caps"] if not (len(c) > 2 and c[2])]
+        caps = [[round(b["t0"] + (c[0] or 0), 3), c[1]] for c in b["caps"] if c[1] and not (len(c) > 2 and c[2])]
         if out and "of" in b and out[-1].get("of") == b["of"]:
             out[-1]["t1"] = b["t1"]
             out[-1]["_abs"] += caps
@@ -120,10 +120,11 @@ def estimate(ep: dict) -> dict:
     sent = {}                                                   # 샷 시간표로 나뉜 컷: 문장 길이를 컷 길이 비율로 나눔
     for b in data["beats"]:
         sent.setdefault(b.get("of", id(b)), []).append(b)
+    orig = {id(b): (b["t0"], b["t1"]) for b in data["beats"]}    # 고쳐 쓰기 전 시각 (같은 문장의 다음 컷이 고친 첫 컷 시각으로 비율을 재던 것 — 2026-12-21)
     for b in data["beats"]:
         grp = sent[b.get("of", id(b))]
-        whole = max(0.1, grp[-1]["t1"] - grp[0]["t0"])
-        old = max(0.1, b["t1"] - b["t0"])
+        whole = max(0.1, orig[id(grp[-1])][1] - orig[id(grp[0])][0])
+        old = max(0.1, orig[id(b)][1] - orig[id(b)][0])
         new = max(1.0, _syl(grp[0]["say"]) / sps + 0.35) * (old / whole if len(grp) > 1 else 1.0)
         k = new / old
         b["caps"] = [[(c[0] or 0) * k, c[1], *c[2:]] for c in b["caps"]]
@@ -236,6 +237,18 @@ def _count_nums(text: str) -> int:
     return sum(1 for m in _NUM.finditer(text) if not m.group(1))
 
 
+def _screen_num(data: dict, limit: float) -> float | None:
+    """첫 그림에서 limit 초 안에 뜨는 화면 숫자(글·숫자 조각)의 시각. 때 표시('2022년 3월 서울')처럼 날짜뿐인 글은 안 셈."""
+    b = (data.get("beats") or [{}])[0]
+    out = []
+    for it in (b.get("vis") or {}).get("items") or []:
+        t, s = it.get("t"), str(it.get("s") or it.get("n") or "")
+        if it.get("type") in ("text", "num", "vk_num", "mint_num") and isinstance(t, (int, float)) and t <= limit:
+            if any(ch.isdigit() for ch in re.sub(r"\d+년(?:대)?|\d+월|\d+일", "", s)):
+                out.append(float(b.get("t0") or 0) + t)
+    return min(out) if out else None
+
+
 def _count_jargon(text: str, words: list[str], allow: set[str]) -> int:
     n = sum(text.count(w) for w in words)
     n += sum(1 for m in _EN.finditer(text) if re.sub(r"[\d.\-]+$", "", m.group(0)).rstrip("-") not in allow
@@ -261,13 +274,19 @@ def _mmss(t: float) -> str:
 
 def thumb_texts(ep: dict) -> list[tuple[str, float]] | None:
     """에피소드 썸네일 설정 → [(글, 글자 크기 px)]. 설정이 없으면 None."""
+    pl = thumb_places(ep)
+    return None if pl is None else [(s, size) for s, size, _ in pl]
+
+
+def thumb_places(ep: dict) -> list[tuple[str, float, float | None]] | None:
+    """썸네일 글 조각마다 (글, 크기 px, 가운데 y). 줄 수는 y 로 셈 (bar41.thumb_lines)."""
     from .eps import load_thumbs
     from .paper_thumb import SPECS
     fn = {**load_thumbs(), **SPECS}.get(ep.get("key"))
     if not fn:
         return None
     spec = fn(ep)
-    return [(_plain(str(it.get("s", "")).replace("[", "").replace("]", "")), float(it.get("size") or 0))
+    return [(_plain(str(it.get("s", "")).replace("[", "").replace("]", "")), float(it.get("size") or 0), it.get("y"))
             for it in spec.get("over", []) + spec.get("art", []) if it.get("type") in ("thumb_big", "nxthumb_text")]   # nxthumb_text = 미주일기식 세리프 글 ([…] = 상자)
 
 
@@ -284,6 +303,8 @@ def check(data: dict, ep: dict, rules: dict | None = None, thumbs: bool = True) 
 
     # ---- 첫 30초
     num_t = next((t for t, s, _ in pages if _count_nums(s)), None)
+    scr = _screen_num(data, R["first_num"])                          # 0초 화면에 떠 있는 숫자도 셈 (말로는 늦게 나와도 됨)
+    num_t = scr if scr is not None and (num_t is None or scr < num_t) else num_t
     st["first_num"] = num_t
     if num_t is None or num_t > R["first_num"]:
         probs.append(f"첫 숫자가 {R['first_num']:.0f}초 안에 없음 ({'없음' if num_t is None else _mmss(num_t)}) → 0초 화면·첫 문장에 가장 센 숫자")
@@ -411,7 +432,7 @@ def check(data: dict, ep: dict, rules: dict | None = None, thumbs: bool = True) 
                 warns.append(f"사다리 번호 없는 질문 {len(nq)}곳 ({', '.join(nq[:5])}) → ask='Q…' 를 달거나 질문을 빼기")
 
     # ---- 썸네일·제목
-    if thumbs:
+    if thumbs and not ep.get("thumb_by_user"):           # 썸네일을 사용자가 직접 만드는 편은 검사하지 않음 (2026-12-21 AI 중산층 편)
         tt = thumb_texts(ep)
         w0, h0 = ep.get("size") or [1080, 1920]
         H = min(w0, h0) if w0 > h0 else h0

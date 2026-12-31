@@ -95,7 +95,8 @@ def usage() -> dict:
 
 
 SHARED_EPS = {"_kit", "_items", "_nx", "_mint_back", "_cine", "__init__"}      # 모든 편이 같이 쓰는 도우미 (eps/)
-_FAM = {"an": "anthropic", "bf": "buffett", "gr": "gold", "gl": "gold", "nv": "nvidia", "oa": "openai", "vk": "volcker", "kr": "kreuger"}
+_FAM = {"an": "anthropic", "bf": "buffett", "gr": "gold", "gl": "gold", "nv": "nvidia", "oa": "openai", "vk": "volcker", "kr": "kreuger", "hp": "housing",
+        "am": "aimid", "dp": "depr", "jy": "jung", "wt": "walton", "mc": "mcap"}   # 아랫줄 = 2026-12-31 에 합친 갈래의 편들
 
 
 def _fam() -> dict:
