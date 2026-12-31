@@ -331,7 +331,7 @@ M.LAB = (() => {
     const capW = o.w || L.capW, capY = o.y || L.capY, capLH = o.lh || L.capLH;   // 종이 콜라주는 더 크게·더 아래로
     if (o.box) {                                                   // 미주일기 자막: 반투명 상자 + 흰 글자 한 줄, 튀는 효과 없음
       const txt = plain(s).replace(/\s+/g, ' ').trim();
-      ctx.save(); ctx.font = o.font === 'serif' ? `600 ${size}px "Hahmlet", "Myeongjo", serif` : sans(600, size); ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      ctx.save(); ctx.font = o.font === 'serif' ? `600 ${size}px "Hahmlet", "Myeongjo", serif` : sans(o.weight || 600, size); ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
       let w = ctx.measureText(txt).width; const sc = w > capW ? capW / w : 1; w *= sc;
       const padX = size * 0.45, h = size * 1.45, y = o.mid != null ? o.mid : capY;
       ctx.fillStyle = o.boxColor || `rgba(20,20,19,${o.box})`;

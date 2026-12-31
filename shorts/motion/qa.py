@@ -39,9 +39,9 @@ PROBE9 = {"still": 2.2, "lively": 3.0}
 AMBIENT = {"crowd", "sizzle", "propeller", "wind", "sea", "mine", "street", "office", "rain", "bells", "cheer", "ticker",
            "machine", "train", "river", "fire", "birds", "night", "market", "room", "press", "clock", "heartbeat",
            "bank", "typing", "exchange", "mill", "storm", "river", "camp", "harbor", "server",
-           "gasline", "tvroom", "newsroom", "hall", "traffic"}   # river~server = goldmusic, gasline~traffic(+crowd) = vkmusic 합성 장소 소리      # 환경음(깔리는 소리) 종류 (아래 줄 = 지폐 판 녹음 장소 소리)
+           "gasline", "tvroom", "newsroom", "hall", "traffic", "citynight", "subway", "shovel", "riverside"}   # river~server = goldmusic, gasline~traffic(+crowd) = vkmusic 합성 장소 소리      # 환경음(깔리는 소리) 종류 (아래 줄 = 지폐 판 녹음 장소 소리)
 MEDIA = {"photo", "footage", "newsclip", "img", "still", "cine_page", "nx_cine", "mint_etch", "vk_tv",
-         "mint_raw", "mint_rawoff", "mint_print", "mint_contact", "mint_loupe"}   # + 지폐 판 장면 종류(2026-11-14): 원래 사진·옛 영상·인화 사진·밀착 인화지·문서 초근접    # 진짜 자료(사진·옛 영상·옛 신문·문서 지면·옛 판화)
+         "mint_raw", "mint_rawoff", "mint_print", "mint_contact", "mint_loupe", "gr_depth"}   # + 지폐 판 장면 종류(2026-11-14): 원래 사진·옛 영상·인화 사진·밀착 인화지·문서 초근접    # 진짜 자료(사진·옛 영상·옛 신문·문서 지면·옛 판화)
 # + nxh1_doc 은 옛 신문·증권 원본(news=True)일 때만 (다시 조판한 편지는 진짜 자료로 세지 않음)
 BASE_SCORE = 0.346      # 롱폼 1편 맥도날드(풍성함 작업 전) 점수: 풍성한 화면 32.5% × (1 + 진짜 자료 6.4%) × (1 + 환경음 0%)
 
@@ -158,6 +158,53 @@ def scan_data(scene: str, data: dict, step: float = 0.5, t0: float = 0.0, t1: fl
     for s, tb in zip(out, boxes):
         s["t"] = round(s["t"] + t0, 3)
         s["edge"] = _edge_boxes(tb, pw, ph)
+    return out
+
+
+FINE = {"step": 0.25, "still": 1.7, "near": 5.0}                    # 완성 mp4 검사와 같은 0.25초 간격. mp4 값 = 렌더 전 값 + 0.6~1.0 (필름 입자·압축) → mp4 2.4 ≈ 여기 1.7
+
+
+def fine_stills(scene: str, data: dict, samples: list[dict], pad: float = 1.0) -> list[dict]:
+    """렌더 전 '멈춤'을 완성 영상과 같은 눈금으로 다시 잼 (2026-12-28 집값 편: 0.5초 간격으로는 0곳인데 완성 mp4 에서 18곳 —
+    표본 간격이 두 배라 움직임도 두 배로 재졌음). 0.5초 표본에서 움직임이 적은 곳만 골라 0.25초로 다시 그림. 반환 [{kind, t0, t1, beat, cap, mot}]."""
+    import numpy as np
+    from playwright.sync_api import sync_playwright
+
+    from .assets import ensure_fonts
+    from .render import _open, size_of
+    near = [(max(0.0, a - pad), min(data["total"], b + pad)) for a, b in _runs(samples, lambda s: s["mot"] < FINE["near"], 0.5) if b - a >= 1.0]
+    if not near:
+        return []
+    merged = [list(near[0])]
+    for a, b in near[1:]:
+        if a <= merged[-1][1]:
+            merged[-1][1] = max(b, merged[-1][1])
+        else:
+            merged.append([a, b])
+    ensure_fonts()
+    lay = _layout(size_of(data))
+    x0, y0, pw, ph = lay["panel"]
+    sc = 480 / pw
+    W, H = 480, int(round(ph * sc))
+    st, out = FINE["step"], []
+    beats = data.get("beats") or []
+    with sync_playwright() as p:
+        browser, page, httpd, _meta, _errors = _open(p, scene, data)
+        try:
+            for a, b in merged:
+                a = int(a / st) * st
+                fr = [np.frombuffer(base64.b64decode(page.evaluate(PROBE_JS, [a + i * st, x0, y0, pw, ph, W, H])), np.uint8).reshape(H, W)
+                      for i in range(max(2, int((min(b, data["total"] - 0.05) - a) / st) + 1))]
+                ms = [{"t": a + i * st, "mot": float(np.mean(np.abs(fr[i].astype(float) - fr[i - 1].astype(float))))} for i in range(1, len(fr))]
+                for u, v in _runs(ms, lambda s: s["mot"] < FINE["still"], st):
+                    if v - u + 1e-6 < 2.0:
+                        continue
+                    bi = next((i for i, x in enumerate(beats) if x["t0"] <= u < x["t1"]), None)
+                    out.append({"kind": "멈춤", "t0": round(u, 2), "t1": round(v, 2), "beat": None if bi is None else bi + 1, "cap": beats[bi]["cap"][:28] if bi is not None else "",
+                                "mot": round(float(np.mean([x["mot"] for x in ms if u <= x["t"] < v])), 2)})
+        finally:
+            browser.close()
+            httpd.shutdown()
     return out
 
 

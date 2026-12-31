@@ -44,6 +44,7 @@ PEOPLE = {"gr_char", "gr_people"}   # 만화 인물·군중 그림 — 새 편 �
 HAND = re.compile(r"NanumPen|Gaegu", re.I)
 NO_TEXT_OK = {"gr_char", "gr_people", "gr_air", "vk_air", "gr_grade", "vk_grade", "vk_bg", "gr_depth", "mint_raw", "mint_rawoff",
               "mint_print", "mint_etch", "nx_draw", "nx_cine", "gr_flow", "gr_line", "gr_bars", "mint_map", "vk_tv", "vk_tape"}   # 글 없이도 되는 부품
+FILL_TEXT = {"hp_stack", "hp_book", "hp_memo"}   # 말을 따라 칸이 차고·쪽이 넘어가고·손글씨가 써지는 부품: 줄 수가 느는 것이 그림의 내용이라 '줄이 늦게'는 안 셈. 대신 떠 있는데 글이 하나도 없는 때가 1초를 넘으면 빈 상자 (처음뿐 아니라 가운데도)
 ANIM_TEXT = {"vk_flap", "vk_gauge", "vk_tally", "mint_count", "gr_bars", "gr_line"}   # 숫자가 돌거나 차오르는 부품 (칸이 늘어나는 게 아님)
 EDGE_OK = {"mint_raw", "mint_rawoff", "mint_print", "nxh1_doc", "gr_page", "mint_contact", "mint_loupe", "vk_tv"}   # 지면·사진 속 글자는 일부러 걸칠 수 있음
 
@@ -256,6 +257,11 @@ def empty_boxes(scan: dict, data: dict, lead: float = 1.0, late: float = 1.5) ->
             out.append({"kind": "빈 상자", "t0": round(t_draw, 2), "t1": round(t_text, 2), "beat": bi + 1, "a": it.get("type"),
                         "b": f"글이 {t_text - t_draw:.1f}초 늦게 옴"})
             continue
+        if it.get("type") in FILL_TEXT:                              # 처음엔 글이 있었어도 중간에 비면 잡음
+            gone = [t for t in ts if t >= t_text and t not in lt and not any(a <= t < b for a, b in trans_windows(data))]
+            out += [{"kind": "빈 상자", "t0": round(a, 2), "t1": round(b, 2), "beat": bi + 1, "a": it.get("type"), "b": f"글이 {b - a:.1f}초 동안 하나도 없음"}
+                    for a, b in _runs(gone, recs[1]["t"] - recs[0]["t"] if len(recs) > 1 else 0.5) if b - a > lead]
+            continue
         n_max = max(lt.values())
         n_early = max([n for t, n in lt.items() if t <= t_draw + late] or [0])
         if n_max - n_early >= 2:
@@ -404,7 +410,15 @@ def thumb_lines(ep: dict) -> tuple[int, float] | None:
     tt = retention.thumb_texts(ep)
     if not tt:
         return None
-    n = sum(len([x for x in re.split(r"\n|\|", s) if x.strip()]) or 1 for s, _ in tt)
+    n, rows = 0, []                                                # 한 줄에 나란히 놓은 낱말들(색·크기만 다름)은 한 줄로 셈 — 전엔 조각 수를 줄 수로 세어 두 줄짜리가 5줄로 찍힘 (2026-12-24)
+    for s, size, y in sorted(retention.thumb_places(ep), key=lambda x: -x[1]):
+        k = len([x for x in re.split(r"\n|\|", s) if x.strip()]) or 1
+        if k == 1 and y is not None:
+            a, b = y - size / 2, y + size / 2
+            if any(min(b, d) - max(a, c) >= 0.6 * size for c, d in rows):
+                continue
+            rows.append((a, b))
+        n += k
     w, h = (ep.get("size") or [1280, 720])[:2]
     return n, round(min(size for _, size in tt) * 168 / (w if w > h else 1280), 1)
 
@@ -441,7 +455,7 @@ def shot_list(data: dict, look: str | None = None) -> list[dict]:
         tr = (b["vis"].get("trans") or "slide") if r and b.get("gs") == t else "cut"
         inside = any(a + 0.05 < t < c - 0.05 for a, c in speech)
         last = max([c for a, c in speech if c <= t + 0.05] or [None]) if speech and not inside else None
-        out.append({"t": t, "trans": tr if r else "-", "sfx": [e["type"] for e in sfxmap.get(tr, [])] if r else [],
+        out.append({"t": t, "trans": tr if r else "-", "sfx": [e["type"] for e in sfxmap.get(tr, [])] if r and b["vis"].get("trans_sfx") is not False else [],   # trans_sfx=False = 넘김 소리를 끈 곳
                     "sent": {b.get("of", r)}, "gap": None if inside or last is None else round(t - last, 2), "mid": inside,
                     "label": b["vis"].get("shot") or b["vis"].get("label") or "", "r": r})
     for k, s in enumerate(out):
@@ -557,8 +571,11 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
     st = strongest(data, scan)
     plan = planned_strongest(data) if st is None and not scan else None      # 화면 검사 전: 화면 계획 속 화면 가득 옛 영상 (렌더 전 검사에서 다시 잼)
     st = st if plan is None else plan
-    row("흡인력", "가장 센 진짜 자료", "없음" if st is None else _mmss(st) + (" (화면 계획: 화면 가득 옛 영상, 화면 검사에서 다시 잼)" if plan is not None else ""),
-        f"≤ 0:{R['strong']:02.0f}", st is not None and st <= R["strong"])
+    if st is None and scan is None:     # 목소리·렌더 전(대본 검사)이고 화면 계획에도 없으면 판정하지 않음 — 렌더 검사 기록으로 잼
+        row("흡인력", "가장 센 진짜 자료", "렌더에서 잼 (대본에 녹음 tape 없음 — 화면 가득 옛 영상은 검사 기록으로)", f"≤ 0:{R['strong']:02.0f}", None)
+    else:
+        row("흡인력", "가장 센 진짜 자료", "없음" if st is None else _mmss(st) + (" (화면 계획: 화면 가득 옛 영상, 화면 검사에서 다시 잼)" if plan is not None else ""),
+            f"≤ 0:{R['strong']:02.0f}", st is not None and st <= R["strong"])
     tl = thumb_lines(ep)
     row("흡인력", "썸네일 글", "설정 없음" if not tl else f"{tl[0]}줄, 168px 에서 글자 {tl[1]:.0f}px", f"≤ {R['thumb_lines']}줄 · ≥ {R['thumb_168']:.0f}px",
         bool(tl) and tl[0] <= R["thumb_lines"] and tl[1] >= R["thumb_168"])
@@ -576,7 +593,8 @@ def scorecard(data: dict, ep: dict, scan: dict | None = None, audio: dict | None
         row("공통", "겹침·잘림·빈 상자", f"{overlaps}곳", "0", overlaps == 0)
     if rich is not None:
         row("공통", "풍성함", f"{rich:.2f}", "≥ 3.5", rich >= 3.5)
-    return {"rows": rows, "fails": [r for r in rows if r[4] is False]}
+    waive = ep.get("bar_waive") or {}                               # {기준 이름: 까닭} 못 맞춘 것을 알고 넘어감: 표에는 그대로 ✗ + 까닭, 렌더만 막지 않음 (전달할 때 사용자에게 먼저 말할 것)
+    return {"rows": rows, "fails": [r for r in rows if r[4] is False and r[1] not in waive], "waived": {r[1]: waive[r[1]] for r in rows if r[4] is False and r[1] in waive}}
 
 
 def on(ep: dict | None) -> bool:
@@ -589,7 +607,9 @@ def print_card(card: dict) -> None:
     for part, name, val, goal, ok in card["rows"]:
         mark = "✓" if ok else ("–" if ok is None else "✗")
         print(f"   {mark} [{part}] {name}: {val}" + (f"  (기준 {goal})" if goal else ""))
-    print(f"   4.1 미달 {len(card['fails'])}개")
+    for name, why in (card.get("waived") or {}).items():
+        print(f"   ✗ 못 맞춘 채 넘어감 — {name}: {why}")
+    print(f"   4.1 미달 {len(card['fails']) + len(card.get('waived') or {})}개" + (f" (그 가운데 까닭을 적고 넘어간 것 {len(card['waived'])}개)" if card.get("waived") else ""))
 
 
 def print_issues(found: list[dict], limit: int = 40) -> None:

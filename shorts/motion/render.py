@@ -117,6 +117,8 @@ def _render_range(scene: str, data: dict, a: int, b: int, fps: int, crf: int, pa
             k, done, fails = a, 0, 0
             while k < b:
                 try:
+                    if not done:                                     # 새로 연 브라우저의 첫 장은 글 그늘이 다르게 나옴(한 장만 어두워 깜빡임) → 같은 장을 한 번 그려 버리고 시작
+                        page.evaluate("async ([t, f]) => { let u = window.__frame(t, f); for (let i = 0; i < 4 && window.__pendingLoads && window.__pendingLoads.length; i++) { await Promise.all(window.__pendingLoads.splice(0)); u = window.__frame(t, f); } return u; }", [k / fps, "jpeg"])
                     url = page.evaluate("async ([t, f]) => { let u = window.__frame(t, f); for (let i = 0; i < 4 && window.__pendingLoads && window.__pendingLoads.length; i++) { await Promise.all(window.__pendingLoads.splice(0)); u = window.__frame(t, f); } return u; }", [k / fps, "jpeg"])
                 except Exception as e:                                # 렌더러가 죽음 → 새 브라우저로 같은 프레임부터
                     fails += 1
@@ -302,6 +304,20 @@ def redo(scene: str, data: dict, src, a: float, b: float, out_path: Path, fps: i
         raise RuntimeError(f"끼운 영상 확인 실패 (원본 그대로 둠): 프레임 {m}/{n}, 풀기 오류 {err[:300]}")
     tmp.replace(out_path)
     return {"mp4": str(out_path), "a": ka, "b": fb / fps, "frames": fb - fa}
+
+
+def put_sound(src, wav, out_path) -> str:
+    """영상 src 의 그림은 그대로 복사하고 소리만 wav(마지막 음량 맞춤까지 끝난 것)로 바꿔 out_path 에 씀. 프레임 수가 그대로인지 확인."""
+    src, out_path = Path(src), Path(out_path)
+    n, tmp = _frames(src), out_path.with_suffix(".snd.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(tmp)], check=True)
+    m = _frames(tmp)
+    if m != n:
+        raise RuntimeError(f"소리 끼우기 실패 (원본 그대로 둠): 프레임 {m}/{n}")
+    tmp.replace(out_path)
+    fix_loudness(out_path)
+    return str(out_path)
 
 
 def master_af(wav, mode: str | None = None) -> str:

@@ -21,6 +21,7 @@ M.scenes.paper = (() => {
     if (d.look === 'mijoo') M.PAPER.mijoo();                        // 미주일기 문법: 패널 = 화면 전체, 작은 자막, 고정 카메라
     if (d.look === 'noir') M.PAPER.noir();                          // 어둡고 신비로운 판: 미주일기 문법 + 늘 검정 판·미색 글
     if (d.look === 'mint') M.PAPER.mint();
+    M.PAPER.L.glide = !!d.glide;                                     // 긴 카메라를 한결같은 속도로 (4편부터)
     if (d.still) M.PAPER.L.noBoil = true;                            // 글자·그림 스톱모션 떨림 끔 (경제 롱폼 2편부터)                          // 지폐 판화 판 (경제 롱폼 고유): 위조방지 종이 · 판화 사진 · 펜촉 그림
     B.forEach((b, i) => { const p = B[i - 1]; if (typeof b.gs !== 'number') b.gs = p && b.vis.group && p.vis.group === b.vis.group ? p.gs : b.t0; });   // 그림판 시작: 엔진이 정해 줌 (삽입 컷 뒤 돌아오기 resume 2026-12-19)
     B.forEach((b) => { b.ge = B.filter((x) => x.gs === b.gs).reduce((a, x) => Math.max(a, x.t1), b.t1); });
@@ -62,6 +63,8 @@ M.scenes.paper = (() => {
     }));
   }
 
+  // 긴 카메라(2.5초+)의 속도: 처음·끝 12% 만 부드럽게, 가운데는 한결같이 — inOutCubic 은 긴 이동의 앞뒤 1/4 이 거의 멎어 완성 영상에서 '멈춤'으로 잡힘 (2026-12-28 집값 편, 에피소드 glide: True)
+  function glide(u) { const r = 0.12, v = 1 / (1 - r); return u < r ? v * u * u / (2 * r) : u > 1 - r ? 1 - v * (1 - u) * (1 - u) / (2 * r) : v * (u - r / 2); }
   // 카메라: 그룹 첫 비트부터 지금 비트까지 키프레임을 차례로 적용 (그룹 안에선 끊기지 않음)
   function camAt(i, t) {
     const X = M.PAPER, b = B[i];
@@ -70,7 +73,7 @@ M.scenes.paper = (() => {
       const bj = B[j];
       if (bj.gs !== b.gs) continue;
       (bj.cam || []).forEach((k) => {
-        const ta = bj.t0 + k.t, e = M.ease.inOutCubic(M.seg(t, ta, ta + (k.d || 0.7)));
+        const ta = bj.t0 + k.t, u = M.seg(t, ta, ta + (k.d || 0.7)), e = X.L.glide && (k.d || 0.7) >= 2.5 ? glide(u) : M.ease.inOutCubic(u);
         if (e <= 0) return;
         cam = { x: M.lerp(cam.x, k.x, e), y: M.lerp(cam.y, k.y, e), z: M.lerp(cam.z, k.z, e) };
       });
@@ -488,7 +491,7 @@ M.scenes.paper = (() => {
       if (X.L.mint) X.mintTheme(X.themeOf ? X.themeOf(b) : (b.vis.theme || 'green'));   // 지폐 판: 자막 띠도 지금 장면의 지폐 색·바탕
       const C2 = X.L.cap;
       M.LAB.caption(ctx, s, i === 0 && k === 0 && !tm ? 1 : age - at, { times: tm, size: C2.size, y: C2.y, lh: C2.lh, w: C2.w, mid: C2.mid, box: C2.box,
-        boxColor: C2.boxColor, color: C2.color, font: C2.font });
+        boxColor: C2.boxColor, color: C2.color, font: C2.font, weight: C2.weight });
     }
   }
   return { init, frame };

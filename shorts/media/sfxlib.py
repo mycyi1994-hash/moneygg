@@ -8,6 +8,12 @@
   m_sub    낮은 울림만 (훅 강조)            m_coin   동전 하나 '짤랑'          m_coins  동전이 쏟아짐 (dur 동안 드문드문)
   m_cash   금전 등록기 느낌 (종 + 동전)     m_type   타자기 (dur 동안)          m_slide  종이가 미끄러져 놓임 (판화 사진·서류)
   m_place  종이·책을 내려놓음 (큰 낱말)      m_pen    펜이 종이를 긁음 (아주 작게, 긴 그림만)   m_crumple · m_rip
+  m_click  스위치 '딸깍' (창 불이 켜지고 꺼질 때). 무리로 묶지 않음 → 빠르게 이어져도 하나씩 다 남. pitch = 높낮이 배율(1 = 그대로, 꺼질 때 0.85)
+  m_tap    작은 도장 '탁' (종이 여러 장에 잇달아 찍을 때, m_stamp 의 낮은 울림 없이). m_click 처럼 하나씩 다 남음. pitch 있음
+
+장소 소리(m_amb)에 줄 수 있는 것 — 안 주면 예전과 똑같음 (비트 amb=("street", 0.3, {"lp": 700}) 또는 sfx 줄에 같이):
+  lp 고음 깎기 Hz(유리 너머 = 600~900) · hp 저음 깎기 Hz · clip 몇 번째 녹음(1부터) · from 녹음 시작 초 · fi·fo 들어오고 빠지는 초(기본 0.8·1.2) ·
+  env [[초, 배율], …] 크기 흐름(소리 시작 기준)
 """
 
 from __future__ import annotations
@@ -19,7 +25,7 @@ from .bgm import SR, _hp, _lp
 
 DIR = Path(__file__).with_name("sfx_cc0")
 _C: dict = {}
-KINDS = ("m_flip", "m_stamp", "m_knock", "m_sub", "m_coin", "m_coins", "m_cash", "m_type", "m_slide", "m_place", "m_pen", "m_crumple", "m_rip", "m_amb")
+KINDS = ("m_flip", "m_stamp", "m_knock", "m_sub", "m_coin", "m_coins", "m_cash", "m_type", "m_slide", "m_place", "m_pen", "m_crumple", "m_rip", "m_amb", "m_click", "m_tap")
 # 장소 소리(실제 녹음, sfx_cc0/amb_<이름>_NN.ogg): 비트의 amb=("이름", 크기) 가 이 이름이면 녹음을 깔고, 아니면 옛 합성 환경음
 AMB = {"storm": "storm", "rain": "storm", "sea": "storm", "wind": "storm", "mill": "mill", "machine": "mill", "exchange": "exchange",
        "ticker": "exchange", "market": "exchange", "crowd": "exchange", "bank": "bank", "office": "typing", "typing": "typing",
@@ -77,6 +83,20 @@ def _place(buf, sig, t: float, gain: float, pan: float):
     seg = sig[a - s:b - s] * gain
     buf[0, a:b] += seg * (1 - pan) / 1.0
     buf[1, a:b] += seg * (1 + pan) / 1.0
+
+
+def shape(sig, e: dict, fi: float = 0.8, fo: float = 1.2):
+    """장소 소리 다듬기: 고음·저음 깎기(lp·hp) → 크기 흐름(env) → 들어오고(fi) 빠지기(fo). 아무것도 안 주면 fi·fo 만."""
+    import numpy as np
+    if e.get("lp"):
+        sig = _lp(_lp(sig, float(e["lp"])), float(e["lp"]))
+    if e.get("hp"):
+        sig = _hp(sig, float(e["hp"]))
+    m = len(sig)
+    env = np.minimum(1, np.arange(m) / (max(0.01, float(e.get("fi", fi))) * SR)) * np.clip((m - np.arange(m)) / (max(0.01, float(e.get("fo", fo))) * SR), 0, 1)
+    if e.get("env"):
+        env = env * np.interp(np.arange(m) / SR, [float(p[0]) for p in e["env"]], [float(p[1]) for p in e["env"]])
+    return sig * env
 
 
 def render(buf, events: list[dict], seed: int = 7, amb=None) -> int:
@@ -143,15 +163,26 @@ def render(buf, events: list[dict], seed: int = 7, amb=None) -> int:
             _place(buf, _rate(load("crumple_01"), r), t, g, pan)
         elif k == "m_rip":
             _place(buf, _rate(load("rip_01"), r), t, g, pan)
+        elif k == "m_click":                                          # 스위치 '딸깍': 짧고 마른 소리 (뒤따르는 울림 없음)
+            _place(buf, _hp(_rate(_pick("click", rng, last), r * float(e.get("pitch", 1.0))), 180) * 0.7, t, g, pan)
+        elif k == "m_tap":                                            # 작은 도장: 나무 두드림의 앞머리만 + 종이 탁
+            p = r * float(e.get("pitch", 1.0))
+            x = _lp(_rate(_pick("knock", rng, last), p * 1.15), 3200)[: int(0.09 * SR)] * 0.8
+            y = _hp(_rate(load("close_01"), p * 1.1), 500)[: len(x)] * 0.35
+            x = x + np.pad(y, (0, len(x) - len(y)))
+            _place(buf, x * np.clip((len(x) - np.arange(len(x))) / (0.05 * SR), 0, 1), t, g, pan)
         elif k == "m_amb":                                            # 장소 소리: 녹음을 dur 동안 이어 깔고(겹쳐 이음) 0.8초 들어오고 1.2초 빠짐
             dur = float(e.get("dur", 6.0))
             ns = names(f"amb_{e.get('name', 'street')}")
             if not ns:
                 continue
-            x = load(ns[int(rng.integers(len(ns)))])
+            i = int(rng.integers(len(ns)))
+            x = load(ns[i if not e.get("clip") else (int(e["clip"]) - 1) % len(ns)])
             m, xf = int(dur * SR), int(0.5 * SR)
             sig = np.zeros(m + xf)
             pos = int(rng.integers(max(1, len(x) // 3)))
+            if e.get("from") is not None:
+                pos = int(float(e["from"]) * SR) % max(1, len(x) - 2 * xf)
             w = 0
             while w < m:                                              # 녹음 조각을 0.5초씩 겹쳐 이어 붙임 (녹음보다 길면 처음부터 다시)
                 seg = x[pos:pos + (m + xf - w)]
@@ -166,8 +197,7 @@ def render(buf, events: list[dict], seed: int = 7, amb=None) -> int:
                 k2 = min(len(seg), len(sig) - w)
                 sig[w:w + k2] += seg[:k2] * ramp[:k2]
                 w += max(xf, len(seg) - xf)
-            env = np.minimum(1, np.arange(len(sig)) / (0.8 * SR)) * np.clip((len(sig) - np.arange(len(sig))) / (1.2 * SR), 0, 1)
-            _place(buf if amb is None else amb, sig * env, t, g, 0.0)
+            _place(buf if amb is None else amb, shape(sig, e), t, g, 0.0)
         n += 1
     return n
 
@@ -214,3 +244,58 @@ def convert(events: list[dict]) -> tuple[list[dict], list[dict]]:
         else:
             rest.append(e)
     return thin(mine), rest
+
+
+_KNOWN: dict = {}
+
+
+def _noir_ok(name: str) -> bool:
+    """종이·누아르 합성(docu.paper_fx → hype.sfx)이 낼 줄 아는 이름인가."""
+    if name not in _KNOWN:
+        import numpy as np
+
+        from .docu import AMB as SYN, paper_fx
+        from .hype import sfx
+        ok = name in SYN or name in ("whoosh", "swoosh", "hit", "thud", "boom")
+        if not ok:
+            rng = np.random.default_rng(1)
+            ok = paper_fx(name, rng, 1.0) is not None
+            if not ok:
+                try:
+                    sfx(name, rng, 1.0)
+                    ok = True
+                except ValueError:
+                    pass
+        _KNOWN[name] = ok
+    return _KNOWN[name]
+
+
+def sounds(name: str, mood: str) -> bool:
+    """이 음악 판(mood)에서 이 효과음·장소 소리 이름이 실제로 소리를 내는가. 모르는 이름은 지금까지 조용히 소리 0 이었음 (2026-12-24)."""
+    rec = name in KINDS or name in LEGACY or (name in AMB and bool(names(f"amb_{AMB[name]}")))
+    if mood in ("score", "seventies"):
+        from . import vkmusic
+        if rec or name in vkmusic.OWN_FX or name in vkmusic.SYNTH_AMB:
+            return True
+        if mood == "score":
+            from .score import PLACES
+            return name in PLACES
+        return False
+    if mood == "goldrush":
+        from . import goldmusic
+        return rec or name in goldmusic.OWN_FX or name in goldmusic.SYNTH_AMB or _noir_ok(name)
+    if mood in ("mint", "mintnoir", "docfilm"):
+        return rec or _noir_ok(name)
+    if mood in ("noir", "calm", "ai", "paper"):
+        return _noir_ok(name)
+    return True                                                       # 그 밖의 판(쇼츠 음악)은 살피지 않음
+
+
+def silent(events, mood: str) -> dict:
+    """{소리가 안 나는 이름: 처음 나오는 초} — paper.check 가 렌더 전에 문장으로 멈춤."""
+    out: dict = {}
+    for e in sorted(events or [], key=lambda e: e["t"]):
+        k = e["type"]
+        if k not in out and (not sounds(k, mood) or (k == "m_amb" and not names(f"amb_{e.get('name', 'street')}"))):
+            out[k] = round(float(e["t"]), 2)
+    return out

@@ -140,7 +140,7 @@
   };
   D.text = (ctx, it, k, age, info) => {
     const o = { font: it.font || 'serif', size: it.size || 60, color: it.color || (info.dark ? C.chalk : C.ink), align: it.align, maxW: it.maxW,
-      box: it.box, boxColor: it.boxColor, stroke: it.stroke, weight: it.weight, alpha: it.ta, plate: it.plate, rawText: !!it.raw };
+      box: it.box, boxColor: it.boxColor, stroke: it.stroke, weight: it.weight, alpha: it.ta, plate: it.plate, rawText: !!it.raw, soft: it.soft, sw: it.sw };
     if (info.kind === 'type') { cineSh(ctx, it, () => X.typed(ctx, it.s, 0, 0, k, { ...o, seed: it.seed })); return; }
     const ls = String(it.s).split('\n'), lh = it.lh || o.size * 1.2;
     cineSh(ctx, it, () => ls.forEach((ln, i) => X.text(ctx, ln, 0, (i - (ls.length - 1) / 2) * lh, o)));

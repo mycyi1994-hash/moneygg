@@ -413,13 +413,23 @@ FOOTAGE = {   # 이름: (영화, 시작 초, 길이 초)
 }
 
 
+FILM_BLUR: dict = {}    # {영화: [자취, …]}, 자취 = [(원본 프레임 번호, 가운데 x, 가운데 y, 폭, 높이), …] 원본 화소, 사이 장은 곧게 이음.
+                        # 끝에 1 을 더 적으면(…, 높이, 1) 흐리지 않고 그 상자 안의 색을 고르게 펴서 채움 = 글자 없는 빛 간판. 광고판처럼 글자가 상자를 가득 채워 흐려도 얼룩이 남을 때
+                        # 전화번호·번호판·얼굴처럼 읽히면 안 되는 자리가 움직일 때. 그 영화에서 뽑는 모든 구간에 저절로 걸림
+FOOTAGE_SLOW: dict = {}  # {구간: 배속 또는 (배속, "mci"|"blend")}. 뽑을 때 사이 장면을 채워 늘려 저장 → 저장 길이 = 길이 / 배속.
+                         # 화면에서는 rate 1.0 으로 틂(배속을 또 주면 두 번 느려짐). "mci" = 움직임을 따라 채움, "blend" = 앞뒤 장을 섞음(일그러질 때)
+
+
 def register(reg: dict) -> None:
     """편마다 자료 표를 공용 표에 더함 (eps/<키>.py 의 에피소드 dict 'assets'). 두 편을 동시에 만들어도 이 파일을 같이 고치지 않게.
-    reg = {"films": {영화: 주소}, "film_vf": {영화: ffmpeg 필터}, "footage": {구간: (영화, 시작초, 길이, 가로)}, "images": {파일: 주소}}"""
+    reg = {"films": {영화: 주소}, "film_vf": {영화: ffmpeg 필터}, "footage": {구간: (영화, 시작초, 길이, 가로)}, "images": {파일: 주소},
+           "film_blur": {영화: [자취, …]}, "footage_slow": {구간: 배속}} — 뒤 둘은 위 표의 설명, 없어도 됨"""
     FILMS.update(reg.get("films") or {})
     FILM_VF.update(reg.get("film_vf") or {})
     FOOTAGE.update(reg.get("footage") or {})
     IMAGES.update(reg.get("images") or {})
+    FILM_BLUR.update(reg.get("film_blur") or {})
+    FOOTAGE_SLOW.update(reg.get("footage_slow") or {})
 
 
 def _stream(url: str, dest: Path, tries: int = 6) -> None:
@@ -446,9 +456,113 @@ def _stream(url: str, dest: Path, tries: int = 6) -> None:
     tmp.replace(dest)
 
 
+def blur_boxes(tracks, i: int) -> list:
+    """원본 i 번째 장에서 가릴 상자 [(cx, cy, w, h), …] — 자취의 점 사이는 곧게 이음, 자취 밖이면 없음."""
+    out = []
+    for tr in tracks:
+        if not tr[0][0] <= i <= tr[-1][0]:
+            continue
+        k = next(k for k in range(len(tr)) if tr[k][0] >= i)
+        a, b = tr[max(0, k - 1)], tr[k]
+        t = 1.0 if b[0] == a[0] else (i - a[0]) / (b[0] - a[0])
+        out.append(tuple(a[j] + (b[j] - a[j]) * t for j in range(1, 5)) + tuple(b[5:]))
+    return out
+
+def _fill_box(im, cx: float, cy: float, w: float, h: float) -> None:
+    """상자 안의 색을 가로 4 × 세로 2 칸으로 평균 낸 뒤 부드럽게 이어 채움 — 글자는 사라지고 간판의 빛깔은 남음. 글자(어두운 획)가 평균을 끌어내리지 않게 밝은 쪽만 봄."""
+    from PIL import Image, ImageDraw, ImageFilter
+    x0, y0, x1, y1 = (round(v) for v in (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2))
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(im.width, x1), min(im.height, y1)
+    if x1 - x0 < 4 or y1 - y0 < 4:
+        return
+    cut = im.crop((x0, y0, x1, y1))
+    flat = cut.filter(ImageFilter.MedianFilter(5)).resize((4, 2), Image.BOX).resize(cut.size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(max(1.0, 0.08 * (y1 - y0))))
+    mask = Image.new("L", cut.size, 0)
+    ImageDraw.Draw(mask).rectangle((1, 1, cut.width - 2, cut.height - 2), fill=255)
+    im.paste(flat, (x0, y0), mask.filter(ImageFilter.GaussianBlur(0.7)))
+
+
+def _blur_plane(im, boxes, k: float):
+    """밝기·색 판(L) 하나에서 상자 자리를 흐림. k = 판 크기 비율(색 판은 0.5). 흐림 세기는 상자 짧은 변의 0.3 배 → 글자·얼굴이 남지 않음."""
+    from PIL import Image, ImageDraw, ImageFilter
+    for cx, cy, w, h, *fill in boxes:
+        if fill and fill[0]:
+            _fill_box(im, cx * k, cy * k, w * k, h * k)
+            continue
+        r = max(3.0, 0.3 * min(w, h)) * k
+        soft = max(2.0, 0.08 * min(w, h)) * k                       # 상자 밖으로 번지는 부드러운 가장자리
+        x0, y0, x1, y1 = (cx - w / 2) * k, (cy - h / 2) * k, (cx + w / 2) * k, (cy + h / 2) * k
+        m = round(3 * r + 3 * soft)
+        ax, ay, bx, by = max(0, round(x0) - m), max(0, round(y0) - m), min(im.width, round(x1) + m), min(im.height, round(y1) + m)
+        if bx - ax < 2 or by - ay < 2:
+            continue
+        cut = im.crop((ax, ay, bx, by))
+        mask = Image.new("L", cut.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle((x0 - ax - 2 * soft, y0 - ay - 2 * soft, x1 - ax + 2 * soft, y1 - ay + 2 * soft), 3 * soft, fill=255)
+        im.paste(cut.filter(ImageFilter.GaussianBlur(r)), (ax, ay), mask.filter(ImageFilter.GaussianBlur(soft)))
+    return im
+
+
+def _film_frames(src: Path, dest: Path, start: float, dur: float, fps: int, w: int, vf, tracks, slow) -> None:
+    """가릴 자리(tracks)나 느린 배속(slow)이 있는 구간 뽑기: 원본 장을 하나씩 읽어 흐린 뒤 사이 장면을 채우고 JPG 로.
+    색이 다른 구간과 달라지지 않게 yuv 판 그대로 다룸. 느린 구간의 저장 길이는 dur / 배속."""
+    import json
+    import math
+    import subprocess
+    import tempfile
+
+    from PIL import Image
+    st = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,avg_frame_rate",
+                                    "-of", "json", str(src)], capture_output=True, text=True, check=True).stdout)["streams"][0]
+    W, H, (a, b) = st["width"], st["height"], st["avg_frame_rate"].split("/")
+    rate0 = int(a) / int(b)
+    speed, mode = slow if isinstance(slow, (tuple, list)) else (slow or 1.0, "mci")
+    if not 0.2 <= speed <= 1 or mode not in ("mci", "blend"):
+        raise ValueError(f"느린 구간 배속은 0.2~1, 채우는 법은 mci·blend: {dest.name} {slow}")
+    first = math.ceil(start * rate0 - 1e-3)                         # ffmpeg 이 -ss 뒤 처음 내는 원본 장 번호
+    fill = ["tpad=stop_mode=clone:stop=4", f"setpts=PTS/{speed}", f"minterpolate=fps={fps}:mi_mode={mode}:scd=none" +
+            (":mc_mode=aobmc:me_mode=bidir:vsbmc=1" if mode == "mci" else "")] if speed < 1 else [f"fps={fps}"]
+    more = 4 / rate0 if speed < 1 else 0                            # 채우기는 뒷장이 있어야 하므로 원본을 조금 더 읽고(영화 끝이면 끝 장을 덧대고) 뒤를 자름
+    read = ["ffmpeg", "-loglevel", "error", "-ss", str(start), "-t", f"{dur + more:.4f}", "-i", str(src),
+            "-fps_mode", "passthrough", "-pix_fmt", "yuv420p", "-f", "rawvideo", "-"]
+    write = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-s", f"{W}x{H}", "-r", st["avg_frame_rate"], "-i", "-",
+             "-vf", ",".join(filter(None, [*fill, vf, f"scale={w}:-2"])), *(["-frames:v", str(round(dur / speed * fps))] if speed < 1 else []),
+             "-q:v", "3" if fps != 15 else "4", str(dest / "%04d.jpg")]
+    sizes = [(W, H, 1.0), ((W + 1) // 2, (H + 1) // 2, 0.5), ((W + 1) // 2, (H + 1) // 2, 0.5)]
+    size = sum(x * y for x, y, _k in sizes)
+    with tempfile.TemporaryFile() as err:
+        rd = subprocess.Popen(read, stdout=subprocess.PIPE, stderr=err)
+        wr = subprocess.Popen(write, stdin=subprocess.PIPE, stderr=err)
+        n = 0
+        try:
+            while len(buf := rd.stdout.read(size)) == size:
+                boxes = blur_boxes(tracks, first + n)
+                if boxes:
+                    parts, at = [], 0
+                    for x, y, k in sizes:
+                        parts.append(_blur_plane(Image.frombytes("L", (x, y), buf[at:at + x * y]), boxes, k).tobytes())
+                        at += x * y
+                    buf = b"".join(parts)
+                wr.stdin.write(buf)
+                n += 1
+        except BrokenPipeError:                                     # 필요한 장을 다 만들어 쓰는 쪽이 먼저 끝남
+            pass
+        rd.stdout.close()
+        rd.wait()
+        try:
+            wr.stdin.close()
+        except BrokenPipeError:
+            pass
+        if wr.wait() or not n:
+            err.seek(0)
+            raise RuntimeError(f"영상 구간을 못 뽑음: {dest.name} — {err.read().decode(errors='replace')[-400:]}")
+
+
 def ensure_footage(names, fps: int = 15, width: int = 640) -> dict:
     """옛 기록 영화에서 필요한 구간만 프레임(JPG)으로 뽑아 web/assets/film/<이름>/ 에 둠 (영화는 처음 한 번만 받음).
     반환: {이름: {n, fps, dir}} → 장면 데이터 d.footage."""
+    import os
+    import shutil
     import subprocess
     out = {}
     for name in names:
@@ -463,9 +577,20 @@ def ensure_footage(names, fps: int = 15, width: int = 640) -> dict:
             if not src.exists():
                 print(f"   기록 영화 내려받는 중: {film}")
                 _stream(FILMS[film], src)
-            dest.mkdir(parents=True, exist_ok=True)
-            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(start), "-t", str(dur), "-i", str(src),
-                            "-vf", ",".join(filter(None, [f"fps={fps}", FILM_VF.get(film), f"scale={w}:-2"])), "-q:v", "3" if fps != 15 else "4", str(dest / "%04d.jpg")], check=True)
+            tmp = dest.with_name(f"{dest.name}.part{os.getpid()}")   # 다 뽑은 뒤에 이름을 바꿈 → 다른 일이 덜 뽑힌 폴더를 보고 끝난 줄 알지 않게
+            shutil.rmtree(tmp, ignore_errors=True)
+            tmp.mkdir(parents=True)
+            try:
+                if film in FILM_BLUR or name in FOOTAGE_SLOW:        # 가릴 자리·느린 구간만 다른 길로 (나머지는 예전 명령 그대로)
+                    _film_frames(src, tmp, start, dur, fps, w, FILM_VF.get(film), FILM_BLUR.get(film) or [], FOOTAGE_SLOW.get(name))
+                else:
+                    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(start), "-t", str(dur), "-i", str(src),
+                                    "-vf", ",".join(filter(None, [f"fps={fps}", FILM_VF.get(film), f"scale={w}:-2"])), "-q:v", "3" if fps != 15 else "4", str(tmp / "%04d.jpg")], check=True)
+                if not sorted(dest.glob("*.jpg")):                   # 그 사이 다른 일이 먼저 끝냈으면 그것을 씀
+                    shutil.rmtree(dest, ignore_errors=True)
+                    tmp.replace(dest)
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
             frames = sorted(dest.glob("*.jpg"))
         out[name] = {"n": len(frames), "fps": fps, "dir": f"assets/film/{dest.name}"}
     return out

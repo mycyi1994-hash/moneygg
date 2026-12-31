@@ -41,3 +41,22 @@
 | coins_05 | Sack of Gold (0.05~1.88초) | opengameart.org/content/sack-of-gold | CC0 |
 | vault_01 | R19-29-Banging, Open and Close Large Metal Door (0.3~4.95초) | archive.org/details/Red_Library_Impacts | CC0 |
 | vault_02 | R09-01-Metal Door Slam (0.05~3.3초) | archive.org/details/Red_Library_Doors | CC0 |
+
+
+## 딸깍 소리·밤 소리·전철 소리 (2026-12-24, sfxlib m_click · score 장소 소리 night·subway)
+
+위키미디어 공용의 퍼블릭 도메인 녹음 둘(PDSounds.org 에서 옮겨 온 것)과 CC0 녹음 하나. 파일 쪽의 라이선스 칸을 직접 확인. 모노 44.1kHz.
+밤 소리는 대만 마을, 바퀴 소리는 러시아 열차 객차 안 녹음 — 서울 녹음이라고 하지 않음. 말소리 없음(말소리 검출로 확인).
+
+| 파일 | 원본 (쓴 구간) | 페이지 | 라이선스 |
+|---|---|---|---|
+| click_01 | Dipswitch on off — stephan, PDSounds 87, 2007 (0.150~0.30초) | commons.wikimedia.org/wiki/File:Dipswitch_on_off.ogg | 퍼블릭 도메인 |
+| click_02 | 위와 같음 (0.355~0.47초) | commons.wikimedia.org/wiki/File:Dipswitch_on_off.ogg | 퍼블릭 도메인 |
+| click_03 | 위와 같음 (2.055~2.18초) | commons.wikimedia.org/wiki/File:Dipswitch_on_off.ogg | 퍼블릭 도메인 |
+| click_04 | 위와 같음 (2.315~2.44초) | commons.wikimedia.org/wiki/File:Dipswitch_on_off.ogg | 퍼블릭 도메인 |
+| amb_night_01 | Country night noise — hc, PDSounds 561 (19.0~27.5초, 70Hz~2.6kHz 만 남기고 튀는 소리 누름) | commons.wikimedia.org/wiki/File:Country_night_noise.ogg | 퍼블릭 도메인 |
+| amb_subway_01 | Стук колёс поезда (달리는 객차 안 바퀴 소리) — Ural-66, 2014-11-13 (156~181초, 35Hz 아래 덜고 튀는 소리 누름) | commons.wikimedia.org/wiki/File:Стук_колёс_поезда.ogg | CC0 |
+
+녹음 파일이 없어 코드로 합성하는 장소 소리(`shorts/media/score.py` `place_sound`, 권리 문제 없음):
+citynight · shovel · birds · room · river · mine · bells · cheer · fire · press · camp · harbor · server.
+`amb_<이름>_01.ogg` 를 이 폴더에 넣으면 합성 대신 그 녹음을 씀.

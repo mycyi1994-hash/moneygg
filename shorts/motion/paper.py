@@ -12,7 +12,9 @@
 
 from __future__ import annotations
 
+import json
 import re
+import zlib
 from pathlib import Path
 
 from .lab import beat, plain, srt, tighten
@@ -132,6 +134,9 @@ def _cues(b: dict, wt: list[float] | None, dur: float) -> dict:
 
 
 # ---------------------------------------------------------------- 목소리 → 장면 시각
+SENT_END = re.compile(r"[.?!…][\"'”’)\]]*$")
+
+
 def timeline(beats: list[dict], take: dict, outro: float = 1.8, jcut: float | None = None) -> list[dict]:
     """한 번에 읽은 소리의 낱말 시각으로 비트 길이와 자막 낱말 시각을 정함.
     jcut 초를 주면 다음 장면이 '앞 말이 끝나고 jcut 초 뒤'에 시작 (2026-11-14 사용자: 말이 끝나고 넘어갈 때 딜레이 —
@@ -160,13 +165,15 @@ def timeline(beats: list[dict], take: dict, outro: float = 1.8, jcut: float | No
     out = []
     for k, b in enumerate(beats):
         t0, t1 = starts[k], starts[k + 1] if k + 1 < len(beats) else end
-        wt, sp = None, None
+        wt, sp, se = None, None, []
         if spans[k]:
             wt = [round(w["start"] - t0, 3) for w in spans[k]]
             sp = [round(spans[k][0]["start"] - t0, 3), round(spans[k][-1]["end"] - t0, 3)]   # 이 비트에서 말이 시작·끝나는 시각 (검사기: 숨 쉬는 곳)
             if [_kn(w) for w in _plain(b["cap"]).split()] != [_kn(w["text"]) for w in spans[k]]:
                 wt = None                                       # 자막과 말이 다르면 쪽만 시간 비례
-        out.append({"dur": round(t1 - t0, 3), "wt": wt, "sp": sp})
+            se = [round(w["end"] - t0, 3) for w, x in zip(spans[k], _plain(b["cap"]).split()) if SENT_END.search(x)] if wt else []
+            se = [*(e for e in se if e < sp[1] - 1e-6), sp[1]]   # 문장마다 말이 끝나는 시각 (자막 내리기: shotline 의 cap_out)
+        out.append({"dur": round(t1 - t0, 3), "wt": wt, "sp": sp, "se": se})
     return out
 
 
@@ -185,7 +192,7 @@ def _plan(beats: list[dict]) -> list[dict]:
     for b in beats:
         items = ([(b["mus"], b.get("mus_cue"))] if b.get("mus") else []) + list(b.get("mus_extra") or [])
         for k, cue in items:
-            t = round(b["t0"] + _at(b, cue), 3)
+            t = round(b["t0"] + _at(b, cue) - (0 if isinstance(cue, str) else b.get("pic_d", 0)), 3)   # 그림만 늦게/일찍 넘겨도(pic) 음악은 말 시작에 맞춤
             if k == "stop":
                 plan += [{"t": t, "kind": "stop"}, {"t": round(t + 0.45, 3), "kind": "tension"}]
             else:
@@ -437,22 +444,37 @@ def _cine_sfx(e: dict) -> dict | None:
     return None if e["type"] in _CINE_DROP else e
 
 
+_SFX_DUP = {"m_click": 0.025}                                         # 벽 스위치 '딸깍' 은 빠르게 이어져도 하나씩 다 남김 (창 25개)
+
+
+def _amb(v) -> tuple:
+    """비트 amb → ((이름, 크기[, 길이]), 다듬기 dict). dict 는 마지막 칸에 하나 (lp·hp·clip·from·fi·fo·env)."""
+    a = tuple(v) if isinstance(v, (list, tuple)) else (v, 0.2)
+    return (a[:-1], dict(a[-1])) if a and isinstance(a[-1], dict) else (a, {})
+
+
+def _sfx_at(b: dict, e: dict) -> float:
+    """비트 효과음의 시각 (그림 시작 기준 초). at 숫자는 '그림 시작부터'인데, base="beat" 면 '말(비트) 시작부터' — 그림 넘김을 옮긴 비트(pic)에서도 소리는 제자리."""
+    return _at(b, e.get("cue")) + e.get("at", 0) - (b.get("pic_d", 0.0) if e.get("base") == "beat" and e.get("cue") is None else 0.0)
+
+
 def _sfx(beats: list[dict], style: str | None = None, look: str | None = None) -> list[dict]:
+    """소리 시간표. 비트 스위치: hook_sfx=False = 훅 첫머리 낮은 '쿵' 끔(첫 비트면 0초 도장도) · vis trans_sfx=False = 넘김 소리 끔 · autosfx=False = 조각 등장 소리 끔."""
     mint = look == "mint"
-    s = [{"t": 0.0, "type": "m_stamp" if mint else "thud", "gain": 0.7 if mint else 0.8}]
+    s = [] if beats and beats[0].get("hook_sfx") is False else [{"t": 0.0, "type": "m_stamp" if mint else "thud", "gain": 0.7 if mint else 0.8}]
     for i, b in enumerate(beats):
         t0 = b["t0"]
-        if b.get("amb"):                                            # 환경음: 이 비트부터 같은 group 끝까지 (amb=("종류", 크기[, 길이]))
-            a = b["amb"] if isinstance(b["amb"], (list, tuple)) else (b["amb"], 0.2)
+        if b.get("amb"):                                            # 환경음: 이 비트부터 같은 group 끝까지 (amb=("종류", 크기[, 길이][, {"lp": 700, …}]) — 다듬기는 sfxlib 맨 위)
+            a, how = _amb(b["amb"])
             g_end = max(x["t1"] for x in beats[i:] if x.get("gs") == b.get("gs")) if b.get("gs") == t0 else b["t1"]
             d = a[2] if len(a) > 2 else g_end - t0
-            s.append({"t": round(t0, 3), "type": a[0], "dur": round(max(1.0, d + 0.4), 2), "gain": a[1] if len(a) > 1 else 0.2})
+            s.append({"t": round(t0, 3), "type": a[0], "dur": round(max(1.0, d + 0.4), 2), "gain": a[1] if len(a) > 1 else 0.2, **how})
         if i and b.get("gs", t0) == t0:
-            for e in (_MINT_TRANS if mint else TRANS_SFX).get(b["vis"].get("trans", "slide"), []):
+            for e in [] if b["vis"].get("trans_sfx") is False else (_MINT_TRANS if mint else TRANS_SFX).get(b["vis"].get("trans", "slide"), []):   # trans_sfx=False: 넘김 소리 끔 (숨 쉬는 곳)
                 s.append({**{k: v for k, v in e.items() if k != "at"}, "t": round(t0 + e["at"], 3)})
-        if i and b.get("hook") and b.get("mus") not in ("drop", "stop") and not any(m[0] == "drop" for m in b.get("mus_extra") or []):
+        if i and b.get("hook") and b.get("hook_sfx") is not False and b.get("mus") not in ("drop", "stop") and not any(m[0] == "drop" for m in b.get("mus_extra") or []):
             th = t0 + b.get("hook_at", 0)
-            own = [t0 + _at(b, e.get("cue")) + e.get("at", 0) for e in b.get("sfx", [])]
+            own = [t0 + _sfx_at(b, e) for e in b.get("sfx", [])]
             if mint:                                                # 지폐 판: 훅은 낮은 울림만 (숫자 도장이 같은 순간에 있으면 생략)
                 own += [x["t"] for x in _mint_item_sfx(b) if x["type"] == "m_stamp"]
                 if not any(abs(x - th) < 0.4 for x in own):
@@ -460,8 +482,7 @@ def _sfx(beats: list[dict], style: str | None = None, look: str | None = None) -
             elif style != "cine" or not any(abs(x - th) < 0.35 for x in own):    # 실사 다큐: 그 순간 이미 소리(망치·쾅)가 있으면 겹치지 않게
                 s.append({"t": round(th + 0.03, 3), "type": "thud", "gain": 0.32 if style == "cine" else 0.55})
         for e in b.get("sfx", []):
-            at = _at(b, e.get("cue")) + e.get("at", 0)
-            s.append({**{k: v for k, v in e.items() if k not in ("at", "cue")}, "t": round(t0 + at, 3)})
+            s.append({**{k: v for k, v in e.items() if k not in ("at", "cue", "base")}, "t": round(t0 + _sfx_at(b, e), 3)})
         if b.get("autosfx", True):
             s += _mint_item_sfx(b) if mint else _item_sfx(b)
     if style == "cine":
@@ -469,7 +490,7 @@ def _sfx(beats: list[dict], style: str | None = None, look: str | None = None) -
     s.sort(key=lambda e: e["t"])
     out = []
     for e in s:                                                   # 같은 소리가 0.07초 안에 겹치면 하나만 (뭉개짐 방지)
-        if any(o["type"] == e["type"] and e["t"] - o["t"] < 0.07 for o in out[-6:]):
+        if any(o["type"] == e["type"] and e["t"] - o["t"] < _SFX_DUP.get(e["type"], 0.07) for o in out[-6:]):
             continue
         out.append(e)
     return out
@@ -764,7 +785,7 @@ def _punch(b: dict) -> list[dict]:
 
 # ---------------------------------------------------------------- 샷 시간표 (2026-12-19 엔진 피드백: 단위가 '문장' — 문장 하나 = 그림 하나 = 넘김)
 _VIS_KEEP = ("kind", "bg", "dark", "drift", "set", "theme", "plate", "film", "glow", "atmos")   # 새 컷이 따로 정하지 않으면 이어받는 판 설정 (같은 세계, 다른 화각)
-_SPAN_TAGS = ("me", "peak", "react", "k", "ask", "autosfx", "loop", "pay")                                     # 문장 전체에 걸친 표시 → 그 문장의 컷마다
+_SPAN_TAGS = ("me", "peak", "react", "k", "ask", "autosfx", "hook_sfx", "loop", "pay")                                     # 문장 전체에 걸친 표시 → 그 문장의 컷마다
 _NOT_PIC = ("items", "at", "trans", "hardcut", "resume", "cam", "camera", "portal")                                 # 붙들기·돌아오기 때 이어받지 않는 것 (새 조각·cue·전환)
 
 
@@ -851,30 +872,42 @@ def _split_beat(b: dict, shots: list, look: str | None) -> list[dict]:
     return subs
 
 
-def shotline(beats: list[dict], look: str | None = None) -> list[dict]:
+CAP_BLINK = 0.15                                                         # 자막이 내려간 뒤 이보다 빨리 다음 자막이 오면 내리지 않음 (깜빡임 막기, 사이에 그림 넘김이 있으면 내림)
+CAP_REST, CAP_OUT = 2.5, 0.9                                             # 다음 말까지 2.5초 넘게 비면, 말 끝 0.9초 뒤에 자막을 내림 (샷 시간표를 쓰는 편만)
+
+
+def shotline(beats: list[dict], look: str | None = None, cap_out: float | None = None) -> list[dict]:
     """샷 시간표 (2026-12-19): 문장(목소리·자막)과 그림(샷)을 떼어 놓음. 대본 비트에 다음을 달면 됨 —
     · shots=[{"at": cue|초, "items": [...], "trans": "cut"(기본, 진짜 컷)|…, "group", "resume", "cam", "dt"}…]: 한 문장 안에서 낱말에 맞춰 컷 (몰아치기)
     · pic=초|cue: 그림 넘김을 말 시작보다 늦게(+초·cue 낱말: 소리가 먼저 다음 장면으로 = J 컷) 또는 일찍(−초: 그림이 먼저 = L 컷)
     · hold=True: 앞 그림을 그대로 이어 받음 (판 설정·조각·카메라·흐름이 이어지고 새 조각만 더함) — 문장 세 개에 한 장면 (붙들기)
     · vis·shot 의 resume="그림판"(또는 True = 이 문장 첫 그림): 삽입 컷 뒤 앞 그림판으로 돌아옴 (그 사이 시간이 흐른 채로, 카메라·조각 이어짐)
-    자막은 문장 시간표 그대로 두고 그림 비트에 다시 나눔 — 컷을 넘어 이어지는 쪽은 음수 시각(다시 튀어나오지 않음)에 표시 1(검사기·SRT 가 두 번 세지 않음)."""
+    자막은 문장 시간표 그대로 두고 그림 비트에 다시 나눔 — 컷을 넘어 이어지는 쪽은 음수 시각(다시 튀어나오지 않음)에 표시 1(검사기·SRT 가 두 번 세지 않음).
+    cap_out=초 (에피소드 bar "4.1" 만, 2026-12-28 housing): 문장이 끝나고 그만큼 뒤, 또는 그 뒤 첫 그림 넘김 가운데 이른 쪽에서 자막을 내림 — 문장 중간 컷은 그대로 이어 둠."""
     out = [dict(b, vis=dict(b["vis"]), of=i, **({"shots": [dict(s) for s in b["shots"]]} if b.get("shots") else {}))
            for i, b in enumerate(beats)]
-    track = []                                                    # 자막 전체 시간표 [절대 시작, 글, 절대 낱말 시각, 문장 번호]
+    track, said = [], []                                          # 자막 전체 시간표 [절대 시작, 글, 절대 낱말 시각, 문장 번호] · 문장마다 말이 끝나는 절대 시각
     for i, b in enumerate(out):
+        said += [(round(b["t0"] + e, 3), i) for e in b.pop("_ends", None) or []]
         tts = b.get("capT") or [None] * len(b["caps"])
         for c, tt in zip(b["caps"], tts):
             track.append((round(b["t0"] + (c[0] or 0), 3), c[1], [round(b["t0"] + x, 3) for x in tt] if tt else None, i))
+        if b.get("say_span") and cap_out is None:                 # 말이 끝나고 CAP_REST 초 넘게 조용하면(숨 쉬는 곳·끝 여운) 자막도 내림 — 빈 쪽(글 없음)이 앞 쪽을 끝냄
+            end = b["t0"] + b["say_span"][1]
+            nxt = next((x["t0"] + x["say_span"][0] for x in out[i + 1:] if x.get("say_span")), out[-1]["t1"])
+            if nxt - end > CAP_REST:
+                track.append((round(end + CAP_OUT, 3), "", None, i))
     for i, b in enumerate(out):                                   # 컷으로 나누는 비트의 장소 소리: 길이를 미리 적어 둠 (원래대로 그림판 끝까지)
         if b.get("amb") and b.get("shots"):
-            a = list(b["amb"]) if isinstance(b["amb"], (list, tuple)) else [b["amb"], 0.2]
+            a, how = _amb(b["amb"])
+            a = list(a)
             if len(a) < 3:
                 g, j = b["vis"].get("group"), i
                 if g and not (i and out[i - 1]["vis"].get("group") == g):
                     while j + 1 < len(out) and out[j + 1]["vis"].get("group") == g:
                         j += 1
                 a = a[:2] + [round(out[j]["t1"] - b["t0"], 3)]
-            b["amb"] = tuple(a)
+            b["amb"] = (*a, how) if how else tuple(a)
     nat = [True] * len(out)                                       # 문장 시작 = 그림 시작 (자막을 옮기지 않는 경계)
     for i in range(1, len(out)):                                  # 그림 넘김 시점
         b = out[i]
@@ -885,6 +918,7 @@ def shotline(beats: list[dict], look: str | None = None) -> list[dict]:
         t0 = round(min(max(b["t0"] + p, a["t0"] + 0.6), b["t1"] - 0.6), 3)
         if abs(t0 - b["t0"]) > 1e-6:
             _rebase(b, t0 - b["t0"], look)
+            b["pic_d"] = round(t0 - b["t0"], 3)
             b["t0"] = a["t1"] = t0
             nat[i] = False
     for b in out:
@@ -914,6 +948,17 @@ def shotline(beats: list[dict], look: str | None = None) -> list[dict]:
     first = {}                                                    # 문장마다 첫 그림 비트
     for r, sb in enumerate(res):
         first.setdefault(sb["of"], r)
+    if cap_out is not None:                                       # 자막 내리기: 문장 끝 + cap_out 초, 그 사이 그림이 넘어가면 넘어가는 순간
+        turn = [sb["t0"] for sb in res[1:] if not sb.get("hold")]
+        for e, i in said:
+            pg = max((x for x in track if x[0] <= e and x[1]), key=lambda x: x[0], default=None)
+            if pg is None or any(w > e - 1e-6 for w in pg[2] or []):   # 다음 문장 앞머리가 같은 쪽에 있으면 그 쪽이 끝날 때까지 둠
+                continue
+            nxt = min((x[0] for x in track if x[0] > e - 1e-6 and x[1]), default=res[-1]["t1"])
+            cut = next((t for t in turn if t >= e - 1e-6), 1e9)
+            off = round(min(e + cap_out, cut), 3)
+            if off < nxt - 1e-6 and (nxt - off > CAP_BLINK or cut < nxt):
+                track.append((off, "", None, i))
     caps = [[] for _ in res]
     for t, s, tt, h in track:
         r0 = first[h]
@@ -926,7 +971,7 @@ def shotline(beats: list[dict], look: str | None = None) -> list[dict]:
         mine = sorted(caps[r], key=lambda x: x[0])
         if r and not sb["_nat"] and not (mine and mine[0][0] <= sb["t0"] + 0.05):
             prev = [x for x in track if x[0] < sb["t0"] - 1e-6]
-            if prev:                                              # 컷 직전부터 떠 있던 쪽이 그대로 이어짐 (다시 튀어나오지 않음)
+            if prev and res[r - 1].get("caps"):                   # 컷 직전부터 떠 있던 쪽이 그대로 이어짐 (다시 튀어나오지 않음). 앞 그림에 자막이 없었으면(정적) 이을 것도 없음
                 t, s, tt, _h = max(prev, key=lambda x: x[0])
                 mine.insert(0, (t, s, tt, True))
         t0 = sb["t0"]
@@ -945,7 +990,7 @@ def srt_pages(data: dict) -> list[dict]:
                 for b in beats for k, c in enumerate(b["caps"])]
     pg = sorted((b["t0"] + (c[0] or 0), c[1]) for b in beats for c in b["caps"] if not (len(c) > 2 and c[2]))
     end = beats[-1]["t1"] if beats else 0.0
-    return [{"t0": t, "t1": pg[k + 1][0] if k + 1 < len(pg) else end, "cap": s} for k, (t, s) in enumerate(pg)]
+    return [{"t0": t, "t1": pg[k + 1][0] if k + 1 < len(pg) else end, "cap": s} for k, (t, s) in enumerate(pg) if s]   # 글 없는 쪽 = 자막을 내리는 자리
 
 
 def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
@@ -973,6 +1018,8 @@ def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
         b.update(t0=round(t, 3), t1=round(t + dur, 3), caps=caps, capT=capT, hook_at=_at(b, b.get("hook_cue")))
         if timing and timing[i].get("sp"):
             b["say_span"] = timing[i]["sp"]
+            if ep.get("bar"):                                        # 새 기준(4.1) 편만: 문장마다 말 끝에서 자막을 내림 (옛 편 결과는 그대로)
+                b["_ends"] = timing[i]["se"]
         # 카메라 키프레임 · 흔들림 · 개미 한마디 → 초 단위로 (cue 이름이면 그 낱말을 말하는 순간)
         if b.get("pic"):
             b["cam_raw"] = list(b.get("cam") or [])
@@ -997,8 +1044,9 @@ def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
             b.pop(k, None)
         t += dur
         out.append(b)
-    if any(b.get("shots") or b.get("pic") or b.get("hold") or b["vis"].get("resume") for b in out):   # 샷 시간표 (2026-12-19): 문장과 그림을 떼어 놓음
-        out = shotline(out, ep.get("look"))
+    levels = [[b["t0"], b["t1"], float(b["lvl"])] for b in out if b.get("lvl")]   # 음량 설계는 문장(비트) 시간표로: 컷으로 나누거나 그림 넘김을 옮겨도 그 비트 동안 그대로 (2026-12-24)
+    if ep.get("bar") or any(b.get("shots") or b.get("pic") or b.get("hold") or b["vis"].get("resume") for b in out):   # 샷 시간표 (2026-12-19): 문장과 그림을 떼어 놓음
+        out = shotline(out, ep.get("look"), cap_out=ep.get("cap_out", 0.3) if ep.get("bar") else None)
     for i, b in enumerate(out):
         p, g = (out[i - 1] if i else None), b["vis"].get("group")
         if p and g and p["vis"].get("group") == g:
@@ -1036,7 +1084,8 @@ def build(ep: dict, take: dict | None = None) -> tuple[dict, list]:
             "footage": ep.get("footage_meta", {}), "bgm": ep.get("bgm", True), "mascot": ep.get("mascot", True), "look": ep.get("look"),
             **({"mix": ep["mix"]} if ep.get("mix") else {}), **({"vary": True} if ep.get("music_vary") else {}),
             **({"score": ep["score"]} if ep.get("score") else {}),
-            **({"levels": lv} if (lv := [[b["t0"], b["t1"], float(b["lvl"])] for b in out if b.get("lvl")]) else {}),
+            **({"levels": levels} if levels else {}),
+            **({k: True for k in ("still", "glide") if ep.get(k)}),    # still = 글자 떨림 끔 (2026-12-28: 데이터로 안 넘어가고 있었음) · glide = 긴 카메라 한결같은 속도
             **({"master": m} if (m := ep.get("master") or ("linear" if ep.get("bar") else None)) else {})}
     clips = [{"t": 0.0, "path": take["path"]}] if take else []
     for b in out:                                                  # 실제 기록 소리(닉슨 테이프 등) = 목소리 트랙에 끼움 → 음악이 그 밑으로 비켜 주고 크기도 내레이션과 같게
@@ -1281,9 +1330,12 @@ def narrate(ep: dict, vdir: Path) -> dict:
     try:
         breaks = {i for i, b in enumerate(ep["beats"]) if b.get("chap")}
         if not ep.get("tts_legacy", vid != typecast.SUHO):        # 2026-11-11 기준 (수호 새 편): 500자 이하 덩어리 · 맥락 200자 · −20 LUFS · 받아쓰기 대조
-            return typecast.synth_chunks(says, vdir, voice=ep.get("voice"), tempo=ep.get("tempo", 1.1), breaks=breaks,
+            take = typecast.synth_chunks(says, vdir, voice=ep.get("voice"), tempo=ep.get("tempo", 1.1), breaks=breaks,
                                          keep_silence_ms=ep.get("tc_silence", 140), max_chars=500, ctx_chars=200, lufs=-20.0,
                                          verify=ep.get("tts_verify", True))
+            if ep.get("respeak"):                                   # 발음이 뭉개진 구절만 다시 읽혀 끼움
+                take = respeak(take, ep["respeak"], vdir, voice=vid, tempo=ep["tempo"], keep_silence_ms=ep.get("tc_silence", 140))
+            return take
         if len(text) > 1900:                                       # 옛 편: Typecast 는 한 번에 2,000자까지 → 장 시작에서 되도록 끊어 나눠 읽음
             return typecast.synth_chunks(says, vdir, voice=ep.get("voice"), tempo=ep.get("tempo", 1.1), breaks=breaks,
                                          keep_silence_ms=ep.get("tc_silence", 140))
@@ -1296,8 +1348,160 @@ def narrate(ep: dict, vdir: Path) -> dict:
     return edge_synth(text, vdir, voice=ep.get("edge_voice"), rate=ep.get("edge_rate", "+12%"))
 
 
-def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7, chap: float = 1.2) -> dict:
+def respeak(take: dict, fixes: list, vdir: Path, voice: str | None = None, tempo: float = 1.1, keep_silence_ms: int = 140, lufs: float = -20.0) -> dict:
+    """몇 구절만 다시 읽혀 같은 자리에 끼움 (글은 그대로). fixes = [(대본에 한 번만 나오는 구절, 앞 맥락 글자 수, 뒤 맥락 글자 수[, {"tempo", "keep_silence_ms"}]), …].
+    2026-12-28 집값 편: '메우는데'가 2초에 뭉개져 받아쓰기가 번번이 '외우는데'로 들음(글자 대조는 0.98 로 통과) → 덩어리째 다시 만들면 뒤 문장까지 다 바뀌므로 그 구절만.
+    구절은 앞뒤에 쉼이 있는 단위로 고를 것. 크기는 바꾸기 전 구절에 맞추고, 뒤 낱말 시각은 길이 차이만큼 밂."""
+    import hashlib
+
+    import numpy as np
+    from scipy.io import wavfile
+
+    from ..media.bgm import SR
+    from ..tts import typecast
+    from .render import _decode
+    words, text = [dict(w) for w in take["words"]], take["text"]
+    toks = [w["text"] for w in words]
+    x, tag = np.array(_decode(take["path"], SR), dtype=float), []
+
+    def level(y) -> float:
+        v = np.asarray(y)[np.abs(y) > 0.01]
+        return 10 * np.log10(np.mean(v ** 2)) if len(v) else -20.0
+
+    for say, pv, nx, *more in fixes:
+        how = {"tempo": tempo, "keep_silence_ms": keep_silence_ms, **(more[0] if more else {})}
+        t = say.split()
+        at = [k for k in range(len(toks)) if toks[k:k + len(t)] == t]
+        assert len(at) == 1 and text.count(say) == 1, f"다시 읽힐 구절이 대본에 {len(at)}번 나옴 (한 번이어야 함): {say}"
+        i, j, c = at[0], at[0] + len(t) - 1, text.index(say)
+        r = typecast.synth(say, vdir, voice=voice, lufs=lufs, **how,
+                           prev=text[max(0, c - pv):c].strip() if pv else "", nxt=text[c + len(say):c + len(say) + nx].strip() if nx else "")
+        assert len(r["words"]) == len(t), f"다시 읽힌 구절의 낱말 수가 다름: {say}"
+        y = np.array(_decode(r["path"], SR), dtype=float)
+        a = _quiet_cut(x, SR, (words[i - 1]["end"] + words[i]["start"]) / 2) if i else 0
+        b = _quiet_cut(x, SR, (words[j]["end"] + words[j + 1]["start"]) / 2) if j + 1 < len(words) else len(x)
+        y *= 10 ** ((level(x[a:b]) - level(y)) / 20)
+        lead = max(0.0, words[i]["start"] - r["words"][0]["start"] - a / SR)   # 앞 쉼은 원래만큼
+        tail = max(0.0, b / SR - words[j]["end"])                              # 뒤 쉼도 원래만큼
+        f = min(int(0.01 * SR), len(y) // 4)
+        y[:f] *= np.linspace(0, 1, f)
+        y[-f:] *= np.linspace(1, 0, f)
+        new = np.concatenate([np.zeros(int(lead * SR)), y, np.zeros(int(tail * SR))])
+        d, t0 = (len(new) - (b - a)) / SR, a / SR + int(lead * SR) / SR
+        x = np.concatenate([x[:a], new, x[b:]])
+        for k, w in enumerate(r["words"]):
+            words[i + k].update(start=round(t0 + w["start"], 3), end=round(t0 + w["end"], 3))
+        for w in words[j + 1:]:
+            w["start"], w["end"] = round(w["start"] + d, 3), round(w["end"] + d, 3)
+        tag.append(Path(r["path"]).stem)
+        print(f"   다시 읽힌 구절: '{say[:24]}' ({d:+.2f}초)")
+    src = Path(take["path"])
+    out = src.with_name(f"{src.stem}_re{hashlib.sha1('|'.join(tag).encode()).hexdigest()[:8]}.wav")
+    if not out.exists():
+        wavfile.write(str(out), SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))
+    return {**take, "path": str(out), "words": words, "end": max(w["end"] for w in words)}
+
+
+def _quiet_cut(x, sr: int, t: float, back: float = 0.10, ahead: float = 0.20, win: float = 0.012) -> int:
+    """t 초 둘레(−back~+ahead)에서 소리가 가장 작은 곳(샘플 번호). 낱말 시각은 말끝의 울림보다 일찍 끝나, 그 한가운데를 자르면 '다'가 두 동강 남
+    (2026-12-28 집값 편 0:24 '많았습니다': 잘린 토막이 0.46초 뒤 다음 문장 앞에서 따로 들렸음)."""
+    import numpy as np
+    a, b, w = max(0, int((t - back) * sr)), min(len(x), int((t + ahead) * sr)), max(1, int(win * sr))
+    if b - a <= 2 * w:
+        return min(len(x), int(round(t * sr)))
+    e = np.concatenate([[0.0], np.cumsum(np.asarray(x[a:b], dtype=float) ** 2)])
+    p = (e[w:] - e[:-w]) / w                                        # 창마다 세기
+    mid = np.arange(len(p)) + w // 2
+    quiet = np.flatnonzero(p <= max(p.min() * 1.6, 1e-9))           # 거의 똑같이 조용한 곳이 여럿이면 처음 자리(t)에 가장 가까운 곳
+    k = quiet[np.argmin(np.abs(mid[quiet] - (int(t * sr) - a)))]
+    return a + int(mid[k])
+
+
+def _even(x, sr: int, cuts: list[int], keep: float):
+    """문장(cuts 로 나눈 토막)마다 말 크기를 재서 가운데 값 ±keep dB 밖의 것만 그 끝까지 당김 (같은 목소리라도 덩어리마다 3~6dB 달라, 폰에서 묻히거나 튐)."""
+    import numpy as np
+    x = np.array(x, dtype=float)
+    edges = [0, *cuts, len(x)]
+    lv = []
+    for a, b in zip(edges, edges[1:]):
+        n = int(0.05 * sr)
+        fr = x[a:a + (b - a) // n * n].reshape(-1, n) if b - a >= n else np.zeros((0, n))
+        p = np.mean(fr ** 2, axis=1) if len(fr) else np.array([])
+        p = p[p > 10 ** (-4.5)]                                      # 말하는 곳만 (−45dB 위)
+        lv.append(10 * np.log10(np.mean(p)) if len(p) >= 4 else None)
+    med = float(np.median([v for v in lv if v is not None])) if any(v is not None for v in lv) else 0.0
+    out = []
+    for (a, b), v in zip(zip(edges, edges[1:]), lv):
+        g = 0.0 if v is None else (med - keep - v if v < med - keep else med + keep - v if v > med + keep else 0.0)
+        if g:
+            x[a:b] *= 10 ** (g / 20)
+            out.append((round(a / sr, 2), round(g, 1)))
+    return x, out
+
+
+def _find_say(toks: list[str], say: str) -> tuple[int, int]:
+    """대본에 한 번만 나오는 구절 → (첫 낱말, 끝 낱말) 번호."""
+    t = say.split()
+    at = [k for k in range(len(toks)) if toks[k:k + len(t)] == t]
+    assert len(at) == 1, f"목소리 손질: 구절이 대본에 {len(at)}번 나옴 (한 번이어야 함): {say}"
+    return at[0], at[0] + len(t) - 1
+
+
+def touch_up(x, sr: int, words: list[dict], fix: list[dict]):
+    """완성된 목소리의 몇 자리만 손질 (다시 합성하지 않음, 전체 길이와 다른 낱말의 시각은 그대로). fix 의 각 줄:
+      {"before": 구절, "mute": 초}   그 구절 바로 앞 이만큼을 무음으로 (대본에 없는 군소리)
+      {"say": 구절, "gain": dB}      그 구절만 크게·작게
+      {"say": 구절, "stretch": 배}   그 구절만 천천히(1.1 = 1.1배 길게) — 늘어난 만큼 바로 뒤 쉼에서 뺌
+      {"say": 구절, "cut": 초}       여기서는 안 씀 (breathe 가 쉼을 넣을 때 씀)
+    반환 (소리, 낱말)."""
+    import subprocess
+
+    import numpy as np
+    x, words = np.array(x, dtype=float), [dict(w) for w in words]
+    toks = [w["text"] for w in words]
+    r = int(0.012 * sr)
+
+    def scale(a: int, b: int, g: float) -> None:                      # a~b 를 g 배, 양 끝 12ms 는 서서히 (구간 안쪽에서)
+        n = min(r, (b - a) // 2)
+        env = np.full(b - a, g)
+        env[:n], env[len(env) - n:] = np.linspace(1, g, n), np.linspace(g, 1, n)
+        x[a:b] *= env
+
+    for f in fix:
+        if "mute" in f:
+            i, _ = _find_say(toks, f["before"])
+            b = _quiet_cut(x, sr, words[i]["start"], back=0.04, ahead=0.02)
+            a = b - int(f["mute"] * sr)
+            assert i == 0 or a / sr > words[i - 1]["end"], f"무음이 앞말을 지움: {f}"
+            scale(a, b, 0.0)
+        if "gain" in f or "stretch" in f:
+            i, j = _find_say(toks, f["say"])
+            nxt = words[j + 1]["start"] if j + 1 < len(words) else len(x) / sr
+            a = _quiet_cut(x, sr, words[i]["start"] - 0.06, back=0.08, ahead=0.04)
+            b = _quiet_cut(x, sr, min(words[j]["end"] + 0.08, nxt - 0.02), back=0.06, ahead=0.06)
+            if f.get("gain"):
+                scale(a, b, 10 ** (f["gain"] / 20))
+            if f.get("stretch"):
+                k, more = f["stretch"], int((b - a) * (f["stretch"] - 1))
+                assert b + more < int((nxt - 0.12) * sr), f"뒤 쉼이 모자라 늘일 수 없음: {f}"
+                raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", f"atempo={1 / k:.5f}", "-f", "f32le", "-"],
+                                     input=x[a:b].astype(np.float32).tobytes(), capture_output=True, check=True).stdout
+                y, n = np.frombuffer(raw, np.float32).astype(float), b - a + more
+                y = np.concatenate([y, np.zeros(max(0, n - len(y)))])[:n]
+                y[:r] *= np.linspace(0, 1, r)
+                y[-r:] *= np.linspace(1, 0, r)
+                x[a:b + more] = y
+                x[b + more:b + more + r] *= np.linspace(0, 1, r)      # 이어지는 쉼(숨소리)도 딱 소리 없이
+                for w in words[i:j + 1]:
+                    w["start"], w["end"] = (round(a / sr + (w[e] - a / sr) * k, 3) for e in ("start", "end"))
+    return x, words
+
+
+def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7, chap: float = 1.2, even: float = 0, fix: list[dict] | None = None) -> dict:
     """다큐 호흡: 문장 끝(sent) · 비트 사이(beat) · 장 표지 앞뒤(chap) 의 쉼을 최소 그 길이로 늘림 (사이에 무음을 끼우고 낱말 시각도 밂).
+    even = 문장마다 말 크기를 가운데 값 ± 이 dB 안으로 (0 = 그대로).
+    fix = 자리 몇 곳만 손질 (touch_up). {"say": 구절, "cut": 초} = 이 구절 뒤에 쉼을 넣을 때 자르는 자리를 낱말 끝에서 이만큼 뒤로 —
+      붙여 읽은 말은 _quiet_cut 이 '습니' 와 '다' 사이의 닫힌 소리를 쉼으로 잘못 고름 (2026-12-28 집값 편 1:57 '넘었습니 … 다'. 받아쓰기는 이어 붙여 들어서 못 잡음).
     Typecast 는 remove_silence 로 쉼을 0.2초까지 줄여 읽음 → 15분 실사 다큐는 숨 쉴 틈이 필요 (2026-10 폰지 본편).
     낱말 수가 대본과 다르면(시각을 믿을 수 없으면) 그대로 돌려줌. 같은 설정은 파일로 저장해 다시 씀."""
     import numpy as np
@@ -1314,7 +1518,9 @@ def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7
         i += c
         bound[i - 1] = bi
     end_re = re.compile(r"[.?!…][’'\"”)]*$")
-    ins = []                                                       # [(넣을 시각, 샘플 수)]
+    toks = [w["text"] for w in words]
+    late = {_find_say(toks, f["say"])[1]: f["cut"] for f in fix or [] if "cut" in f}
+    ins, cut_at = [], []                                           # [(넣을 시각, 샘플 수)] · 손으로 정한 자르는 자리(없으면 None)
     for k in range(len(words) - 1):
         g = words[k + 1]["start"] - words[k]["end"]
         if k in bound:
@@ -1327,17 +1533,30 @@ def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7
             continue
         if req > g + 0.01:
             ins.append((words[k]["end"] + g / 2, int(round((req - g) * SR))))
+            cut_at.append(words[k]["end"] + late.pop(k) if k in late else None)
+    assert not late, "목소리 손질 'cut': 쉼을 넣는 자리가 아님 — 문장 끝 구절을 적을 것"
     src = Path(take["path"])
-    out = src.with_name(src.stem + f"_br{round(sent * 100)}_{round(beat * 100)}_{round(chap * 100)}.wav")
+    out = src.with_name(src.stem + f"_br{round(sent * 100)}_{round(beat * 100)}_{round(chap * 100)}q{f'e{round(even * 10)}' if even else ''}{f'_fix{zlib.crc32(repr(fix).encode()):08x}' if fix else ''}.wav")
     if not out.exists():
         x = _decode(str(src), SR)
-        parts, prev = [], 0
-        for t, n in ins:
-            q = min(len(x), int(round(t * SR)))
-            parts += [x[prev:q], np.zeros(n)]
+        qs = [_quiet_cut(x, SR, t) if c is None else _quiet_cut(x, SR, c, back=0.03, ahead=0.03) for (t, _), c in zip(ins, cut_at)]   # 자르는 자리만 옮김: 뒤 낱말의 시각·전체 길이는 그대로
+        if even:                                                      # 문장마다 말 크기 고르게 (에피소드 breathe 의 넷째 값 = 허락하는 차이 dB)
+            x, moved = _even(x, SR, qs, even)
+            print(f"   문장 크기 고르기: {len(moved)}곳 {moved}")
+        parts, prev, fd, fo = [], 0, int(0.008 * SR), int(0.030 * SR)
+        for q, (_, n) in zip(qs, ins):
+            seg = np.array(x[prev:q], dtype=float)
+            if len(seg) > 2 * fo:                                     # 말끝은 30ms 로 사그라들고, 다음 말 앞은 8ms 로 (딱 소리 없이)
+                seg[-fo:] *= np.cos(np.linspace(0, np.pi / 2, fo))
+                if prev:
+                    seg[:fd] *= np.linspace(0, 1, fd)
+            parts += [seg, np.zeros(n)]
             prev = q
-        parts.append(x[prev:])
-        wavfile.write(str(out), SR, (np.clip(np.concatenate(parts), -1, 1) * 32767).astype(np.int16))
+        last = np.array(x[prev:], dtype=float)
+        if prev and len(last) > 2 * fd:
+            last[:fd] *= np.linspace(0, 1, fd)
+        parts.append(last)
+        done = np.concatenate(parts)
     ts = np.array([t for t, _ in ins])
     cum = np.concatenate([[0], np.cumsum([n for _, n in ins])]) / SR
 
@@ -1345,8 +1564,27 @@ def breathe(take: dict, beats: list[dict], sent: float = 0.45, beat: float = 0.7
         return round(t + float(cum[int(np.searchsorted(ts, t, side="right"))]), 3)
 
     print(f"   쉼 넣기: {len(ins)}곳, +{cum[-1]:.1f}초 (문장 {sent}·비트 {beat}·장 {chap}초)")
-    return {**take, "path": str(out), "words": [{**w, "start": shift(w["start"]), "end": shift(w["end"])} for w in words],
-            "end": shift(take["end"])}
+    moved = [{**w, "start": shift(w["start"]), "end": shift(w["end"])} for w in words]
+    memo = out.with_suffix(".words.json")                             # 천천히 읽힌 구절은 낱말 시각도 바뀜 → 소리와 함께 저장
+    if not out.exists():
+        if fix:
+            done, moved = touch_up(done, SR, moved, fix)
+            memo.write_text(json.dumps([[w["start"], w["end"]] for w in moved]), encoding="utf-8")
+        wavfile.write(str(out), SR, (np.clip(done, -1, 1) * 32767).astype(np.int16))
+    elif fix:
+        moved = [{**w, "start": a, "end": b} for w, (a, b) in zip(moved, json.loads(memo.read_text(encoding="utf-8")), strict=True)]
+    return {**take, "path": str(out), "words": moved, "end": shift(take["end"])}
+
+
+def mute_sounds(data: dict, mood: str) -> list[str]:
+    """소리 시간표에서 이 음악 판이 낼 줄 모르는 이름들 → 사람이 읽을 문장 (없으면 빈 목록)."""
+    from ..media.sfxlib import silent
+    beats = data.get("beats") or []
+    out = []
+    for name, t in silent(data.get("sfx"), mood).items():
+        b = next((b for b in reversed(beats) if b["t0"] <= t + 1e-6), {})
+        out.append(f"'{name}' 은 음악 판 '{mood}' 이 모르는 소리 이름 — {t:.1f}초" + (f", 비트 {b['k']}" if b.get("k") else ""))
+    return out
 
 
 def check(data: dict, strict: bool = True, ep: dict | None = None) -> dict:
@@ -1358,6 +1596,12 @@ def check(data: dict, strict: bool = True, ep: dict | None = None) -> dict:
     from . import bar41
     from .qa import NINE, PROBE9, hard_errors, moving9, nine, print_nine, print_report, report, scan_full, score, static_sizes
     nine_on = bool(ep) and ep.get("nine", ep.get("style") == "cine")
+    if ep and ep.get("mood"):                                          # 2026-12-24: 모르는 효과음·장소 소리 이름은 조용히 소리 0 이었음 → 문장으로 멈춤
+        no = mute_sounds(data, ep["mood"])
+        if no:
+            print("\n".join(f"   ⛔ {x}" for x in no))
+            if strict:
+                raise RuntimeError(f"소리가 안 나는 이름 {len(no)}개 — 그 자리가 조용히 비어 버립니다. 이름을 고치거나 shorts/media/sfxlib.py·score.py 에 소리를 더한 뒤 다시:\n" + "\n".join(no))
     small = static_sizes(data)
     for w in small[:30]:
         print(f"   △ 작은 글자·그림: {w}")
@@ -1369,6 +1613,13 @@ def check(data: dict, strict: bool = True, ep: dict | None = None) -> dict:
         raise RuntimeError(f"그리기 오류 {len(hard)}건 — 이대로 렌더하면 그 자리가 빈 화면이 됩니다 (위 목록: 부품 이름·그림 파일을 고친 뒤 다시)")
     samples = full["samples"] or []
     rep = report(samples, data, skip_end=1.2, still=PROBE9["still"] if nine_on else None)
+    if bar41.on(ep):                                                  # 2026-12-28: '멈춤'은 완성 영상과 같은 0.25초 눈금으로 (0.5초 간격은 움직임을 두 배로 봄 → 렌더 뒤에야 18곳이 나왔음)
+        from .qa import fine_stills
+        fine = [p for p in fine_stills("paper", data, samples) if p["t0"] < data["total"] - 1.2]
+        rep["problems"] = sorted([p for p in rep["problems"] if p["kind"] != "멈춤"] + fine, key=lambda p: p["t0"])
+        print(f"   멈춤(완성 영상 눈금, 2초+): {len(fine)}곳" + ("" if not fine else " ✗"))
+        for p in fine:
+            print(f"   ✗ 멈춤 {p['t0']:7.2f}~{p['t1']:7.2f}초  비트 {p['beat']}  움직임 {p['mot']:.2f} (기준 1.7)  {p['cap']}")
     rep["small"] = small
     rep["score"] = score(rep["summary"], data)
     print_report(rep)
@@ -1443,7 +1694,7 @@ def script_check(ep: dict, strict: bool = True) -> dict:
     if bar41.on(ep) or ep.get("look") == "mint":                     # 4.1 합격선 중 대본·제목·썸네일 줄 (목소리 전 어림 길이로)
         card = bar41.scorecard(est, ep)
         card["rows"] = [r for r in card["rows"] if r[0] in ("대본", "흡인력") or r[1] in ("원문 카드", "정점 길이") or r[1] in bar41.SHOT_ROWS]
-        card["fails"] = [r for r in card["rows"] if r[4] is False and r[1] not in ("설명란 챕터", "가장 센 진짜 자료")]
+        card["fails"] = [r for r in card["rows"] if r[4] is False and r[1] not in ("설명란 챕터", "가장 센 진짜 자료", *(ep.get("bar_waive") or {}))]
         bar41.print_card(card)
         res["bar41"] = card
         n41 = len(card["fails"]) if bar41.on(ep) else 0
@@ -1468,9 +1719,28 @@ def _sec(x: str) -> float:
     return t
 
 
+def real_chapters(desc: str, beats: list[dict]) -> str:
+    """설명란의 챕터 줄('0:35 1장 …')을 실제 목소리 시각으로 바꿈: 에피소드를 지을 때는 음절 수 어림뿐이라 4~23초 어긋났음 (2026-12-28 집값 편).
+    장(chap)마다 첫 그림의 시작을 반올림(앞 문장 꼬리가 들리지 않게). 줄 수와 장 수가 다르면 손으로 적은 챕터로 보고 그대로 둠."""
+    starts, seen = [], set()
+    for b in beats:
+        c = b.get("chap")
+        if c and c not in seen:
+            seen.add(c)
+            starts.append(0 if not starts else int(b["t0"] + 0.5))
+    rows = desc.split("\n")
+    at = [i for i, r in enumerate(rows) if re.match(r"\d{1,2}:\d{2} \S", r)]
+    if len(at) != len(starts) or len(at) < 3 or at != list(range(at[0], at[0] + len(at))):
+        return desc
+    for i, t in zip(at, starts):
+        rows[i] = f"{t // 60}:{t % 60:02d} " + rows[i].split(" ", 1)[1]
+    return "\n".join(rows)
+
+
 def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, times=None, qa: bool = True,
-         redo: str | None = None, src: str | None = None) -> dict:
-    """redo='3:10-3:25,7:02-7:10' 이면 완성 영상(src, 기본 out_dir/<file>.mp4)의 그 구간만 다시 그려 끼운 <file>_redo.mp4 (소리는 원본 그대로)."""
+         redo: str | None = None, src: str | None = None, resound: bool = False) -> dict:
+    """redo='3:10-3:25,7:02-7:10' 이면 완성 영상(src, 기본 out_dir/<file>.mp4)의 그 구간만 다시 그려 끼운 <file>_redo.mp4 (소리는 원본 그대로).
+    resound=True 면 소리(목소리+음악+효과음)를 지금 설정으로 다시 섞어 끼움 (그림은 그대로 복사, 자막·설명란도 새로 씀). redo 와 함께 쓸 수 있고, 혼자 쓰면 소리만 바뀐 <file>_redo.mp4."""
     from .assets import ensure_flags, ensure_geo, ensure_images
     from .render import preview as _preview, render as _render
     from . import assets as _as, manifest
@@ -1527,27 +1797,39 @@ def make(key: str, out_dir: Path, voice: bool = True, preview: bool = False, tim
     if qa and ep.get("qa", True):                                   # 롱폼·새 편은 렌더 전에 꼭 검사
         res["qa"] = check(data, strict=True, ep=ep)
     stem = ep["file"] + ("" if clips else "_novoice") + ("_edge" if take and take.get("provider") == "edge" else "")
-    if redo:                                                       # 부분 다시 그리기 (키프레임~키프레임, 원본 소리 그대로)
+    def texts() -> dict:
+        (out_dir / f"{stem}.srt").write_text(srt({"beats": srt_pages(data)}), encoding="utf-8")
+        txt = out_dir / f"{ep['yt_title'].rstrip('.')}.txt"
+        txt.write_text(real_chapters(ep["desc"], data["beats"]).strip() + "\n", encoding="utf-8")   # 설명칸에 그대로 붙일 내용만 (제목은 파일 이름)
+        return {"srt": str(out_dir / f"{stem}.srt"), "txt": str(txt)}
+
+    if redo or resound:                                            # 부분 다시 그리기 (키프레임~키프레임) · 소리만 다시 섞기
         from .render import _frames, redo as _redo
         srcp = Path(src) if src else out_dir / f"{stem}.mp4"
         assert srcp.exists(), f"다시 그릴 완성 영상이 없음: {srcp}"
         fps = 30
         n = _frames(srcp)
-        assert abs(n - round(data["total"] * fps)) <= 2, (f"완성 영상({n}프레임)과 지금 시간표({round(data['total'] * fps)}프레임) 길이가 다름 → "
-                                                         "대본·목소리가 바뀌었으면 부분 다시 그리기 대신 전체 렌더")
+        assert -2 <= round(data["total"] * fps) - n <= 5, (   # 조각을 이어 붙이고 소리에 맞춰 끝내면(-shortest) 끝에서 몇 장 짧아짐 (집값 편 4장)
+            f"완성 영상({n}프레임)과 지금 시간표({round(data['total'] * fps)}프레임) 길이가 다름 → "
+            "대본·목소리가 바뀌었으면 부분 다시 그리기 대신 전체 렌더")
         out = srcp.with_name(srcp.stem.removesuffix("_redo") + "_redo.mp4")
         cur, done = srcp, []
-        for rng in redo.split(","):
+        for rng in (redo or "").split(",") if redo else []:
             a, b = (_sec(x) for x in rng.split("-"))
             r = _redo("paper", data, cur, a, b, out, fps=fps, crf=ep.get("crf", 17), workers=ep.get("workers", 1))
             done.append((round(r["a"], 2), round(r["b"], 2)))
             cur = out
-        res.update(mp4=str(out), redo=done)
+        if resound:
+            assert clips, "목소리가 없어 소리를 다시 섞을 수 없음"
+            from .pilot import mix
+            from .render import put_sound
+            wav = mix(data, ep, clips, out.with_suffix(".mix.wav"))
+            put_sound(cur, wav, out)
+            wav.unlink(missing_ok=True)
+            res.update(texts())
+        res.update(mp4=str(out), redo=done, resound=resound)
         return res
     mp4 = _render("paper", data, out_dir / f"{stem}.mp4", mood=ep["mood"], voice=clips or None, crf=ep.get("crf", 17),
                   workers=ep.get("workers", 1))                   # 롱폼은 나눠 그리기 (4코어 기준 3갈래)
-    (out_dir / f"{stem}.srt").write_text(srt({"beats": srt_pages(data)}), encoding="utf-8")
-    txt = out_dir / f"{ep['yt_title'].rstrip('.')}.txt"
-    txt.write_text(ep["desc"].strip() + "\n", encoding="utf-8")      # 설명칸에 그대로 붙일 내용만 (제목은 파일 이름)
-    res.update(mp4=mp4, srt=str(out_dir / f"{stem}.srt"), txt=str(txt))
+    res.update(mp4=mp4, **texts())
     return res

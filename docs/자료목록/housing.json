@@ -1,0 +1,952 @@
+{
+ "key": "housing",
+ "made": "2026-12-28",
+ "note": "web/assets 는 git 에 없음 → python -m shorts.motion.manifest <편> --fetch 로 되살림. src.url = 다시 받으면 같은 그림, src.orig = 원래 주소(잘라 낸 그림이라 다시 받으면 다름 → 백업 브랜치), src 없음 = 손으로 만든 것(백업 브랜치에만 있음)",
+ "images": {
+  "hp_apgujeong_hy.jpg": {
+   "sha": "6cc5e30b3d0be0aa",
+   "bytes": 1021154,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Apgujeong_20181213_101214.jpg?width=1920"
+   }
+  },
+  "hp_aptrows_c.jpg": {
+   "sha": "ba206f24e2073783",
+   "bytes": 1151046,
+   "src": {
+    "orig": {
+     "clean": "hp_cm_aptrows.jpg",
+     "fix": [
+      [
+       "copy",
+       [
+        1704,
+        783,
+        1742,
+        835
+       ],
+       [
+        0,
+        53
+       ]
+      ],
+      [
+       "copy",
+       [
+        1846,
+        757,
+        1872,
+        778
+       ],
+       [
+        0,
+        30
+       ]
+      ],
+      [
+       "smear",
+       [
+        612,
+        640,
+        651,
+        678
+       ],
+       633
+      ],
+      [
+       "smear",
+       [
+        1026,
+        376,
+        1051,
+        420
+       ],
+       424
+      ],
+      [
+       "smear",
+       [
+        645,
+        745,
+        680,
+        771
+       ],
+       740
+      ],
+      [
+       "copy",
+       [
+        874,
+        703,
+        900,
+        749
+       ],
+       [
+        0,
+        47
+       ]
+      ],
+      [
+       "copy",
+       [
+        139,
+        687,
+        164,
+        734
+       ],
+       [
+        0,
+        48
+       ]
+      ],
+      [
+       "copy",
+       [
+        309,
+        671,
+        331,
+        716
+       ],
+       [
+        0,
+        50
+       ]
+      ],
+      [
+       "copy",
+       [
+        1212,
+        893,
+        1236,
+        896,
+        1236,
+        908,
+        1212,
+        904
+       ],
+       [
+        0,
+        14
+       ]
+      ],
+      [
+       "copy",
+       [
+        1235,
+        896,
+        1258,
+        901,
+        1258,
+        910,
+        1235,
+        907
+       ],
+       [
+        -22,
+        14
+       ]
+      ],
+      [
+       "copy",
+       [
+        1296,
+        868,
+        1316,
+        865,
+        1316,
+        875,
+        1296,
+        878
+       ],
+       [
+        -20,
+        8
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  "hp_bok_c.jpg": {
+   "sha": "e6a0ca97d3084bae",
+   "bytes": 1095846,
+   "src": {
+    "orig": {
+     "clean": "hp_cm_bok_museum.jpg",
+     "fix": [
+      [
+       "copy",
+       [
+        1196,
+        588,
+        1210,
+        577,
+        1212,
+        589,
+        1199,
+        598
+       ],
+       [
+        -17,
+        12
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  "hp_cm_aptrows.jpg": {
+   "sha": "9ce5db0a2a167b9b",
+   "bytes": 863159,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Seoul_Apartment_Buildings_(1509272335).jpg?width=1920"
+   }
+  },
+  "hp_cm_bok_2007.jpg": {
+   "sha": "4d9b3479a40271b4",
+   "bytes": 492998,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Bank_of_Korea_20070103.jpg?width=1920"
+   }
+  },
+  "hp_cm_bok_museum.jpg": {
+   "sha": "dbb3364cc5b31a27",
+   "bytes": 822720,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Bank_of_Korea_Museum_20240219.jpg?width=1920"
+   }
+  },
+  "hp_cm_hangang_night.jpg": {
+   "sha": "18146d31fd5e1a09",
+   "bytes": 387704,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Hangang_20171020_224204.jpg?width=1920"
+   }
+  },
+  "hp_cm_lwt_seongsu.jpg": {
+   "sha": "36c069bbfa6c44ac",
+   "bytes": 759419,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Seongsu_Bridge_and_Lotte_World_Tower.jpg?width=1920"
+   }
+  },
+  "hp_cm_sanggye.jpg": {
+   "sha": "0d9f2dabcaa38f7c",
+   "bytes": 604032,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Cityscape_of_Sanggye_3%2C_4%2C_5_Dong.jpg?width=1920"
+   }
+  },
+  "hp_cm_seoul2012.jpg": {
+   "sha": "be107e3f4be56b20",
+   "bytes": 1002155,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/September_Asia_Backstrike_City_Seoul_Corea_-_Master_Asia_Photography_2012_-_panoramio_(6).jpg?width=1920"
+   }
+  },
+  "hp_dangsan_night.jpg": {
+   "sha": "cf4c31aa05c7dbc3",
+   "bytes": 186681,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Dangsan_Railway_Bridge_Night_View.jpg?width=1280"
+   }
+  },
+  "hp_iss37.jpg": {
+   "sha": "f7ab097885a5e12e",
+   "bytes": 238982,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss037e005370/iss037e005370~large.jpg"
+   }
+  },
+  "hp_iss38.jpg": {
+   "sha": "db34e6e0379a255d",
+   "bytes": 425940,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss038e038300/iss038e038300~large.jpg"
+   }
+  },
+  "hp_iss61n.jpg": {
+   "sha": "acc8f30e1fb05d1c",
+   "bytes": 682183,
+   "src": {
+    "orig": {
+     "north": "https://images-assets.nasa.gov/image/iss061e120106/iss061e120106~orig.jpg",
+     "w": 2400,
+     "h": 1388,
+     "at": [
+      36.35,
+      127.85
+     ],
+     "km": 1080,
+     "ref": [
+      36.3,
+      127.8
+     ],
+     "m": [
+      -3.955281,
+      -4.801183,
+      2713.063,
+      0.7919603,
+      -0.05878256,
+      1848.881,
+      -0.001039447,
+      0.0002437629,
+      1
+     ]
+    }
+   }
+  },
+  "hp_iss62.jpg": {
+   "sha": "02ed29a14f067758",
+   "bytes": 282970,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss062e082060/iss062e082060~large.jpg"
+   }
+  },
+  "hp_iss62n.jpg": {
+   "sha": "ecf6985ae1f127fc",
+   "bytes": 1120270,
+   "src": {
+    "orig": {
+     "north": "https://images-assets.nasa.gov/image/iss062e082060/iss062e082060~orig.jpg",
+     "w": 2400,
+     "h": 1388,
+     "at": [
+      37.578,
+      127.0
+     ],
+     "km": 62,
+     "ref": [
+      37.55,
+      127.0
+     ],
+     "m": [
+      -34.33723,
+      -33.38495,
+      2169.472,
+      32.66742,
+      -34.21333,
+      1866.495,
+      0,
+      0,
+      1
+     ]
+    }
+   }
+  },
+  "hp_iss64.jpg": {
+   "sha": "590d10a22cf6bbbc",
+   "bytes": 607534,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss064e023844/iss064e023844~large.jpg"
+   }
+  },
+  "hp_iss66.jpg": {
+   "sha": "3ccba7fe8b9d19b5",
+   "bytes": 673904,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss066e158841/iss066e158841~large.jpg"
+   }
+  },
+  "hp_iss66n.jpg": {
+   "sha": "5993a3ae74707238",
+   "bytes": 1991005,
+   "src": {
+    "orig": {
+     "north": "https://images-assets.nasa.gov/image/iss066e158841/iss066e158841~orig.jpg",
+     "w": 2400,
+     "h": 1388,
+     "at": [
+      37.54,
+      126.985
+     ],
+     "km": 41,
+     "ref": [
+      37.55,
+      127.0
+     ],
+     "m": [
+      5.332951,
+      112.0062,
+      3082.337,
+      -83.17153,
+      -9.219415,
+      1624.642,
+      0,
+      0,
+      1
+     ]
+    }
+   }
+  },
+  "hp_iss_seoul_day.jpg": {
+   "sha": "658ac8ea0a6a84da",
+   "bytes": 439025,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss072e757318/iss072e757318~large.jpg"
+   }
+  },
+  "hp_iss_seoul_night.jpg": {
+   "sha": "806d11b959e03c22",
+   "bytes": 462257,
+   "src": {
+    "orig": "https://images-assets.nasa.gov/image/iss073e0003716/iss073e0003716~large.jpg"
+   }
+  },
+  "hp_iss_seoul_night_n.jpg": {
+   "sha": "31591ed9d3c89113",
+   "bytes": 1088196,
+   "src": {
+    "orig": {
+     "north": "https://images-assets.nasa.gov/image/iss073e0003716/iss073e0003716~orig.jpg",
+     "w": 2400,
+     "h": 1388,
+     "at": [
+      37.53,
+      127.035
+     ],
+     "km": 42,
+     "ref": [
+      37.55,
+      127.0
+     ],
+     "m": [
+      31.49575,
+      -43.74597,
+      2236.652,
+      44.11946,
+      29.05716,
+      1159.985,
+      0,
+      0,
+      1
+     ]
+    }
+   }
+  },
+  "hp_sanggye_c.jpg": {
+   "sha": "5a6410e0a165fe8b",
+   "bytes": 803842,
+   "src": {
+    "orig": {
+     "clean": "hp_cm_sanggye.jpg",
+     "fix": [
+      [
+       "copy",
+       [
+        434,
+        826,
+        457,
+        984
+       ],
+       [
+        24,
+        -3
+       ]
+      ],
+      [
+       "flat",
+       [
+        147,
+        720,
+        209,
+        734
+       ],
+       null
+      ],
+      [
+       "copy",
+       [
+        1198,
+        402,
+        1209,
+        446
+       ],
+       [
+        1,
+        84
+       ]
+      ],
+      [
+       "copy",
+       [
+        1194,
+        444,
+        1210,
+        482
+       ],
+       [
+        1,
+        52
+       ]
+      ],
+      [
+       "flat",
+       [
+        875,
+        1012,
+        887,
+        1080
+       ],
+       null
+      ],
+      [
+       "flat",
+       [
+        1370,
+        1006,
+        1384,
+        1080
+       ],
+       null
+      ],
+      [
+       "flat",
+       [
+        0,
+        1052,
+        64,
+        1080
+       ],
+       null
+      ],
+      [
+       "flat",
+       [
+        1768,
+        490,
+        1812,
+        508
+       ],
+       null
+      ],
+      [
+       "flat",
+       [
+        1846,
+        474,
+        1910,
+        486
+       ],
+       null
+      ],
+      [
+       "flat",
+       [
+        1846,
+        508,
+        1912,
+        524
+       ],
+       null
+      ],
+      [
+       "flat",
+       [
+        1772,
+        345,
+        1802,
+        366
+       ],
+       null
+      ],
+      [
+       "flat",
+       [
+        668,
+        726,
+        708,
+        738
+       ],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  "hp_seoul2012_c.jpg": {
+   "sha": "929761f1eff18f91",
+   "bytes": 1037775,
+   "src": {
+    "orig": {
+     "clean": "hp_cm_seoul2012.jpg",
+     "fix": [
+      [
+       "copy",
+       [
+        1100,
+        172,
+        1142,
+        216
+       ],
+       [
+        -52,
+        0
+       ]
+      ],
+      [
+       "copy",
+       [
+        1542,
+        475,
+        1578,
+        511
+       ],
+       [
+        0,
+        70
+       ]
+      ],
+      [
+       "copy",
+       [
+        1551,
+        523,
+        1573,
+        542
+       ],
+       [
+        0,
+        24
+       ]
+      ],
+      [
+       "copy",
+       [
+        1306,
+        551,
+        1326,
+        569
+       ],
+       [
+        -1,
+        -20
+       ]
+      ],
+      [
+       "copy",
+       [
+        814,
+        692,
+        830,
+        718
+       ],
+       [
+        0,
+        50
+       ]
+      ],
+      [
+       "copy",
+       [
+        814,
+        725,
+        832,
+        739
+       ],
+       [
+        0,
+        16
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  "hp_seoulstn2025.jpg": {
+   "sha": "077a4ba75ac1ab21",
+   "bytes": 670814,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/20250429_%EC%84%9C%EC%9A%B8%EC%97%AD.jpg?width=1280"
+   }
+  },
+  "hp_seoulstn_c.jpg": {
+   "sha": "4b3062b50bb15544",
+   "bytes": 892609,
+   "src": {
+    "orig": {
+     "clean": "hp_seoulstn2025.jpg",
+     "fix": [
+      [
+       "smear",
+       [
+        279,
+        679,
+        286,
+        674,
+        301,
+        673,
+        345,
+        676,
+        400,
+        675,
+        462,
+        678,
+        513,
+        688,
+        513,
+        705,
+        279,
+        705
+       ],
+       706
+      ],
+      [
+       "copy",
+       [
+        265,
+        775,
+        321,
+        791
+       ],
+       [
+        0,
+        -17
+       ]
+      ],
+      [
+       "copy",
+       [
+        429,
+        801,
+        447,
+        809
+       ],
+       [
+        0,
+        -10
+       ]
+      ],
+      [
+       "copy",
+       [
+        1046,
+        687,
+        1182,
+        675,
+        1184,
+        693,
+        1047,
+        703
+       ],
+       [
+        0,
+        23
+       ]
+      ],
+      [
+       "copy",
+       [
+        965,
+        690,
+        1046,
+        687,
+        1046,
+        702,
+        966,
+        707
+       ],
+       [
+        0,
+        21
+       ]
+      ],
+      [
+       "copy",
+       [
+        811,
+        744,
+        866,
+        757
+       ],
+       [
+        0,
+        14
+       ]
+      ],
+      [
+       "copy",
+       [
+        724,
+        748,
+        793,
+        759
+       ],
+       [
+        0,
+        -13
+       ]
+      ],
+      [
+       "copy",
+       [
+        819,
+        784,
+        863,
+        796
+       ],
+       [
+        0,
+        13
+       ]
+      ],
+      [
+       "copy",
+       [
+        905,
+        780,
+        953,
+        795
+       ],
+       [
+        0,
+        -17
+       ]
+      ],
+      [
+       "flat",
+       [
+        729,
+        789,
+        781,
+        801
+       ],
+       null
+      ],
+      [
+       "flat",
+       [
+        740,
+        831,
+        780,
+        843
+       ],
+       null
+      ],
+      [
+       "copy",
+       [
+        818,
+        829,
+        829,
+        841
+       ],
+       [
+        0,
+        -13
+       ]
+      ],
+      [
+       "copy",
+       [
+        829,
+        829,
+        864,
+        836
+       ],
+       [
+        0,
+        -13
+       ]
+      ],
+      [
+       "flat",
+       [
+        733,
+        853,
+        775,
+        864
+       ],
+       null
+      ],
+      [
+       "flat",
+       [
+        820,
+        853,
+        852,
+        864
+       ],
+       null
+      ],
+      [
+       "flat",
+       [
+        796,
+        855,
+        814,
+        864
+       ],
+       null
+      ],
+      [
+       "copy",
+       [
+        586,
+        826,
+        610,
+        839
+       ],
+       [
+        0,
+        -14
+       ]
+      ],
+      [
+       "flat",
+       [
+        612,
+        804,
+        624,
+        825
+       ],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  "hp_yokjido_empty.jpg": {
+   "sha": "a88d2ac214c2ccd1",
+   "bytes": 869546,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/Special:FilePath/Abandoned_homes_in_Yokjido_Island_in_2025.jpg?width=1920"
+   }
+  }
+ },
+ "footage": {
+  "hp_r_arrive": {
+   "film": "hp_rimar_sub",
+   "url": "https://archive.org/download/sights-and-sounds-of-seoul-07-16-2009/Sights%20and%20Sounds%20of%20Seoul%2007-16-2009.MOV",
+   "start": 12.15,
+   "dur": 10.4,
+   "fps": 30,
+   "n": 312
+  },
+  "hp_r_leave": {
+   "film": "hp_rimar_day",
+   "url": "https://archive.org/download/sights-and-sounds-of-seoul-07-16-2009/Sights%20and%20Sounds%20of%20Seoul%2007-16-2009e.MOV",
+   "start": 0.1,
+   "dur": 5.2,
+   "fps": 30,
+   "n": 156
+  },
+  "hp_r_people": {
+   "film": "hp_rimar_sub",
+   "url": "https://archive.org/download/sights-and-sounds-of-seoul-07-16-2009/Sights%20and%20Sounds%20of%20Seoul%2007-16-2009.MOV",
+   "start": 28.7,
+   "dur": 7.5,
+   "fps": 30,
+   "n": 225
+  },
+  "hp_r_windows": {
+   "film": "hp_rimar_sub",
+   "url": "https://archive.org/download/sights-and-sounds-of-seoul-07-16-2009/Sights%20and%20Sounds%20of%20Seoul%2007-16-2009.MOV",
+   "start": 22.6,
+   "dur": 6.0,
+   "fps": 30,
+   "n": 180
+  }
+ },
+ "geo": "assets/geo/world.json"
+}

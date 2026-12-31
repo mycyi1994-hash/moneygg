@@ -398,13 +398,17 @@ M.PAPER = (() => {
   function grain(ctx, dark) {
     if (M.PROBE) return;                                              // 화면 검사 중엔 결·먼지 빼고 (진짜 움직임만 잼)
     const f = Math.floor(S.t * 6) % 4, gw = Math.round(P.w / 4), gh = Math.round(P.h / 4);   // 세로 270×240 (패널의 1/4)
-    const tex = M.cached('grain2-' + f, gw, gh, (c) => {
+    const pat = (f) => M.cached('grain2-' + f, gw, gh, (c) => {
       const r = M.rng(100 + f), id = c.createImageData(gw, gh);
       for (let i = 0; i < id.data.length; i += 4) { const v = r() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 20; }
       c.putImageData(id, 0, 0);
     });
     ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(tex, P.x, P.y, P.w, P.h); ctx.restore();
+    if (L.glide) {                                                    // 4편부터: 무늬 여섯이 이어지며 서로 녹아듦 — 1초 6번 통째로 바뀌면 어두운 화면이 6번씩 깜박임 (2026-12-28 집값 편 1차 렌더: 5프레임마다 화면 전체가 튐)
+      const g = S.t * 5, i = Math.floor(g), u = (g - i) * Math.PI / 2, ga = ctx.globalAlpha;
+      ctx.globalAlpha = ga * Math.cos(u); ctx.drawImage(pat(i % 6), P.x, P.y, P.w, P.h); ctx.globalAlpha = ga * Math.sin(u); ctx.drawImage(pat((i + 1) % 6), P.x, P.y, P.w, P.h);
+    } else ctx.drawImage(pat(f), P.x, P.y, P.w, P.h);
+    ctx.restore();
     const r = M.rng(31);
     ctx.save(); ctx.fillStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,250,235,0.55)';
     for (let i = 0; i < 16; i++) {
@@ -549,17 +553,17 @@ M.PAPER = (() => {
       if (a0 < 40 || a1 > PP.w - 40 || b0 < 10 || b1 > PP.h - 6)
         M.REC.push({ type: M.PAPER.CUR.type, s: String(s).slice(0, 18), x0: Math.round(a0), y0: Math.round(b0), x1: Math.round(a1), y1: Math.round(b1) });
     }
-    if ((M.RECA && ctx.globalAlpha > 0.3) || (L.mint && !o.plate && !o.paper && MR.length)) {   // o.paper = 제 종이 위 글자(카드·쪽지·증서): 띠 없음, 검사에서도 '띠 있는 글'로 봄
+    if ((M.RECA && ctx.globalAlpha > 0.3) || (L.mint && !o.plate && !o.paper && !o.soft && MR.length)) {   // o.paper = 제 종이 위 글자(카드·쪽지·증서): 띠 없음, 검사에서도 '띠 있는 글'로 봄
       const m = ctx.getTransform(), q = [[cx, -size * 0.8], [cx + w, -size * 0.8], [cx, size * 0.18], [cx + w, size * 0.18]].map(([px, py]) => [m.a * px + m.c * py + m.e, m.b * px + m.d * py + m.f]);
       const bx = [Math.min(...q.map((v) => v[0])), Math.min(...q.map((v) => v[1])), Math.max(...q.map((v) => v[0])), Math.max(...q.map((v) => v[1]))];
-      if (L.mint && !o.plate && !o.paper) {                  // 지폐 판: 판화 사진·영상·서류 위에 얹힌 글자는 저절로 종이색 띠 (선 판화 위 글자가 묻히지 않게)
+      if (L.mint && !o.plate && !o.paper && !o.soft) {       // 지폐 판: 판화 사진·영상·서류 위에 얹힌 글자는 저절로 종이색 띠 (선 판화 위 글자가 묻히지 않게)
         const ar = Math.max(1, (bx[2] - bx[0]) * (bx[3] - bx[1]));
         if (MR.some((r) => Math.max(0, Math.min(bx[2], r[2]) - Math.max(bx[0], r[0])) * Math.max(0, Math.min(bx[3], r[3]) - Math.max(bx[1], r[1])) > 0.12 * ar)) o = { ...o, plate: o.rawText && lumOf(o.color) < 0.5 ? 'rgba(244,237,220,0.9)' : 'rgba(6,7,10,0.78)' };   // 제 색 글자(raw): 어두운 글엔 종이색 띠, 밝은 글엔 어두운 띠 (2026-12-08 볼커 편: 금색 글이 종이색 띠 위에서 안 보였음)
       }
       if (M.RECA && ctx.globalAlpha > 0.3) {                 // 겹침 검사(qa.overlaps): 모든 글자 상자 (패널 좌표, 카메라 포함) — 띠가 있으면 띠 크기로
         let bb = bx;
         if (o.plate) { const px = size * 0.75, q2 = [[cx - px, -size * 0.98], [cx + w + px, size * 0.38]].map(([u, v]) => [m.a * u + m.c * v + m.e, m.b * u + m.d * v + m.f]); bb = [q2[0][0], q2[0][1], q2[1][0], q2[1][1]]; }
-        M.RECA.push({ k: 't', s: String(s).slice(0, 24), plate: !!(o.plate || o.paper), b: bx.map(Math.round), pb: bb.map(Math.round) });
+        M.RECA.push({ k: 't', s: String(s).slice(0, 24), plate: !!(o.plate || o.paper || o.soft), b: bx.map(Math.round), pb: bb.map(Math.round) });
       }
     }
     if (o.plate) {                                         // 글 뒤 옅은 띠 (실사 다큐 출처 글: 밝은 영상·신문 위에서도 읽히게)
@@ -567,13 +571,18 @@ M.PAPER = (() => {
       ctx.save(); ctx.shadowColor = o.plate; ctx.shadowBlur = size * 0.9; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
       ctx.fillStyle = o.plate; ctx.beginPath(); ctx.roundRect(cx - px, -size * 0.98, w + px * 2, hh, hh / 2); ctx.fill(); ctx.restore();
     }
+    if (o.soft) {                                          // 부드러운 그늘 (2026-12-24 4편): 진짜 영상 위 글에 알약 띠 대신 글자 모양 그림자만 넓게 번짐
+      ctx.save(); ctx.shadowColor = o.soft === true ? 'rgba(3,5,10,0.95)' : o.soft; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0; ctx.fillStyle = 'rgba(3,5,10,0.9)';
+      [Math.min(90, size * 0.75 + 14), Math.min(40, size * 0.3 + 6)].forEach((bl) => { ctx.shadowBlur = bl; let qx = cx; segs.forEach((p) => { ctx.fillText(p.s, qx, 0); qx += ctx.measureText(p.s).width; }); });
+      ctx.restore();
+    }
     segs.forEach((p) => {
       const pw = ctx.measureText(p.s).width;
       if (o.box && p.hl) {                                 // 분홍 상자 강조 (레퍼런스 썸네일처럼)
         ctx.fillStyle = o.boxColor || C.pink; ctx.fillRect(cx - size * 0.12, -size * 0.86, pw + size * 0.24, size * 1.12);
         ctx.fillStyle = '#ffffff';
       } else ctx.fillStyle = p.c;
-      if (o.stroke) { ctx.lineWidth = size * 0.14; ctx.strokeStyle = o.stroke; ctx.lineJoin = 'round'; ctx.strokeText(p.s, cx, 0); }
+      if (o.stroke) { ctx.lineWidth = size * (o.sw || 0.14); ctx.strokeStyle = o.stroke; ctx.lineJoin = 'round'; ctx.strokeText(p.s, cx, 0); }
       ctx.fillText(p.s, cx, 0);
       cx += pw;
     });
@@ -1036,7 +1045,9 @@ M.PAPER = (() => {
     if (L.mint) {
       Object.assign(C, { paper: MINT.paper, ink: MINT.ink, gold: MINT.ochre, board: MINT.ink, green: MINT.ink });
       MK['*'] = MINT.ochre;
-      if (L.cap) L.cap = { ...L.cap, boxColor: th.capBox || IK(0.92), color: th.capText || (th.dark ? '#1f3a32' : '#f1e9d4'), font: th.capFont || 'serif' };
+      const c0 = L.cap && (L.cap.base || { size: L.cap.size, mid: L.cap.mid });      // 판이 자막 크기·높이를 안 적으면 화면 꼴의 원래 값
+      if (L.cap) L.cap = { ...L.cap, boxColor: th.capBox || IK(0.92), color: th.capText || (th.dark ? '#1f3a32' : '#f1e9d4'), font: th.capFont || 'serif',
+        base: c0, size: th.capSize || c0.size, mid: th.capMid || c0.mid, weight: th.capWeight };
       if (L.cap && th.dark && !th.capBox) L.cap.boxColor = 'rgba(31,58,50,0.93)', L.cap.color = '#f1e9d4';
     }
   }
