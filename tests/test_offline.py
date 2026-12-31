@@ -929,8 +929,8 @@ def test_parts():
 
 
 def test_plan_check():
-    """제작팀 2판 (2026-12-19): 기획 관문(plan_check) 이 좋은 기획은 통과·나쁜 기획은 막음(논지·장 뼈대·고리·패널) ·
-    역할 파일·워크플로 둘·스킬·문서가 서로 맞음."""
+    """제작팀 3판 (2026-12-31): 기획 관문(plan_check research·script·shots) 이 좋은 기획은 통과·나쁜 기획은 막음 ·
+    대본 세 토막(인트로·중반부 핵심·끝맺음)이 토막마다 멈춤 · 역할 파일·워크플로 둘·스킬·문서가 서로 맞음."""
     import re as _re
     import tempfile
     import types
@@ -938,8 +938,6 @@ def test_plan_check():
 
     def tbl(head, rows):
         return "| " + " | ".join(head) + " |\n|" + "---|" * len(head) + "\n" + "".join("| " + " | ".join(map(str, r)) + " |\n" for r in rows)
-
-    CH = ["뺏긴 가게", "작은 마을", "물려준 회사"]
 
     def fixture(d, bad=False):
         d.mkdir(parents=True, exist_ok=True)
@@ -954,41 +952,13 @@ def test_plan_check():
         (d / "03_자료표.md").write_text(tbl(["번호", "종류", "설명", "출처 URL", "권리", "순위", "길이", "파일"], A), encoding="utf-8")
         (d / "04_한국다리.md").write_text(tbl(["번호", "다리", "수치", "출처 URL", "기준일"],
             [[f"K{i:02d}", f"다리 {i}", "1,863만 원", f"https://ecos.example/{i}", "2026-10"] for i in range(1, 7)]), encoding="utf-8")
-        bones = [[c, "샘 월튼: 가게를 지키고 싶다", "" if (bad and c == CH[1]) else "계약서", "다시 연다", "습관"] for c in CH]
-        (d / "05a_논지.md").write_text(("" if bad else "논지: 1등 가게를 뺏긴 기억이 세계 1위 가문의 설계도가 됐다\n"
-                                        "까닭: 임대 계약 한 줄에 가게를 잃은 뒤로 땅과 계약을 먼저 쥐는 것이 집안의 규칙이 됐다\n논지 낱말: 설계도\n")
-            + tbl(["장", "원하는 사람", "막는 것", "결정", "대가"], bones), encoding="utf-8")
-        plan = ([(10, "훅")] + [(10, "")] * 2 + [(10, "질문")] + [(10, "")] + [(10, "심기")] + [(10, "")] * 9 + [(6, "숨")] + [(10, "")] * 14
-                + [(6, "숨")] + [(10, "질문")] + [(10, "")] * 8 + [(6, "숨")] + [(10, "정점")] * 5 + [(10, "")] * 8 + [(6, "숨")]
-                + [(10, "질문")] + [(10, "")] * 3 + [(10, "답")] + [(10, "회수")])
-        rows, t = [], 0
-        for i, (du, mk) in enumerate(plan):
-            mat = "A01" if mk == "회수" else f"A{i + 1:02d}"
-            if bad and i < 3:
-                mat = f"A{50 + i}"                                        # 앞 비트에 약한 자료 → 15초 안 센 자료 ✗
-            ch = "오픈" if t < 30 else "끝" if t > 560 else CH[min(2, int((t - 30) // 180))]
-            rows.append([f"{int(t // 60)}:{int(t % 60):02d}", du, "곁가지" if (bad and i == 20) else ch, f"비트 {i}", mat, "F01",
-                         "✓" if i % 4 == 0 else "", mk])
-            t += du
-        if not bad:                                                       # 작은 고리 넷: 열고 200초 안팎 뒤 풂, 30초~끝 30초 전을 덮음
-            for k, (o, c) in enumerate([(40, 230), (190, 380), (340, 520), (480, 560)], 1):
-                io = min(range(len(rows)), key=lambda j: abs(pc.sec(rows[j][0]) - o))
-                ic = min(range(len(rows)), key=lambda j: abs(pc.sec(rows[j][0]) - c))
-                rows[io][7] = ",".join(x for x in (rows[io][7], f"고리:L{k}") if x)
-                rows[ic][7] = ",".join(x for x in (rows[ic][7], f"풀이:L{k}") if x)
-        (d / "05_개요.md").write_text("## 장별 시간\n\n" + tbl(["시각", "길이", "장", "비트", "자료", "사실", "나", "표시"], rows), encoding="utf-8")
+        (d / "05a_논지.md").write_text("논지: 1등 가게를 뺏긴 기억이 세계 1위 가문의 설계도가 됐다\n논지 낱말: 설계도\n", encoding="utf-8")
         kinds = ["초근접", "전경", "근접 · 몰아치기", "삽입", "중간 · 붙들기", "분할", "롱테이크", "매치컷", "세트", "화면가득"]
         cams = ["push", "pull", "pan", "tilt", "away", "still"]
         trs = ["컷", "녹아들기", "매치컷"]
         S = [[f"b{i}", "0:00", kinds[i % 10], cams[i % 6], trs[i % 3], "gr_char 인물" if (bad and i == 3) else f"A{i + 1:02d}",
               "효과", "70년대 은행", [0, -10, 3][i % 3], ""] for i in range(32)]
         (d / "06_샷표.md").write_text(tbl(["비트", "시각", "샷", "카메라", "전환", "그림", "소리", "장소 소리", "음량", "메모"], S), encoding="utf-8")
-        P = [["가", "✓", "", "뺏긴 가게가 설계도가 됐다", "✓", "\"…\"", "b3"], ["나", "✓", "", "계약서 한 줄이 가문을 만들었다", "✓", "", "b9"],
-             ["다", "✗" if bad else "✓", "0:40" if bad else "", "모르겠다" if bad else "가게를 뺏긴 게 시작", "✗" if bad else "✓", "", "b2"]]
-        if bad:
-            P[1][4] = "✗"
-        (d / "07_패널.md").write_text(tbl(["시청자", "끝까지", "나간 시각", "한 줄 요지", "논지 일치", "가장 좋은 줄", "가장 지루한 곳"], P),
-                                     encoding="utf-8")
 
     mod = types.ModuleType("shorts.motion.eps._zz_script")
     mod.S = [("1981년 미국 주택담보대출 금리는 18.63%였습니다.", "", {"k": "a", "ids": "F01", "mat": "A01", "loop": "L1"}),
@@ -1007,13 +977,12 @@ def test_plan_check():
             pc.SYL_PER_SEC = syl / 600                                    # 시험 대본(6문장)을 목표 10분 길이로 침
             r = pc.run("good", quiet=True)
             assert not r["fails"], r["fails"]
-            assert not pc.run("good", ("thesis",), quiet=True)["fails"]
+            assert tuple(pc.STAGES) == ("research", "script", "shots")
             fixture(Path(tmp) / "bad", bad=True)
             good_S = list(mod.S)
             mod.S = good_S + [("2026년 금리는 4%", "", {"k": "g"}), ("이제 따라가 보겠습니다", "", {"k": "h", "mat": "A99"})]
             f = " / ".join(pc.run("bad", quiet=True)["fails"])
-            for need in ("자료 권리", "15초 안", "사실 번호", "자료 번호(mat=)", "mat 이 자료표", "강의 예고", "만화 인물",
-                         "논지 한 문장", "까닭 한 문장", "논지 낱말", "원하는 사람·막는 것·결정", "곁가지 장", "작은 고리", "논지와 같음", "1분 안에 나간"):
+            for need in ("자료 권리", "사실 번호", "자료 번호(mat=)", "mat 이 자료표", "강의 예고", "만화 인물"):
                 assert need in f, (need, f)
             mod.S = good_S + [("그럼 그 돈은 어디로 갔을까요?", "", {"k": "g", "mat": "A07"}), ("놀랍게도 답은 바로 은행이었죠.", "", {"k": "h", "mat": "A08"}),
                               ("마지막 질문입니다.", "", {"k": "i", "mat": "A09"}), ("끝.", "", {"k": "j", "mat": "A10"})]
@@ -1041,10 +1010,10 @@ def test_plan_check():
         fm = {k.strip(): v.strip() for k, v in (ln.split(":", 1) for ln in m.group(1).splitlines() if ":" in ln)}
         assert fm.get("name") == f.stem and fm.get("model") in ("opus", "sonnet", "haiku") and fm.get("tools") and fm.get("description"), (f.name, fm)
         roles[f.stem] = fm["model"]
-    assert len(roles) == 18 and "first-viewer" not in roles, sorted(roles)
-    script_team = ("head-writer", "story-architect", "writer", "line-editor", "audience-panel")
+    assert len(roles) == 15, sorted(roles)
+    script_team = ("writer", "audience-panel")
     assert all(roles[r] == "opus" for r in script_team), {r: roles[r] for r in script_team}
-    for name, gates in (("econ-plan", ("research", "shots")), ("script-room", ("thesis", "outline", "script", "panel"))):
+    for name, gates in (("econ-plan", ("research", "shots")), ("script-room", ("script",))):
         wf = (root / ".claude" / "workflows" / f"{name}.js").read_text(encoding="utf-8")
         assert wf.startswith("export const meta = {") and f"name: '{name}'" in wf
         assert "Date.now" not in wf and "Math.random" not in wf
@@ -1055,28 +1024,62 @@ def test_plan_check():
         # 다른 폴더에서 연 세션(args.root): 역할 파일을 직접 읽게 하는 감싸개, 모델은 역할 파일 머리말과 같게
         assert "function ag(" in wf and ("agentType: role" in wf or "agentType: '" in wf)
         # 스스로 말한 통과를 믿지 않음(시총 1위 첫 시험에서 판정원이 ✗ 를 적고도 ok=true) — gate_ok 를 직접 조건으로 쓰지 않음
-        assert "const passed = " in wf and not _re.search(r"!\s*\w+(\.judged)?\.(gate_ok|ok)\b", wf), name
+        assert not _re.search(r"!\s*\w+\.(gate_ok|ok)\b", wf), name
         rm = dict(_re.findall(r"'?([a-z-]+)'?: '(sonnet|opus)'", wf.split("function ag(")[0].split("const ROLE_MODEL = ")[1]))
-        assert rm == {r: m for r, m in roles.items() if m != "opus"}, (name, rm)
-    # 패널이 같은 까닭으로 나가면 줄 고침이 아니라 뼈대부터(05a → 개요 → 원고 전체) — 시총 1위 시험: 줄 고침 두 바퀴에도 1/3 그대로
-    sr = (root / ".claude" / "workflows" / "script-room.js").read_text(encoding="utf-8")
-    loop = sr.split("let pan = await fullPanel(1)")[1].split("phase('사실')")[0]
-    assert "enum: ['line', 'outline']" in sr and "const deep = fx.level === 'outline' || i >= 1" in loop, "고침 높이"
-    assert all(f"make('{r}', '패널'" in loop for r in ("head-writer", "story-architect", "writer", "line-editor")), "뼈대부터 다시 짓는 길"
-    assert "'thesis', `수석 작가: 뼈대" in loop and "'outline', `스토리 설계자: 다시" in loop and "hist.push(" in loop
+        assert all(roles[r] == m for r, m in rm.items()) and {r for r in used if roles[r] != "opus"} <= set(rm), (name, rm)
     ep = (root / ".claude" / "workflows" / "econ-plan.js").read_text(encoding="utf-8")
-    assert "workflow(ROOT ? { scriptPath:" in ep and ": 'script-room'" in ep and "root: ROOT" in ep
+    assert "workflow(" not in ep and "['prep', 'stage'].includes(STEP)" in ep, "대본은 econ-plan 밖에서 토막마다"
+    _script_room_sim(root)
     team = (root / "docs" / "제작팀.md").read_text(encoding="utf-8")
     assert all(f"`{r}`" in team for r in roles), [r for r in roles if f"`{r}`" not in team]
-    for head in ("| 번호 | 사실 | 원문 인용 | 출처 URL | 기준일 | 신뢰도 |", "| 시각 | 길이 | 장 | 비트 | 자료 | 사실 | 나 | 표시 |",
-                 "| 비트 | 시각 | 샷 | 카메라 | 전환 | 그림 | 소리 | 장소 소리 | 음량 | 메모 |", "| 장 | 원하는 사람 | 막는 것 | 결정 | 대가 |",
-                 "| 시청자 | 끝까지 | 나간 시각 | 한 줄 요지 | 논지 일치 | 가장 좋은 줄 | 가장 지루한 곳 |"):
+    for head in ("| 번호 | 사실 | 원문 인용 | 출처 URL | 기준일 | 신뢰도 |", "| 비트 | 시각 | 샷 | 카메라 | 전환 | 그림 | 소리 | 장소 소리 | 음량 | 메모 |", "| 문장 앞머리 | 번호 | 자료 |"):
         assert head in team, head
     sk = (root / ".claude" / "skills" / "new-episode" / "SKILL.md").read_text(encoding="utf-8")
     assert sk.startswith("---\nname: new-episode\n") and "econ-plan" in sk and "script-room" in sk and "05c_원고.md" in sk
     cl = (root / "CLAUDE.md").read_text(encoding="utf-8")
     assert "new-episode" in cl and "docs/대본법.md" in cl and "script-room" in cl
-    print(f"✓ 제작팀 2판 (관문 6단계 · 역할 {len(roles)} · 대본팀 opus · 워크플로 둘·스킬·문서 맞음) OK")
+    assert all(f'part: "{x}"' in sk for x in ("intro", "middle", "end")) and '"step": "prep"' in sk and 'step: "stage"' in sk
+    print(f"✓ 제작팀 3판 (관문 3단계 · 역할 {len(roles)} · 대본 세 토막 · 워크플로 둘·스킬·문서 맞음) OK")
+
+
+def _script_room_sim(root):
+    """script-room 을 가짜 일꾼으로 토막마다 돌림: 부르는 순서 · 토막 하나만 하고 멈춤 · 첫 독자는 원고 경로만 받음 · 사용자 말이 작가에게 그대로 감."""
+    import json
+    import shutil
+    import subprocess
+    if not shutil.which("node"):
+        print("  (node 없음 → 워크플로 모의 실행 건너뜀)")
+        return
+    js = r"""
+const src = require('fs').readFileSync(process.argv[1], 'utf8').replace('export const meta', 'const meta')
+const AF = Object.getPrototypeOf(async function () {}).constructor
+async function run(a, fails) {
+  const calls = []
+  const agent = async (p, o) => { calls.push({ role: o.agentType, prompt: p }); const k = Object.keys(o.schema.properties)
+    if (k.includes('retell')) return { leave_at: '', retell: 'r', best: [], dull: [] }
+    if (k.includes('must')) return { must: ['F1 틀림'], file: 'f' }
+    return { files: [], summary: 's', fails: /남은 ✗ 줄을 fails/.test(p) ? fails : [] } }
+  try { const out = await new AF('args', 'agent', 'parallel', 'phase', 'log', src)(a, agent, fs => Promise.all(fs.map(f => f())), () => {}, () => {}); return { calls, out } }
+  catch (e) { return { calls, error: e.message } }
+}
+(async () => { const b = { key: 'k', short: 'zz' }; console.log(JSON.stringify([
+  await run({ ...b, part: 'intro' }, []), await run({ ...b, part: 'middle', pick: 2, say: '더 짧게' }, []),
+  await run({ ...b, part: 'end' }, []), await run({ ...b, part: 'end' }, ['✗ 길이']),
+  await run(b, []), await run({ ...b, part: 'middle' }, [])])) })()
+"""
+    r = subprocess.run(["node", "-e", js, str(root / ".claude" / "workflows" / "script-room.js")], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr[-800:]
+    intro, mid, end, stuck, nopart, nopick = json.loads(r.stdout)
+    who = lambda x: [c["role"] for c in x["calls"]]
+    assert who(intro) == ["writer"] * 3 and len(intro["out"]["show_user"]) == 3
+    assert who(mid) == ["writer", "audience-panel", "writer"] and "05_인트로_2.md" in mid["calls"][0]["prompt"]
+    assert all("더 짧게" in c["prompt"] for c in mid["calls"] if c["role"] == "writer")
+    assert who(end) == ["writer", "audience-panel", "fact-checker", "writer"] and "F1 틀림" in end["calls"][-1]["prompt"] and not end["out"]["fails"]
+    assert len(stuck["calls"]) == 5 and stuck["out"]["fails"] == ["✗ 길이"] and "먼저 말할 것" in stuck["out"]["next"]     # 한 번만 더, 남으면 숨기지 않음
+    for x in (mid, end):                                                  # 첫 독자에게는 논지·대본 코드·사용자 말이 새지 않음
+        rd = next(c["prompt"] for c in x["calls"] if c["role"] == "audience-panel")
+        assert "05c_원고.md" in rd and "05a" not in rd and "_script.py" not in rd and "더 짧게" not in rd, rd
+    assert "part" in nopart["error"] and "pick" in nopick["error"] and not nopart["calls"] + nopick["calls"]
 
 
 def test_one_line():
@@ -1107,7 +1110,7 @@ def test_one_line():
     for need in ("첫 15초", "끝 답", "질문 주어", "한 방향"):
         assert need in f, (need, f)
     assert not pc.one_line(good[:3], ["엔비디아"], ["돌아올"], ["F37"])                               # 장 표시 셋 미만 → 건너뜀
-    assert "질문 주어:" in pc.one_line(good, [], [], [])[0][0]                                        # 05a 에 줄이 없으면 ✗
+    assert [n[:8] for n, _, _ in pc.one_line(good, [], [], [])] == ["콜드 오픈 뒤 "]                     # 05a 에 줄이 없으면 그 검사만 건너뜀
 
 
 def test_scriptcraft():
