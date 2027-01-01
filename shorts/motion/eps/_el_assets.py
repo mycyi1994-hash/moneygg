@@ -16,7 +16,7 @@ PHOTO = {
     'el_meter': ('https://commons.wikimedia.org/wiki/File:Itron_OpenWay_Electricity_Meter_with_Two-Way_Communications.JPG',
         '전기 계량기 정면, 숫자창 00000 — CC BY 3.0 (Dwight Burdette)'),
     'el_hyundai': ('https://commons.wikimedia.org/wiki/File:Hyundai_car_assembly_line.jpg',
-        '현대차 조립 라인 — CC BY 2.5 (Anonyme)'),
+        '현대차 조립 라인 — CC BY 2.5 (Taneli Rajala / Anonyme)'),
     'el_road1954': ('https://commons.wikimedia.org/wiki/File:서울_중앙청_앞_대로를_지나는_시내버스_(1954년_7월_14일).jpg',
         '1954년 중앙청 앞 — CC BY 4.0 (한국저작권위원회)'),
     'el_iss073e0003716': ('https://images.nasa.gov/details/iss073e0003716',

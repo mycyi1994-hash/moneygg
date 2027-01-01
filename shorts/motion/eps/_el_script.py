@@ -126,15 +126,9 @@ DESC = """2025년 평균으로 전기 1kWh에 공장은 182원, 우리 집은 15
 - 주택용 저압 요금표와 332kWh 요금(보도): https://www.segye.com/newsView/20260729502114 · https://www.segye.com/newsView/20261228505639
 
 [자료]
-- 영화 The River (1938, 미국 농업안정청), 미국 정부 저작물. 배전반·제철소·송전탑 장면은 1938년 미국입니다.
-- 전기 계량기: Dwight Burdette, CC BY 3.0
-- 서울 겨울 밤: Mathew Schwartz, CC BY 3.0 · 서울 야경과 철탑: Ji Won Eum, CC BY 3.0
-- 왕십리: taylorandayumi, CC BY 2.0 · 서울 아파트 단지: Francisco Anzola, CC BY 2.0 · 잠실 다리: Tony, CC BY 2.0
-- 에어컨 실외기(유럽): Shixart1985, CC BY 2.0
-- 비 오는 밤 양화로: Tony, CC BY 2.0 · 벚꽃과 아파트: Ox1997cow, CC BY 3.0
-- 백열전구: Anirudh Bala photographer, CC BY 4.0 · 전등: Pytagora222, CC BY 4.0
-- 우주에서 본 서울: NASA · 도봉구 아파트, 수산시장: CC0 · 분전반: 퍼블릭 도메인
-- CC BY 사진은 자르고 밝기를 고쳐 썼습니다. 라이선스: creativecommons.org/licenses/by/2.0/ · /3.0/ · /4.0/
+{자료}
+- CC BY 사진은 자르고 밝기를 고쳐 썼습니다. 라이선스: creativecommons.org/licenses/by/2.0/ · /2.5/ · /3.0/ · /4.0/
+- 배전반, 쇳물, 철탑의 흑백 영상은 1938년 미국, 색 있는 공장 영상은 2022년 미국입니다.
 """
 
 
