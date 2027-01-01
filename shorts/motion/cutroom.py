@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "output" / "paper"
 SPS = 5.9                                              # 목소리 전 어림: 초당 음절
 NORM = re.compile(r"[^0-9a-zA-Z가-힣%]")
-TKEYS = ("lv", "to", "sc", "mv")                       # [[시각, 값], …] 꼴 (시각에 낱말을 쓸 수 있음)
+TKEYS = ("lv", "to", "sc", "mv", "v", "spin", "vals", "yr", "on", "txt", "open", "cash", "m", "blow", "fill", "lit", "lamp")                       # [[시각, 값], …] 꼴 (시각에 낱말을 쓸 수 있음)
 PHOTO_KINDS = ("img", "film")
 
 
