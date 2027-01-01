@@ -181,6 +181,17 @@ def build(ep: dict, VIS: dict, take: dict | None = None) -> dict:
             sfx.append({"t": round(s["t0"] + x[2], 3), "type": x[0], "gain": x[1]})
     for h in chaps:
         sfx.append({"t": h["q0"], "type": "m_sub", "gain": 0.55})
+    at_k = {b["k"]: b for b in B}                                               # 음악감독이 비트 이름으로 적은 소리 (ep shot_sfx · amb)
+    for name in ("shot_sfx", "amb"):
+        bad = set(ep.get(name) or {}) - set(at_k)
+        assert not bad, f"{name}: 대본에 없는 비트 {sorted(bad)}"
+    for k, rows in (ep.get("shot_sfx") or {}).items():
+        for n, (ty, g, *o) in enumerate(rows):
+            at = o[0] if o else 0
+            t = find(at, [b["k"] for b in B].index(k), f"shot_sfx {k}[{n}]") if isinstance(at, str) else at_k[k]["t0"] + at
+            sfx.append({"t": round(max(0.0, t), 3), "type": ty, "gain": g, **(o[1] if len(o) > 1 else {})})
+    for k, (ty, g, *_o) in (ep.get("amb") or {}).items():
+        sfx.append({"t": at_k[k]["t0"], "type": ty, "gain": g, "dur": round(at_k[k]["t1"] - at_k[k]["t0"] + 0.4, 2)})
 
     caps, wi = [], 0
     for b in B:
