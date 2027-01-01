@@ -49,6 +49,32 @@ PHOTO = {
         '돌벽의 에어컨 실외기 — 유럽 사진 — CC BY 2.0 (Shixart1985)'),
     'el_aptfirst': ('https://commons.wikimedia.org/wiki/File:Cherry_Blossoms,_Metasequoia_glyptostroboides_and_the_first_high-rise_apartment_building_in_South_Korea.jpg',
         '국내 첫 고층 아파트와 벚꽃 — CC BY 3.0 (Ox1997cow)'),
+    'el_substation': ('https://commons.wikimedia.org/wiki/File:Eighth_Army_Commanding_General_tours_Korea_Electric_Power_Corporation_(8555062).jpg',
+        '한전 설비 — 퍼블릭 도메인 · 미국 정부 저작물 (U.S. Army, Kelsey Kollar)'),
+    'el_cables': ('https://commons.wikimedia.org/wiki/File:Eighth_Army_Commanding_General_tours_Korea_Electric_Power_Corporation_(8555068).jpg',
+        '전력 케이블이 줄지은 지하 설비를 올려다보는 사람들 — 퍼블릭 도메인 · 미국 정부 저작물 (U.S. Army, Kelsey Kollar)'),
+    'el_ulsanyard': ('https://commons.wikimedia.org/wiki/File:Hyundai_Heavy_Industries_Ulsan_Shipyard_from_Jujeon_Beacon_Mound_-_2023-07-24.jpg',
+        '울산 현대중공업 조선소 전경, 붉은 골리앗 크레인 — CC0 (Wvdp)'),
+    'el_yard1976': ('https://commons.wikimedia.org/wiki/File:%EC%9A%B8%EC%82%B0_%ED%98%84%EB%8C%80%EC%A1%B0%EC%84%A0%EC%86%8C_%EC%A0%84%EA%B2%BD_1976.jpg',
+        '1976년 울산 현대조선소, 건조 중인 대형 유조선 — 퍼블릭 도메인 (대한민국 정부)'),
+    'el_sejong': ('https://commons.wikimedia.org/wiki/File:%EC%A0%95%EB%B6%80%EC%84%B8%EC%A2%85%EC%B2%AD%EC%82%AC_%EC%A4%91%EC%95%99%EB%8F%99.jpg',
+        '정부세종청사 중앙동 — CC0 (Seojoohyun)'),
+    'el_fridge': ('https://commons.wikimedia.org/wiki/File:Inside_domestic_refrigerator.JPG',
+        '불 켜진 냉장고 속 — 퍼블릭 도메인 (Cosoleto)'),
+    'el_fridgeopen': ('https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg',
+        '문을 활짝 연 양문형 냉장고, 병·반찬통 가득 — CC BY 4.0 (Candeadly)'),
+    'el_bulb': ('https://commons.wikimedia.org/wiki/File:Electric_Bulb.jpg',
+        '어둠 속에 켜진 백열전구 근접 — CC BY 4.0 (Anirudh Bala photographer)'),
+    'el_lamp': ("https://commons.wikimedia.org/wiki/File:Diner's_humble_electric_sun.jpg",
+        '아래에서 올려다본 켜진 전등, 방사형 갓 — CC BY 4.0 (Pytagora222)'),
+    'el_pylons': ('https://commons.wikimedia.org/wiki/File:Pylons_(15506430277).jpg',
+        '산비탈을 따라 선 송전탑과 전선, 흐린 하늘 — CC BY 2.0 (oatsy40)'),
+    'el_busannight': ('https://commons.wikimedia.org/wiki/File:Busan,_South_Korea_-_Night_skyline,_2024-09-20.jpg',
+        '부산역 광장의 밤, 불 켠 상가 간판과 건물 — CC BY 2.0 (Sharon Hahn Darlin)'),
+    'el_summersite': ('https://commons.wikimedia.org/wiki/File:Army_engineers_promote_hot_weather_safety_in_South_Korea_(8605839).jpg',
+        '한국 여름 공사 현장의 미 육군 공병단과 작업자들 — 퍼블릭 도메인 · 미국 정부 저작물 (U.S. Army USACE)'),
+    'el_chiller': ('https://commons.wikimedia.org/wiki/File:New_air_conditioner_120730-F-GO396-660.jpg',
+        '대형 냉방 장치 안을 정비하는 사람 — 퍼블릭 도메인 · 미국 정부 저작물 (U.S. Air Force)'),
 }
 IMAGES = {k: f"assets/img/{k}.jpg" for k in PHOTO}
 SOURCES = {f"{k}.jpg": u for k, (u, _c) in PHOTO.items()}
@@ -56,12 +82,13 @@ _UP = "https://upload.wikimedia.org/wikipedia/commons/transcoded/"
 FILMS = {
     "el_river": _UP + "e/e8/The_River_%281938%29.webm/The_River_%281938%29.webm.480p.vp9.webm",
     "el_keijo": _UP + "9/9e/1937_Keijo%2C_Korea_VP8.webm/1937_Keijo%2C_Korea_VP8.webm.480p.vp9.webm",
-    "el_holmes": _UP + "d/db/Korea_circa_1901%2C_by_Burton_Holmes.webm/Korea_circa_1901%2C_by_Burton_Holmes.webm.240p.vp9.webm",
+    "el_dome": "https://images-assets.nasa.gov/video/MAF_20220727-0801_Cs3%20Lox%20Dome%20Lifts/MAF_20220727-0801_Cs3%20Lox%20Dome%20Lifts~medium.mp4",
+    "el_spacertl": "https://images-assets.nasa.gov/video/SLS-6020_MSFC_08122026_4755_SPACER%20Lift%20to%20RWT%20Timelapse/SLS-6020_MSFC_08122026_4755_SPACER%20Lift%20to%20RWT%20Timelapse~medium.mp4",
 }
 _RESTORE = "deflicker=mode=pm:size=7,hqdn3d=3:2.2:5:4,unsharp=5:5:0.7:5:5:0"
 _LIFT = "curves=all='0/0 0.12/0.07 0.45/0.55 0.7/0.9 1/1',"
-FILM_VF = {"el_river": _LIFT + _RESTORE, "el_keijo": "curves=all='0/0 0.15/0.08 0.45/0.66 0.6/0.9 1/1'," + _RESTORE, "el_holmes": "crop=iw:ih*0.6:0:ih*0.095," + _RESTORE}
-CREDIT = {"el_river": "영화 The River (1938, 미국 농업안정청) — 미국 정부 저작물", "el_keijo": "1937 Keijo, Korea — 퍼블릭 도메인", "el_holmes": "Korea circa 1901 (Burton Holmes) — 퍼블릭 도메인"}
+FILM_VF = {"el_river": _LIFT + _RESTORE, "el_keijo": "curves=all='0/0 0.15/0.08 0.45/0.66 0.6/0.9 1/1'," + _RESTORE}
+CREDIT = {"el_dome": "공장 영상(미국, 2022): NASA", "el_spacertl": "공장 영상(미국, 2026): NASA", "el_river": "영화 The River (1938, 미국 농업안정청) — 미국 정부 저작물", "el_keijo": "1937 Keijo, Korea — 퍼블릭 도메인"}
 FOOTAGE = {
     'el_river_switch': ('el_river', 1827.2, 12.4, 1280),        # A01 배전반 손
     'el_river_tower': ('el_river', 1868.2, 8.8, 1280),        # A04 송전탑이 하늘로 줄지어 섬, 전선을 따라 올려다봄
@@ -74,6 +101,9 @@ FOOTAGE = {
     'el_river_smoke': ('el_river', 668.2, 13.6, 1280),        # A19 제철소 굴뚝 연기
     'el_keijo_street': ('el_keijo', 31.2, 13.0, 1280),        # A22 1937년 경성 거리
     'el_river_meal': ('el_river', 1471.2, 11.6, 1280),        # A31 농가의 밥상
+    'el_dome_cart': ('el_dome', 176.0, 9.5, 1280),        # A38 공장
+    'el_dome_hands': ('el_dome', 377.0, 8.0, 1280),        # A39 공장
+    'el_lift': ('el_spacertl', 58.0, 12.0, 1280),        # A40 공장 타임랩스
 }
 
 

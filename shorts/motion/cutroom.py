@@ -25,7 +25,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "output" / "paper"
 SPS = 5.9                                              # 목소리 전 어림: 초당 음절
 NORM = re.compile(r"[^0-9a-zA-Z가-힣%]")
-TKEYS = ("lv", "to", "sc", "mv", "v", "spin", "vals", "yr", "on", "txt", "open", "cash", "m", "blow", "fill", "lit", "lamp")                       # [[시각, 값], …] 꼴 (시각에 낱말을 쓸 수 있음)
+TKEYS = ("lv", "to", "sc", "mv", "v", "spin", "vals", "yr", "on", "txt", "open", "cash", "m", "blow", "fill", "lit", "lamp", "lift", "fan", "a", "ln", "hl", "st")   # [[시각, 값], …] 꼴 (시각에 낱말을 쓸 수 있음)
+TONE = ("lt", "bt", "ghost")                               # 조각이 나온 뒤의 시각 하나 (낱말 가능)
 PHOTO_KINDS = ("img", "film")
 
 
@@ -157,11 +158,16 @@ def build(ep: dict, VIS: dict, take: dict | None = None) -> dict:
                     e[key] = round(find(e[key], bi, w) - base, 3)
             e["t"] = round(max(0.0, float(e.get("t") or 0)), 3)
             t0 = base + e["t"]
-            for key in TKEYS:
-                if isinstance(e.get(key), list):
-                    for row in e[key]:
-                        if isinstance(row[0], str):
-                            row[0] = round(find(row[0], bi, w) - t0, 3)
+            for key in TONE:
+                if isinstance(e.get(key), str):
+                    e[key] = round(find(e[key], bi, w) - t0, 3)
+            for box in [e, *[r for r in e.get("rows") or [] if isinstance(r, dict)]]:
+                for key in TKEYS:
+                    if isinstance(box.get(key), list):
+                        box[key] = [list(r) if isinstance(r, tuple) else r for r in box[key]]
+                        for row in box[key]:
+                            if isinstance(row, list) and isinstance(row[0], str):
+                                row[0] = round(find(row[0], bi, w) - t0, 3)
             if isinstance(e.get("d"), str):                                     # d="낱말" = 그 낱말까지 자람
                 e["d"] = round(max(0.3, find(e["d"], bi, w) - t0), 3)
             s = e.pop("sfx", AUTO.get(e["k"]) or AUTO_IN.get(e.get("in", "")))
