@@ -1033,6 +1033,7 @@ def test_plan_check():
             for need in ("'~죠' 끝", "판에 박힌 말"):
                 assert need in f, (need, f)
             assert pc.main(["bad", "shots"]) == 1 and pc.main(["없는편"]) == 1
+            assert pc.main(["good", "scenes"]) == 0 and pc.main(["bad", "scenes"]) == 1          # 판·장면만 따로 (econ-plan step "look")
             # 같은 결론(논지 낱말)을 장마다 되풀이 → 논지 되풀이 ✗ (시총 1위 시험: '꼭대기' 6비트, 패널 '같은 말 다섯 번째')
             mod.S = good_S[:4] + [(f"그 가게도 설계도가 됐습니다 {i}.", "", {"k": f"r{i}", "mat": "A07"}) for i in range(pc.CLAIM_MAX + 1)]
             assert "논지 되풀이" in " / ".join(pc.run("good", ("script",), quiet=True)["fails"])
@@ -1071,7 +1072,10 @@ def test_plan_check():
         rm = dict(_re.findall(r"'?([a-z-]+)'?: '(sonnet|opus)'", wf.split("function ag(")[0].split("const ROLE_MODEL = ")[1]))
         assert all(roles[r] == m for r, m in rm.items()) and {r for r in used if roles[r] != "opus"} <= set(rm), (name, rm)
     ep = (root / ".claude" / "workflows" / "econ-plan.js").read_text(encoding="utf-8")
-    assert "workflow(" not in ep and "['prep', 'stage'].includes(STEP)" in ep, "대본은 econ-plan 밖에서 한 단계씩"
+    assert "workflow(" not in ep and "['prep', 'look', 'stage'].includes(STEP)" in ep, "대본은 econ-plan 밖에서 한 단계씩"
+    look_at, stage_at = ep.index("if (STEP === 'look')"), ep.index("phase('연출팀')")
+    assert look_at < stage_at and "return {" in ep[look_at:stage_at] and "sound-designer" not in ep[look_at:stage_at], "판·장면 단계는 소리·권리를 돌리기 전에 멈춤"
+    assert "plan_check ${KEY} scenes" in ep
     _script_room_sim(root)
     team = (root / "docs" / "제작팀.md").read_text(encoding="utf-8")
     assert all(f"`{r}`" in team for r in roles), [r for r in roles if f"`{r}`" not in team]
@@ -1082,7 +1086,7 @@ def test_plan_check():
     assert sk.startswith("---\nname: new-episode\n") and "econ-plan" in sk and "script-room" in sk and "05c_원고.md" in sk
     cl = (root / "CLAUDE.md").read_text(encoding="utf-8")
     assert "new-episode" in cl and "docs/대본법.md" in cl and "script-room" in cl
-    assert all(f'step: "{x}"' in sk for x in ("story", "map", "gi", "seung", "jeon", "gyeol", "whole")) and '"step": "prep"' in sk and 'step: "stage"' in sk
+    assert all(f'step: "{x}"' in sk for x in ("story", "map", "gi", "seung", "jeon", "gyeol", "whole")) and '"step": "prep"' in sk and 'step: "look"' in sk and 'step: "stage"' in sk and "00_진행.md" in sk
     print(f"✓ 제작팀 3판 (관문 3단계 · 역할 {len(roles)} · 대본 여덟 단계 · 워크플로 둘·스킬·문서 맞음) OK")
 
 

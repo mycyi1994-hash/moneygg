@@ -82,8 +82,9 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
    **합격은 세어서 정함** — AI 의 둘 중 고르기는 읽은 순서를 탐(7명 중 6명이 나중 것). 고르기가 필요하면 순서를 뒤집어 두 번.
    사용자 말은 `say` 에 그대로. 읽는 판 = `05c_원고.md`(소리 내 읽을 말만), 지도 = `05_지도.md`, 근거 = `05b_근거.md`, 다리 기록 = `05_다리.md`.
 3. **목소리·샷표는 사용자가 원고 전체를 본 뒤에.**
-4. **연출팀**(연출가 → 음악감독) + 권리 검수 — `econ-plan` `step: "stage"`: `06_샷표` [shots] → `eps/_<약칭>_sound.py`(악보·음량·장소 소리).
-   샷표 맨 위의 `## 판`(바탕 둘·색 셋)과 `## 장면` 표(파트마다 장소 한두 곳, 한 장면이 문장 여럿을 붙듦)를 **사용자에게 먼저 보임**.
+4. **연출팀**(연출가 → 음악감독) + 권리 검수 — `econ-plan` `step: "look"`: 샷표 맨 위의 `## 판`(바탕 둘·색 셋)과 `## 장면` 표(파트마다 장소 한두 곳, 한 장면이 문장 여럿을 붙듦)만 쓰고 멈춤 [scenes]
+   → **사용자에게 보인 뒤** `step: "stage"`: `06_샷표` 비트 표 [shots] → `eps/_<약칭>_sound.py`(악보·음량·장소 소리) → 권리 검수.
+   단계가 끝날 때마다 `docs/편/<키>/00_진행.md` 에 한 줄(단계·부른 역할·통과 여부·사용자 말) — 정한 순서대로 됐는지 확인하는 기록.
 5. **제작팀**(조립가 + PD) — **화면도 한 파트씩**(기 → 사용자에게 `pilot <키> --part 기` 파일럿과 `look` 값 → 승 → 전 → 결, 에피소드 `bar: "4.2"`) · 화면 `eps/_<약칭>_vis.py`(샷표를 옮김, `docs/부품목록.md`) → `paper <키> --shots` →
    목소리(대본 확정 후 1번, `voice-cache-<키>` 백업) → 비트 시트 `python -m shorts.motion.sheet <키>` → 30초 파일럿 `python -m shorts.motion.pilot <키> --to 30`
    → **렌더 전 화면 비평**(처음 보는 눈 둘: 시청자·감독 / 화면 결함 → PD 결정표 `08_화면고침.md` → 고침) → 성적표 4.1 ✗ 0 → 렌더(`workers: 3`) → `qa <mp4>`.
@@ -287,7 +288,7 @@ Claude 가 "두뇌"(조사·대본·화면 설계·검수), `shorts/` 코드가 
 - `shorts/motion/eps/` — 편 모듈(`EPISODE`·`THUMBS` 자동 등록), 데이터 `eps/data/*.csv`. **공용 도우미만 서로 가져다 씀**(편끼리 의존 0, `kinds.eps_deps`):
   `_kit.py`(I·kin·film·chapter·cues_ok·fill_boxes) · `_items.py`(V·num·text·card·date·icon·credit·full·tv·win·pic·lower·quote·word·label·prt·src·vspace·vcredit) ·
   `_nx.py`(어두운 판: space·net·flow·cine·dicon·dpath·const·qmark…) · `_mint_back.py`. 옛 이름 `_oa`·`_oa_nx` 는 다시 내보내기만 함(새 편은 쓰지 않음).
-- 제작팀(7팀): `.claude/agents/*.md`(역할 18 — 팀·팀장 = `docs/제작팀.md` 2절) · 워크플로 `.claude/workflows/econ-plan.js`(prep 기본 조사 / stage 연출·권리)·`script-room.js`(대본 여덟 단계 중 2~8) · `.claude/skills/new-episode`(PD 손순서) · `shorts/motion/plan_check.py`(관문 research·script·shots) · `shorts/motion/scriptcraft.py`(대본 말맛·구조, 기준 `docs/대본법.md`) · 대본 표시를 비트로 넘기기 `eps/_kit.script_meta` · 편 기획 문서 `docs/편/<키>/`.
+- 제작팀(7팀): `.claude/agents/*.md`(역할 18 — 팀·팀장 = `docs/제작팀.md` 2절) · 워크플로 `.claude/workflows/econ-plan.js`(prep 기본 조사 / look 판·장면 / stage 연출·권리)·`script-room.js`(대본 여덟 단계 중 2~8) · `.claude/skills/new-episode`(PD 손순서) · `shorts/motion/plan_check.py`(관문 research·script·shots) · `shorts/motion/scriptcraft.py`(대본 말맛·구조, 기준 `docs/대본법.md`) · 대본 표시를 비트로 넘기기 `eps/_kit.script_meta` · 편 기획 문서 `docs/편/<키>/`.
 - `shorts/motion/kinds.py` — 부품 목록: `python -m shorts.motion.kinds` (부품 수·실수 겹침·편끼리 의존·안 쓰는 부품), `--write` = `docs/부품목록.md`(연출가 메뉴).
   부품 이름은 브라우저가 등록할 때 파일까지 장부에 적음 → 다른 파일이 같은 이름을 모르고 덮어쓰면 오류. 일부러 덮어쓸 땐 그 파일 맨 위에 `X.override('이름')`.
 - `shorts/motion/web/` — `frame.html`(스크립트 목록) · `kits/paper.js`(M.PAPER: 판·색·글자·boil) · `scenes/paper.js`(카메라·전환·자막) ·
