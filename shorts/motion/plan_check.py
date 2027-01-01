@@ -347,7 +347,12 @@ def cut_shots(key: str) -> list[tuple]:
 
 
 STAGES = {"research": research, "script": script, "shots": lambda k: cut_shots(k) if engine(k) == "cut" else shots(k)}
-EXTRA = {"scenes": lambda k: cut_scenes(k) if engine(k) == "cut" else scenes(k)}       # 판·장면만 따로 (econ-plan step "look" 의 관문). all 에는 안 들어감 — shots 가 같은 줄을 이미 셈
+def _only(words: str):
+    """research 관문 중 한 조사원의 줄만 — 셋이 동시에 일하는데 남의 빈 파일 때문에 두 번씩 반려되던 것을 고침 (2027-01-01 전기요금 편: 조사원 한 명이 한도를 다 씀)."""
+    return lambda key: [r for r in research(key) if re.search(words, r[0])]
+
+
+EXTRA = {"facts": _only("사실"), "archive": _only("자료표|자료 권리|자료마다|옛 영상|녹음|자료 순위"), "bridge": _only("한국 다리"), "scenes": lambda k: cut_scenes(k) if engine(k) == "cut" else scenes(k)}       # 판·장면만 따로 (econ-plan step "look" 의 관문). all 에는 안 들어감 — shots 가 같은 줄을 이미 셈
 
 
 def run(key: str, stages=("research", "script", "shots"), quiet: bool = False) -> dict:

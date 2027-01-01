@@ -72,6 +72,7 @@ const GATE = {
 
 const gateCmd = {
   research: `python -m shorts.motion.plan_check ${KEY} research`,
+  facts: `python -m shorts.motion.plan_check ${KEY} facts`, archive: `python -m shorts.motion.plan_check ${KEY} archive`, bridge: `python -m shorts.motion.plan_check ${KEY} bridge`,
   script: `python -m shorts.motion.plan_check ${KEY} script && python -m shorts paper ${KEY} --check`,
   shots: `python -m shorts.motion.plan_check ${KEY} shots`,
   scenes: `python -m shorts.motion.plan_check ${KEY} scenes`,
@@ -99,7 +100,7 @@ const RES = [
   ['korea-bridge', `${D}/04_한국다리.md`],
 ]
 const research = await parallel(RES.map(([role, file]) => () =>
-  make(role, '조사팀', `편 키 ${KEY} (약칭 ${SHORT}). ${D}/00_주제.md 를 읽고 ${file} 를 써라. 다른 조사원의 파일은 건드리지 마라.`, 'research')))
+  make(role, '조사팀', `편 키 ${KEY} (약칭 ${SHORT}). ${D}/00_주제.md 를 읽고 ${file} 를 써라. 다른 조사원의 파일은 건드리지 마라.`, { 'fact-researcher': 'facts', 'archive-hunter': 'archive', 'korea-bridge': 'bridge' }[role])))
 
 return {
   key: KEY, step: STEP,
