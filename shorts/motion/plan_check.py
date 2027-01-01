@@ -302,8 +302,52 @@ def scenes(key: str) -> list[tuple]:
     return out
 
 
-STAGES = {"research": research, "script": script, "shots": shots}
-EXTRA = {"scenes": scenes}       # 판·장면만 따로 (econ-plan step "look" 의 관문). all 에는 안 들어감 — shots 가 같은 줄을 이미 셈
+def engine(key: str) -> str:
+    """00_주제.md 의 '엔진: cut' (물건 판, docs/편집법.md). 없으면 옛 판."""
+    f = _d(key) / "00_주제.md"
+    m = re.search(r"^엔진\s*[:：]\s*([a-z]+)", f.read_text(encoding="utf-8") if f.exists() else "", re.M)
+    return m.group(1) if m else "paper"
+
+
+def cut_scenes(key: str) -> list[tuple]:
+    """물건 판 look 단계: 이 편의 물건 표(## 물건)와 색 뜻(## 색)."""
+    path = _d(key) / "06_샷표.md"
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    O = _table(path, "물건")
+    miss = [r.get("물건") for r in O if not r.get("말하는 것", "").strip() or not r.get("움직임", "").strip()]
+    parts = {p for r in O for p in PARTS if p in r.get("파트", "")}
+    m = re.search(r"(?ms)^##[^\n]*색[^\n]*\n(.*?)(?=^## |\Z)", text)
+    return [("물건 표가 있음 (## 물건: 물건·말하는 것·움직임·파트) ≥ 8가지", len(O) >= 8, f"{len(O)}가지"),
+            ("물건마다 말하는 것·움직임", not miss, str(miss[:4]) if miss else "다 있음"),
+            ("기·승·전·결에 물건이 다 있음", len(parts) == 4, ",".join(sorted(parts)) or "없음"),
+            ("색 뜻이 있음 (## 색: 노랑·빨강·파랑이 이 편에서 뜻하는 것)", bool(m and len(m.group(1).strip()) > 10), "있음" if m else "없음")]
+
+
+def cut_shots(key: str) -> list[tuple]:
+    """물건 판 샷표(## 장면 표) — 편집법 2절."""
+    path = _d(key) / "06_샷표.md"
+    T = _table(path, "낱말마다 나오는 것")
+    out = cut_scenes(key) + [("장면 표가 있음 (## 장면) ≥ 30줄", len(T) >= 30, f"{len(T)}줄")]
+    if not T:
+        return out
+    mod = _script_mod(key)
+    have = {r.get("비트", "").strip().split(".")[0] for r in T}
+    lost = [kw["k"] for _, _, kw in mod.S if kw["k"] not in have] if mod else []
+    photo = [r for r in T if re.search(r"사진|영상", r.get("바탕", ""))]
+    cuts = [r for r in T if re.sub(r"\s", "", r.get("넘김", "")) in ("컷", "cut", "")]
+    thin = [r.get("비트") for r in T if len(re.findall(r"[·;/→]|,", r.get("낱말마다 나오는 것", ""))) < 1 and not re.search(r"사진|영상", r.get("바탕", ""))]
+    num = [r.get("비트") for r in T if re.search(r"\d[\d,.]*\s*(원|%|조|억|배|만)", r.get("낱말마다 나오는 것", "")) and r.get("출처", "").strip() in ("", "-")]
+    people = [r.get("비트") for r in T if re.search(r"캐릭터|마스코트|만화 인물", " ".join(r.values()))]
+    return out + [("대본 비트마다 장면", not lost, str(lost[:6]) if lost else "다 있음"),
+                  ("화면 가득 사진·영상 30~60%", 0.28 <= len(photo) / len(T) <= 0.62, f"{len(photo) / len(T):.0%}"),
+                  ("넘김의 컷 ≥ 70%", len(cuts) >= 0.68 * len(T), f"{len(cuts) / len(T):.0%}"),
+                  ("물건 장면마다 낱말에 맞춰 둘 이상 나옴", len(thin) <= 2, str(thin[:6]) if thin else "다 됨"),
+                  ("숫자 장면마다 출처", not num, str(num[:6]) if num else "다 있음"),
+                  ("만화 인물·마스코트 없음", not people, str(people[:4]) if people else "-")]
+
+
+STAGES = {"research": research, "script": script, "shots": lambda k: cut_shots(k) if engine(k) == "cut" else shots(k)}
+EXTRA = {"scenes": lambda k: cut_scenes(k) if engine(k) == "cut" else scenes(k)}       # 판·장면만 따로 (econ-plan step "look" 의 관문). all 에는 안 들어감 — shots 가 같은 줄을 이미 셈
 
 
 def run(key: str, stages=("research", "script", "shots"), quiet: bool = False) -> dict:

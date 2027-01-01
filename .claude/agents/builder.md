@@ -25,3 +25,7 @@ CLAUDE.md 4.4(화면 규칙)·4.5(연출)·7절(자주 겪은 문제)을 먼저 
 2. `python -m shorts paper <키> --check` — 대본·4.1 줄 + 겉모습 두 줄(`5초 뒤 새 판 ≤ 50%` · `말을 받아 적은 큰 글 ≤ 20%`). ✗ 면 장면을 합치고 글을 줄인다(값을 속이려고 바탕을 옅게 깔지 않는다).
 3. 그 파트 파일럿 `python -m shorts.motion.pilot <키> --part 기` → `python -m shorts.motion.look <파일럿.mp4>` 값과 비트 끝 0.6초 전 시트를 눈으로 보고 겹침·빈 칸·잘림을 고침. 결과 경로와 값을 PD 에게.
 전체 렌더·목소리 합성은 하지 않는다(PD 몫).
+
+## 물건 판(에피소드 `engine: "cut"`)이면 — 이것이 우선
+기준서 **`docs/편집법.md`**, 엔진 `web/scenes/cut.js`(공용 조각) + 편 전용 물건 `web/scenes/cut_<약칭>.js`, 도우미 `eps/_cutkit.py`, 시간표·검사·시트 `python -m shorts.motion.cutroom <키> [--check|--sheet --part 기]`.
+화면 코드는 `eps/_<약칭>_vis_<파트>.py` 에 `VIS = {비트: [shot(…), …]}`. 샷표의 낱말을 그대로 조각의 t 로 쓴다. 다 쓰면 그 파트 시트를 **눈으로 보고** 고친 뒤 넘긴다(겹침·빈 곳·로고 자리·자막 띠·너무 작은 물건).
