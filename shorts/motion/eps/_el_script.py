@@ -111,14 +111,17 @@ DESC = """2025년 평균으로 전기 1kWh에 공장은 182원, 우리 집은 15
 - 도매시장 값 = 계통한계가격(SMP) 연간 가중평균. 2021년 94.3원, 2022년 196.7원.
 - 4월 뒤 공장 평균 173원은 정부 전망입니다. 내리는 폭은 지역마다 다르고, 서울과 경기 남부는 거의 그대로입니다.
 - 332칸 집의 176원과 310칸 기준은 보도된 주택용 저압 요금표로 계산했습니다. 할인 없음, 여름 두 달(7~8월) 제외, 기후환경요금과 연료비조정액 포함, 부가세와 기금 제외. 2027년 4월에도 집 요금표가 지금과 같다고 본 값입니다.
-- 우리 집이 저압인지는 고지서의 계약종별에서 확인할 수 있습니다. 아파트는 단지마다 요금표가 다릅니다.
+- 2022년에 사 온 값 153원은 도매시장 정산단가, 판 값 121원은 전체 평균 판매단가입니다.
+- 우리 집이 저압인지는 고지서의 계약종별에서 확인할 수 있습니다. 아파트는 단지가 한전과 맺은 계약 방식에 따라 요금표가 다릅니다.
 - 집 요금을 바꿀지, 언제, 얼마나 바꿀지는 정해지지 않았습니다.
 
 [주요 출처]
 - 전력거래소 전력통계정보시스템(EPSIS) 판매단가·판매량·도매가: https://epsis.kpx.or.kr
 - 2023년 5월 요금 조정과 한전 적자: https://www.korea.kr/news/policyNewsView.do?newsId=148915097
+- 2022년 12월 요금 인상 발표: https://www.korea.kr/news/policyNewsView.do?newsId=148910022
 - 2023년 11월 큰 공장 요금 인상(보도): https://www.newsis.com/view/NISX20231108_0002513289
 - 2024년 10월 공장 요금 인상: https://www.korea.kr/news/policyNewsView.do?newsId=148935391
+- 2027년 1분기 연료비 조정단가 동결(보도): https://www.khan.co.kr/article/202612211608001/
 - 2016년 누진제 개편: https://www.korea.kr/news/policyNewsView.do?newsId=148825146
 - 2018년 여름 요금 완화: https://www.korea.kr/briefing/policyBriefingView.do?newsId=148852995
 - 2019년 여름 누진구간 확대: https://www.korea.kr/news/policyNewsView.do?newsId=148862192

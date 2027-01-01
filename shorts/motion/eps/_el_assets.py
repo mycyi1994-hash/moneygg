@@ -105,6 +105,6 @@ def credits(shots: list) -> list[str]:
     """화면에 실제로 쓴 자료의 설명란 줄."""
     s, out = repr(shots), []
     for k, (_u, c) in PHOTO.items():
-        if f"'{k}'" in s:
+        if f"'img': '{k}'" in s:                            # 물건 부품 이름(el_meter)과 헷갈리지 않게
             out.append(c)
-    return out + [c for f, c in CREDIT.items() if any(f"'{k}'" in s for k, v in FOOTAGE.items() if v[0] == f)]
+    return out + [c for f, c in CREDIT.items() if any(f"'film': '{k}'" in s for k, v in FOOTAGE.items() if v[0] == f)]
