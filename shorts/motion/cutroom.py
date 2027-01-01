@@ -206,7 +206,7 @@ def build(ep: dict, VIS: dict, take: dict | None = None) -> dict:
     for b in B:
         for n in _pages(b["b"]["cap"]):
             ws = W[wi:wi + n]
-            caps.append({"t0": round(ws[0]["t"] - 0.05, 3), "e": ws[-1]["e"], "s": " ".join(w["raw"] for w in ws)})
+            caps.append({"t0": round(max(0.0, ws[0]["t"] - 0.05), 3), "e": ws[-1]["e"], "s": " ".join(w["raw"] for w in ws)})
             wi += n
     for a, z in zip(caps, [*caps[1:], {"t0": total}]):
         a["t1"] = round(z["t0"] if z["t0"] - a["e"] < 0.9 else a["e"] + 0.45, 3)      # 새 말이 올 때까지 남김, 오래 쉬면 내림

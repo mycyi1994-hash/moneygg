@@ -47,9 +47,9 @@ def elec() -> dict:
             "title": ["", ""], "beats": beats, "images": getattr(ast, "IMAGES", {}), "footage": [], "size": [1920, 1080], "style": "collage", "still": True,
             "mood": "score", "score": getattr(snd, "SCORE", {}), "levels": getattr(snd, "LEVELS", {}), "shot_sfx": getattr(snd, "SHOT_SFX", {}), "amb": getattr(snd, "AMB", {}),
             "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.05, "mascot": False, "page": 30, "hook_gap": 999, "workers": 4, "outro": 3.5, "crf": 18,
-            "tight": (0.75, 0.55), "breathe": (0.5, 0.72, 1.2), "jcut": 0.22, "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 10.0}, "nine": False, "thumb_by_user": True,
+            "tight": (0.75, 0.55), "breathe": (0.5, 0.72, 1.2, 0, [{"before": "지금 요금표 그대로면,", "mute": 0.95}]), "jcut": 0.22, "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 10.0}, "nine": False, "thumb_by_user": True,
             "r85_rules": {"fall": (0.3, 0.75)}, "promise": ["전기"], "hero": HERO, "jargon": JARGON, "plain_en": ["kWh", "W"], "test": True,
-            "story": {"claim": "공장이 싸던 마지막 차이는 집 요금을 덜어 주는 사이 사라졌고, 집이 더 싼 지금이 언제까지일지는 4월이 아니라 우리 집 요금표에 달렸다", "words": ["요금표"], "fall": fall, "turn": turn},
+            "story": {"claim": "4월에 공장 요금을 깎아도 평균으로는 우리 집이 더 싸고, 언제까지일지는 집과 공장 요금이 앞으로 어떻게 바뀌느냐에 달렸다", "words": ["요금표"], "fall": fall, "turn": turn},
             "sources": getattr(ast, "SOURCES", {}), "assets": {"films": getattr(ast, "FILMS", {}), "film_vf": getattr(ast, "FILM_VF", {}), "footage": getattr(ast, "FOOTAGE", {}), "images": {}}}
 
 
