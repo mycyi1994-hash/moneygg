@@ -490,7 +490,7 @@ def main(argv=None) -> int:
     mp4 = film(data, ep, wav, OUT / f"{ep['file']}.mp4")
     (OUT / f"{ep['file']}.srt").write_text(_srt(data), encoding="utf-8")
     txt = OUT / f"{ep['yt_title'].rstrip('.')}.txt"
-    txt.write_text(real_chapters(ep["desc"], data["beats"]).strip() + "\n", encoding="utf-8")
+    txt.write_text(real_chapters(ep["desc"], [{**b, "chap": e.get("chap")} for b, e in zip(data["beats"], ep["beats"])]).strip() + "\n", encoding="utf-8")
     print("✅", mp4, txt)
     return 0
 

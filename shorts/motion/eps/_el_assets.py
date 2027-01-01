@@ -42,7 +42,7 @@ PHOTO = {
     'el_iss069e027403': ('https://images.nasa.gov/details/iss069e027403',
         '밤의 한국 도시와 강, 우주에서 — 미국 정부 저작물'),
     'el_acwall': ('https://commons.wikimedia.org/wiki/File:Stone_wall_of_a_building_with_air_conditioning_units_and_a_satellite_dish_in_a_sunny_outdoor_setting.jpg',
-        '돌벽의 에어컨 실외기 — 유럽 사진 — CC BY 2.0 (Shixart1985)'),
+        '돌벽의 에어컨 실외기 — 유럽 사진 — CC BY 2.0 (Nenad Stojković/Shixart1985)'),
     'el_aptfirst': ('https://commons.wikimedia.org/wiki/File:Cherry_Blossoms,_Metasequoia_glyptostroboides_and_the_first_high-rise_apartment_building_in_South_Korea.jpg',
         '국내 첫 고층 아파트와 벚꽃 — CC BY 3.0 (Ox1997cow)'),
     'el_substation': ('https://commons.wikimedia.org/wiki/File:Eighth_Army_Commanding_General_tours_Korea_Electric_Power_Corporation_(8555062).jpg',

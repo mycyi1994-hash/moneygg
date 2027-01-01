@@ -67,13 +67,14 @@ def _split() -> list:
 
 
 VIS = {
-    "g_hook": [shot(fl("el_river_switch", 2.23, rate=0.86, z=[1.02, 1.06], fy=0.3, grad="b", ga=0.35, dark=0.0, br=1.25),            # 손이 손잡이를 쥔 채 돌림
-                    _us(0, **NONE), nosrc=True),
+    "g_hook": [shot(fl("el_river_switch", 2.23, rate=0.86, z=[1.02, 1.06], fy=0.3, grad="bl", ga=0.55, dark=0.0, br=1.2),            # 손이 손잡이를 쥔 채 돌림
+                    _us(0, **NONE), txt(0.15, "2025년 한국", x=92, y=600, size=60), num("제일", "전기의 51%", x=92, y=730, size=180),
+                    src("제일+0.3", "판매전력량 · EPSIS", x=92, y=890)),
                shot(fl("el_river_switch", 7.92, rate=0.7, z=[1.34, 1.38], fx=0.0, fy=0.34, grad="bl", ga=0.5, dark=0.0, br=1.2),     # 바늘이 크게 돌아감
                     _us(0, **NONE),
-                    txt("손님이", "2025년 한국", x=92, y=600, size=60),
-                    num("손님이", "전기의 51%", x=92, y=730, size=180),
-                    src("손님이+0.3", "판매전력량 · EPSIS", x=92, y=890), at="손님이")],
+                    txt(0, "2025년 한국", x=92, y=600, size=60, **NONE),
+                    num(0, "전기의 51%", x=92, y=730, size=180, **NONE),
+                    src(0, "판매전력량 · EPSIS", x=92, y=890, **NONE), at="손님이")],
 
     "g_who": [shot(fl("el_river_steel", 20.45, z=[1.02, 1.1], fx=0.4, fy=0.97, grad="l", ga=0.4, dark=0.0, br=1.15),
                    _us(0, **NONE),
@@ -111,7 +112,7 @@ VIS = {
                    src("집집마다", "에너지경제연구원 설명", x=820, y=880, al="c"), at="전기를", trans="whip", cam=[[0, 745, 510, 1.3], [1.35, 745, 510, 1.31], [1.85, 960, 540, 1]])],
 
     "g_decades": [shot(ph("el_yard1976", z=[1.0, 1.08], fy=0.4, grad="l", ga=0.6, dark=0.0, gray=1),
-                       title("수십", "1976년 울산", x=92, y=150, size=92),
+                       title("수십", "1970년대 울산", x=92, y=150, size=92),
                        *book("공장이-0.1", "f", [[0, "덜 냄", "b"]], x=250, y=745, s=0.8), *book("공장이+0.35", "h", [[0, "더 냄", "r"]], x=580, y=745, s=0.8),
                        src("공장이", "해마다 한 해 평균 · EPSIS", x=92, y=895), trans="dissolve")],
 
