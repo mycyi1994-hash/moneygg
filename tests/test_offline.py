@@ -1641,6 +1641,38 @@ def test_housing_material():
     print("✓ housing 때 표시 · 북쪽이 위인 위성 사진 · 쓰지 않는 영상 목록 OK")
 
 
+def test_cutroom():
+    """물건 판 (2027-01-01, docs/편집법.md): 낱말에 맞춘 조각 시각 · 장 질문 카드 · 자막 쪽이 컷을 넘어 남음 · 수치 · 그려 보기(없는 물건은 오류)."""
+    from shorts.motion import cutroom as cr
+    from shorts.motion.eps._cutkit import num, shot, src, tag, title
+    from shorts.motion.paper import pbeat
+    vis = {"kind": "items", "items": []}
+    B = [pbeat(3, "공장 전기가 더 쌀 것 같지만,|지금은 181원으로 더 비쌉니다.", vis, k="a", part="기"), pbeat(3, "우리 집은 158원이었습니다.", vis, k="b"),
+         pbeat(3, "2024년에 공장만 올렸습니다.", vis, k="c", part="승", card=("2024년", "왜 공장만 올렸을까?"), pre=2.2)]
+    VIS = {"a": [shot("wall", num("181원으로", "181.90", "원"), src("181원으로+0.3", "전력통계"), at=None), shot("wood", tag(0.1, "비쌈", 300, 300), at="더 비쌉니다", trans="whip")],
+           "c": [shot("paper", title("공장만", "공장만"), {"k": "hbar", "t": "공장만", "x": 100, "y": 400, "h": 90, "w": 800, "to": [["공장만", 0], ["올렸습니다", 800]]})]}
+    d = cr.build({"beats": B, "key": "x", "mood": "score"}, VIS)
+    S = d["shots"]
+    assert [s["k"] for s in S] == ["a", "a.1", "c?", "c"] and S[3]["trans"] == "push" and S[2]["bg"]["q"] and S[0]["t1"] == S[1]["t0"]
+    w = next(x for x in d["caps"] if x["s"].startswith("지금은"))
+    assert abs(S[0]["t0"] + S[0]["els"][0]["t"] - w["t0"]) < 1.2 and abs(S[0]["els"][1]["t"] - S[0]["els"][0]["t"] - 0.3) < 0.01
+    assert S[3]["els"][1]["to"][0][0] == 0 and S[3]["els"][1]["to"][1][0] > 0.3
+    h = d["chaps"][0]
+    assert h["q1"] - h["q0"] > 1.4 and h["t1"] == d["total"] and all(not (c["t0"] < h["q0"] < c["t1"]) for c in d["caps"])
+    assert all(a["t1"] <= b["t0"] + 1e-6 for a, b in zip(d["caps"], d["caps"][1:])) and cr._pages("가나다 라마바 사아자|차카타 파하") == [3, 2]
+    st = cr.stats(d)
+    assert st["cards"] == 1 and st["photo"] == 0 and not st["nosrc"] and any(e["type"] == "m_slide" for e in d["sfx"])
+    for bad in ({"a": [shot("wall", num("없는낱말", "1"))]}, {"zz": [shot("wall")]}):
+        try:
+            cr.build({"beats": B, "key": "x"}, bad)
+            raise SystemExit("잡았어야 함")
+        except AssertionError:
+            pass
+    q = cr.scan(d, step=1.0)
+    assert not q["errors"] and not q["small"] and not q["off"], q
+    print("✓ 물건 판 (낱말 시각 · 장 질문 · 자막 · 수치 · 그려 보기) OK")
+
+
 def test_look():
     """겉모습 재기 (2026-12-31, 채널 세 편을 보고): 5초 뒤 새 판 · 같은 바탕 조각이면 같은 장면 · 말을 받아 적은 큰 글 · 파트 나누기 · 성적표 4.2 줄."""
     import numpy as np
@@ -1719,7 +1751,7 @@ if __name__ == "__main__":
            test_timelapse_helpers, test_bgm, test_motion_presets, test_dopamine_series, test_clean_shorts,
            test_mystery_lab, test_paper_collage, test_paper_engine3, test_paper_long, test_rich_rules, test_cine,
            test_nine_rules, test_r85_rules, test_voice_default, test_ai_music, test_gold_final, test_volcker, test_drive_args, test_checker41, test_shotline, test_real_tools, test_score_music, test_score_studio, test_repro, test_parts, test_plan_check, test_scriptcraft, test_sound_switches, test_housing_sound_table, test_film_blur_and_slow, test_shot_captions_and_levels,
-           test_caption_ends_with_speech, test_housing_material, test_film_still, test_one_line, test_mcap_music, test_look]
+           test_caption_ends_with_speech, test_housing_material, test_film_still, test_one_line, test_mcap_music, test_look, test_cutroom]
     failed = 0
     for fn in fns:
         try:

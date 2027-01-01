@@ -154,6 +154,8 @@ def one_line(S, qwords: list[str], hook_ids: list[str] | None = None) -> list[tu
                     f"0초 질문 {'✓' if q_ok else '없음'} · 끝 {'✓' if a_ok else '없음'} ({' · '.join(qwords)})"))
     hi, back = 0, []
     for i in range(body0, last):
+        if kws[i].get("part") == "전":                                  # 전의 되짚기 한 번은 허락 (믿던 '원래'를 찾아가 뒤집는 이야기 — 2027-01-01 전기요금 편)
+            hi = 0
         if kws[i].get("me"):
             continue
         m = YEAR.search(plain[i])
