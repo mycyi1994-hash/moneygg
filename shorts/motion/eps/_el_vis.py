@@ -11,3 +11,7 @@ for _p in ("gi", "seung", "jeon", "gyeol"):
     except ModuleNotFoundError as e:                            # 아직 안 만든 파트
         if _n not in str(e):
             raise
+
+if "g_hook" not in VIS:                                          # 한 파트만 만들어 볼 때 자리 채움 (기가 생기면 쓰이지 않음)
+    from ._cutkit import shot
+    VIS["g_hook"] = [shot("dark", nosrc=True)]

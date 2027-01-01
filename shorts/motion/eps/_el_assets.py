@@ -21,8 +21,6 @@ PHOTO = {
         '1954년 중앙청 앞 — CC BY 4.0 (한국저작권위원회)'),
     'el_iss073e0003716': ('https://images.nasa.gov/details/iss073e0003716',
         '밤의 서울, 우주에서 — 미국 정부 저작물'),
-    'el_kori': ('https://commons.wikimedia.org/wiki/File:Kori_Nuclear_Power_Plant_(8505820845).jpg',
-        '고리 원전, 바다에서 — 퍼블릭 도메인 (IAEA Imagebank 표시)'),
     'el_dobong': ('https://commons.wikimedia.org/wiki/File:Dobong-gu_Apartment_1.jpg',
         '도봉구 아파트 단지, 앞에 전선 — CC0'),
     'el_wangsimni': ('https://commons.wikimedia.org/wiki/File:Korea-Seoul-Wangsimni.jpg',
@@ -41,8 +39,6 @@ PHOTO = {
         '가락 아파트와 시장 지붕 — 퍼블릭 도메인'),
     'el_songpa': ('https://commons.wikimedia.org/wiki/File:Songpagu_from_South_end_of_Jamsil_Bridge.jpg',
         '밤의 잠실 다리, 가로등과 아파트 불 — CC BY 2.0 (Tony)'),
-    'el_chimney': ('https://commons.wikimedia.org/wiki/File:Chimney_of_old_apartment_complex_in_South_Korea.jpg',
-        '아파트 단지 굴뚝 — 퍼블릭 도메인'),
     'el_iss069e027403': ('https://images.nasa.gov/details/iss069e027403',
         '밤의 한국 도시와 강, 우주에서 — 미국 정부 저작물'),
     'el_acwall': ('https://commons.wikimedia.org/wiki/File:Stone_wall_of_a_building_with_air_conditioning_units_and_a_satellite_dish_in_a_sunny_outdoor_setting.jpg',
@@ -81,14 +77,13 @@ SOURCES = {f"{k}.jpg": u for k, (u, _c) in PHOTO.items()}
 _UP = "https://upload.wikimedia.org/wikipedia/commons/transcoded/"
 FILMS = {
     "el_river": _UP + "e/e8/The_River_%281938%29.webm/The_River_%281938%29.webm.480p.vp9.webm",
-    "el_keijo": _UP + "9/9e/1937_Keijo%2C_Korea_VP8.webm/1937_Keijo%2C_Korea_VP8.webm.480p.vp9.webm",
     "el_dome": "https://images-assets.nasa.gov/video/MAF_20220727-0801_Cs3%20Lox%20Dome%20Lifts/MAF_20220727-0801_Cs3%20Lox%20Dome%20Lifts~medium.mp4",
     "el_spacertl": "https://images-assets.nasa.gov/video/SLS-6020_MSFC_08122026_4755_SPACER%20Lift%20to%20RWT%20Timelapse/SLS-6020_MSFC_08122026_4755_SPACER%20Lift%20to%20RWT%20Timelapse~medium.mp4",
 }
 _RESTORE = "deflicker=mode=pm:size=7,hqdn3d=3:2.2:5:4,unsharp=5:5:0.7:5:5:0"
 _LIFT = "curves=all='0/0 0.12/0.07 0.45/0.55 0.7/0.9 1/1',"
-FILM_VF = {"el_river": _LIFT + _RESTORE, "el_keijo": "curves=all='0/0 0.15/0.08 0.45/0.66 0.6/0.9 1/1'," + _RESTORE}
-CREDIT = {"el_dome": "공장 영상(미국, 2022): NASA", "el_spacertl": "공장 영상(미국, 2026): NASA", "el_river": "영화 The River (1938, 미국 농업안정청) — 미국 정부 저작물", "el_keijo": "1937 Keijo, Korea — 퍼블릭 도메인"}
+FILM_VF = {"el_river": _LIFT + _RESTORE}
+CREDIT = {"el_dome": "공장 영상(미국, 2022): NASA", "el_spacertl": "공장 영상(미국, 2026): NASA", "el_river": "영화 The River (1938, 미국 농업안정청) — 미국 정부 저작물"}
 FOOTAGE = {
     'el_river_switch': ('el_river', 1827.2, 12.4, 1280),        # A01 배전반 손
     'el_river_tower': ('el_river', 1868.2, 8.8, 1280),        # A04 송전탑이 하늘로 줄지어 섬, 전선을 따라 올려다봄
@@ -99,7 +94,6 @@ FOOTAGE = {
     'el_river_dam': ('el_river', 1849.2, 10.0, 1280),        # A17 댐 방류 물보라와 전선
     'el_river_build': ('el_river', 1700.2, 10.0, 1280),        # A18 댐 건설 현장
     'el_river_smoke': ('el_river', 668.2, 13.6, 1280),        # A19 제철소 굴뚝 연기
-    'el_keijo_street': ('el_keijo', 31.2, 13.0, 1280),        # A22 1937년 경성 거리
     'el_river_meal': ('el_river', 1471.2, 11.6, 1280),        # A31 농가의 밥상
     'el_dome_cart': ('el_dome', 176.0, 9.5, 1280),        # A38 공장
     'el_dome_hands': ('el_dome', 377.0, 8.0, 1280),        # A39 공장

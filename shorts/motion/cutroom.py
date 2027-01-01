@@ -16,6 +16,7 @@ import argparse
 import copy
 import importlib
 import json
+import os
 import re
 from pathlib import Path
 
@@ -25,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "output" / "paper"
 SPS = 5.9                                              # 목소리 전 어림: 초당 음절
 NORM = re.compile(r"[^0-9a-zA-Z가-힣%]")
-TKEYS = ("lv", "to", "sc", "mv", "v", "spin", "vals", "yr", "on", "txt", "open", "cash", "m", "blow", "fill", "lit", "lamp", "lift", "fan", "a", "ln", "hl", "st")   # [[시각, 값], …] 꼴 (시각에 낱말을 쓸 수 있음)
+TKEYS = ("lv", "to", "sc", "mv", "v", "spin", "vals", "yr", "on", "txt", "open", "cash", "m", "blow", "fill", "lit", "lamp", "lift", "fan", "a", "ln", "hl", "st", "hi", "gl")   # [[시각, 값], …] 꼴 (시각에 낱말을 쓸 수 있음)
 TONE = ("lt", "bt", "ghost")                               # 조각이 나온 뒤의 시각 하나 (낱말 가능)
 PHOTO_KINDS = ("img", "film")
 
@@ -391,7 +392,7 @@ def sheet(key: str, data: dict, a: float = 0, z: float = 1e9, at=(0.35, 0.85), c
 
     from .render import preview
     ts = [(round(s["t0"] + (s["t1"] - s["t0"]) * f, 2), s["k"]) for s in data["shots"] if a <= s["t0"] < z for f in at]
-    d = OUT / "cut" / "tmp"
+    d = OUT / "cut" / f"tmp{os.getpid()}"
     import shutil
     shutil.rmtree(d, ignore_errors=True)
     files = []
