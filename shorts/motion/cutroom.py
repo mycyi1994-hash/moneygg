@@ -177,6 +177,8 @@ def build(ep: dict, VIS: dict, take: dict | None = None) -> dict:
             if e.get("els"):
                 resolve(e["els"], t0, bi, w, False)
     for s in shots:
+        if s.get("cam"):                                                        # 카메라 시각도 낱말로 적을 수 있음 (목소리가 바뀌어도 따라감)
+            s["cam"] = [[round(find(r[0], s["bi"], s["k"]) - s["t0"], 3) if isinstance(r[0], str) else r[0], *r[1:]] for r in s["cam"]]
         resolve(s["els"], s["t0"], s["bi"], s["k"])
         for ty, g, *o in s.pop("sfx", []):
             sfx.append({"t": round(s["t0"] + (o[0] if o else 0), 3), "type": ty, "gain": g, **(o[1] if len(o) > 1 else {})})
