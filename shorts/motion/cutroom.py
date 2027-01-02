@@ -153,6 +153,11 @@ def build(ep: dict, VIS: dict, take: dict | None = None) -> dict:
         off = [b["t0"] for b in B if b["k"] in (ep.get("chip_off") or ()) and h["q1"] < b["t0"] < h["t1"]]
         if off:
             h["t1"] = min(off)
+    for k, (y, q) in (ep.get("chip_on") or {}).items():                         # chip_on = 카드 없이 꼬리표만 거는 비트 {비트: (노란 낱말, 흰 질문)} — 말이 그 질문을 이미 할 때
+        t0 = next(b["t0"] for b in B if b["k"] == k)
+        end = min([h["q0"] for h in chaps if h["q0"] > t0] + [total])
+        chaps.append({"q0": t0, "q1": t0, "t1": end, "y": y, "q": q, "chip": 1})
+    chaps.sort(key=lambda h: h["q0"])
 
     sfx: list[dict] = []
 
@@ -202,7 +207,7 @@ def build(ep: dict, VIS: dict, take: dict | None = None) -> dict:
         x = TRANS_SFX.get(s.get("trans", "cut"))
         if x:
             sfx.append({"t": round(s["t0"] + x[2], 3), "type": x[0], "gain": x[1]})
-    for h in chaps:
+    for h in (h for h in chaps if not h.get("chip")):
         sfx.append({"t": h["q0"], "type": "m_sub", "gain": 0.55})
     at_k = {b["k"]: b for b in B}                                               # 음악감독이 비트 이름으로 적은 소리 (ep shot_sfx · amb)
     for name in ("shot_sfx", "amb"):
@@ -228,7 +233,7 @@ def build(ep: dict, VIS: dict, take: dict | None = None) -> dict:
         if cut:
             a["t1"] = round(cut, 3)
         a.pop("e")
-        for h in chaps:
+        for h in (h for h in chaps if not h.get("chip")):
             if a["t0"] < h["q0"] < a["t1"]:
                 a["t1"] = h["q0"]
     plan = []

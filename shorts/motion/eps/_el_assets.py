@@ -8,11 +8,11 @@ from __future__ import annotations
 
 PHOTO = {
     'el_iss038e038300': ('https://images.nasa.gov/details/iss038e038300',
-        '우주정거장에서 본 밤의 한반도와 동아시아 — 미국 정부 저작물'),
+        '우주정거장에서 본 밤의 한반도와 동아시아 — NASA (미국 정부 저작물)'),
     'el_winternight': ('https://commons.wikimedia.org/wiki/File:Seoul_Winter_Night_(192266123).jpeg',
         '눈·겨울 밤의 서울 전경, 불 켠 집들 — CC BY 3.0 (Mathew Schwartz)'),
     'el_iss066e158841': ('https://images.nasa.gov/details/iss066e158841',
-        '밤의 서울과 한강, 우주에서 — 미국 정부 저작물'),
+        '밤의 서울과 한강, 우주에서 — NASA (미국 정부 저작물)'),
     'el_meter': ('https://commons.wikimedia.org/wiki/File:Itron_OpenWay_Electricity_Meter_with_Two-Way_Communications.JPG',
         '전기 계량기 정면, 숫자창 00000 — CC BY 3.0 (Dwight Burdette)'),
     'el_hyundai': ('https://commons.wikimedia.org/wiki/File:Hyundai_car_assembly_line.jpg',

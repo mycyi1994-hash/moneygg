@@ -185,10 +185,10 @@
     if (nx && nx.trans === 'black' && t > s.t1 - 0.42) { ctx.fillStyle = `rgba(0,0,0,${cl((t - s.t1 + 0.42) / 0.34)})`; ctx.fillRect(0, 0, W, H); }
   };
   const chapters = (ctx, t) => (D.chaps || []).forEach((h) => {           // 가운데 질문 → 작아지며 왼쪽 위 꼬리표
-    if (t < h.q0 || t >= h.t1) return; const k = eio((t - h.q1) / 0.36), g = layer();
+    if (t < h.q0 || t >= h.t1) return; const k = h.chip ? 1 : eio((t - h.q1) / 0.36), g = layer();
     const a = cl((t - h.q0 - 0.16) / 0.2), b = cl((t - h.q0 - 0.42) / 0.25), full = (q) => { C.text(q, { s: h.y, x: W / 2, y: 448, size: 128, f: 'serif', c: 'y', al: 'c' }); q.globalAlpha = b; C.text(q, { s: h.q, x: W / 2, y: 594, size: 92, f: 'serif', c: 'c', al: 'c', maxW: 1640 }); q.globalAlpha = 1; };
     if (k < 1) { full(g); const s = lerp(1, 0.3, k), o = k ? (eio((t - h.q1 + 0.05) / 0.36) - k) * 480 : 0; ctx.save(); ctx.globalAlpha = a * (1 - cl((k - 0.75) * 4)); ctx.translate(lerp(0, 40, k), lerp(0, -70, k)); ctx.scale(s, s); smear(ctx, g.canvas, 0, o); ctx.restore(); }
-    if (k > 0.75) { const sz = 34, wy = C.measure(h.y, 'sans', sz), wq = C.measure(h.q, 'sans', sz); ctx.save(); ctx.globalAlpha = cl((k - 0.75) * 4); ctx.fillStyle = 'rgba(14,16,20,0.88)'; ctx.fillRect(40, 24, wy + wq + 50, 58); C.text(ctx, { s: h.y, x: 56, y: 53, size: sz, c: 'y', id: 'chip' }); C.text(ctx, { s: h.q, x: 68 + wy, y: 53, size: sz, c: 'w', id: 'chip' }); ctx.restore(); }
+    if (k > 0.75) { const sz = 40, wy = C.measure(h.y, 'sans', sz), wq = C.measure(h.q, 'sans', sz); ctx.save(); ctx.globalAlpha = h.chip ? cl((t - h.q0) / 0.25) : cl((k - 0.75) * 4); ctx.fillStyle = 'rgba(14,16,20,0.88)'; ctx.fillRect(40, 20, wy + wq + 54, 68); C.text(ctx, { s: h.y, x: 58, y: 54, size: sz, c: 'y', id: 'chip' }); C.text(ctx, { s: h.q, x: 70 + wy, y: 54, size: sz, c: 'w', id: 'chip' }); ctx.restore(); }
     free();
   });
   const captions = (ctx, t) => { const c = (D.caps || []).find((x) => t >= x.t0 && t < x.t1); if (!c) return; const sz = 60, w = c.w || (c.w = C.measure(c.s, 'sans', sz)), x = (W - w) / 2, p = cl((t - c.t0) / 0.2); ctx.fillStyle = 'rgba(13,15,20,0.9)'; ctx.fillRect(x - 26, 944, w + 52, 86); C.text(ctx, { s: c.s, x, y: 987, size: sz, c: 'w', id: 'cap' }, p < 1 ? Math.max(0.03, p) : 1); };
