@@ -5,6 +5,9 @@
 """
 from __future__ import annotations
 
+import csv
+from pathlib import Path
+
 from ._cutkit import el, src, tag, title, txt
 
 NAME = {"f": "공장", "h": "우리 집"}
@@ -27,7 +30,15 @@ def gauge(t=0, x: int = 960, y: int = 480, s: float = 1.2, **kw) -> dict:
     return el("ev_gauge", t, x=x, y=y, s=s, **kw)
 
 
-# 눈금 자리(0~1): 파트가 바뀌어도 이어지게. 2016 집이 위 → 겨울에 내림 → 2023 집 8원 오르고 멈춤, 공장이 두 번 더 → 4월에 공장 9원 내림
-G = {"2011": (0.30, 0.36), "2016": (0.42, 0.62), "2016w": (0.42, 0.44), "2023": (0.55, 0.50), "2023e": (0.72, 0.50), "2024": (0.86, 0.50), "2027": (0.80, 0.50)}
+# 눈금 자리(0~1): 색 막대의 길이(20 + 400v)가 실제 한 칸 값(EPSIS 해 평균)에 비례하게 셈함 — 두 쪽 차이를 부풀리지 않음 (2027-01-02 화면 사실 검수)
+def lv(won: float) -> float:
+    """한 칸 값(원) → 눈금 높이."""
+    return round((2.0 * won - 20) / 400, 4)
 
-__all__ = ["NAME", "LEAN", "G", "post", "gauge", "el", "src", "tag", "title", "txt"]
+
+PRICE = {int(r["year"]): (float(r["산업용"]), float(r["주택용"])) for r in csv.DictReader(x for x in (Path(__file__).parent / "data" / "el_epsis_price.csv").read_text(encoding="utf-8").splitlines() if not x.startswith('"#'))}
+G = {str(y): (lv(PRICE[y][0]), lv(PRICE[y][1])) for y in (2011, 2016, 2017, 2018, 2022, 2023, 2024, 2025)}
+G["2027"] = (lv(PRICE[2025][0] - 9), lv(PRICE[2025][1]))                     # 4월 공장 평균 9원 내림 (F84), 집은 그대로
+HOME = G["2025"][1]                                                          # 2023년 5월에 멈춘 우리 집 추
+
+__all__ = ["NAME", "LEAN", "G", "HOME", "lv", "post", "gauge", "el", "src", "tag", "title", "txt"]
