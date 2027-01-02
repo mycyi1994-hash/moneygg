@@ -34,7 +34,7 @@ def elec() -> dict:
     keys = [b["k"] for b in beats]
     assert len(set(keys)) == len(keys), "비트 이름이 겹침"
     fall = keys.index("j_donghae")                                  # '공장이 더 내는 동안은 괜찮아 보인다'가 무너지는 곳 (전의 첫 비트)
-    turn = fall
+    turn = keys.index("r_short")                                    # 마지막 큰 '그런데': 떠안는다던 한전이 이미 돈이 모자랐다 (전→결)
     return {"key": "elec", "engine": "cut", "vis": "_el_vis", "series": "econ", "length": (9, 11), "look": "cut", "file": "ECON_elec", "yt_title": YT, "desc": DESC.replace("{자료}", "\n".join("- " + c for c in ast.credits([v for v in _opt("_el_vis").VIS.values()]))),
             "title": ["", ""], "beats": beats, "images": getattr(ast, "IMAGES", {}), "footage": [], "size": [1920, 1080], "style": "collage", "still": True,
             "mood": "score", "score": getattr(snd, "SCORE", {}), "levels": getattr(snd, "LEVELS", {}), "shot_sfx": getattr(snd, "SHOT_SFX", {}), "amb": getattr(snd, "AMB", {}),

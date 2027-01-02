@@ -93,8 +93,10 @@ _CUT = {
     "el_cables": "https://images.nasa.gov/details/ARC-20190821-AAV3214-ModularSupercomputer-BRollResource-NASAWeb",
     "el_boards": "https://images.nasa.gov/details/ARC-20190821-AAV3214-ModularSupercomputer-BRollResource-NASAWeb",
     "el_substation": "https://www.dvidshub.net/video/839565",
+    "el_generator": "https://www.dvidshub.net/video/839565",
     "el_linemen": "https://www.dvidshub.net/video/586548",
     "el_bucket": "https://www.dvidshub.net/video/586548",
+    "el_towerlift": "https://www.dvidshub.net/video/589388",
     "el_turbine": "https://www.dvidshub.net/video/615721",
     "el_seoultower": "https://www.dvidshub.net/video/650284",
     "el_seoulnight": "https://www.dvidshub.net/video/650284",
@@ -134,8 +136,10 @@ FOOTAGE = {
     'el_cables': ('el_cables', 0, 17.9, 1280),        # A62
     'el_boards': ('el_boards', 0, 12.9, 1280),        # A63
     'el_substation': ('el_substation', 0, 12.9, 1280),        # A64
+    'el_generator': ('el_generator', 0, 12.9, 1280),        # A65
     'el_linemen': ('el_linemen', 0, 17.9, 1280),        # A66
     'el_bucket': ('el_bucket', 0, 10.9, 1280),        # A67
+    'el_towerlift': ('el_towerlift', 0, 4.7, 1280),        # A68 (원본 880x494)
     'el_turbine': ('el_turbine', 0, 27.9, 1280),        # A69
     'el_seoultower': ('el_seoultower', 0, 6.9, 1280),        # A70
     'el_seoulnight': ('el_seoulnight', 0, 9.9, 1280),        # A73
