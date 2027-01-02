@@ -80,10 +80,34 @@ FILMS = {
     "el_dome": "https://images-assets.nasa.gov/video/MAF_20220727-0801_Cs3%20Lox%20Dome%20Lifts/MAF_20220727-0801_Cs3%20Lox%20Dome%20Lifts~medium.mp4",
     "el_spacertl": "https://images-assets.nasa.gov/video/SLS-6020_MSFC_08122026_4755_SPACER%20Lift%20to%20RWT%20Timelapse/SLS-6020_MSFC_08122026_4755_SPACER%20Lift%20to%20RWT%20Timelapse~medium.mp4",
 }
+# 2판 조각(원본 쪽 주소). 손으로 잘라 만들어 주소로 다시 받을 수 없음 → 백업 브랜치에서 되살림
+_CUT = {
+    "el_sparks": "https://www.dvidshub.net/video/1001703",
+    "el_redsteel": "https://www.dvidshub.net/video/931761",
+    "el_crane": "https://www.dvidshub.net/video/993153",
+    "el_hallweld": "https://www.dvidshub.net/video/993153",
+    "el_plasma": "https://www.dvidshub.net/video/993153",
+    "el_cnc": "https://www.dvidshub.net/video/705161",
+    "el_weld": "https://www.dvidshub.net/video/705161",
+    "el_racks": "https://images.nasa.gov/details/ARC-20190821-AAV3214-ModularSupercomputer-BRollResource-NASAWeb",
+    "el_cables": "https://images.nasa.gov/details/ARC-20190821-AAV3214-ModularSupercomputer-BRollResource-NASAWeb",
+    "el_boards": "https://images.nasa.gov/details/ARC-20190821-AAV3214-ModularSupercomputer-BRollResource-NASAWeb",
+    "el_substation": "https://www.dvidshub.net/video/839565",
+    "el_linemen": "https://www.dvidshub.net/video/586548",
+    "el_bucket": "https://www.dvidshub.net/video/586548",
+    "el_turbine": "https://www.dvidshub.net/video/615721",
+    "el_seoultower": "https://www.dvidshub.net/video/650284",
+    "el_seoulnight": "https://www.dvidshub.net/video/650284",
+    "el_aptpark": "https://www.dvidshub.net/video/416238",
+    "el_pan": "https://www.dvidshub.net/video/830008",
+    "el_weldsparks": "https://www.dvidshub.net/video/1001703",
+}
+FILMS.update(_CUT)
+CUT_FILMS = list(_CUT)
 _RESTORE = "deflicker=mode=pm:size=7,hqdn3d=3:2.2:5:4,unsharp=5:5:0.7:5:5:0"
 _LIFT = "curves=all='0/0 0.12/0.07 0.45/0.55 0.7/0.9 1/1',"
 FILM_VF = {"el_river": _LIFT + _RESTORE}
-CREDIT = {"el_dome": "공장 영상(미국, 2022): NASA", "el_spacertl": "공장 영상(미국, 2026): NASA", "el_river": "영화 The River (1938, 미국 농업안정청) — 미국 정부 저작물"}
+CREDIT = {**{f: "공장·전기 일·서울 영상: 미군 공개 영상(DVIDS)" for f in CUT_FILMS}, **{f: "서버 영상: NASA" for f in ("el_racks", "el_cables", "el_boards")}, "el_dome": "공장 영상(미국, 2022): NASA", "el_spacertl": "공장 영상(미국, 2026): NASA", "el_river": "영화 The River (1938, 미국 농업안정청) — 미국 정부 저작물"}
 FOOTAGE = {
     'el_river_switch': ('el_river', 1827.2, 12.4, 1280),        # A01 배전반 손
     'el_river_tower': ('el_river', 1868.2, 8.8, 1280),        # A04 송전탑이 하늘로 줄지어 섬, 전선을 따라 올려다봄
@@ -98,6 +122,26 @@ FOOTAGE = {
     'el_dome_cart': ('el_dome', 176.0, 9.5, 1280),        # A38 공장
     'el_dome_hands': ('el_dome', 377.0, 8.0, 1280),        # A39 공장
     'el_lift': ('el_spacertl', 58.0, 12.0, 1280),        # A40 공장 타임랩스
+    # 2판 (2027-01-02): 손으로 잘라 둔 조각이라 시작은 0 (CUT_FILMS 로 백업)
+    'el_sparks': ('el_sparks', 0, 10, 1280),        # A54
+    'el_redsteel': ('el_redsteel', 0, 10.9, 1280),        # A55
+    'el_crane': ('el_crane', 0, 23.9, 1280),        # A56
+    'el_hallweld': ('el_hallweld', 0, 15.5, 1280),        # A57
+    'el_plasma': ('el_plasma', 0, 23.9, 1280),        # A58
+    'el_cnc': ('el_cnc', 0, 39.5, 1280),        # A59
+    'el_weld': ('el_weld', 0, 9.9, 1280),        # A60
+    'el_racks': ('el_racks', 0, 33.9, 1280),        # A61
+    'el_cables': ('el_cables', 0, 17.9, 1280),        # A62
+    'el_boards': ('el_boards', 0, 12.9, 1280),        # A63
+    'el_substation': ('el_substation', 0, 12.9, 1280),        # A64
+    'el_linemen': ('el_linemen', 0, 17.9, 1280),        # A66
+    'el_bucket': ('el_bucket', 0, 10.9, 1280),        # A67
+    'el_turbine': ('el_turbine', 0, 27.9, 1280),        # A69
+    'el_seoultower': ('el_seoultower', 0, 6.9, 1280),        # A70
+    'el_seoulnight': ('el_seoulnight', 0, 9.9, 1280),        # A73
+    'el_aptpark': ('el_aptpark', 0, 3.9, 1280),        # A74
+    'el_pan': ('el_pan', 0, 9.7, 1280),        # A75
+    'el_weldsparks': ('el_weldsparks', 0, 9.9, 1280),        # A77
 }
 
 
@@ -107,4 +151,4 @@ def credits(shots: list) -> list[str]:
     for k, (_u, c) in PHOTO.items():
         if f"'img': '{k}'" in s:                            # 물건 부품 이름(el_meter)과 헷갈리지 않게
             out.append(c)
-    return out + [c for f, c in CREDIT.items() if any(f"'film': '{k}'" in s for k, v in FOOTAGE.items() if v[0] == f)]
+    return out + list(dict.fromkeys(c for f, c in CREDIT.items() if any(f"'film': '{k}'" in s for k, v in FOOTAGE.items() if v[0] == f)))
