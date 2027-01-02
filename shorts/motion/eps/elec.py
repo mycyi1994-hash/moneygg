@@ -39,7 +39,7 @@ def elec() -> dict:
             "title": ["", ""], "beats": beats, "images": getattr(ast, "IMAGES", {}), "footage": [], "size": [1920, 1080], "style": "collage", "still": True,
             "mood": "score", "score": getattr(snd, "SCORE", {}), "levels": getattr(snd, "LEVELS", {}), "shot_sfx": getattr(snd, "SHOT_SFX", {}), "amb": getattr(snd, "AMB", {}),
             "voice": "tc_68257f68bc6e3c161ab5078d", "tts_legacy": False, "tempo": 1.0, "mascot": False, "page": 30, "hook_gap": 999, "workers": 4, "outro": 3.5, "crf": 18,
-            "tight": (0.75, 0.55), "breathe": (0.56, 0.86, 1.5, 0), "jcut": 0.22, "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 10.0}, "nine": False, "thumb_by_user": True,
+            "tight": (0.75, 0.55), "breathe": (0.56, 0.86, 1.5, 0), "jcut": 0.22, "chip_off": ["r_short"], "mix": {"phone_db": 16.0, "min_lu": 15.0, "fx_lu": 10.0}, "nine": False, "thumb_by_user": True,
             "r85_rules": {"fall": (0.3, 0.75)}, "promise": ["전기"], "hero": HERO, "jargon": JARGON, "plain_en": ["kWh", "W"], "test": True,
             "story": {"claim": "공장에 더 얹기는 어려워졌고 한전이 더 빌리게 해 준 법도 끝나 가니, 언제까지인지 볼 때는 올해 두 번이다", "words": ["언제까지"], "fall": fall, "turn": turn},
             "sources": getattr(ast, "SOURCES", {}), "assets": {"films": getattr(ast, "FILMS", {}), "film_vf": getattr(ast, "FILM_VF", {}), "footage": getattr(ast, "FOOTAGE", {}), "images": {}, "cut_films": getattr(ast, "CUT_FILMS", [])}}

@@ -149,6 +149,10 @@ def build(ep: dict, VIS: dict, take: dict | None = None) -> dict:
         assert a["t1"] - a["t0"] > 0.3, f"장면이 너무 짧음: {a['k']} {a['t0']}~{a['t1']}"
     for a, z in zip(chaps, [*chaps[1:], {"q0": ep.get("chip_end") and find(ep["chip_end"], len(B) - 1, "chip_end") or total}]):
         a["t1"] = z["q0"]
+    for h in chaps:                                                             # chip_off = 이야기가 넘어가 앞 장 질문이 안 맞는 비트 → 꼬리표만 먼저 내림 (새 카드 없이 잇는 다리)
+        off = [b["t0"] for b in B if b["k"] in (ep.get("chip_off") or ()) and h["q1"] < b["t0"] < h["t1"]]
+        if off:
+            h["t1"] = min(off)
 
     sfx: list[dict] = []
 
