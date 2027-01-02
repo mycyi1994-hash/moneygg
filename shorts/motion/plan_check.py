@@ -381,7 +381,7 @@ def run(key: str, stages=("research", "script", "shots"), quiet: bool = False) -
             print(f"── {st}")
             for name, ok, val in rows:
                 print(f"  {'✓' if ok else '△' if waived(key, name) else '✗'} {name} — {val}" + (f' (풀어 줌: {waived(key, name)})' if not ok and waived(key, name) else ''))
-    res["fails"] = [f"{st}: {n} — {v}" for st in stages for n, ok, v in res[st] if not ok and not waived(key, name)]
+    res["fails"] = [f"{st}: {n} — {v}" for st in stages for n, ok, v in res[st] if not ok and not waived(key, n)]
     return res
 
 
