@@ -363,6 +363,15 @@ def _only(words: str):
 EXTRA = {"facts": _only("사실"), "archive": _only("자료표|자료 권리|자료마다|옛 영상|녹음|자료 순위"), "bridge": _only("한국 다리"), "scenes": lambda k: cut_scenes(k) if engine(k) == "cut" else scenes(k)}       # 판·장면만 따로 (econ-plan step "look" 의 관문). all 에는 안 들어감 — shots 가 같은 줄을 이미 셈
 
 
+def waived(key: str, name: str) -> str:
+    """00_주제.md 의 '풀어 줌: <기준 이름 일부> — <까닭>' (PD 가 까닭을 적은 것만. 결함에는 쓰지 않음)."""
+    p = _d(key) / "00_주제.md"
+    for m in re.finditer(r"^풀어 줌\s*[:：]\s*(.+?)\s*—\s*(.+)$", p.read_text(encoding="utf-8") if p.exists() else "", re.M):
+        if m.group(1) in name:
+            return m.group(2)
+    return ""
+
+
 def run(key: str, stages=("research", "script", "shots"), quiet: bool = False) -> dict:
     res = {}
     for st in stages:
@@ -371,8 +380,8 @@ def run(key: str, stages=("research", "script", "shots"), quiet: bool = False) -
         if not quiet:
             print(f"── {st}")
             for name, ok, val in rows:
-                print(f"  {'✓' if ok else '✗'} {name} — {val}")
-    res["fails"] = [f"{st}: {n} — {v}" for st in stages for n, ok, v in res[st] if not ok]
+                print(f"  {'✓' if ok else '△' if waived(key, name) else '✗'} {name} — {val}" + (f' (풀어 줌: {waived(key, name)})' if not ok and waived(key, name) else ''))
+    res["fails"] = [f"{st}: {n} — {v}" for st in stages for n, ok, v in res[st] if not ok and not waived(key, name)]
     return res
 
 
