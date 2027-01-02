@@ -21,3 +21,7 @@ model: opus
 ## 관문
 - `python -c "from shorts.media.score import check; from shorts.motion.eps._<약칭>_sound import SCORE; print(check(SCORE))"` → `[]`
 - `python -m shorts.motion.plan_check <키> shots` 의 음량·장소 소리 줄이 ✓.
+
+## 물건 판(에피소드 `engine: "cut"`)이면
+`eps/_<약칭>_sound.py` 에 담는 것: `SCORE`(악보 데이터, `media/score.py`) · `MUS = {비트 이름: 구간 이름}`(바뀌는 비트에만) · `LEVELS = {비트 이름: dB}` · `SHOT_SFX = {비트 이름: [(효과음, 세기, 비트 시작부터 초 또는 "낱말")]}` · `AMB = {비트 이름: (장소 소리 이름, 세기)}`.
+카드·도장·넘김의 기본 소리는 엔진이 자동으로 넣는다 → 여기엔 물건의 소리(딸깍·윙·동전)와 장소 소리만. 음악은 말 밑에 작게, 장이 바뀔 때 한 번 비우고 새로 들어온다.

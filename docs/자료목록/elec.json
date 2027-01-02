@@ -1,0 +1,233 @@
+{
+ "key": "elec",
+ "made": "2027-01-01",
+ "note": "web/assets 는 git 에 없음 → python -m shorts.motion.manifest <편> --fetch 로 되살림. src.url = 다시 받으면 같은 그림, src.orig = 원래 주소(잘라 낸 그림이라 다시 받으면 다름 → 백업 브랜치), src 없음 = 손으로 만든 것(백업 브랜치에만 있음)",
+ "images": {
+  "el_acwall.jpg": {
+   "sha": "122c5a5c8644b09d",
+   "bytes": 1642175,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Stone_wall_of_a_building_with_air_conditioning_units_and_a_satellite_dish_in_a_sunny_outdoor_setting.jpg"
+   }
+  },
+  "el_aptfirst.jpg": {
+   "sha": "9b8f1ee736e9296c",
+   "bytes": 842625,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Cherry_Blossoms,_Metasequoia_glyptostroboides_and_the_first_high-rise_apartment_building_in_South_Korea.jpg"
+   }
+  },
+  "el_breaker.jpg": {
+   "sha": "d64d19a9c9782154",
+   "bytes": 939506,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:EU-SE-Stockholm-Skarholmen-Distribution_board.JPG"
+   }
+  },
+  "el_bulb.jpg": {
+   "sha": "44aaaefd5c27ffd3",
+   "bytes": 233361,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Electric_Bulb.jpg"
+   }
+  },
+  "el_busannight.jpg": {
+   "sha": "6b1383e192a30931",
+   "bytes": 670223,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Busan,_South_Korea_-_Night_skyline,_2024-09-20.jpg"
+   }
+  },
+  "el_cables.jpg": {
+   "sha": "dd390a5c067cf1db",
+   "bytes": 606640,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Eighth_Army_Commanding_General_tours_Korea_Electric_Power_Corporation_(8555068).jpg"
+   }
+  },
+  "el_chiller.jpg": {
+   "sha": "02e9ea576766ef15",
+   "bytes": 364662,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:New_air_conditioner_120730-F-GO396-660.jpg"
+   }
+  },
+  "el_dobong.jpg": {
+   "sha": "364d1536a0b90a40",
+   "bytes": 585372,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Dobong-gu_Apartment_1.jpg"
+   }
+  },
+  "el_fridge.jpg": {
+   "sha": "8ccc840859701c71",
+   "bytes": 464615,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Inside_domestic_refrigerator.JPG"
+   }
+  },
+  "el_fridgeopen.jpg": {
+   "sha": "c9d400aa2150154b",
+   "bytes": 603303,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg"
+   }
+  },
+  "el_garak.jpg": {
+   "sha": "379497366a1d71f6",
+   "bytes": 750388,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Seoul_garak_APT.jpg"
+   }
+  },
+  "el_hyundai.jpg": {
+   "sha": "406a381e4adebce1",
+   "bytes": 879585,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Hyundai_car_assembly_line.jpg"
+   }
+  },
+  "el_iss038e038300.jpg": {
+   "sha": "610c8005a91e0040",
+   "bytes": 782924,
+   "src": {
+    "orig": "https://images.nasa.gov/details/iss038e038300"
+   }
+  },
+  "el_iss066e158841.jpg": {
+   "sha": "e8f81d7121db3167",
+   "bytes": 1139378,
+   "src": {
+    "orig": "https://images.nasa.gov/details/iss066e158841"
+   }
+  },
+  "el_iss069e027403.jpg": {
+   "sha": "0c7112d79829fae3",
+   "bytes": 545582,
+   "src": {
+    "orig": "https://images.nasa.gov/details/iss069e027403"
+   }
+  },
+  "el_iss073e0003716.jpg": {
+   "sha": "918eac70b9b67228",
+   "bytes": 801238,
+   "src": {
+    "orig": "https://images.nasa.gov/details/iss073e0003716"
+   }
+  },
+  "el_lamp.jpg": {
+   "sha": "944812da79e94212",
+   "bytes": 651071,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Diner's_humble_electric_sun.jpg"
+   }
+  },
+  "el_market.jpg": {
+   "sha": "0467602cb115c2cb",
+   "bytes": 813472,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Street-night-city-crowd-cityscape-bazaar-market-shopping-public-space-metropolis-retail-shopping-mall-urban-area-human-settlement-121760.jpg"
+   }
+  },
+  "el_meter.jpg": {
+   "sha": "737bd935a55b4a6e",
+   "bytes": 588689,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Itron_OpenWay_Electricity_Meter_with_Two-Way_Communications.JPG"
+   }
+  },
+  "el_nightview.jpg": {
+   "sha": "33456394f1ab14af",
+   "bytes": 511614,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Night_View_(127028137).jpeg"
+   }
+  },
+  "el_pylons.jpg": {
+   "sha": "1e458b19e8145c7e",
+   "bytes": 753179,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Pylons_(15506430277).jpg"
+   }
+  },
+  "el_road1954.jpg": {
+   "sha": "1eff3e6743424863",
+   "bytes": 438119,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:서울_중앙청_앞_대로를_지나는_시내버스_(1954년_7월_14일).jpg"
+   }
+  },
+  "el_sejong.jpg": {
+   "sha": "7c8e872272e27545",
+   "bytes": 955959,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:%EC%A0%95%EB%B6%80%EC%84%B8%EC%A2%85%EC%B2%AD%EC%82%AC_%EC%A4%91%EC%95%99%EB%8F%99.jpg"
+   }
+  },
+  "el_seoulapt.jpg": {
+   "sha": "7639c2d43516515d",
+   "bytes": 951893,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Seoul_Apartment_Buildings_(1509272335).jpg"
+   }
+  },
+  "el_songpa.jpg": {
+   "sha": "71d67fd27b138cc6",
+   "bytes": 611505,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Songpagu_from_South_end_of_Jamsil_Bridge.jpg"
+   }
+  },
+  "el_substation.jpg": {
+   "sha": "60e1332ff9014cce",
+   "bytes": 558281,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Eighth_Army_Commanding_General_tours_Korea_Electric_Power_Corporation_(8555062).jpg"
+   }
+  },
+  "el_summersite.jpg": {
+   "sha": "1f27d8ab57f68408",
+   "bytes": 596574,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Army_engineers_promote_hot_weather_safety_in_South_Korea_(8605839).jpg"
+   }
+  },
+  "el_ulsanyard.jpg": {
+   "sha": "91f80562852a1310",
+   "bytes": 495772,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Hyundai_Heavy_Industries_Ulsan_Shipyard_from_Jujeon_Beacon_Mound_-_2023-07-24.jpg"
+   }
+  },
+  "el_wangsimni.jpg": {
+   "sha": "18f37df6b3b652f3",
+   "bytes": 728229,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Korea-Seoul-Wangsimni.jpg"
+   }
+  },
+  "el_winternight.jpg": {
+   "sha": "8916b32c9d5e9671",
+   "bytes": 518866,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Seoul_Winter_Night_(192266123).jpeg"
+   }
+  },
+  "el_yanghwa.jpg": {
+   "sha": "5cc4665c384dff43",
+   "bytes": 933700,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:Rain_and_Night_in_Yanghwa-ro.jpg"
+   }
+  },
+  "el_yard1976.jpg": {
+   "sha": "4cac588a93af8b3b",
+   "bytes": 1059913,
+   "src": {
+    "orig": "https://commons.wikimedia.org/wiki/File:%EC%9A%B8%EC%82%B0_%ED%98%84%EB%8C%80%EC%A1%B0%EC%84%A0%EC%86%8C_%EC%A0%84%EA%B2%BD_1976.jpg"
+   }
+  }
+ },
+ "footage": {},
+ "geo": null
+}
