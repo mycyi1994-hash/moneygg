@@ -29,6 +29,7 @@ NORM = re.compile(r"[^0-9a-zA-Z가-힣%]")
 TKEYS = ("lv", "to", "sc", "mv", "v", "spin", "vals", "yr", "on", "txt", "open", "cash", "m", "blow", "fill", "lit", "lamp", "lift", "fan", "a", "ln", "hl", "st", "hi", "gl")   # [[시각, 값], …] 꼴 (시각에 낱말을 쓸 수 있음)
 TONE = ("lt", "bt", "ghost")                               # 조각이 나온 뒤의 시각 하나 (낱말 가능)
 PHOTO_KINDS = ("img", "film")
+SIDE = re.compile(r"EPSIS|사진은|사진 \d|영상은|출처|산업부|한전 20|보도|정부 (설명|발표|브리핑|전망|예상)|빼고|기준$|한 해 평균|\d{4}년 (미국|울산|서울|세종|NASA)|\d{4}-\d\d")      # 화면에 적지 않는 글
 
 
 def _n(s: str) -> str:
@@ -151,6 +152,14 @@ def build(ep: dict, VIS: dict, take: dict | None = None) -> dict:
 
     sfx: list[dict] = []
 
+    notes: list[dict] = []                                                      # 출처·기준은 화면에 그리지 않고 따로 낸다 (2027-01-02 사용자: "곁다리 문구들 다 없애. 출처같은건 따로 표기할테니")
+
+    def drop(els: list, s: dict) -> list:
+        for e in els:
+            if e["k"] == "src":
+                notes.append({"t": round(s["t0"], 1), "k": s["k"], "s": e["s"]})
+        return [{**e, **({"els": drop(e["els"], s)} if e.get("els") else {})} for e in els if e["k"] != "src"]
+
     def resolve(els: list, base: float, bi: int, where: str, top: bool = True) -> None:
         for n, e in enumerate(els):
             w = f"{where}·{n}:{e['k']}"
@@ -177,6 +186,7 @@ def build(ep: dict, VIS: dict, take: dict | None = None) -> dict:
             if e.get("els"):
                 resolve(e["els"], t0, bi, w, False)
     for s in shots:
+        s["els"] = drop(s["els"], s)
         if s.get("cam"):                                                        # 카메라 시각도 낱말로 적을 수 있음 (목소리가 바뀌어도 따라감)
             s["cam"] = [[round(find(r[0], s["bi"], s["k"]) - s["t0"], 3) if isinstance(r[0], str) else r[0], *r[1:]] for r in s["cam"]]
         resolve(s["els"], s["t0"], s["bi"], s["k"])
@@ -225,7 +235,7 @@ def build(ep: dict, VIS: dict, take: dict | None = None) -> dict:
             plan += [{"t": round(s["t0"] + q[0], 3), "kind": "stop"}, {"t": round(s["t0"] + q[0] + q[1], 3), "kind": back}]
     plan.sort(key=lambda p: p["t"])
     data = {"size": [1920, 1080], "total": total, "shots": shots, "caps": caps, "chaps": chaps, "images": ep.get("images", {}), "footage": ep.get("footage_meta", {}),
-            "sfx": sorted(sfx, key=lambda e: e["t"]), "plan": plan, "beats": [{k: v for k, v in b.items() if k != "b"} for b in B], "fake": fake,
+            "sfx": sorted(sfx, key=lambda e: e["t"]), "plan": plan, "beats": [{k: v for k, v in b.items() if k != "b"} for b in B], "fake": fake, "notes": notes,
             **{k: ep[k] for k in ("score", "mix", "master") if ep.get(k)}}
     if ep.get("levels"):
         data["levels"] = [[next(b["t0"] for b in B if b["k"] == k), next(b["t1"] for b in B if b["k"] == k), float(v)] for k, v in ep["levels"].items()]
@@ -311,7 +321,11 @@ def stats(data: dict) -> dict:
         fl(s["els"])
         txt = " ".join(str(e.get("s", "")) + " ".join(str(r.get("s", "")) for r in e.get("runs", [])) for e in flat if e["k"] in ("t", "tag", "stamp"))
         if re.search(r"\d[\d,.]*\s*(원|%|조|억|배|만|kWh)", txt) and not any(e["k"] == "src" for e in flat) and not s.get("nosrc"):
-            nosrc.append(s["k"])
+            pass
+        for e in flat:                                                          # 곁다리 글: 출처·기준·사진 설명·조건
+            w = str(e.get("s", "")) + "".join(str(r.get("s", "")) for r in e.get("runs", []))
+            if SIDE.search(w) or (e["k"] in ("t", "tag") and w and not e.get("ok") and (max([e.get("size") or 50, *[r.get("size", 0) for r in e.get("runs", [])]]) < 50)):
+                nosrc.append(f"{s['k']}:{w[:16]}")
     return {"n": len(S), "median": st.median(L), "max": max((l, s["k"]) for s, l in zip(S, L)), "photo": ph / tot, "kinds": kinds, "fresh": st.median(gaps), "gap": max(gaps),
             "gap_at": next(a for a, b in zip(m, m[1:]) if b - a == max(gaps)), "cutshare": sum(x == "cut" for x in tr) / max(1, len(tr)), "trans": {x: tr.count(x) for x in set(tr)}, "cards": len(data["chaps"]), "nosrc": nosrc}
 
@@ -376,7 +390,7 @@ def check(data: dict, do_scan: bool = True) -> list[tuple]:
             ("새것 간격 가운데", f"{s['fresh']:.1f}초", f"≤ {B['fresh']}", s["fresh"] <= B["fresh"]),
             ("넘김 중 그냥 컷", f"{s['cutshare']:.0%} {s['trans']}", f"≥ {B['cutshare']:.0%}", s["cutshare"] >= B["cutshare"]),
             ("장 질문 카드", f"{s['cards']}장", f"≥ {B['cards']}", s["cards"] >= B["cards"]),
-            ("숫자 장면의 출처", "다 있음" if not s["nosrc"] else f"빠짐 {s['nosrc'][:6]}", "다", not s["nosrc"])]
+            ("곁다리 글(출처·사진 설명·조건·50px 안 되는 글)", "0" if not s["nosrc"] else f"{len(s['nosrc'])}곳 {s['nosrc'][:6]}", "0", not s["nosrc"])]
     if do_scan:
         q = scan(data)
         st = q["still"][0] if q["still"] else (0, 0)
@@ -492,6 +506,7 @@ def main(argv=None) -> int:
     mp4 = film(data, ep, wav, OUT / f"{ep['file']}.mp4")
     (OUT / f"{ep['file']}.srt").write_text(_srt(data), encoding="utf-8")
     txt = OUT / f"{ep['yt_title'].rstrip('.')}.txt"
+    (OUT / f"{ep['yt_title'].rstrip('.')}_출처.txt").write_text("\n".join(f"{int(n['t'] // 60)}:{int(n['t'] % 60):02d}  {n['s']}" for n in data["notes"]) + "\n", encoding="utf-8")
     txt.write_text(real_chapters(ep["desc"], [{**b, "chap": e.get("chap")} for b, e in zip(data["beats"], ep["beats"])]).strip() + "\n", encoding="utf-8")
     print("✅", mp4, txt)
     return 0

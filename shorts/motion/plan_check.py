@@ -86,7 +86,7 @@ def meta(key: str) -> dict:
     m8 = re.search(r"질문 낱말\s*[:：]\s*(.+)", nt)
     m9 = re.search(r"가장 센 사실\s*[:：]\s*(.+)", nt)
     words = lambda mm: [w.strip() for w in re.split(r"[,·/]", mm.group(1)) if w.strip()] if mm else []
-    return {"short": m1.group(1) if m1 else None, "minutes": float(m2.group(1)) if m2 else 11.0,
+    return {"short": m1.group(1) if m1 else None, "minutes": float(m2.group(1)) if m2 else 11.0, "must": bool(re.search(r"목표\s*[:：][^\n]*꼭", t)),
             "claim_words": [w.strip() for w in re.split(r"[,·/]", m5.group(1)) if w.strip()] if m5 else [],
             "qwords": words(m8),
             "hook_ids": re.findall(r"\b[FK]\d+[a-z]?\b", m9.group(1)) if m9 else []}
@@ -215,8 +215,12 @@ def script(key: str) -> list[tuple]:
     out.append(("대본에 고리 표시 loop=/pay= ≥ 3, 모두 풀림", len(lo) >= 3 and lo <= pa, f"{len(lo)}개 · 안 풀림 {sorted(lo - pa)[:4]}"))
     syl = sum(len(re.findall(r"[가-힣0-9]", re.sub(r"[|*~_]", "", c))) for c, _, _ in S)
     est, mins = syl / SYL_PER_SEC / 60, meta(key)["minutes"]
-    out.append((f"길이 어림 = 목표 −40%~+10% (음절 ÷ {SYL_PER_SEC:g}/초)", LEN_BAND[0] * mins <= est <= LEN_BAND[1] * mins,
-                f"{est:.1f}분 · {syl}음절 / 목표 {mins:g}분 = 최대 {int(LEN_BAND[1] * mins * 60 * SYL_PER_SEC)}음절"))
+    if meta(key)["must"]:                                                  # '목표: 10분 (꼭)' = 사용자가 길이를 정한 편. 물건 판 실측 5.85음절/초(쉼 포함, 전기요금 편 1판)
+        est = syl / 5.85 / 60
+        out.append((f"사용자가 정한 길이 {mins:g}분 (−5%~+8%)", 0.95 * mins <= est <= 1.08 * mins, f"{est:.1f}분 · {syl}음절 (필요 {int(0.95 * mins * 351)}~{int(1.08 * mins * 351)}음절)"))
+    else:
+        out.append((f"길이 어림 = 목표 −40%~+10% (음절 ÷ {SYL_PER_SEC:g}/초)", LEN_BAND[0] * mins <= est <= LEN_BAND[1] * mins,
+                    f"{est:.1f}분 · {syl}음절 / 목표 {mins:g}분 = 최대 {int(LEN_BAND[1] * mins * 60 * SYL_PER_SEC)}음절"))
     cw = meta(key)["claim_words"]
     if cw:                                                                # 같은 결론은 세 번까지(열기·가운데·끝) + 한 번 여유
         said = [kw.get("k", "?") for c, _, kw in S if any(w in re.sub(r"[|*~_]", "", c) for w in cw)]
@@ -339,12 +343,14 @@ def cut_shots(key: str) -> list[tuple]:
     cuts = [r for r in T if re.sub(r"\s", "", r.get("넘김", "")) in ("컷", "cut", "")]
     thin = [r.get("비트") for r in T if len(re.findall(r"[·;/→]|,", r.get("낱말마다 나오는 것", ""))) < 1 and not re.search(r"사진|영상", r.get("바탕", ""))]
     num = [r.get("비트") for r in T if re.search(r"\d[\d,.]*\s*(원|%|조|억|배|만)", r.get("낱말마다 나오는 것", "")) and r.get("출처", "").strip() in ("", "-")]
+    side = [r.get("비트") for r in T if re.search(r"작게|사진은|영상은|EPSIS|빼고'|\d{4}년 (미국|울산|서울)'", r.get("낱말마다 나오는 것", ""))]
     people = [r.get("비트") for r in T if re.search(r"캐릭터|마스코트|만화 인물", " ".join(r.values()))]
     return out + [("대본 비트마다 장면", not lost, str(lost[:6]) if lost else "다 있음"),
                   ("화면 가득 사진·영상 30~60%", 0.28 <= len(photo) / len(T) <= 0.62, f"{len(photo) / len(T):.0%}"),
                   ("넘김의 컷 ≥ 70%", len(cuts) >= 0.68 * len(T), f"{len(cuts) / len(T):.0%}"),
                   ("물건 장면마다 낱말에 맞춰 둘 이상 나옴", len(thin) <= 2, str(thin[:6]) if thin else "다 됨"),
-                  ("숫자 장면마다 출처", not num, str(num[:6]) if num else "다 있음"),
+                  ("숫자 장면마다 출처 칸(화면에는 안 나옴)", not num, str(num[:6]) if num else "다 있음"),
+                  ("화면에 곁다리 글 없음", not side, str(side[:5]) if side else "-"),
                   ("만화 인물·마스코트 없음", not people, str(people[:4]) if people else "-")]
 
 

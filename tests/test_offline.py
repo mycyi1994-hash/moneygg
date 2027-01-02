@@ -1655,13 +1655,13 @@ def test_cutroom():
     S = d["shots"]
     assert [s["k"] for s in S] == ["a", "a.1", "c?", "c"] and S[3]["trans"] == "push" and S[2]["bg"]["q"] and S[0]["t1"] == S[1]["t0"]
     w = next(x for x in d["caps"] if x["s"].startswith("지금은"))
-    assert abs(S[0]["t0"] + S[0]["els"][0]["t"] - w["t0"]) < 1.2 and abs(S[0]["els"][1]["t"] - S[0]["els"][0]["t"] - 0.3) < 0.01
+    assert abs(S[0]["t0"] + S[0]["els"][0]["t"] - w["t0"]) < 1.2
     assert S[3]["els"][1]["to"][0][0] == 0 and S[3]["els"][1]["to"][1][0] > 0.3
     h = d["chaps"][0]
     assert h["q1"] - h["q0"] > 1.4 and h["t1"] == d["total"] and all(not (c["t0"] < h["q0"] < c["t1"]) for c in d["caps"])
     assert all(a["t1"] <= b["t0"] + 1e-6 for a, b in zip(d["caps"], d["caps"][1:])) and cr._pages("가나다 라마바 사아자|차카타 파하") == [3, 2]
     st = cr.stats(d)
-    assert st["cards"] == 1 and st["photo"] == 0 and not st["nosrc"] and any(e["type"] == "m_slide" for e in d["sfx"])
+    assert st["cards"] == 1 and st["photo"] == 0 and not any(e["k"] == "src" for s in d["shots"] for e in s["els"]) and d["notes"][0]["s"] == "전력통계" and not st["nosrc"] and any(e["type"] == "m_slide" for e in d["sfx"])
     for bad in ({"a": [shot("wall", num("없는낱말", "1"))]}, {"zz": [shot("wall")]}):
         try:
             cr.build({"beats": B, "key": "x"}, bad)
