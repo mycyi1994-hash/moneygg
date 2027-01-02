@@ -73,3 +73,11 @@ def hv_unit(k, summer=False, extra=14):
 hv_first = lambda th, s=False: next(k for k in range(100, 1000) if hv_unit(k, s) > th)
 assert round(hv_unit(332), 1) == 150.2 and (hv_first(172.9), hv_first(172.9, True)) == (421, 545)
 print("ok F72~")
+
+# ---- 02_사실표 F220·F227·F236 (2027-01-02 파트 책임자 요청)
+assert P[2016] == (121.52, 107.11) and P[2022] == (121.32, 118.66) and P[2023] == (149.75, 153.71)
+assert all(P[y][1] > P[y][0] for y in (2023, 2024, 2025))
+m26 = [smp[(2026, m)] for m in range(1, 11)]
+assert (min(m26), max(m26)) == (103.53, 148.39) and round(sum(m26) / 10, 1) == 118.8 and max(m26) < 172.9
+assert round(P[2025][0] + 8, 2) == 166.97 and round(173 - (P[2025][0] + 8), 2) == 6.03 and round(172.9 - (P[2025][0] + 8), 2) == 5.93
+print("ok F220~")
