@@ -220,6 +220,9 @@ def build(ep: dict, VIS: dict, take: dict | None = None) -> dict:
             wi += n
     for a, z in zip(caps, [*caps[1:], {"t0": total}]):
         a["t1"] = round(z["t0"] if z["t0"] - a["e"] < 0.9 else a["e"] + 0.45, 3)      # 새 말이 올 때까지 남김, 오래 쉬면 내림
+        cut = next((s["t0"] for s in shots if a["e"] + 0.1 <= s["t0"] < a["t1"]), None)      # 말이 끝난 뒤 그림이 바뀌면 앞 자막도 같이 내림
+        if cut:
+            a["t1"] = round(cut, 3)
         a.pop("e")
         for h in chaps:
             if a["t0"] < h["q0"] < a["t1"]:

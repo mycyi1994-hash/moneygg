@@ -3,7 +3,7 @@
 // 편 전용 물건은 scenes/cut_<약칭>.js 에서 M.CUT.kind('이름', fn(ctx, e, τ, S)) 로 등록. τ = 그 조각이 나온 뒤 초, S = {t, T, shot, C}
 (() => {
   const W = 1920, H = 1080, K = {}, TEX = {}, C = M.CUT = { W, H, K };
-  C.kind = (n, f) => { if (K[n]) throw new Error('물건 이름이 겹침: ' + n); K[n] = f; };
+  C.kind = (n, f, o) => { if (K[n]) throw new Error('물건 이름이 겹침: ' + n); K[n] = f; if (o && o.enter === 'none') f.enter = 'none'; };       // enter:'none' 만 받음 — 스스로 움직이는 물건이 컷마다 흐리게 떠오르지 않게
   // ---------------------------------------------------------------- 셈
   const cl = C.cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const lerp = C.lerp = (a, b, k) => a + (b - a) * k;
